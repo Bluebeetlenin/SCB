@@ -307,8 +307,8 @@
 .fb-admin-card { transition: box-shadow 0.15s; }
 .fb-admin-card:hover { box-shadow: var(--shadow); }
 /* compact messages */
-.sb-compact .bubble { padding: 4px 10px; }
-.sb-compact .msg-row { margin-bottom: 1px; }
+.msg-compact .bubble { padding: 4px 10px; }
+.msg-compact .msg-row { margin-bottom: 1px; }
 /* focus mode — hide sidebar */
 .focus-mode #sidebar { display: none !important; }
 .focus-mode #chat-panel { border-radius: 0; }

@@ -965,76 +965,150 @@ async function renderAdminCodeTab(){
     const currentVer=val.version||0;
     const updatedAt=val.updated_at?new Date(val.updated_at).toLocaleString():'never';
     const note=val.note||'';
-    body.innerHTML=`
-      <div style="padding:4px 0 10px;font-size:11px;color:var(--muted)">
-        Current live version: <b style="color:var(--text)">${currentVer>0?'v'+currentVer:'(built-in, no override)'}</b>
-        &nbsp;·&nbsp; Last updated: <b style="color:var(--text)">${updatedAt}</b>
-        ${note?`&nbsp;·&nbsp; Note: <i>${esc(note)}</i>`:''}
+    body.innerHTML=`<div class="adm-pane">
+      <div class="adm-stats">
+        <div class="adm-stat"><b>${currentVer>0?'v'+esc(String(currentVer)):'Built in'}</b><span>Live version</span></div>
+        <div class="adm-stat wide"><b>${esc(updatedAt)}</b><span>Last published</span></div>
+        <div class="adm-stat wide"><b>${note?esc(note):'—'}</b><span>Version note</span></div>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" onclick="adminCodeFetchPage()">📋 Use current page HTML</button>
-        <button class="btn btn-ghost btn-sm" onclick="adminCodeFetchFirebase()">☁️ Load from Firebase</button>
-        ${currentVer>0?`<button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="adminCodeClearOverride()">✕ Clear override (revert to built-in)</button>`:''}
+      <div class="adm-toolbar">
+        <button type="button" class="btn btn-sm" id="code-load-build">Load current build</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="code-load-saved">Load published</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="code-open">Open file</button>
+        <input type="file" id="code-file" accept=".html,text/html" hidden/>
+        <input type="search" class="adm-search" id="code-find" placeholder="Find in source (Enter for next)" aria-label="Find in source"/>
+        <button type="button" class="btn btn-sm btn-ghost" id="code-copy">Copy</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="code-clear">Clear</button>
       </div>
-      <div style="margin-bottom:6px">
-        <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600">Version note (optional)</label>
-        <input id="admin-code-note" type="text" placeholder="e.g. Fixed call bug, added dark mode" value="${esc(note)}" style="margin-top:4px;font-size:12px"/>
+      <div class="code-box">
+        <pre class="code-gutter" id="code-gutter" aria-hidden="true">1</pre>
+        <textarea id="admin-code-editor" spellcheck="false" wrap="off" aria-label="HTML source"
+          placeholder="Load the current build, open a file, or paste the full page HTML here"></textarea>
       </div>
-      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600">HTML source</label>
-      <textarea id="admin-code-editor"
-        placeholder="Paste the full site HTML here, or click 'Use current page HTML' above…"
-        style="width:100%;height:260px;font-family:monospace;font-size:11px;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px;box-sizing:border-box;resize:vertical;margin-top:4px;tab-size:2;white-space:pre;overflow:auto"></textarea>
-      <div id="admin-code-status" style="min-height:18px;font-size:11px;margin-top:4px;color:var(--muted)"></div>
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button class="btn btn-sm" onclick="adminCodePublish(this)">🚀 Save to Firebase &amp; notify users</button>
-        <button class="btn btn-ghost btn-sm" onclick="adminCodePreview()">👁 Preview in new tab</button>
+      <div class="code-status"><span id="code-meta">Empty</span><span id="admin-code-status" role="status"></span></div>
+      <ul class="code-checks" id="code-checks"></ul>
+      <label class="adm-label" for="admin-code-note">Version note (optional)</label>
+      <input id="admin-code-note" type="text" maxlength="200" placeholder="What changed" value="${esc(note)}"/>
+      <div class="adm-toolbar">
+        <button type="button" class="btn btn-sm" id="code-publish" disabled>Publish to users</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="code-preview">Preview in new tab</button>
+        ${currentVer>0?'<button type="button" class="btn btn-sm btn-ghost adm-danger adm-push" id="code-revert">Revert to built-in</button>':''}
       </div>
-      <div style="margin-top:14px;padding:10px 12px;background:var(--surface2);border-radius:var(--r-sm);font-size:11px;color:var(--muted);line-height:1.6">
-        <b style="color:var(--text2)">How it works:</b> Paste the updated HTML, click Save. Connected users get a "New version available" banner.
-        When they reload, the browser serves the new HTML from its local cache — no Vercel deploy needed.
-        To revert everyone to the Vercel-deployed version, click "Clear override".
-      </div>
-    `;
-  }catch(e){
+      <div class="adm-note">Publishing shows signed-in users a "new version" banner. Every push to the production branch publishes here too, so it replaces anything published by hand.</div>
+    </div>`;
+    _wireCodeConsole(body);  }catch(e){
     body.innerHTML='<div style="padding:10px;color:var(--danger)">'+esc(scbErr('SCB-ADMIN-20','Code editor failed to load.',(e.message||'')))+'</div>';
   }
 }
 
-function adminCodeFetchPage(){
-  const ta=document.getElementById('admin-code-editor');
+const ADMIN_CODE_MAX_BYTES=9*1024*1024;
+// What a source must pass before it can be published.
+function _adminCodeChecks(html){
+  const trimmed=html.trim();
+  return [
+    {label:'Starts with <!DOCTYPE html>',ok:/^<!doctype html/i.test(trimmed)},
+    {label:'Is the SoCloudyBro page',ok:trimmed.includes('SoCloudyBro')&&trimmed.length>1000},
+    {label:'Ends with </html>',ok:/<\/html>$/i.test(trimmed)},
+    {label:'Under 9 MB',ok:new Blob([trimmed]).size<ADMIN_CODE_MAX_BYTES},
+  ];
+}
+function _adminCodeStatus(message,tone){
   const st=document.getElementById('admin-code-status');
+  if(!st) return;
+  st.textContent=message; st.className=tone||'';
+}
+function _adminCodeRefresh(){
+  const ta=document.getElementById('admin-code-editor');
   if(!ta) return;
+  const gutter=document.getElementById('code-gutter');
+  const lines=ta.value.split('\n').length;
+  if(gutter.dataset.lines!==String(lines)){
+    gutter.dataset.lines=lines;
+    gutter.textContent=Array.from({length:lines},(_,i)=>i+1).join('\n');
+  }
+  gutter.scrollTop=ta.scrollTop;
+  document.getElementById('code-meta').textContent=ta.value
+    ? lines.toLocaleString()+' lines · '+Math.ceil(new Blob([ta.value]).size/1024).toLocaleString()+' KB' : 'Empty';
+  const checks=ta.value.trim()?_adminCodeChecks(ta.value):[];
+  const list=document.getElementById('code-checks');
+  list.innerHTML=checks.map(c=>`<li class="${c.ok?'good':'bad'}">${c.ok?'✓':'✕'} ${esc(c.label)}</li>`).join('');
+  document.getElementById('code-publish').disabled=!checks.length||checks.some(c=>!c.ok);
+}
+function _adminCodeSet(html,message){
+  const ta=document.getElementById('admin-code-editor');
+  if(!ta) return;
+  ta.value=html; ta.scrollTop=0;
+  _adminCodeRefresh();
+  _adminCodeStatus(message,'good');
+}
+function _wireCodeConsole(body){
+  const ta=body.querySelector('#admin-code-editor');
+  const on=(id,fn)=>{ const el=body.querySelector('#'+id); if(el) el.onclick=fn; };
+  ta.addEventListener('input',()=>{ _adminCodeStatus(''); _adminCodeRefresh(); });
+  ta.addEventListener('scroll',()=>{ body.querySelector('#code-gutter').scrollTop=ta.scrollTop; });
+  on('code-load-build',adminCodeFetchPage);
+  on('code-load-saved',adminCodeFetchFirebase);
+  const file=body.querySelector('#code-file');
+  on('code-open',()=>file.click());
+  file.addEventListener('change',async()=>{
+    const f=file.files[0]; if(!f) return;
+    if(f.size>=ADMIN_CODE_MAX_BYTES){ _adminCodeStatus('That file is 9 MB or larger.','bad'); return; }
+    _adminCodeSet(await f.text(),'Opened '+f.name+'.');
+    file.value='';
+  });
+  const find=body.querySelector('#code-find');
+  find.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); adminCodeFind(find.value); } });
+  on('code-copy',()=>navigator.clipboard.writeText(ta.value)
+    .then(()=>_adminCodeStatus('Copied.','good'),()=>_adminCodeStatus('The browser blocked clipboard access.','bad')));
+  on('code-clear',()=>{ if(!ta.value||confirm('Clear the editor?')){ _adminCodeSet('',''); } });
+  on('code-publish',e=>adminCodePublish(e.currentTarget));
+  on('code-preview',adminCodePreview);
+  on('code-revert',adminCodeClearOverride);
+}
+function adminCodeFind(query){
+  const ta=document.getElementById('admin-code-editor');
+  if(!ta||!query) return;
+  const text=ta.value.toLowerCase(), q=query.toLowerCase();
+  let at=text.indexOf(q,ta.selectionEnd);
+  if(at<0) at=text.indexOf(q);
+  if(at<0){ _adminCodeStatus('Not found.','bad'); return; }
+  ta.setSelectionRange(at,at+q.length);
+  const line=text.slice(0,at).split('\n').length;
+  ta.scrollTop=Math.max(0,(line-4)*(parseFloat(getComputedStyle(ta).lineHeight)||18));
+  _adminCodeRefresh();
+  _adminCodeStatus('Match on line '+line+'.','good');
+}
+// The page as deployed, fetched fresh. Never the open page's DOM, which holds
+// this account's chats and would publish them to everyone.
+async function adminCodeFetchPage(){
+  _adminCodeStatus('Loading the current build…');
   try{
-    ta.value='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-    st.textContent='✓ Loaded '+Math.round(ta.value.length/1024)+'KB from current page DOM.';
-    st.style.color='var(--success)';
-  }catch(e){ st.textContent='Could not capture page HTML: '+e.message; st.style.color='var(--danger)'; }
+    const res=await fetch('/SoCloudyBro.html',{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    _adminCodeSet(await res.text(),'Loaded the current build.');
+  }catch(e){ _adminCodeStatus('Couldn\'t load the page: '+e.message,'bad'); }
 }
 
 async function adminCodeFetchFirebase(){
-  const ta=document.getElementById('admin-code-editor');
-  const st=document.getElementById('admin-code-status');
-  if(!ta) return;
+  _adminCodeStatus('Loading the published version…');
   try{
-    st.textContent='Loading from Firebase…'; st.style.color='var(--muted)';
     const snap=await fbdb.ref(ADMIN_SITE_PATH+'/html').get();
     const html=snap.val()||'';
-    if(!html){ st.textContent='No override stored in Firebase yet.'; return; }
-    ta.value=html;
-    st.textContent='✓ Loaded '+Math.round(html.length/1024)+'KB from Firebase.';
-    st.style.color='var(--success)';
-  }catch(e){ st.textContent='Firebase load failed: '+e.message; st.style.color='var(--danger)'; }
+    if(!html){ _adminCodeStatus('Nothing has been published yet.'); return; }
+    _adminCodeSet(html,'Loaded the published version.');
+  }catch(e){ _adminCodeStatus('Couldn\'t load it: '+e.message,'bad'); }
 }
 
 async function adminCodePublish(btn){
   if(!requirePermission('code_update')) return;
   const ta=document.getElementById('admin-code-editor');
   const noteEl=document.getElementById('admin-code-note');
-  const st=document.getElementById('admin-code-status');
-  if(!ta||!ta.value.trim()){ if(st){ st.textContent='Paste or load HTML first.'; st.style.color='var(--danger)'; } return; }
+  if(!ta) return;
   const html=ta.value.trim();
-  if(html.length>9*1024*1024){ st.textContent='File too large (>9MB). Reduce size before saving.'; st.style.color='var(--danger)'; return; }
-  if(btn){ btn.disabled=true; btn.textContent='Saving…'; }
+  const failed=_adminCodeChecks(html).filter(c=>!c.ok);
+  if(failed.length){ _adminCodeStatus('Not published. Check: '+failed.map(c=>c.label).join(', '),'bad'); return; }
+  if(!confirm('Publish this page to every user?')) return;
+  if(btn){ btn.disabled=true; btn.textContent='Publishing…'; }
   try{
     const snap=await fbdb.ref(ADMIN_SITE_PATH+'/version').get();
     const newVer=(snap.val()||0)+1;
@@ -1049,14 +1123,13 @@ async function adminCodePublish(btn){
     });
     // Cache locally too so the admin sees the new version immediately
     try{ localStorage.setItem('scb_site_version',String(newVer)); localStorage.setItem('scb_site_html',html); }catch(e2){}
-    if(st){ st.textContent='✓ v'+newVer+' saved to Firebase. Users will see a "Reload" banner.'; st.style.color='var(--success)'; }
-    showToast('Code published','v'+newVer+' is live in Firebase. Users will be prompted to reload.');
+    _adminCodeStatus('Published v'+newVer+'.','good');
+    showToast('Published','v'+newVer+' is live. Users will be prompted to reload.');
   }catch(e){
-    if(st){ st.textContent='Save failed: '+e.message; st.style.color='var(--danger)'; }
-    showToast('Publish failed',e.message||'Firebase rejected the write.');
-  }finally{ if(btn){ btn.disabled=false; btn.textContent='🚀 Save to Firebase & notify users'; } }
+    _adminCodeStatus('Publish failed: '+e.message,'bad');
+    showToast('Publish failed',e.message||'The server refused the change.');
+  }finally{ if(btn){ btn.disabled=false; btn.textContent='Publish to users'; } }
 }
-
 async function adminCodeClearOverride(){
   if(!requirePermission('code_update')) return;
   if(!confirm('Clear the Firebase override? All users will reload into the original Vercel-deployed version.')) return;

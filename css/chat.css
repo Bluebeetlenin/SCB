@@ -15,7 +15,6 @@
 
 /* ── Widget empty state art ─────────────────────────────────────────────── */
 .dash-empty-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;padding:4px 0}
-.dash-empty-art svg{opacity:.75}
 .dash-empty-art span{font-size:11px;color:var(--text2);opacity:.7;text-align:center;line-height:1.4}
 
 /* ── Dashboard grid ─────────────────────────────────────────────────────── */

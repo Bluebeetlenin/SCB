@@ -454,7 +454,7 @@ function injectFeatureSettings(){
       '<div class="settings-row-actions"><label class="switch"><input type="checkbox" id="scb-large-text-toggle"><span class="switch-slider"></span></label></div>'+
     '</div>'+
   '</div>'+
-  '<div class="settings-section" data-settings-tab="security">'+
+  '<div class="settings-section" data-settings-tab="privacy">'+
     '<h3>Game Status</h3>'+
     '<div class="settings-row">'+
       '<div class="settings-row-main"><div class="settings-row-label">Show what contacts are playing</div><div class="settings-row-sub">If a contact has linked a Syntax Account (Cube Leap, Jumpa, Ultimo Chess), show a "🎮 Playing…" pill on their profile. Read-only — nothing about you is shared by this setting.</div></div>'+
@@ -567,6 +567,9 @@ function injectFeatureSettings(){
     '</div>'+
   '</div>';
   scroll.appendChild(block);
+  // Log out and delete stay last on the Account tab, after the sections above.
+  const accountActions=document.getElementById('account-actions-section');
+  if(accountActions) scroll.appendChild(accountActions);
 
   // Wire every control explicitly (no inline onclick strings to go stale).
   document.getElementById('scb-colors-save').onclick=saveThemeColors;

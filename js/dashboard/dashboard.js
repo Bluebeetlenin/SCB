@@ -263,6 +263,8 @@ async function confirmDeleteAccount(){
 // -- SETTINGS / UPDATES --------------------------------------------------------
 function showSettings(){hideAll();document.getElementById('settings-panel').classList.add('visible');updateSettingsPanel();updateSettingsBgSelection();_initPrivacyToggles();renderSecurityScore();renderSecurityPasskeysList();renderTrustedDevicesList();try{const t=localStorage.getItem('cc_settings_tab')||'profile';switchSettingsTab(t);}catch(e){}}
 function switchSettingsTab(tab){
+  // A tab remembered from an older layout may no longer exist.
+  if(!document.querySelector('.stab[data-tab="'+tab+'"]')) tab='profile';
   const all=document.querySelectorAll('[data-settings-tab]');
   all.forEach(s=>{s.style.display=s.getAttribute('data-settings-tab')===tab?'':'none';});
   document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('active',b.getAttribute('data-tab')===tab));
@@ -344,7 +346,7 @@ const DASHBOARD_WIDGETS={
   online:{icon:'',label:'Contacts',defaultW:1,defaultH:2},
   groups:{icon:'',label:'Groups',defaultW:1,defaultH:2},
   // calls & voice
-  voice:{icon:'🔊',label:'Voice Channels',defaultW:2,defaultH:1},
+  voice:{icon:'',label:'Voice Channels',defaultW:2,defaultH:1},
   missedcalls:{icon:'',label:'Missed Calls',defaultW:1,defaultH:2},
   cloudyvoice:{icon:'',label:'Cloudy Assistant',defaultW:2,defaultH:1},
   // decorative/utility — last, not hero-styled
@@ -492,7 +494,7 @@ function renderDashboard(){
     const card=document.createElement('div'); card.className='dash-widget'+(def.hero?' hero':'');
     card.style.gridColumn=(w.x+1)+' / span '+w.w;
     card.style.gridRow=(w.y+1)+' / span '+w.h;
-    card.innerHTML='<div class="dash-widget-title">'+def.icon+' '+def.label+'</div><div class="dash-widget-body" id="dash-body-'+w.id+'"><div class="dash-widget-empty">Loading…</div></div>';
+    card.innerHTML='<div class="dash-widget-title">'+def.label+'</div><div class="dash-widget-body" id="dash-body-'+w.id+'"><div class="dash-widget-empty">Loading…</div></div>';
     grid.appendChild(card);
     renderDashboardWidget(w.id);
   });
@@ -511,18 +513,18 @@ function renderDashboardWidget(id){
   if(id==='missedcalls') return renderMissedCallsWidget(body);
   if(id==='cloudyvoice') return renderCloudyVoiceWidget(body);
 }
-function _dashArt(paths,label){
-  return '<div class="dash-empty-art"><svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">'+paths+'</svg><span>'+label+'</span></div>';
+// Empty states are text only.
+function _dashEmpty(label){
+  return '<div class="dash-empty-art"><span>'+label+'</span></div>';
 }
 const _DART={
-  pinned:_dashArt('<path d="M32 8 L36 24 L44 24 L44 28 L35 28 L35 42 L29 42 L29 28 L20 28 L20 24 L28 24 Z" stroke-width="1.8"/><circle cx="32" cy="7" r="3" stroke-width="1.8"/><line x1="26" y1="16" x2="38" y2="16" stroke-width="1.5"/>','Nothing pinned yet'),
-  online_empty:_dashArt('<circle cx="26" cy="18" r="7" stroke-width="1.8"/><path d="M12 40 Q12 30 26 30 Q40 30 40 40" stroke-width="1.8"/><circle cx="44" cy="18" r="5" stroke-width="1.6"/><path d="M38 35 Q40 30 48 30 Q56 32 56 38" stroke-width="1.6"/>','No contacts yet'),
-  voice_empty:_dashArt('<path d="M22 8 L22 24 Q22 30 28 30 Q34 30 34 24 L34 8 Q34 2 28 2 Q22 2 22 8 Z" stroke-width="1.8"/><path d="M16 22 Q16 36 28 36 Q40 36 40 22" stroke-width="1.8"/><line x1="28" y1="36" x2="28" y2="44" stroke-width="1.8"/><line x1="20" y1="44" x2="36" y2="44" stroke-width="1.8"/>','No voice channels'),
-  recent_empty:_dashArt('<rect x="8" y="10" width="32" height="24" rx="4" stroke-width="1.8"/><line x1="14" y1="18" x2="34" y2="18" stroke-width="1.8"/><line x1="14" y1="24" x2="28" y2="24" stroke-width="1.8"/><path d="M40 18 L50 10 L54 22 Q48 26 40 26 Z" stroke-width="1.8"/><circle cx="47" cy="40" r="5" stroke-width="1.8"/><line x1="47" y1="30" x2="47" y2="35" stroke-width="1.8"/>','No recent activity'),
-  groups_empty:_dashArt('<circle cx="20" cy="16" r="6" stroke-width="1.8"/><path d="M8 38 Q8 27 20 27 Q32 27 32 38" stroke-width="1.8"/><circle cx="42" cy="18" r="5" stroke-width="1.6"/><path d="M34 36 Q36 28 44 28 Q52 30 52 38" stroke-width="1.6"/><line x1="30" y1="10" x2="38" y2="6" stroke-width="1.5" stroke-dasharray="2 2"/>','No groups yet'),
-  unread_ok:_dashArt('<rect x="10" y="14" width="44" height="28" rx="4" stroke-width="1.8"/><path d="M10 18 L32 30 L54 18" stroke-width="1.8"/><path d="M44 8 L50 14 M50 8 L44 14" stroke-width="2"/><circle cx="52" cy="6" r="6" stroke-width="1.8"/><path d="M49 6 L51 8 L55 4" stroke-width="1.8"/>','All caught up ✓'),
-  missed_empty:_dashArt('<path d="M18 12 Q18 8 22 8 L28 10 L30 16 Q26 18 25 22 Q30 30 38 34 Q41 33 45 30 L51 32 Q52 36 50 38 Q46 42 40 40 Q22 36 14 18 Q12 12 18 12 Z" stroke-width="1.8"/><line x1="46" y1="8" x2="54" y2="4" stroke-width="1.8"/><line x1="50" y1="14" x2="58" y2="12" stroke-width="1.8"/>','No missed calls'),
-  clock_empty:_dashArt('<circle cx="32" cy="24" r="18" stroke-width="1.8"/><line x1="32" y1="24" x2="32" y2="14" stroke-width="2"/><line x1="32" y1="24" x2="40" y2="30" stroke-width="2"/><circle cx="32" cy="24" r="2" fill="white" stroke="none"/>','Clock')
+  pinned:_dashEmpty('Nothing pinned yet'),
+  online_empty:_dashEmpty('No contacts yet'),
+  voice_empty:_dashEmpty('No voice channels'),
+  recent_empty:_dashEmpty('No recent activity'),
+  groups_empty:_dashEmpty('No groups yet'),
+  unread_ok:_dashEmpty('All caught up'),
+  missed_empty:_dashEmpty('No missed calls')
 };
 function renderPinnedWidget(body){
   if(!convosCache){ body.innerHTML=_DART.pinned; return; }
@@ -568,7 +570,7 @@ async function renderVoiceWidget(body){
     });
   });
   if(!rows.length){ body.innerHTML=_DART.voice_empty; return; }
-  body.innerHTML=rows.slice(0,6).map(r=>'<div class="dash-list-item" data-key="'+esc(r.group.key)+'" data-ch-id="'+esc(r.ch.id)+'" data-act="dashJoinVoice">🔊 '+esc(r.group.name)+' — '+esc(r.ch.name)+' <span class="dash-widget-empty" id="dash-vc-count-'+r.ch.id+'" style="margin-left:auto"></span></div>').join('');
+  body.innerHTML=rows.slice(0,6).map(r=>'<div class="dash-list-item" data-key="'+esc(r.group.key)+'" data-ch-id="'+esc(r.ch.id)+'" data-act="dashJoinVoice">'+esc(r.group.name)+' — '+esc(r.ch.name)+' <span class="dash-widget-empty" id="dash-vc-count-'+r.ch.id+'" style="margin-left:auto"></span></div>').join('');
   rows.forEach(r=>{
     fbdb.ref(voicePath(r.group.key,r.ch.id)+'/participants').get().then(snap=>{
       const n=Object.keys(snap.val()||{}).length;

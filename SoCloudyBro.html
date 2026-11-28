@@ -33,10 +33,10 @@
 <script src="/js/syntax-account.js?v=d8e071e4ea"></script>
 <link rel="stylesheet" href="/css/utilities.css?v=a9980ab703">
 <link rel="stylesheet" href="/css/base.css?v=13698675ff">
-<link rel="stylesheet" href="/css/chat.css?v=b887b50210">
+<link rel="stylesheet" href="/css/chat.css?v=ef3cdce2e6">
 <link rel="stylesheet" href="/css/modals.css?v=f2e1fb94cb">
-<link rel="stylesheet" href="/css/devices.css?v=abda2c31c6">
-<link rel="stylesheet" href="/css/theme.css?v=2c6754bc0c">
+<link rel="stylesheet" href="/css/devices.css?v=9d5a70975c">
+<link rel="stylesheet" href="/css/theme.css?v=4139ca62de">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
 <link rel="stylesheet" href="/css/overrides.css?v=f90b994f8c">
 </head>
@@ -421,12 +421,13 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="scb-u-52">Settings</div>
       </div>
       <div id="settings-tab-bar">
-        <button class="stab active" data-tab="profile" onclick="switchSettingsTab('profile')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button>
-        <button class="stab" data-tab="looks" onclick="switchSettingsTab('looks')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></svg>Looks</button>
+        <button class="stab active" data-tab="profile" onclick="switchSettingsTab('profile')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account</button>
+        <button class="stab" data-tab="looks" onclick="switchSettingsTab('looks')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></svg>Appearance</button>
         <button class="stab" data-tab="chats" onclick="switchSettingsTab('chats')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chats</button>
-        <button class="stab" data-tab="security" onclick="switchSettingsTab('security')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Privacy &amp; Security</button>
-        <button class="stab" data-tab="business" onclick="switchSettingsTab('business')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Business</button>
-        <button class="stab" data-tab="more" onclick="switchSettingsTab('more')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>More</button>
+        <button class="stab" data-tab="notifications" onclick="switchSettingsTab('notifications')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</button>
+        <button class="stab" data-tab="privacy" onclick="switchSettingsTab('privacy')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Privacy</button>
+        <button class="stab" data-tab="security" onclick="switchSettingsTab('security')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Security</button>
+        <button class="stab" data-tab="more" onclick="switchSettingsTab('more')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Help</button>
       </div>
       <div id="settings-scroll">
         <div class="settings-section" data-settings-tab="profile">
@@ -446,21 +447,39 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <button class="btn btn-ghost btn-sm scb-u-56" onclick="addAnotherAccount()">+ Add Account</button>
           </div>
         </div>
-        <div class="settings-section" data-settings-tab="looks">
-          <h3>Chat Background</h3>
-          <div class="bg-options">
-            <div class="bg-option bg-opt-none" onclick="setChatBg('none',this)">None</div>
-            <div class="bg-option bg-opt-bubbles" onclick="setChatBg('bubbles',this)">✦ Bubbles</div>
-            <div class="bg-option bg-opt-aurora" onclick="setChatBg('aurora',this)">🌌 Aurora</div>
-            <div class="bg-option bg-opt-sunset" onclick="setChatBg('sunset',this)">🌅 Sunset</div>
-            <div class="bg-option bg-opt-textures" onclick="setChatBg('textures',this)">◈ Creative Textures</div>
-            <div class="bg-option bg-opt-abstract" onclick="setChatBg('abstract',this)">◆ Abstract</div>
-            <div class="bg-option bg-opt-pastel" onclick="setChatBg('pastel',this)">❀ Pastel Gradients</div>
-            <div class="bg-option bg-opt-rain" onclick="setChatBg('rain',this)">🌧 Rain</div>
-            <div class="bg-option bg-opt-snow" onclick="setChatBg('snow',this)">❄️ Snow</div>
-            <div class="bg-option bg-opt-stars" onclick="setChatBg('stars',this)">✨ Starfield</div>
-            <div class="bg-option bg-opt-leaves" onclick="setChatBg('leaves',this)">🍂 Falling Leaves</div>
-            <div class="bg-option bg-opt-custom" onclick="pickCustomBgPhoto(this)" id="bg-opt-custom-btn">📷 My Photo</div>
+        <div class="settings-section" data-settings-tab="profile" id="biz-settings-section">
+          <h3>Business Account</h3>
+          <div class="settings-row scb-u-65" onclick="toggleBizMode()">
+            <div class="settings-row-main">
+              <div class="settings-row-label">Business Mode <span id="biz-mode-badge" class="biz-badge" style="display:none">BIZ</span></div>
+              <div class="settings-row-sub" id="biz-mode-sub">Turn your profile into a business page with product/website showcase</div>
+            </div>
+            <div class="settings-row-actions"><button class="btn btn-sm" id="biz-mode-btn">Enable</button></div>
+          </div>
+          <div id="biz-settings-expanded" style="display:none">
+            <div class="settings-row scb-u-65" onclick="openBizProfileEditor()">
+              <div class="settings-row-main"><div class="settings-row-label">Business Profile</div><div class="settings-row-sub">Edit your business name, description and logo</div></div>
+              <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Edit</button></div>
+            </div>
+            <div class="settings-row scb-u-65" onclick="openBizProductsEditor()">
+              <div class="settings-row-main"><div class="settings-row-label">Products &amp; Links</div><div class="settings-row-sub" id="biz-products-sub">No products added yet</div></div>
+              <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Manage</button></div>
+            </div>
+            <div class="settings-row scb-u-65" onclick="openBizBotEditor()">
+              <div class="settings-row-main"><div class="settings-row-label">Auto-reply Bot</div><div class="settings-row-sub" id="biz-bot-sub">Automatically reply to DMs with keyword-based answers</div></div>
+              <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="biz-bot-toggle-btn">Off</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="profile" id="account-actions-section">
+          <h3>Account</h3>
+          <div class="settings-row scb-u-65" onclick="logOut()">
+            <div class="settings-row-main"><div class="settings-row-label">Log Out</div><div class="settings-row-sub">Sign out of your account on this device</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Log Out</button></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label scb-u-47">Delete Account</div><div class="settings-row-sub" id="delete-account-sub">Permanently remove your account and data</div></div>
+            <div class="settings-row-actions"><button class="btn btn-danger btn-sm" id="delete-account-btn" onclick="deleteMyAccountStep1()">Delete</button></div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="looks" id="appearance-section">
@@ -491,6 +510,39 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="scb-colorblind-toggle" onchange="toggleColorblindMode(this.checked)"><span class="switch-slider"></span></label></div>
           </div>
         </div>
+        <div class="settings-section" data-settings-tab="looks">
+          <h3>Chat Background</h3>
+          <div class="bg-options">
+            <div class="bg-option bg-opt-none" onclick="setChatBg('none',this)">None</div>
+            <div class="bg-option bg-opt-bubbles" onclick="setChatBg('bubbles',this)">✦ Bubbles</div>
+            <div class="bg-option bg-opt-aurora" onclick="setChatBg('aurora',this)">🌌 Aurora</div>
+            <div class="bg-option bg-opt-sunset" onclick="setChatBg('sunset',this)">🌅 Sunset</div>
+            <div class="bg-option bg-opt-textures" onclick="setChatBg('textures',this)">◈ Creative Textures</div>
+            <div class="bg-option bg-opt-abstract" onclick="setChatBg('abstract',this)">◆ Abstract</div>
+            <div class="bg-option bg-opt-pastel" onclick="setChatBg('pastel',this)">❀ Pastel Gradients</div>
+            <div class="bg-option bg-opt-rain" onclick="setChatBg('rain',this)">🌧 Rain</div>
+            <div class="bg-option bg-opt-snow" onclick="setChatBg('snow',this)">❄️ Snow</div>
+            <div class="bg-option bg-opt-stars" onclick="setChatBg('stars',this)">✨ Starfield</div>
+            <div class="bg-option bg-opt-leaves" onclick="setChatBg('leaves',this)">🍂 Falling Leaves</div>
+            <div class="bg-option bg-opt-custom" onclick="pickCustomBgPhoto(this)" id="bg-opt-custom-btn">📷 My Photo</div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="looks">
+          <h3>Home Screen</h3>
+          <div class="settings-row scb-u-65" onclick="openCustomizeUI()">
+            <div class="settings-row-main"><div class="settings-row-label">Customize UI</div><div class="settings-row-sub">Add, remove, drag, and resize widgets on your home screen</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Open Editor</button></div>
+          </div>
+          <div class="settings-inline-field">
+            <div class="settings-row-label">Location (for weather &amp; clock)</div>
+            <div class="settings-row-sub">Country or city — used with Open-Meteo, no API key needed</div>
+            <div class="settings-inline-field-row">
+              <input type="text" id="weather-location-input" placeholder="e.g. Japan, or Tokyo"/>
+              <button class="btn btn-ghost btn-sm" onclick="saveWeatherLocation()">Save</button>
+            </div>
+            <div class="error-text" id="weather-location-error"></div>
+          </div>
+        </div>
         <div class="settings-section" data-settings-tab="chats">
           <h3>Messaging</h3>
           <div class="settings-row">
@@ -514,7 +566,14 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
         </div>
         <div class="settings-section" data-settings-tab="chats">
-          <h3>Notifications</h3>
+          <h3>Calls</h3>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Noise suppression</div><div class="settings-row-sub">Reduce background noise on calls (applies next time you join one)</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="noise-suppress-toggle" onchange="toggleNoiseSuppress(this.checked)"><span class="switch-slider"></span></label></div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="notifications">
+          <h3>When to notify</h3>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Do Not Disturb</div><div class="settings-row-sub" id="dnd-status-text">Off — you'll get notifications as normal</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="dnd-toggle-btn" onchange="toggleDND()"><span class="switch-slider"></span></label></div>
@@ -530,6 +589,23 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <span class="settings-inline-sep">to</span>
             <input type="time" id="quiet-hours-end" onchange="saveQuietHours()"/>
           </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Suppress @everyone pings</div><div class="settings-row-sub">Don't notify you when someone sends @everyone or @all in a group</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="suppress-everyone-toggle" onchange="savePrivacyPref('suppressEveryone',this.checked)"><span class="switch-slider"></span></label></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Unread badge style</div><div class="settings-row-sub">How unread counts show in the Unread tab and dashboard</div></div>
+            <div class="settings-row-actions">
+              <select id="badge-style-select" onchange="savePrivacyPref('badgeStyle',this.value)">
+                <option value="count">Count</option>
+                <option value="dot">Dot</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="notifications">
+          <h3>Sounds</h3>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Message Sound</div><div class="settings-row-sub">Play a sound for new messages in an open chat</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="message-sound-toggle" onchange="savePrivacyPref('messageSound',this.checked)"><span class="switch-slider"></span></label></div>
@@ -554,86 +630,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <select id="ping-sound-select" onchange="savePingSoundChoice(this.value)"></select>
             <button class="btn btn-ghost btn-sm" onclick="previewPingSound()">▶ Preview</button>
           </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Noise suppression</div><div class="settings-row-sub">Reduce background noise on calls (applies next time you join one)</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="noise-suppress-toggle" onchange="toggleNoiseSuppress(this.checked)"><span class="switch-slider"></span></label></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Unread badge style</div><div class="settings-row-sub">How unread counts show in the Unread tab and dashboard</div></div>
-            <div class="settings-row-actions">
-              <select id="badge-style-select" onchange="savePrivacyPref('badgeStyle',this.value)">
-                <option value="count">Count</option>
-                <option value="dot">Dot</option>
-                <option value="off">Off</option>
-              </select>
-            </div>
-          </div>
         </div>
-        <div class="settings-section" data-settings-tab="security">
-          <h3>Security</h3>
-          <div class="scb-u-59" id="security-score-card" onclick="openSecurityLog()">
-            <div class="scb-u-60" id="sec-score-num">—</div>
-            <div class="scb-u-61">
-              <div class="scb-u-62" id="sec-score-label">Security score</div>
-              <div class="scb-u-63" id="sec-score-sub">Loading…</div>
-            </div>
-            <div class="scb-u-64" id="sec-score-icon">🔒</div>
-          </div>
-          <div class="settings-row scb-u-65" onclick="openChangePassword()">
-            <div class="settings-row-main"><div class="settings-row-label">Change Password</div><div class="settings-row-sub">Update your account password</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Change</button></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Passkeys</div><div class="settings-row-sub">Sign in on this device without a password, using Face/Touch ID or a security key</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" onclick="registerPasskey()">+ Add</button></div>
-          </div>
-          <div class="scb-u-66" id="scb-passkeys-list"></div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Trusted Devices</div><div class="settings-row-sub">Devices that skip the 2FA code for 30 days after you check "Trust this device"</div></div>
-          </div>
-          <div class="scb-u-66" id="scb-trusted-devices-list"></div>
-          <div class="settings-row scb-u-65" onclick="openPinSetup()">
-            <div class="settings-row-main"><div class="settings-row-label">PIN Lock</div><div class="settings-row-sub" id="pin-status-text">Not set</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="pin-btn-text">Set PIN</button></div>
-          </div>
-          <div class="settings-row scb-u-65" onclick="onToggleTotpClick()">
-            <div class="settings-row-main"><div class="settings-row-label">Two-Factor Authentication <span class="scb-u-67" id="totp-nudge-badge">Recommended</span></div><div class="settings-row-sub" id="totp-status-text">Off — use an authenticator app for an extra login step</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="totp-btn-text">Enable</button></div>
-          </div>
-          <div class="settings-row scb-u-65" onclick="openSecurityQuestionsSetup()">
-            <div class="settings-row-main"><div class="settings-row-label">Security Questions</div><div class="settings-row-sub" id="secq-status-text">Not set — the only way to recover your account if you forget your password</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="secq-btn-text">Set Up</button></div>
-          </div>
-          <div class="settings-row scb-u-65" onclick="rotateE2EKeys()">
-            <div class="settings-row-main"><div class="settings-row-label">Rotate Encryption Keys</div><div class="settings-row-sub">Generates a new E2E keypair now — future messages use the new keys. Also happens automatically every 90 days.</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Rotate</button></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Cross-Device Encryption</div><div class="settings-row-sub">Your decryption key syncs automatically — just log in on any device to read your messages</div></div>
-            <div class="settings-row-actions"><span class="scb-u-68">Auto ✓</span></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Self-Destruct Account</div><div class="settings-row-sub">Automatically delete this account after a period of inactivity. Logging in at all resets the clock.</div></div>
-            <div class="settings-row-actions">
-              <select id="self-destruct-select" onchange="saveSelfDestructMonths(this.value)">
-                <option value="0">Off</option>
-                <option value="3">After 3 months inactive</option>
-                <option value="6">After 6 months inactive</option>
-                <option value="12">After 12 months inactive</option>
-              </select>
-            </div>
-          </div>
-          <div class="settings-row scb-u-65" onclick="openLoginHistory()">
-            <div class="settings-row-main"><div class="settings-row-label">Login History</div><div class="settings-row-sub">See your last 5 logins and the device used</div></div>
-            <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
-          </div>
-          <div class="settings-row scb-u-65" onclick="openSecurityLog()">
-            <div class="settings-row-main"><div class="settings-row-label">Security Log</div><div class="settings-row-sub" id="sec-log-sub">Recent logins, password changes, and 2FA events</div></div>
-            <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
-          </div>
-        </div>
-        <div class="settings-section" data-settings-tab="security">
-          <h3>Messages from new people</h3>
+        <div class="settings-section" data-settings-tab="privacy">
+          <h3>Who can reach you</h3>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Message requests</div><div class="settings-row-sub">Messages and calls from people you haven't added wait for your approval</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="message-requests-toggle" aria-label="Message requests"><span class="switch-slider"></span></label></div>
@@ -645,33 +644,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row" id="safety-minor-note" style="display:none">
             <div class="settings-row-main"><div class="settings-row-sub">Both stay on for accounts under 18.</div></div>
           </div>
-        </div>
-        <div class="settings-section" data-settings-tab="security">
-          <h3>Privacy</h3>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Read Receipts</div><div class="settings-row-sub">Let others see when you've read their messages</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="read-receipts-toggle" onchange="savePrivacyPref('readReceipts',this.checked)"><span class="switch-slider"></span></label></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Typing Indicators</div><div class="settings-row-sub">Let others see when you're typing</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="typing-indicator-toggle" onchange="savePrivacyPref('typingIndicators',this.checked)"><span class="switch-slider"></span></label></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Suppress @everyone pings</div><div class="settings-row-sub">Don't notify you when someone sends @everyone or @all in a group</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="suppress-everyone-toggle" onchange="savePrivacyPref('suppressEveryone',this.checked)"><span class="switch-slider"></span></label></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Online Status</div><div class="settings-row-sub">Let others see when you're active</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="online-status-toggle" onchange="savePrivacyPref('showOnline',this.checked)"><span class="switch-slider"></span></label></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Zero Retention Mode</div><div class="settings-row-sub" id="zero-retention-sub">Off — messages are kept in Firebase as normal</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="zero-retention-toggle" onchange="savePrivacyPref('zeroRetention',this.checked);updateZeroRetentionUI()"><span class="switch-slider"></span></label></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Secure Link Warning</div><div class="settings-row-sub">Confirm before opening external links in messages</div></div>
-            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="secure-links-toggle" onchange="savePrivacyPref('secureLinkWarning',this.checked)"><span class="switch-slider"></span></label></div>
-          </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Who Can Add Me to Groups</div><div class="settings-row-sub">Controls who can add you to a group or server without asking first</div></div>
             <div class="settings-row-actions">
@@ -681,6 +653,21 @@ window.addEventListener('error',function _splashErrorGuard(e){
                 <option value="nobody">Nobody</option>
               </select>
             </div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="privacy">
+          <h3>What others see</h3>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Online Status</div><div class="settings-row-sub">Let others see when you're active</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="online-status-toggle" onchange="savePrivacyPref('showOnline',this.checked)"><span class="switch-slider"></span></label></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Read Receipts</div><div class="settings-row-sub">Let others see when you've read their messages</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="read-receipts-toggle" onchange="savePrivacyPref('readReceipts',this.checked)"><span class="switch-slider"></span></label></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Typing Indicators</div><div class="settings-row-sub">Let others see when you're typing</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="typing-indicator-toggle" onchange="savePrivacyPref('typingIndicators',this.checked)"><span class="switch-slider"></span></label></div>
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Who Can See My Number</div><div class="settings-row-sub">Controls who sees your account number in shared group member lists</div></div>
@@ -693,31 +680,65 @@ window.addEventListener('error',function _splashErrorGuard(e){
             </div>
           </div>
         </div>
-        <div class="settings-section" data-settings-tab="looks">
-          <h3>Home Screen</h3>
-          <div class="settings-row scb-u-65" onclick="openCustomizeUI()">
-            <div class="settings-row-main"><div class="settings-row-label">Customize UI</div><div class="settings-row-sub">Add, remove, drag, and resize widgets on your home screen</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Open Editor</button></div>
+        <div class="settings-section" data-settings-tab="privacy">
+          <h3>Safety and data</h3>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Secure Link Warning</div><div class="settings-row-sub">Confirm before opening external links in messages</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="secure-links-toggle" onchange="savePrivacyPref('secureLinkWarning',this.checked)"><span class="switch-slider"></span></label></div>
           </div>
-          <div class="settings-inline-field">
-            <div class="settings-row-label">Location (for weather &amp; clock)</div>
-            <div class="settings-row-sub">Country or city — used with Open-Meteo, no API key needed</div>
-            <div class="settings-inline-field-row">
-              <input type="text" id="weather-location-input" placeholder="e.g. Japan, or Tokyo"/>
-              <button class="btn btn-ghost btn-sm" onclick="saveWeatherLocation()">Save</button>
-            </div>
-            <div class="error-text" id="weather-location-error"></div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Zero Retention Mode</div><div class="settings-row-sub" id="zero-retention-sub">Off — messages are kept in Firebase as normal</div></div>
+            <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="zero-retention-toggle" onchange="savePrivacyPref('zeroRetention',this.checked);updateZeroRetentionUI()"><span class="switch-slider"></span></label></div>
           </div>
-        </div>
-        <div class="settings-section" data-settings-tab="security">
-          <h3>Export Data</h3>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Export My Data</div><div class="settings-row-sub">Download all your conversations, contacts, and settings as a JSON file</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="export-all-btn" onclick="exportAllData()">Export</button><button class="btn btn-ghost btn-sm" onclick="exportAllDataEncrypted()" title="Download encrypted with a password you set">🔒 Encrypted</button></div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="security">
-          <h3>Active Sessions</h3>
+          <h3>Overview</h3>
+          <div class="scb-u-59" id="security-score-card" onclick="openSecurityLog()">
+            <div class="scb-u-60" id="sec-score-num">—</div>
+            <div class="scb-u-61">
+              <div class="scb-u-62" id="sec-score-label">Security score</div>
+              <div class="scb-u-63" id="sec-score-sub">Loading…</div>
+            </div>
+            <div class="scb-u-64" id="sec-score-icon">🔒</div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="security">
+          <h3>Signing in</h3>
+          <div class="settings-row scb-u-65" onclick="openChangePassword()">
+            <div class="settings-row-main"><div class="settings-row-label">Change Password</div><div class="settings-row-sub">Update your account password</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Change</button></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Passkeys</div><div class="settings-row-sub">Sign in on this device without a password, using Face/Touch ID or a security key</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" onclick="registerPasskey()">+ Add</button></div>
+          </div>
+          <div class="scb-u-66" id="scb-passkeys-list"></div>
+          <div class="settings-row scb-u-65" onclick="onToggleTotpClick()">
+            <div class="settings-row-main"><div class="settings-row-label">Two-Factor Authentication <span class="scb-u-67" id="totp-nudge-badge">Recommended</span></div><div class="settings-row-sub" id="totp-status-text">Off — use an authenticator app for an extra login step</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="totp-btn-text">Enable</button></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Trusted Devices</div><div class="settings-row-sub">Devices that skip the 2FA code for 30 days after you check "Trust this device"</div></div>
+          </div>
+          <div class="scb-u-66" id="scb-trusted-devices-list"></div>
+          <div class="settings-row scb-u-65" onclick="openSecurityQuestionsSetup()">
+            <div class="settings-row-main"><div class="settings-row-label">Security Questions</div><div class="settings-row-sub" id="secq-status-text">Not set — the only way to recover your account if you forget your password</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="secq-btn-text">Set Up</button></div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="security">
+          <h3>This device</h3>
+          <div class="settings-row scb-u-65" onclick="openPinSetup()">
+            <div class="settings-row-main"><div class="settings-row-label">PIN Lock</div><div class="settings-row-sub" id="pin-status-text">Not set</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="pin-btn-text">Set PIN</button></div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="security">
+          <h3>Devices and activity</h3>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Devices signed in</div><div class="settings-row-sub">A list of devices that have used your account. Remove entries you don't recognize.</div></div>
           </div>
@@ -725,6 +746,36 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row scb-u-65" onclick="logOutOtherSessions()">
             <div class="settings-row-main"><div class="settings-row-label">Clear other devices</div><div class="settings-row-sub">Remove every entry except this device from the list</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Clear Others</button></div>
+          </div>
+          <div class="settings-row scb-u-65" onclick="openLoginHistory()">
+            <div class="settings-row-main"><div class="settings-row-label">Login History</div><div class="settings-row-sub">See your last 5 logins and the device used</div></div>
+            <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
+          </div>
+          <div class="settings-row scb-u-65" onclick="openSecurityLog()">
+            <div class="settings-row-main"><div class="settings-row-label">Security Log</div><div class="settings-row-sub" id="sec-log-sub">Recent logins, password changes, and 2FA events</div></div>
+            <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
+          </div>
+        </div>
+        <div class="settings-section" data-settings-tab="security">
+          <h3>Encryption and account protection</h3>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Cross-Device Encryption</div><div class="settings-row-sub">Your decryption key syncs automatically — just log in on any device to read your messages</div></div>
+            <div class="settings-row-actions"><span class="scb-u-68">Auto ✓</span></div>
+          </div>
+          <div class="settings-row scb-u-65" onclick="rotateE2EKeys()">
+            <div class="settings-row-main"><div class="settings-row-label">Rotate Encryption Keys</div><div class="settings-row-sub">Generates a new E2E keypair now — future messages use the new keys. Also happens automatically every 90 days.</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Rotate</button></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Self-Destruct Account</div><div class="settings-row-sub">Automatically delete this account after a period of inactivity. Logging in at all resets the clock.</div></div>
+            <div class="settings-row-actions">
+              <select id="self-destruct-select" onchange="saveSelfDestructMonths(this.value)">
+                <option value="0">Off</option>
+                <option value="3">After 3 months inactive</option>
+                <option value="6">After 6 months inactive</option>
+                <option value="12">After 12 months inactive</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="more">
@@ -748,42 +799,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row scb-u-65" onclick="openSecurityDisclosure()">
             <div class="settings-row-main"><div class="settings-row-label">🛡 Report a Security Vulnerability</div><div class="settings-row-sub">Found a security issue? Report it responsibly — not as a public bug report</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
-          </div>
-        </div>
-        <!-- BUSINESS ACCOUNT SETTINGS -->
-        <div class="settings-section" id="biz-settings-section" data-settings-tab="business">
-          <h3>Business Account</h3>
-          <div class="settings-row scb-u-65" onclick="toggleBizMode()">
-            <div class="settings-row-main">
-              <div class="settings-row-label">Business Mode <span id="biz-mode-badge" class="biz-badge" style="display:none">BIZ</span></div>
-              <div class="settings-row-sub" id="biz-mode-sub">Turn your profile into a business page with product/website showcase</div>
-            </div>
-            <div class="settings-row-actions"><button class="btn btn-sm" id="biz-mode-btn">Enable</button></div>
-          </div>
-          <div id="biz-settings-expanded" style="display:none">
-            <div class="settings-row scb-u-65" onclick="openBizProfileEditor()">
-              <div class="settings-row-main"><div class="settings-row-label">Business Profile</div><div class="settings-row-sub">Edit your business name, description and logo</div></div>
-              <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Edit</button></div>
-            </div>
-            <div class="settings-row scb-u-65" onclick="openBizProductsEditor()">
-              <div class="settings-row-main"><div class="settings-row-label">Products &amp; Links</div><div class="settings-row-sub" id="biz-products-sub">No products added yet</div></div>
-              <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Manage</button></div>
-            </div>
-            <div class="settings-row scb-u-65" onclick="openBizBotEditor()">
-              <div class="settings-row-main"><div class="settings-row-label">Auto-reply Bot</div><div class="settings-row-sub" id="biz-bot-sub">Automatically reply to DMs with keyword-based answers</div></div>
-              <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="biz-bot-toggle-btn">Off</button></div>
-            </div>
-          </div>
-        </div>
-        <div class="settings-section" data-settings-tab="profile">
-          <h3>Account</h3>
-          <div class="settings-row scb-u-65" onclick="logOut()">
-            <div class="settings-row-main"><div class="settings-row-label">Log Out</div><div class="settings-row-sub">Sign out of your account on this device</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Log Out</button></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label scb-u-47">Delete Account</div><div class="settings-row-sub" id="delete-account-sub">Permanently remove your account and data</div></div>
-            <div class="settings-row-actions"><button class="btn btn-danger btn-sm" id="delete-account-btn" onclick="deleteMyAccountStep1()">Delete</button></div>
           </div>
         </div>
       </div>
@@ -862,7 +877,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-76" id="landing-page">
 <link rel="stylesheet" href="/css/landing.css?v=93440ee3fa">
 <link rel="stylesheet" href="/css/interact.css?v=34bb29a1e4">
-<link rel="stylesheet" href="/css/features.css?v=91fb4c2401">
+<link rel="stylesheet" href="/css/features.css?v=9c0a49fee9">
 
   <!-- NAV -->
   <nav class="lp-nav" id="lp-nav">
@@ -2677,26 +2692,26 @@ window.addEventListener('error',function _splashErrorGuard(e){
      (was a floating @2 tag) + SRI, same rationale as above. -->
 <script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js" integrity="sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy" crossorigin="anonymous"></script>
 <script src="/js/core/config.js?v=c3276d73e2"></script>
-<script src="/js/core/errors.js?v=2196ba750d"></script>
+<script src="/js/core/errors.js?v=872339f981"></script>
 <script src="/js/core/diagnostics.js?v=f1fdec38fa"></script>
 <script src="/js/core/encryption.js?v=b033ffba4f"></script>
-<script src="/js/core/data.js?v=f7a6130888"></script>
-<script src="/js/auth/login.js?v=1c4a726cd2"></script>
+<script src="/js/core/data.js?v=74286762af"></script>
+<script src="/js/auth/login.js?v=a4579672e1"></script>
 <script src="/js/auth/account.js?v=7b1747a9b3"></script>
 <script src="/js/chat/conversations.js?v=c4867e7e95"></script>
 <script src="/js/calls/voice.js?v=88ba6ba81d"></script>
 <script src="/js/chat/message-actions.js?v=4174827b2e"></script>
-<script src="/js/dashboard/dashboard.js?v=a3e87acf72"></script>
+<script src="/js/dashboard/dashboard.js?v=66a1accd4f"></script>
 <script src="/js/notifications.js?v=cd42316a8f"></script>
 <script src="/js/social/profiles-groups.js?v=7808a7a48a"></script>
 <script src="/js/chat/extras.js?v=e79b33443e"></script>
 <script src="/js/games.js?v=7a14590c15"></script>
-<script src="/js/admin/panel.js?v=31634df043"></script>
+<script src="/js/admin/panel.js?v=f20def31d6"></script>
 <script src="/js/admin/tools.js?v=99412277ac"></script>
 <script src="/js/assistant.js?v=33bdb29c22"></script>
 <script src="/js/safety/moderation.js?v=8dfa3a3574"></script>
 <script src="/js/safety/family-meetings.js?v=2092f0dc4f"></script>
-<script src="/js/ui/enhancements.js?v=a1c667b0c8"></script>
+<script src="/js/ui/enhancements.js?v=ddaa148acc"></script>
 <script src="/js/auth/sign-in.js?v=2bcf61a809"></script>
 <script src="/js/ui/widgets.js?v=41f34260e5"></script>
 
@@ -2884,7 +2899,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=63cb749b5f"></script>
+<script src="/js/privacy.js?v=910c69ad07"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">

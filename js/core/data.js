@@ -582,11 +582,21 @@ const LOGOUT_CLEAR_KEYS=[
 ];
 const LOGOUT_CLEAR_PREFIXES=['cc_reset_ack_','cc_secq_prompted_'];
 function clearLocalSessionPreservingE2EKeys(){
+  // The PIN lock is set aside under the account's number, so signing out leaves
+  // no lock screen behind and the same account gets its PIN back (restorePin).
+  const pin=localStorage.getItem('cc_pin');
+  if(pin&&me&&me.number) localStorage.setItem('cc_pin_'+me.number,pin);
   for(let i=localStorage.length-1;i>=0;i--){
     const k=localStorage.key(i);
     if(!k) continue;
     if(LOGOUT_CLEAR_KEYS.includes(k)||LOGOUT_CLEAR_PREFIXES.some(p=>k.startsWith(p))) localStorage.removeItem(k);
   }
+}
+function restorePin(number){
+  const saved=localStorage.getItem('cc_pin_'+number);
+  if(!saved) return;
+  localStorage.setItem('cc_pin',saved);
+  localStorage.removeItem('cc_pin_'+number);
 }
 function forceLocalLogout(reason){
   try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch{}

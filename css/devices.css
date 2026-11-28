@@ -250,7 +250,7 @@ body.device-tablet .msg-body{max-width:74%}
 
   /* Settings: tighter padding on mobile */
   #settings-scroll { padding: 16px !important; }
-  .settings-row { padding: 10px 0 !important; }
+  .settings-row { padding: 10px 14px !important; }
   .settings-section-label { font-size: 10px; }
 
   /* Settings tabs: horizontal scroll on narrow screens */

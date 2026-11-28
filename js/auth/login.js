@@ -987,6 +987,7 @@ async function finishLogin(user, pwdToStore){
   }catch(e){}
   // A passkey assertion works once, so drop it straight away.
   _loginPasskeyProof=null;
+  restorePin(me.number);
   saveStorage();
   // Save account to multi-account list
   try{ _saveAccountToAccounts(me); }catch(e){}
@@ -1346,6 +1347,7 @@ async function performScheduledAccountDeletion(){
     }catch(e){ console.error('performScheduledAccountDeletion: could not clear private data:',e); }
   }catch(e){ console.error('performScheduledAccountDeletion failed:',e); }
   clearLocalSessionPreservingE2EKeys();
+  localStorage.removeItem('cc_pin_'+me.number);
   location.reload();
 }
 

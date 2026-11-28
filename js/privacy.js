@@ -33,7 +33,7 @@ function updateZeroRetentionUI(){
 
 /* ===== COMPACT MODE ===== */
 function toggleCompactMode(){
-  const on=document.body.classList.toggle('sb-compact');
+  const on=document.body.classList.toggle('msg-compact');
   try{ localStorage.setItem('cc_compact',on?'1':'0'); }catch{}
   const btn=document.getElementById('compact-mode-btn');
   const sub=document.getElementById('compact-mode-sub');
@@ -43,7 +43,7 @@ function toggleCompactMode(){
 function _initCompactMode(){
   try{
     if(localStorage.getItem('cc_compact')==='1'){
-      document.body.classList.add('sb-compact');
+      document.body.classList.add('msg-compact');
       const btn=document.getElementById('compact-mode-btn');
       const sub=document.getElementById('compact-mode-sub');
       if(btn) btn.checked=true;
