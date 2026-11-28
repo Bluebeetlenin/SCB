@@ -272,7 +272,7 @@ const SCB_CHECKS = [
     run:async()=>{
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       try{
-        const snap=await firebase.database().ref('users/'+me.number+'/e2eEnc').once('value');
+        const snap=await firebase.database().ref('users_private/'+me.number+'/e2eEnc').once('value');
         return {pass:snap.exists(),warn:!snap.exists(),detail:snap.exists()?'Backup present':'No cloud backup — cross-device E2E will fail'};
       }catch(e){return {pass:false,detail:e.message};}
     }

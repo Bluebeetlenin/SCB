@@ -551,7 +551,9 @@ async function disconnectGoogleAccount(){
     const mine=users.find(u=>u&&u.number===me.number);
     if(!mine){ showToast('Error',scbErr('SCB-LINK-09','Your account record wasn\'t found.')); return; }
     mine.googleSub=null; mine.googleEmail='';
+    delete mine.e2eEncG;
     await saveUsers(users);
+    await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/e2eEncG').remove().catch(e=>console.warn('Could not remove the Google key copy',e.message));
     me.googleSub=null; me.googleEmail='';
     try{ saveStorage(); }catch(e){}
     // Stops Google offering to sign this browser straight back in.

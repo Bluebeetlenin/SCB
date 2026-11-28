@@ -467,6 +467,8 @@ async function _sweepSelfDestructAccounts(){
       u.totpEnabled=false; u.totpSecret=''; u.faceMfaEnabled=false; u.faceDescriptor=null;
       u.googleSub=null; u.googleEmail=''; u.linkedSyntaxAccount=null; u.linkedSyntaxAccountName='';
       u.selfDestructMonths=0;
+      delete u.e2eEnc; delete u.e2eEncG;
+      await fbdb.ref(USERS_PRIVATE+'/'+u.number).update({e2eEnc:null,e2eEncG:null}).catch(e=>console.warn('Could not clear private key copies',e.message));
       anyDestroyed=true;
     }
     if(anyDestroyed) await saveUsers(users);

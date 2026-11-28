@@ -276,7 +276,7 @@ async function _submitStaleSessionUpgrade(){
 
 // Realtime Database paths (each holds the same JSON blob that used to live in a JSONBin bin)
 const USERS_BIN     = 'users';
-const USERS_PRIVATE = 'users_private'; // pwd — not publicly readable
+const USERS_PRIVATE = 'users_private'; // pwd and message key copies — not publicly readable
 const CONVOS_BIN    = 'conversations';
 const UPDATES_BIN = 'updates';
 // Web3Forms submissions are proxied through the Cloudflare Worker's /report
@@ -452,8 +452,10 @@ async function _deriveWrapKey(rawSecret, number, slot){
   );
 }
 
-// Encrypt the ECDH private-key JWK and store it in Firebase at
-// users/{number}/<field>. Called silently — never surfaces errors to the
+// Encrypt the ECDH private-key JWK and store it at
+// users_private/{number}/<field>, which only the signed-in owner can read.
+// (Older versions saved it on the account record, which others can read; see
+// movePublicKeyBackups.) Called silently — never surfaces errors to the
 // user. Two independent copies are kept so the key can be restored on a new
 // device regardless of which method that device signs in with:
 //  - e2eEnc  (slot 'pwd'):    wrapped with a key derived from the account
@@ -478,33 +480,62 @@ async function _syncE2EKeyToCloudSlot(rawSecret, number, privJwk, slot, field){
     const plain=new TextEncoder().encode(JSON.stringify(privJwk));
     const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},wrapKey,plain);
     const blob={iv:_b64(iv),ct:_b64(ct),v:1};
-    await fbdb.ref(USERS_BIN+'/'+number+'/'+field).set(blob);
+    await fbdb.ref(USERS_PRIVATE+'/'+number+'/'+field).set(blob);
+    await fbdb.ref(USERS_BIN+'/'+number+'/'+field).remove();
   }catch(e){ console.warn('E2E cloud sync ('+slot+') failed (non-fatal):',e.message); }
 }
 function _syncE2EKeyToCloud(rawPassword, number, privJwk){ return _syncE2EKeyToCloudSlot(rawPassword,number,privJwk,'pwd','e2eEnc'); }
 function _syncE2EKeyToCloudGoogle(googleSub, number, privJwk){ return _syncE2EKeyToCloudSlot(googleSub,number,privJwk,'google','e2eEncG'); }
-// Fetch the encrypted ECDH private key from Firebase and restore it to localStorage.
-// Returns true if successfully restored, false otherwise.
+const KEY_BACKUP_FIELDS = ['e2eEnc','e2eEncG'];
+// Moves this account's key copies off the account record, changing `record` to
+// match. A copy stays where it is until the private one is safely saved, which
+// needs a signed-in session. A private copy that already exists wins.
+async function movePublicKeyBackups(record){
+  const found = KEY_BACKUP_FIELDS.filter(field=>record[field]);
+  for(const field of found){
+    try{
+      const ref = fbdb.ref(USERS_PRIVATE+'/'+record.number+'/'+field);
+      if(!(await ref.once('value')).exists()) await ref.set(record[field]);
+      delete record[field];
+    }catch(e){ console.warn('Moving the key backup failed (non-fatal):',e.message); }
+  }
+}
+// Set when a restore couldn't look at the private copy, so that "couldn't read
+// it" is never mistaken for "there is none".
+var _keyBackupUnreadable=false;
+// Fetch the encrypted ECDH private key and restore it to localStorage. Returns
+// true if successfully restored, false otherwise.
 async function _restoreE2EKeyFromCloudSlot(rawSecret, number, slot, field){
   if(!rawSecret||!number) return false;
   try{
-    const snap=await fbdb.ref(USERS_BIN+'/'+number+'/'+field).once('value');
-    const blob=snap.val();
-    if(!blob||!blob.iv||!blob.ct) return false;
-    const wrapKey=await _deriveWrapKey(rawSecret,number,slot);
-    const iv=new Uint8Array(_unb64(blob.iv));
-    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},wrapKey,_unb64(blob.ct));
-    const privJwk=JSON.parse(new TextDecoder().decode(plain));
-    // Verify the private key is valid by importing it
-    await crypto.subtle.importKey('jwk',privJwk,{name:'ECDH',namedCurve:'P-256'},true,['deriveKey','deriveBits']);
-    // Get the matching public key from Firebase (stored by this device at sync time)
+    // Get the matching public key (stored by this device at sync time)
     const pubSnap=await fbdb.ref(USERS_BIN+'/'+number+'/pubkey').once('value');
     const storedPubJwkStr=pubSnap.val();
     if(!storedPubJwkStr) return false;
-    await crypto.subtle.importKey('jwk',JSON.parse(storedPubJwkStr),{name:'ECDH',namedCurve:'P-256'},true,[]);
-    localStorage.setItem('cc_e2e_priv_'+number,JSON.stringify(privJwk));
-    localStorage.setItem('cc_e2e_pub_'+number,storedPubJwkStr);
-    return true;
+    const pubJwk=JSON.parse(storedPubJwkStr);
+    await crypto.subtle.importKey('jwk',pubJwk,{name:'ECDH',namedCurve:'P-256'},true,[]);
+    const wrapKey=await _deriveWrapKey(rawSecret,number,slot);
+    // The private copy first, then one an older version left on the record.
+    for(const node of [USERS_PRIVATE,USERS_BIN]){
+      try{
+        const blob=(await fbdb.ref(node+'/'+number+'/'+field).once('value')).val();
+        if(!blob||!blob.iv||!blob.ct) continue;
+        const iv=new Uint8Array(_unb64(blob.iv));
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},wrapKey,_unb64(blob.ct));
+        const privJwk=JSON.parse(new TextDecoder().decode(plain));
+        // Verify the private key is valid by importing it
+        await crypto.subtle.importKey('jwk',privJwk,{name:'ECDH',namedCurve:'P-256'},true,['deriveKey','deriveBits']);
+        // and that it belongs to the public key others encrypt to.
+        if(privJwk.x!==pubJwk.x||privJwk.y!==pubJwk.y) continue;
+        localStorage.setItem('cc_e2e_priv_'+number,JSON.stringify(privJwk));
+        localStorage.setItem('cc_e2e_pub_'+number,storedPubJwkStr);
+        return true;
+      }catch(e){
+        if(node===USERS_PRIVATE&&/permission|network|offline|timed? ?out/i.test(String(e.code||'')+' '+e.message)) _keyBackupUnreadable=true;
+        console.warn('E2E cloud restore ('+slot+') failed:',e.message);
+      }
+    }
+    return false;
   }catch(e){ console.warn('E2E cloud restore ('+slot+') failed:',e.message); return false; }
 }
 function _restoreE2EKeyFromCloud(rawPassword, number){ return _restoreE2EKeyFromCloudSlot(rawPassword,number,'pwd','e2eEnc'); }
@@ -536,6 +567,7 @@ async function ensureE2EKeypair(){
     let stored=localStorage.getItem('cc_e2e_priv_'+me.number);
     let storedPub=localStorage.getItem('cc_e2e_pub_'+me.number);
     const googleSub=_loginGoogleSub||me.googleSub||null;
+    _keyBackupUnreadable=false;
     // If no local key, try to restore from cloud first (seamless cross-device).
     // Try whichever secret this login actually has — a password login only
     // has _loginRawPwd, a Google sign-in only has googleSub, and either can
@@ -600,6 +632,10 @@ async function ensureE2EKeypair(){
       }
       return _myKeyPair;
     }
+    // The account already has a key and its saved copy couldn't be read (this
+    // session isn't verified, or the connection failed). A new key here would
+    // replace the real one, so wait and try again later.
+    if(_keyBackupUnreadable) return null;
     const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey','deriveBits']);
     const privJwk=await crypto.subtle.exportKey('jwk',kp.privateKey);
     const pubJwk=await crypto.subtle.exportKey('jwk',kp.publicKey);

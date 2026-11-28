@@ -1339,10 +1339,10 @@ async function performScheduledAccountDeletion(){
       googleSub:null,googleEmail:'',linkedSyntaxAccount:null,linkedSyntaxAccountName:''
     };
     await saveUsers(users);
-    // The record above doesn't cover the private node, which may still hold
-    // face data or a backup PIN saved by an older version of the app.
+    // The record above doesn't cover the private node, which holds the message
+    // key copies and may hold data saved by an older version of the app.
     try{
-      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({faceDescriptor:null,backupPinHash:null});
+      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null});
     }catch(e){ console.error('performScheduledAccountDeletion: could not clear private data:',e); }
   }catch(e){ console.error('performScheduledAccountDeletion failed:',e); }
   clearLocalSessionPreservingE2EKeys();
