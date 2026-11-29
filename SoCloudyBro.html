@@ -875,7 +875,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <!-- PUBLIC LANDING PAGE — visible before login, satisfies Google OAuth verification -->
 <div class="scb-u-76" id="landing-page">
-<link rel="stylesheet" href="/css/landing.css?v=8f2a544579">
+<link rel="stylesheet" href="/css/landing.css?v=a87b379d4a">
 <link rel="stylesheet" href="/css/interact.css?v=34bb29a1e4">
 <link rel="stylesheet" href="/css/features.css?v=9c0a49fee9">
 
@@ -886,9 +886,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
   </nav>
 
   <main id="lp-main">
+  <div class="lp-sky">
+  <div class="lp-clouds" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><svg viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><svg viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><svg viewBox="0 0 24 24"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
   <header class="lp-hero">
     <div class="lp-hero-text">
-      <h1>Talk to your people.</h1>
+      <h1>Talk to <span class="lp-grad">your people.</span></h1>
       <p>Messages, calls and group spaces for friends, families and clubs. Free, in your browser, with nothing to install.</p>
       <div class="lp-actions">
         <button type="button" class="lp-btn" id="lp-getstarted-btn">Create your account</button>
@@ -896,7 +898,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </div>
       <p class="lp-small">For ages 13 and over. Under-18s need a parent or guardian's consent.</p>
     </div>
-    <div class="lp-preview" aria-hidden="true">
+    <div class="lp-stage" aria-hidden="true">
+    <div class="lp-chip lp-chip-call"><i></i>Voice call · 02:14</div>
+    <div class="lp-preview">
       <div class="lp-preview-bar"><span class="lp-preview-avatar">W</span><div><b>Weekend plans</b><small>4 members</small></div></div>
       <div class="lp-preview-chat">
         <p class="them"><small>Maya</small>Are we still on for Saturday?</p>
@@ -909,7 +913,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </div>
       <div class="lp-preview-input">Type a message…</div>
     </div>
+    <div class="lp-chip lp-chip-typing">Maya is typing<span><b></b><b></b><b></b></span></div>
+    </div>
   </header>
+  <svg class="lp-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60c60-30 140-34 210-8 50-44 170-52 240-6 70-34 180-32 240 8 60-40 190-46 260-2 70-36 180-30 230 6 70-34 190-30 260 4V90H0z"/></svg>
+  </div>
 
   <section class="lp-section" id="lp-features">
     <h2>What you get</h2>
@@ -947,7 +955,12 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <li><h3>Pick your number</h3><p>Choose any free number from 1000 to 99999. It's how friends find you.</p></li>
       <li><h3>Add your people</h3><p>Share your number, add theirs and start talking.</p></li>
     </ol>
-    <div class="lp-actions centre"><button type="button" class="lp-btn" id="lp-join-btn">Create your account</button></div>
+    </section>
+
+  <section class="lp-cta">
+    <h2>Your people are waiting.</h2>
+    <p>It takes a few minutes, and it's free.</p>
+    <button type="button" class="lp-btn light" id="lp-join-btn">Create your account</button>
   </section>
   </main>
 
