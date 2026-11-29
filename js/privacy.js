@@ -598,49 +598,34 @@ function renderSecurityScore(){
 }
 
 /* ===== E2E KEY ROTATION ===== */
-// Core rotation logic shared by the manual "Rotate" button and the
-// periodic automatic rotation below (security feature 15/32 — forward-
-// secrecy key ratcheting: rotate the DM key periodically, not just
-// on-demand). Returns true on success.
+// Replaces this account's keypair. A direct message is encrypted with the
+// current keys, so messages sent before this can no longer be read: it only
+// happens when the user asks for it. Returns true on success.
 async function _doRotateE2EKeys(){
   localStorage.removeItem('cc_e2e_priv_'+window.me.number);
   localStorage.removeItem('cc_e2e_pub_'+window.me.number);
   try{ sessionStorage.removeItem('e2e_synced_'+window.me.number); }catch(e){}
-  window._myKeyPair=null; window._myPubJwk=null;
-  Object.keys(window._dmAesCache||{}).forEach(k=>delete window._dmAesCache[k]);
-  Object.keys(window._groupAesCache||{}).forEach(k=>delete window._groupAesCache[k]);
-  const kp=await ensureE2EKeypair();
+  _myKeyPair=null; _myPubJwk=null;
+  [_dmAesCache,_groupAesCache].forEach(cache=>Object.keys(cache).forEach(k=>delete cache[k]));
+  // The saved copies hold the old key, so remove them and don't restore from them.
+  await fbdb.ref(USERS_PRIVATE+'/'+window.me.number).update({e2eEnc:null,e2eEncG:null}).catch(e=>console.warn('Could not remove old key copies',e.message));
+  _forceNewE2EKey=true;
+  let kp=null;
+  try{ kp=await ensureE2EKeypair(); } finally{ _forceNewE2EKey=false; }
   if(kp){
     await registerOrUpdate();
     await _logSecurityEvent('key_rotation','E2E keypair regenerated');
-    try{ localStorage.setItem('cc_e2e_last_rotation_'+window.me.number,String(Date.now())); }catch(e){}
   }
   return !!kp;
 }
 async function rotateE2EKeys(){
   if(!window.me){ showToast('Not logged in','Log in first.'); return; }
-  if(!confirm('Rotate your E2E encryption keys?\n\nMessages sent before rotation can no longer be decrypted on new devices. Existing messages on THIS device are still readable.\n\nThis cannot be undone.')) return;
+  if(!confirm('Replace your encryption keys?\n\nMessages sent before this will no longer be readable, on this device or any other.\n\nThis cannot be undone.')) return;
   try{
     const ok=await _doRotateE2EKeys();
     if(ok) showToast('Keys rotated','Your E2E encryption keys have been regenerated and published.');
   }catch(e){ showToast('Rotation failed',scbErr('SCB-SEC-22','Key rotation failed.',(e.message||''))); }
 }
-// Automatic periodic rotation, checked once per app launch. A brand-new
-// account (no recorded rotation yet) just starts the clock rather than
-// immediately rotating a key it only just created.
-const E2E_AUTO_ROTATE_DAYS=90;
-async function _maybeAutoRotateE2EKeys(){
-  if(!window.me) return;
-  try{
-    const storeKey='cc_e2e_last_rotation_'+window.me.number;
-    const last=Number(localStorage.getItem(storeKey)||0);
-    if(!last){ localStorage.setItem(storeKey,String(Date.now())); return; }
-    if(Date.now()-last < E2E_AUTO_ROTATE_DAYS*86400000) return;
-    const ok=await _doRotateE2EKeys();
-    if(ok) showToast('🔄 Encryption keys refreshed','Your messaging keys were automatically rotated for security (every '+E2E_AUTO_ROTATE_DAYS+' days). Older unsynced devices may need Settings → Export/Import Decryption Key.');
-  }catch(e){ console.warn('Auto key rotation check failed (non-fatal):',e.message); }
-}
-
 /* ===== E2E KEY EXPORT / IMPORT (cross-device) ===== */
 async function exportE2EKey(){
   if(!window.me){ showToast('Not logged in','Log in first.'); return; }

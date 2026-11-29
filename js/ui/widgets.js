@@ -72,7 +72,6 @@ function featurePostLaunch(){
   // Delayed so it never competes with a higher-priority first-paint dialog
   // (email verification gate, tutorial, security-questions prompt).
   setTimeout(()=>{ try{ _maybeAutoShowChangelog(); }catch(e){} },2000);
-  setTimeout(()=>{ _maybeAutoRotateE2EKeys().catch(e=>console.warn('Auto key rotation failed',e)); },3000);
   setTimeout(()=>{ _sweepSelfDestructAccounts().catch(e=>console.warn('Self-destruct sweep failed',e)); },4000);
   setTimeout(()=>{ _maybeShowComplianceNotice().catch(e=>console.warn('Compliance notice failed',e)); },5000);
 }

@@ -503,6 +503,8 @@ async function movePublicKeyBackups(record){
 // Set when a restore couldn't look at the private copy, so that "couldn't read
 // it" is never mistaken for "there is none".
 var _keyBackupUnreadable=false;
+// Set while the user is replacing their key: the saved copies are not restored.
+var _forceNewE2EKey=false;
 // Fetch the encrypted ECDH private key and restore it to localStorage. Returns
 // true if successfully restored, false otherwise.
 async function _restoreE2EKeyFromCloudSlot(rawSecret, number, slot, field){
@@ -573,7 +575,7 @@ async function ensureE2EKeypair(){
     // has _loginRawPwd, a Google sign-in only has googleSub, and either can
     // unwrap the copy the OTHER login method originally wrapped, as long as
     // both slots were ever synced (see the opportunistic sync below).
-    if((!stored||!storedPub)&&_loginRawPwd){
+    if(!_forceNewE2EKey&&(!stored||!storedPub)&&_loginRawPwd){
       const restored=await _restoreE2EKeyFromCloud(_loginRawPwd,me.number);
       if(restored){
         stored=localStorage.getItem('cc_e2e_priv_'+me.number);
@@ -581,7 +583,7 @@ async function ensureE2EKeypair(){
         _retryFailedDecryptions();
       }
     }
-    if((!stored||!storedPub)&&googleSub){
+    if(!_forceNewE2EKey&&(!stored||!storedPub)&&googleSub){
       const restored=await _restoreE2EKeyFromCloudGoogle(googleSub,me.number);
       if(restored){
         stored=localStorage.getItem('cc_e2e_priv_'+me.number);

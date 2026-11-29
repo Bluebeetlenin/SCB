@@ -149,10 +149,30 @@ function extractCloudyCommand(t){
   rest=rest.replace(/^(?:cloud|claud|klaud)\w*[\s,.:;-]*/i,'');
   return rest.trim();
 }
+// Drops the politeness around a request ("could you please … for me") and maps
+// a few common wordings onto the phrases matched below.
+function _cloudyPlainCommand(cmd){
+  let c=cmd.replace(/[.!?]+$/,'').trim();
+  c=c.replace(/^(?:um+|uh+|so|okay|ok|now|just)[, ]+/i,'')
+     .replace(/^(?:can|could|would|will) you\s+/i,'')
+     .replace(/^(?:i(?:'d| would) like(?: you)? to|i (?:want|need)(?: you)? to|let'?s)\s+/i,'')
+     .replace(/^please\s+/i,'');
+  // A message's own wording is left alone; only commands lose their tail.
+  if(!/^(?:send|write|tell|message|text|dm|say|notify|let|remind|change|update|set|make|create|start|begin|my|search|find|look)\b/i.test(c)){
+    c=c.replace(/\s+(?:for me|please|thanks|thank you|right now|now)$/i,'');
+  }
+  return c.replace(/^(?:give) (.+?) a (?:call|ring)$/i,'call $1')
+          .replace(/^(?:ring|video call) (.+)$/i,'call $1')
+          .replace(/^(?:end|stop)(?: the| this| my)? (?:voice )?call$/i,'hang up')
+          .replace(/^(?:what(?:'?s| is) the (?:current )?time|what(?:'?s| is) the time right now|do you have the time)$/i,'what time is it')
+          .replace(/^(?:what(?:'?s| is) (?:the date today|today'?s date)|what(?:'?s| is) today)$/i,'what day is it')
+          .replace(/^(?:make it|go) darker$/i,'dark mode').replace(/^(?:make it|go) (?:lighter|brighter)$/i,'light mode')
+          .trim();
+}
 function handleCloudyTranscript(transcript){
   const cmd=extractCloudyCommand(transcript);
   if(cmd===null||!cmd) return;
-  const c=cmd.replace(/[.!?]+$/,'').trim();
+  const c=_cloudyPlainCommand(cmd);
   if(!c) return;
   // "poll" gets misheard as "pole"/"poles"/"pol" — normalize before matching
   const cNorm=c.replace(/\bpoles\b/gi,'polls').replace(/\bpole\b/gi,'poll').replace(/\bpols\b/gi,'polls').replace(/\bpol\b/gi,'poll');
@@ -260,16 +280,67 @@ function handleCloudyTranscript(transcript){
     return;
   }
   if(/^(?:stop listening|go to sleep|that'?s all|never ?mind|cancel|goodbye|bye|stop|quiet)$/i.test(c)){ stopCloudy(); return; }
+  if(/^(?:go|take me|back)(?: to)?(?: the)? (?:home|home ?screen|dashboard)$|^(?:open|show)(?: the| my)? (?:home|home ?screen|dashboard)$/i.test(c)){ showMainEmpty(); renderDashboard(); showToast('Cloudy','Opening your home screen.'); return; }
+  if(/^(?:(?:do i have|are there|any|how many)(?: any)?(?: new| unread)* messages(?: do i have)?|what(?:'?s| is) new)$/i.test(c)){ cloudyUnreadSummary(); return; }
 
   showToast('Cloudy 🤔',scbErr('SCB-ASST-06','I didn\'t understand: "'+c+'"'));
   cloudySpeak('Sorry, I didn\'t catch that.');
 }
-function cloudyFindContact(name){
-  const n=name.toLowerCase().trim();
-  return contacts.find(c=>c.type!=='group'&&c.type!=='channel'&&c.name&&c.name.toLowerCase()===n)
-      ||contacts.find(c=>c.type!=='group'&&c.type!=='channel'&&c.name&&c.name.toLowerCase().includes(n));
+function cloudyUnreadSummary(){
+  const waiting=knownContacts().map(c=>({name:c.name,count:unreadMessagesIn((convosCache||[]).find(x=>x&&x.key===c.key)).length})).filter(x=>x.count);
+  const total=waiting.reduce((n,x)=>n+x.count,0);
+  const phrase=total?'You have '+total+' unread message'+(total===1?'':'s')+', from '+waiting.slice(0,3).map(x=>x.name).join(', ')+(waiting.length>3?' and others':'')+'.':'You have no unread messages.';
+  showToast('Cloudy',phrase); cloudySpeak(phrase);
 }
-// openChat() can return early WITHOUT opening anything — a parental noDm/noGroups
+// Letters changed, added or removed between two names.
+function _cloudyDistance(a,b){
+  let row=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const next=[i];
+    for(let j=1;j<=b.length;j++) next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+    row=next;
+  }
+  return row[b.length];
+}
+let _cloudyAmbiguous=[]; // names that matched equally well in the last search
+// Exact name first, then the start of a word in the name. Only one answer is
+// accepted: with several, nothing is picked, so a message or a call never goes
+// to a guess. `close` also forgives a misheard letter or two, for opening chats.
+function _cloudyMatch(list,name,close){
+  const plain=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu,'').replace(/\s+/g,' ').trim();
+  const n=plain(name);
+  _cloudyAmbiguous=[];
+  if(!n) return null;
+  const tiers=[
+    c=>plain(c.name)===n,
+    c=>(' '+plain(c.name)).includes(' '+n),
+  ];
+  if(close&&n.length>=4){
+    const allowed=n.length>=7?2:1;
+    tiers.push(c=>[plain(c.name),...plain(c.name).split(' ')].some(part=>_cloudyDistance(part,n)<=allowed));
+  }
+  for(const matches of tiers){
+    const found=list.filter(matches);
+    if(found.length===1) return found[0];
+    if(found.length>1){ _cloudyAmbiguous=found.map(c=>c.name); return null; }
+  }
+  return null;
+}
+function cloudyFindContact(name,close){
+  const people=contacts.filter(c=>c.type!=='group'&&c.type!=='channel'&&c.name);
+  // "them", "him" or "her" means the chat that is open on screen.
+  if(/^(?:them|him|her|this person)$/i.test(String(name).trim())){
+    _cloudyAmbiguous=[];
+    return (activeConvo&&people.find(c=>c.key===activeConvo.key))||null;
+  }
+  return _cloudyMatch(people,name,close);
+}
+// What to say when a name found nobody, or found too many.
+function _cloudyNotFound(kind,name){
+  return _cloudyAmbiguous.length
+    ? 'More than one '+kind+' matches "'+name+'": '+_cloudyAmbiguous.slice(0,4).join(', ')+'. Say the full name.'
+    : 'I couldn\'t find a '+kind+' named "'+name+'".';
+}// openChat() can return early WITHOUT opening anything — a parental noDm/noGroups
 // restriction, a banned counterparty, or simply hitting MAX_OPEN_TABS all just
 // `return` from the wrapper. Cloudy's voice commands used to `await openChat(t)`
 // and then immediately type into #msg-input and call sendMsg(), which sends into
@@ -293,7 +364,7 @@ function cloudyConvoOpened(target){
 async function cloudySendMessage(name,text){
   if(!text){ showToast('Cloudy 🤔',scbErr('SCB-ASST-09','I didn\'t catch what to say.')); return; }
   const target=cloudyFindContact(name);
-  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-10','I couldn\'t find a contact named "'+name+'".')); return; }
+  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-10',_cloudyNotFound('contact',name))); return; }
   try{
     await openChat(target);
     if(!cloudyConvoOpened(target)) return;
@@ -305,26 +376,24 @@ async function cloudySendMessage(name,text){
   }catch(e){ showToast('Cloudy — send failed',scbErr('SCB-ASST-11','Cloudy couldn\'t send your message.',e.message)); }
 }
 async function cloudyOpenChat(name){
-  const target=cloudyFindContact(name);
-  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-12','I couldn\'t find a contact named "'+name+'".')); return; }
+  const target=cloudyFindContact(name,true);
+  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-12',_cloudyNotFound('contact',name))); return; }
   await openChat(target);
   showToast('Cloudy','Opened your chat with '+target.name+'.');
 }
-function cloudyFindGroup(name){
-  const n=name.toLowerCase().trim().replace(/^(?:the |a |my )+/,'').replace(/ (?:group|chat)$/,'').trim();
-  return contacts.find(c=>c.type==='group'&&c.name&&c.name.toLowerCase()===n)
-      ||contacts.find(c=>c.type==='group'&&c.name&&c.name.toLowerCase().includes(n));
-}
-async function cloudyOpenGroup(name){
-  const target=cloudyFindGroup(name);
-  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-13','I couldn\'t find a group named "'+name+'".')); return; }
+function cloudyFindGroup(name,close){
+  const n=String(name).trim().replace(/^(?:the |a |my )+/i,'').replace(/ (?:group|chat)$/i,'');
+  return _cloudyMatch(contacts.filter(c=>c.type==='group'&&c.name),n,close);
+}async function cloudyOpenGroup(name){
+  const target=cloudyFindGroup(name,true);
+  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-13',_cloudyNotFound('group',name))); return; }
   await openChat(target);
   showToast('Cloudy','Opened the group '+target.name+'.');
 }
 async function cloudySendGroupMessage(name,text){
   if(!text){ showToast('Cloudy 🤔',scbErr('SCB-ASST-14','I didn\'t catch what to say.')); return; }
   const target=cloudyFindGroup(name);
-  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-15','I couldn\'t find a group named "'+name+'".')); return; }
+  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-15',_cloudyNotFound('group',name))); return; }
   try{
     await openChat(target);
     if(!cloudyConvoOpened(target)) return;
@@ -337,7 +406,7 @@ async function cloudySendGroupMessage(name,text){
 }
 async function cloudyCreatePoll(groupName,question){
   const target=cloudyFindGroup(groupName);
-  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-17','I couldn\'t find a group named "'+groupName+'".')); return; }
+  if(!target){ showToast('Cloudy 🤔',scbErr('SCB-ASST-17',_cloudyNotFound('group',groupName))); return; }
   await openChat(target);
   if(!cloudyConvoOpened(target)) return;
   openPollModal();
@@ -385,7 +454,7 @@ function cloudySearch(q){
 }
 function cloudyStartCall(name){
   const c=cloudyFindContact(name);
-  if(!c){ showToast('Cloudy 🤔',scbErr('SCB-ASST-18','I couldn\'t find a contact named "'+name+'".')); cloudySpeak('I could not find that contact.'); return; }
+  if(!c){ showToast('Cloudy 🤔',scbErr('SCB-ASST-18',_cloudyNotFound('contact',name))); cloudySpeak('I could not find that contact.'); return; }
   startDirectCall(c);
   showToast('Cloudy 📞','Calling '+c.name+'…');
   cloudySpeak('Calling '+c.name);
@@ -433,7 +502,7 @@ function cloudySwitchChannel(name){
 }
 function cloudyBlockToggle(name,block){
   const c=cloudyFindContact(name);
-  if(!c){ showToast('Cloudy 🤔',scbErr('SCB-ASST-25','I couldn\'t find a contact named "'+name+'".')); cloudySpeak('I could not find that contact.'); return; }
+  if(!c){ showToast('Cloudy 🤔',scbErr('SCB-ASST-25',_cloudyNotFound('contact',name))); cloudySpeak('I could not find that contact.'); return; }
   if(!me.blocked) me.blocked=[];
   const idx=me.blocked.indexOf(c.number);
   // Same confirmation toggleBlockUser() requires from the sidebar menu —

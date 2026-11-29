@@ -763,7 +763,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <div class="settings-row-actions"><span class="scb-u-68">Auto ✓</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="rotateE2EKeys()">
-            <div class="settings-row-main"><div class="settings-row-label">Rotate Encryption Keys</div><div class="settings-row-sub">Generates a new E2E keypair now — future messages use the new keys. Also happens automatically every 90 days.</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Rotate Encryption Keys</div><div class="settings-row-sub">Replaces your keys now. Messages sent before will no longer be readable.</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Rotate</button></div>
           </div>
           <div class="settings-row">
@@ -875,202 +875,90 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <!-- PUBLIC LANDING PAGE — visible before login, satisfies Google OAuth verification -->
 <div class="scb-u-76" id="landing-page">
-<link rel="stylesheet" href="/css/landing.css?v=93440ee3fa">
+<link rel="stylesheet" href="/css/landing.css?v=8f2a544579">
 <link rel="stylesheet" href="/css/interact.css?v=34bb29a1e4">
 <link rel="stylesheet" href="/css/features.css?v=9c0a49fee9">
 
   <!-- NAV -->
   <nav class="lp-nav" id="lp-nav">
-    <div class="lp-brand">☁️ SoCloudyBro</div>
-    <button class="lp-btn-main" id="lp-signin-btn">Sign In / Sign Up</button>
+    <div class="lp-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>SoCloudyBro</div>
+    <button type="button" class="lp-btn small" id="lp-signin-btn">Sign in</button>
   </nav>
 
-  <!-- HERO -->
   <main id="lp-main">
-  <div class="lp-hero">
-    <div class="lp-badge-row">
-      <span class="lp-badge">🔒 End-to-end encrypted</span>
-      <span class="lp-badge">📞 Free voice &amp; video calls</span>
-      <span class="lp-badge">☁️ Browser-based</span>
+  <header class="lp-hero">
+    <div class="lp-hero-text">
+      <h1>Talk to your people.</h1>
+      <p>Messages, calls and group spaces for friends, families and clubs. Free, in your browser, with nothing to install.</p>
+      <div class="lp-actions">
+        <button type="button" class="lp-btn" id="lp-getstarted-btn">Create your account</button>
+        <button type="button" class="lp-btn quiet" id="lp-scroll-btn">See what you get</button>
+      </div>
+      <p class="lp-small">For ages 13 and over. Under-18s need a parent or guardian's consent.</p>
     </div>
-    <h1>Chat with anyone.<br><em>Privately.</em></h1>
-    <p>SoCloudyBro is the messaging app for friends, families, and communities. Encrypted chats, voice and video calls, group spaces, and more — right in your browser, totally free.</p>
-    <div class="lp-cta-group">
-      <button class="lp-btn-lg primary" id="lp-getstarted-btn">Get Started — it's free</button>
-      <button class="lp-btn-lg ghost" id="lp-scroll-btn">See what's inside ↓</button>
-    </div>
-  </div>
-
-  <!-- FEATURE HIGHLIGHT: MESSAGING -->
-  <div class="lp-section lp-reveal" id="lp-features">
-    <div class="lp-split">
-      <div>
-        <div class="lp-section-label">Private Messaging</div>
-        <h2>Real conversations, real privacy.</h2>
-        <p class="lead">Every message is end-to-end encrypted on your device before it leaves. React, reply, pin, and search — everything you love in a modern chat.</p>
-        <div class="scb-u-77">
-          <div class="scb-u-78"><span class="scb-u-79">↩️</span> Reply to any message in a thread</div>
-          <div class="scb-u-78"><span class="scb-u-79">❤️</span> React with emoji — see who reacted</div>
-          <div class="scb-u-78"><span class="scb-u-79">📌</span> Pin important messages for everyone</div>
-          <div class="scb-u-78"><span class="scb-u-79">🔍</span> Full-text message search</div>
-          <div class="scb-u-78"><span class="scb-u-79">💣</span> View-once self-destructing messages</div>
+    <div class="lp-preview" aria-hidden="true">
+      <div class="lp-preview-bar"><span class="lp-preview-avatar">W</span><div><b>Weekend plans</b><small>4 members</small></div></div>
+      <div class="lp-preview-chat">
+        <p class="them"><small>Maya</small>Are we still on for Saturday?</p>
+        <p class="me">Yes. I'll bring the board games.</p>
+        <div class="lp-preview-poll"><b>Where should we meet?</b>
+          <span style="--share:75%">The park<em>3</em></span>
+          <span style="--share:25%">My place<em>1</em></span>
         </div>
+        <p class="them"><small>Sam</small>Park it is. See you at 2.</p>
       </div>
-      <div class="lp-mock">
-        <div class="lp-mock-header">
-          <div class="lp-mock-av">S</div>
-          <div><div class="lp-mock-name">Sarah ✦</div><div class="lp-mock-status">🟢 online</div></div>
-        </div>
-        <div class="lp-mock-body">
-          <div class="lp-mock-bubble them">Hey! Did you see what happened today? 👀</div>
-          <div class="lp-mock-bubble me">No way, tell me everything 😭</div>
-          <div class="lp-mock-bubble them">
-            <div class="scb-u-80">↩ Replying to: No way, tell me everything</div>
-            OK so basically…
-          </div>
-          <div class="lp-mock-reactions"><span class="lp-mock-chip">😂 2</span><span class="lp-mock-chip">❤️ 1</span></div>
-          <div class="lp-mock-bubble me scb-u-81">🎙️</div>
-        </div>
-      </div>
+      <div class="lp-preview-input">Type a message…</div>
     </div>
-  </div>
+  </header>
 
-  <hr class="lp-divider">
-
-  <!-- FEATURE HIGHLIGHT: CALLS -->
-  <div class="lp-section lp-reveal">
-    <div class="lp-split">
-      <div class="lp-mock scb-u-82">
-        <div class="lp-mock-header scb-u-83">
-          <div class="scb-u-84">
-            <div class="scb-u-85">Voice call · 2:34</div>
-            <div class="scb-u-86">🎙️ Marcus &amp; You</div>
-          </div>
-        </div>
-        <div class="lp-mock-body scb-u-87">
-          <div class="scb-u-88">M</div>
-          <div class="lp-wave-bar">
-            <span class="scb-u-89"></span><span class="scb-u-90"></span><span class="scb-u-91"></span><span class="scb-u-92"></span><span class="scb-u-93"></span><span class="scb-u-94"></span><span class="scb-u-95"></span><span class="scb-u-96"></span><span class="scb-u-89"></span><span class="scb-u-93"></span>
-          </div>
-          <div class="scb-u-97">
-            <div class="scb-u-98">🎙️</div>
-            <div class="scb-u-99">📵</div>
-            <div class="scb-u-98">🖥️</div>
-          </div>
-        </div>
-      </div>
-      <div class="scb-u-100">
-        <div class="lp-section-label">Voice &amp; Video Calls</div>
-        <h2>Call anyone, anytime. No installs needed.</h2>
-        <p class="lead">Browser-based WebRTC calls — no app download required. Voice call your friends, video chat with family, or host a group meeting. All encrypted.</p>
-        <div class="scb-u-77">
-          <div class="scb-u-78"><span class="scb-u-79">📞</span> Instant 1-on-1 voice calls</div>
-          <div class="scb-u-78"><span class="scb-u-79">📹</span> Video calls and group meetings</div>
-          <div class="scb-u-78"><span class="scb-u-79">🖥️</span> Screen sharing during calls</div>
-          <div class="scb-u-78"><span class="scb-u-79">🎙️</span> Voice messages you can record and send</div>
-          <div class="scb-u-78"><span class="scb-u-79">📋</span> Full call history</div>
-        </div>
-      </div>
+  <section class="lp-section" id="lp-features">
+    <h2>What you get</h2>
+    <div class="lp-grid">
+      <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3>Messages</h3><p>Reply, react, pin and edit. Search across your chats, or set messages to disappear.</p></article>
+      <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><h3>Calls and meetings</h3><p>Voice call a friend, or open a meeting with video and screen sharing and invite people with a link.</p></article>
+      <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><h3>Groups</h3><p>Channels, polls, events and mentions for friends, families and clubs.</p></article>
+      <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><h3>Photos, files and voice notes</h3><p>Send attachments up to 50 MB. Brand new accounts can send files after their first day.</p></article>
+      <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3>You decide who reaches you</h3><p>Messages from new people wait for your approval. Block anyone, and manage a child's account as a parent.</p></article>
+      <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z"/></svg><h3>Make it yours</h3><p>Light or dark, your own colours and chat backgrounds, and a home screen you arrange.</p></article>
     </div>
-  </div>
+  </section>
 
-  <hr class="lp-divider">
-
-  <!-- FEATURE HIGHLIGHT: GROUPS -->
-  <div class="lp-section lp-reveal">
-    <div class="lp-split">
-      <div>
-        <div class="lp-section-label">Groups &amp; Communities</div>
-        <h2>Your crew. Your channels.</h2>
-        <p class="lead">Create group spaces with channels, polls, and pinned messages. Perfect for friend groups, families, clubs, and communities of any size.</p>
-        <div class="scb-u-77">
-          <div class="scb-u-78"><span class="scb-u-79">#</span> Multiple channels within one group</div>
-          <div class="scb-u-78"><span class="scb-u-79">📊</span> Live polls your friends can vote on</div>
-          <div class="scb-u-78"><span class="scb-u-79">🗣️</span> @mention any member</div>
-          <div class="scb-u-78"><span class="scb-u-79">🎮</span> Built-in games and fun stuff</div>
-          <div class="scb-u-78"><span class="scb-u-79">📢</span> Announcements &amp; community updates</div>
-        </div>
-      </div>
-      <div class="lp-mock">
-        <div class="lp-mock-header">
-          <div class="lp-mock-av scb-u-101">👥</div>
-          <div><div class="lp-mock-name">The Squad 🔥</div><div class="lp-mock-status">5 members · # general</div></div>
-        </div>
-        <div class="lp-mock-body">
-          <div class="scb-u-102">— Today —</div>
-          <div class="lp-mock-bubble them"><b>📊 Poll:</b> Where are we going Friday?<br><span class="scb-u-103">🍕 Pizza — 3 votes<br>🎬 Cinema — 1 vote</span></div>
-          <div class="lp-mock-bubble me">Pizza obviously 🍕🍕</div>
-          <div class="lp-mock-bubble them scb-u-104">📌 <b>@everyone</b> Meet at 7pm!</div>
-        </div>
-      </div>
+  <section class="lp-section">
+    <h2>Privacy, in plain terms</h2>
+    <div class="lp-facts">
+      <div><h3>What's protected</h3><ul class="good">
+        <li>Text messages and GIFs are encrypted on your device when the chat has encryption keys set up.</li>
+        <li>Your password is stored only as a scrambled value, never as you typed it.</li>
+        <li>Sign in with a passkey, add two-factor codes, and lock chats with a PIN.</li>
+        <li>No ads, and your data is not sold.</li>
+      </ul></div>
+      <div><h3>Worth knowing</h3><ul>
+        <li>Photos, files and voice notes are not end-to-end encrypted.</li>
+        <li>Profiles, names and who talks to whom are not hidden from the service.</li>
+        <li>SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.</li>
+      </ul></div>
     </div>
-  </div>
+  </section>
 
-  <hr class="lp-divider">
-
-  <!-- ALL FEATURES GRID -->
-  <div class="lp-section lp-reveal">
-    <div class="scb-u-105">
-      <div class="lp-section-label scb-u-106">Everything included</div>
-      <h2 class="scb-u-10">Packed with features. Zero cost.</h2>
-      <p class="scb-u-107">Everything you need to stay connected — no subscriptions, no ads, no data selling.</p>
-    </div>
-    <div class="lp-feat-grid">
-      <div class="lp-feat-card"><div class="lp-feat-icon">🔒</div><div class="lp-feat-title">End-to-End Encryption</div><p class="lp-feat-desc">Messages are encrypted on your device. Nobody but you and the recipient can read them.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">📞</div><div class="lp-feat-title">Free Calls</div><p class="lp-feat-desc">Voice and video calls over WebRTC — completely free, right in your browser.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">🎙️</div><div class="lp-feat-title">Voice Messages</div><p class="lp-feat-desc">Hold to record a voice note and send it instantly. Play it back anytime.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">📎</div><div class="lp-feat-title">File Sharing</div><p class="lp-feat-desc">Share photos, videos, and files up to 50MB per attachment.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">💬</div><div class="lp-feat-title">GIFs &amp; Reactions</div><p class="lp-feat-desc">Search and send GIFs, react to messages with emoji, and express yourself.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">🎵</div><div class="lp-feat-title">Now Playing</div><p class="lp-feat-desc">Show friends what music you're listening to with Spotify and Last.fm integration.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">🌤️</div><div class="lp-feat-title">Status Updates</div><p class="lp-feat-desc">Share announcements and community updates that everyone in your group can see.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">📊</div><div class="lp-feat-title">Group Polls</div><p class="lp-feat-desc">Create a vote, see results in real time, and make decisions together.</p></div>
-      <div class="lp-feat-card"><div class="lp-feat-icon">🌙</div><div class="lp-feat-title">Dark &amp; Light Mode</div><p class="lp-feat-desc">Follows your system preference, or switch manually — your eyes, your choice.</p></div>
-    </div>
-  </div>
-
-  <hr class="lp-divider">
-
-  <!-- HOW IT WORKS -->
-  <div class="lp-section lp-reveal">
-    <div class="scb-u-105">
-      <div class="lp-section-label scb-u-106">Getting started</div>
-      <h2>Ready in under a minute.</h2>
-    </div>
-    <div class="lp-how-steps">
-      <div class="lp-step">
-        <div class="lp-step-num">1</div>
-        <div><div class="lp-step-title">Sign up for free</div><p class="lp-step-desc">Hit Sign Up, enter your name, email, and a password. Takes less than a minute.</p></div>
-      </div>
-      <div class="lp-step">
-        <div class="lp-step-num">2</div>
-        <div><div class="lp-step-title">Pick your SCB number</div><p class="lp-step-desc">Choose any unused 4–5 digit number (1000–99999). This becomes your permanent handle — share it so friends can find you.</p></div>
-      </div>
-      <div class="lp-step">
-        <div class="lp-step-num">3</div>
-        <div><div class="lp-step-title">Add contacts</div><p class="lp-step-desc">Search for friends by their SCB number or share your own. Chats are end-to-end encrypted automatically.</p></div>
-      </div>
-      <div class="lp-step">
-        <div class="lp-step-num">4</div>
-        <div><div class="lp-step-title">Start chatting</div><p class="lp-step-desc">Message, call, react, and share — everything works right in your browser, no app needed.</p></div>
-      </div>
-    </div>
-    <div class="scb-u-108">
-      <button class="lp-btn-lg primary" id="lp-join-btn">Join SoCloudyBro →</button>
-    </div>
-  </div>
-
+  <section class="lp-section">
+    <h2>Start in three steps</h2>
+    <ol class="lp-steps">
+      <li><h3>Create your account</h3><p>Enter your name, email, birth date and a password.</p></li>
+      <li><h3>Pick your number</h3><p>Choose any free number from 1000 to 99999. It's how friends find you.</p></li>
+      <li><h3>Add your people</h3><p>Share your number, add theirs and start talking.</p></li>
+    </ol>
+    <div class="lp-actions centre"><button type="button" class="lp-btn" id="lp-join-btn">Create your account</button></div>
+  </section>
   </main>
-  <!-- FOOTER -->
+
   <footer class="lp-footer">
-    <div class="scb-u-109">☁️</div>
-    <div class="scb-u-110">SoCloudyBro</div>
-    <p class="scb-u-111">Private messaging for everyone.</p>
-    <div class="scb-u-112">
+    <div class="lp-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>SoCloudyBro</div>
+    <nav aria-label="Legal and help">
       <a href="javascript:;" id="lp-footer-privacy">Privacy Policy</a>
       <a href="javascript:;" id="lp-footer-tos">Terms of Service</a>
       <a href="javascript:;" id="lp-footer-a11y">Accessibility</a>
       <a href="javascript:;" id="lp-footer-contact">Contact</a>
-    </div>
+    </nav>
   </footer>
 </div>
 <script src="/js/landing.js?v=6448e4e9fb"></script>
@@ -1139,6 +1027,15 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <li><strong>Cloudflare</strong> — Turnstile CAPTCHA (bot protection) and CDN content delivery. Cloudflare processes IP addresses and browser signals for security and performance. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy</a></li>
         <li><strong>Web3Forms</strong> — Contact form delivery. Your name, email, and message text are passed to Web3Forms when you submit a contact form. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms Privacy</a></li>
         <li><strong>Giphy</strong> — GIF search results. Your in-app GIF search queries are sent to Giphy's API. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy Privacy</a></li>
+        <li><strong>Cloudinary</strong> — Stores the photos, files and voice messages you send. <a class="scb-u-119" href="https://cloudinary.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>VirusTotal</strong> — When a file or link is checked for threats, it is sent to VirusTotal through our server. <a class="scb-u-119" href="https://cloud.google.com/terms/secops/privacy-notice" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>EmailJS</strong> — Delivers verification codes to your email address. <a class="scb-u-119" href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Have I Been Pwned</strong> — When you choose a password, the first five characters of its fingerprint (hash) are checked against known breaches. The password is not sent. <a class="scb-u-119" href="https://haveibeenpwned.com/Privacy" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>ipapi and ipify</strong> — Receive your IP address to estimate your country for sign-in warnings and your location for weather. If a device is blocked at sign-up for age, its IP address is saved with the block. <a class="scb-u-119" href="https://ipapi.co/privacy/" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Open-Meteo</strong> — Receives a location to show the weather. <a class="scb-u-119" href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>MyMemory</strong> — Receives the text of a message when you choose Translate. <a class="scb-u-119" href="https://mymemory.translated.net/doc/en/tos.php" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Spotify and Last.fm</strong> — If you connect them, provide what you are listening to. <a class="scb-u-119" href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Google Fonts, jsDelivr and cdnjs</strong> — Deliver fonts and code to your browser, and receive your IP address when they do. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
         <li><strong>Google Sign-In</strong> — Optional authentication via your Google account. Google receives your login event; we receive your Google display name and email. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy</a></li>
       </ul>
       <p>We do not use any advertising networks, data brokers, or cross-site tracking services. There are no ads on SoCloudyBro.</p>
@@ -1228,6 +1125,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA y CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — formulario de contacto. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Política Web3Forms</a></li>
 <li><strong>Giphy</strong> — búsqueda de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Política Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — Otros servicios: archivos enviados, análisis de amenazas, códigos por correo, contraseñas filtradas (solo parte de una huella), país y tiempo a partir de la IP, traducción, música y entrega de fuentes y código. Si se bloquea un dispositivo por edad al registrarse, se guarda su dirección IP.</li>
 <li><strong>Google Sign-In</strong> — autenticación opcional. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Cuánto tiempo conservamos tus datos</h3>
@@ -1288,6 +1186,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA et CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Politique Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — formulaire de contact. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Politique Web3Forms</a></li>
 <li><strong>Giphy</strong> — recherche de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Politique Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — Autres services : fichiers envoyés, analyse des menaces, codes par e-mail, mots de passe compromis (une partie d'une empreinte seulement), pays et météo d'après l'adresse IP, traduction, musique et livraison de polices et de code. Si un appareil est bloqué pour son âge à l'inscription, son adresse IP est conservée.</li>
 <li><strong>Google Sign-In</strong> — authentification optionnelle. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Politique Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Durée de conservation</h3>
@@ -1348,6 +1247,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA und CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare-Datenschutz</a></li>
 <li><strong>Web3Forms</strong> — Kontaktformular. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms-Datenschutz</a></li>
 <li><strong>Giphy</strong> — GIF-Suche. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy-Datenschutz</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — Weitere Dienste: gesendete Dateien, Bedrohungsprüfung, E-Mail-Codes, geleakte Passwörter (nur ein Teil eines Hashwerts), Land und Wetter anhand der IP-Adresse, Übersetzung, Musik sowie Auslieferung von Schriften und Code. Wird ein Gerät bei der Registrierung wegen des Alters gesperrt, wird seine IP-Adresse gespeichert.</li>
 <li><strong>Google Sign-In</strong> — optionale Authentifizierung. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google-Datenschutz</a></li>
 </ul>
 <h3 class="scb-u-117">7. Wie lange wir deine Daten aufbewahren</h3>
@@ -1408,6 +1308,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA e CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — formulário de contato. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Política Web3Forms</a></li>
 <li><strong>Giphy</strong> — pesquisa de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Política Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — Outros serviços: arquivos enviados, verificação de ameaças, códigos por e-mail, senhas vazadas (apenas parte de um hash), país e clima a partir do IP, tradução, música e entrega de fontes e código. Se um aparelho for bloqueado por idade no cadastro, o endereço IP é salvo.</li>
 <li><strong>Google Sign-In</strong> — autenticação opcional. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Por quanto tempo mantemos seus dados</h3>
@@ -1468,6 +1369,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA وشبكة توصيل المحتوى. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">سياسة Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — نموذج الاتصال. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">سياسة Web3Forms</a></li>
 <li><strong>Giphy</strong> — البحث عن GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">سياسة Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — خدمات أخرى: الملفات المرسلة، فحص التهديدات، رموز البريد الإلكتروني، كلمات المرور المسرّبة (جزء من البصمة فقط)، البلد والطقس من عنوان IP، الترجمة، الموسيقى، وتوصيل الخطوط والشيفرة. إذا حُظر جهاز بسبب العمر عند التسجيل فيُحفظ عنوان IP الخاص به.</li>
 <li><strong>Google Sign-In</strong> — مصادقة اختيارية. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة Google</a></li>
 </ul>
 <h3 class="scb-u-117">٧. مدة الاحتفاظ بالبيانات</h3>
@@ -1528,6 +1430,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA 和 CDN。<a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 隐私政策</a></li>
 <li><strong>Web3Forms</strong> — 联系表单。<a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms 隐私政策</a></li>
 <li><strong>Giphy</strong> — GIF搜索。<a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy 隐私政策</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — 其他服务：您发送的文件、威胁扫描、邮件验证码、泄露密码检查（仅发送哈希的一部分）、根据 IP 判断国家和天气、翻译、音乐，以及字体和代码分发。若设备在注册时因年龄被拦截，其 IP 地址会被保存。</li>
 <li><strong>Google 登录</strong> — 可选身份验证。<a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 隐私政策</a></li>
 </ul>
 <h3 class="scb-u-117">7. 数据保留期限</h3>
@@ -1588,6 +1491,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA と CDN。<a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare プライバシー</a></li>
 <li><strong>Web3Forms</strong> — お問い合わせフォーム。<a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms プライバシー</a></li>
 <li><strong>Giphy</strong> — GIF 検索。<a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy プライバシー</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — その他のサービス：送信ファイル、脅威スキャン、メール認証コード、漏洩パスワードの確認（ハッシュの一部のみ）、IP アドレスによる国と天気の推定、翻訳、音楽、フォントとコードの配信。登録時に年齢により端末がブロックされた場合、その IP アドレスは保存されます。</li>
 <li><strong>Google ログイン</strong> — 任意の認証。<a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシー</a></li>
 </ul>
 <h3 class="scb-u-117">7. データの保持期間</h3>
@@ -1648,6 +1552,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA और CDN। <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare गोपनीयता</a></li>
 <li><strong>Web3Forms</strong> — संपर्क फ़ॉर्म। <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms गोपनीयता</a></li>
 <li><strong>Giphy</strong> — GIF खोज। <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy गोपनीयता</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — अन्य सेवाएँ: भेजी गई फ़ाइलें, ख़तरा जाँच, ईमेल कोड, लीक पासवर्ड जाँच (हैश का केवल एक भाग), IP पते से देश और मौसम, अनुवाद, संगीत, और फ़ॉन्ट व कोड की आपूर्ति। साइन-अप पर आयु के कारण कोई डिवाइस ब्लॉक होने पर उसका IP पता सहेजा जाता है।</li>
 <li><strong>Google Sign-In</strong> — वैकल्पिक प्रमाणीकरण। <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google गोपनीयता</a></li>
 </ul>
 <h3 class="scb-u-117">7. हम डेटा कितने समय तक रखते हैं</h3>
@@ -1708,6 +1613,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <li><strong>Cloudflare</strong> — CAPTCHA и CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Политика Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — форма обратной связи. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Политика Web3Forms</a></li>
 <li><strong>Giphy</strong> — поиск GIF. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Политика Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Last.fm, Google Fonts, jsDelivr, cdnjs</strong> — Другие сервисы: отправленные файлы, проверка на угрозы, коды на почту, утёкшие пароли (только часть хеша), страна и погода по IP-адресу, перевод, музыка, доставка шрифтов и кода. Если при регистрации устройство блокируется по возрасту, его IP-адрес сохраняется.</li>
 <li><strong>Google Sign-In</strong> — необязательная аутентификация. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Политика Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Сроки хранения данных</h3>
@@ -2694,7 +2600,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/config.js?v=c3276d73e2"></script>
 <script src="/js/core/errors.js?v=872339f981"></script>
 <script src="/js/core/diagnostics.js?v=f1fdec38fa"></script>
-<script src="/js/core/encryption.js?v=b033ffba4f"></script>
+<script src="/js/core/encryption.js?v=b5b0a407cc"></script>
 <script src="/js/core/data.js?v=74286762af"></script>
 <script src="/js/auth/login.js?v=a4579672e1"></script>
 <script src="/js/auth/account.js?v=7b1747a9b3"></script>
@@ -2708,12 +2614,12 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/games.js?v=7a14590c15"></script>
 <script src="/js/admin/panel.js?v=f20def31d6"></script>
 <script src="/js/admin/tools.js?v=99412277ac"></script>
-<script src="/js/assistant.js?v=33bdb29c22"></script>
+<script src="/js/assistant.js?v=966820ba35"></script>
 <script src="/js/safety/moderation.js?v=8dfa3a3574"></script>
 <script src="/js/safety/family-meetings.js?v=2092f0dc4f"></script>
 <script src="/js/ui/enhancements.js?v=ddaa148acc"></script>
 <script src="/js/auth/sign-in.js?v=2bcf61a809"></script>
-<script src="/js/ui/widgets.js?v=41f34260e5"></script>
+<script src="/js/ui/widgets.js?v=4542033d18"></script>
 
 
 <!-- ADMIN PANEL (only for admin #2015) -->
@@ -2899,7 +2805,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=910c69ad07"></script>
+<script src="/js/privacy.js?v=88eac4b8d2"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">
