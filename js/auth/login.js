@@ -738,6 +738,7 @@ function initNoiseSuppressPref(){
 }
 
 let pending2fa=null; // {user, pwdToStore}
+var _scbCodeSpentFor=null; // number whose 2FA code was already used for this sign-in
 // 2FA applies when it is on and either this device can see the secret (older
 // accounts) or the secret has moved to users_private and the Worker checks the
 // code (the 'private_secrets' flag).
@@ -953,6 +954,9 @@ async function submit2faCode(){
       try{
         const proof=_loginRawPwd?{password:_loginRawPwd}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:null);
         ok=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof)&&(_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
+        // A code works once. This one is spent and the device is already signed
+        // in, so finishLogin() must not ask the Worker again with the same code.
+        if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
       }finally{ _scbMintTotp=null; }
     }
     if(!ok){
@@ -1006,10 +1010,13 @@ async function finishLogin(user, pwdToStore){
   // checked first; a login only ever has one set at a time.
   try{
     let _upgraded=false;
-    if(_loginRawPwd) _upgraded=await _tryUpgradeToCustomAuth(me.number, {password:_loginRawPwd});
+    const _cu=firebase.auth&&firebase.auth().currentUser;
+    if(_scbCodeSpentFor===String(me.number)&&_cu&&!_cu.isAnonymous) _upgraded=true;
+    else if(_loginRawPwd) _upgraded=await _tryUpgradeToCustomAuth(me.number, {password:_loginRawPwd});
     else if(_loginGoogleCredential) _upgraded=await _tryUpgradeToCustomAuth(me.number, {googleCredential:_loginGoogleCredential});
     else if(_loginPasskeyProof) _upgraded=await _tryUpgradeToCustomAuth(me.number, {passkeyAssertion:_loginPasskeyProof});
 
+    _scbCodeSpentFor=null;
     if(!_upgraded) showToast('Session notice','Could not fully verify your session. Some features may be limited. Try logging out and back in.',7000);
   }catch(e){}
   // A passkey assertion works once, so drop it straight away.

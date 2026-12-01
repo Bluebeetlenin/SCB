@@ -25,9 +25,9 @@ globalThis.fetch = async (url, init = {}) => {
   }
   throw new Error('unexpected fetch ' + url);
 };
-async function call(path, body, ip = '203.0.113.7') {
+async function call(path, body, ip = '203.0.113.7', envExtra = {}) {
   const headers = {}; if (ip) headers['CF-Connecting-IP'] = ip;
-  const res = await worker.fetch(new Request('https://w.test' + path, { method: 'POST', headers, body: JSON.stringify(body) }), { SERVICE_ACCOUNT_JSON: SA, FIREBASE_PROJECT_ID: 'p' });
+  const res = await worker.fetch(new Request('https://w.test' + path, { method: 'POST', headers, body: JSON.stringify(body) }), { SERVICE_ACCOUNT_JSON: SA, FIREBASE_PROJECT_ID: 'p', ...envExtra });
   return { status: res.status, body: await res.json() };
 }
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
@@ -52,4 +52,15 @@ r = await call('/blacklist-add', { deviceId: 'x/../y' }); ok(r.status === 400, '
 reset(); const st = []; for (let i = 0; i < 7; i++) st.push((await call('/blacklist-add', { deviceId: 'dev_flood0' + i }, '192.0.2.99')).status);
 ok(st.slice(0, 5).every(s => s === 200) && st[5] === 429 && st[6] === 429, 'limited to 5 per hour per IP: ' + st.join(','));
 r = await call('/blacklist-add', { deviceId: 'dev_other001' }, '192.0.2.100'); ok(r.status === 200, 'a different IP is not affected by that limit');
+
+console.log('optional retention');
+const old = Date.now() - 400 * 86400000, recent = Date.now() - 10 * 86400000;
+reset({ dev_old00001: { deviceId: 'dev_old00001', ip: '198.51.100.20', blockedAt: old }, dev_new00001: { deviceId: 'dev_new00001', ip: '198.51.100.21', blockedAt: recent }, dev_nodate01: { deviceId: 'dev_nodate01', ip: null } });
+r = await call('/blacklist-check', { deviceId: 'dev_old00001' }, '203.0.113.7', {}); ok(r.body.blocked === true, 'not set: an old entry still blocks (the default is unchanged)');
+r = await call('/blacklist-check', { deviceId: 'dev_old00001' }, '203.0.113.7', { BLACKLIST_TTL_DAYS: '365' }); ok(r.body.blocked === false, 'set to 365 days: a 400-day-old entry no longer blocks');
+ok(!db.blacklist.dev_old00001, 'and it is deleted');
+r = await call('/blacklist-check', { deviceId: 'dev_new00001' }, '203.0.113.7', { BLACKLIST_TTL_DAYS: '365' }); ok(r.body.blocked === true, 'a recent entry still blocks');
+r = await call('/blacklist-check', { deviceId: 'dev_nodate01' }, '203.0.113.7', { BLACKLIST_TTL_DAYS: '365' }); ok(r.body.blocked === true, 'an older entry with no date is kept (it cannot be aged)');
+r = await call('/blacklist-check', { deviceId: 'dev_fresh01' }, '198.51.100.21', { BLACKLIST_TTL_DAYS: '365' }); ok(r.body.blocked === true, 'a recent entry still blocks by IP');
+r = await call('/blacklist-check', { deviceId: 'dev_fresh01' }, '203.0.113.7', { BLACKLIST_TTL_DAYS: 'abc' }); ok(r.status === 200, 'a nonsense setting is ignored, not an error');
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

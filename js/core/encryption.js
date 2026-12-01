@@ -198,7 +198,7 @@ async function checkPasswordWithServer(number, password){
     if(!prepared.proof) return prepared.status===429 ? 'locked' : 'unavailable';
     const res = await fetch(MINT_TOKEN_ENDPOINT, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({number, ...prepared.proof}), signal: ctl.signal,
+      body: JSON.stringify({number, ...prepared.proof, checkOnly:true}), signal: ctl.signal,
     });
     if(res.ok) return 'ok';
     if(res.status===401) return 'wrong';

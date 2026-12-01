@@ -58,6 +58,22 @@ ok(r.priv==='KEEP'&&r.rec.totpSecret===undefined,'an existing private copy is no
 r=await p.evaluate(async()=>{ __fake.deny.push(/users_private/); const rec={number:1111,totpEnabled:true,totpSecret:'SEC2'}; await movePublicTotpSecret(rec); __fake.deny.length=0; return rec; });
 ok(r.totpSecret==='SEC2','if the private copy can\'t be saved, the public one is kept (nothing lost)');
 
+console.log('password re-check and the repeat sign-in');
+r=await p.evaluate(async()=>{ __reply={status:200,body:{ok:true,checkOnly:true}}; __mints.length=0; const res=await checkPasswordWithServer(1111,'a'.repeat(64)); return {res,body:__mints[0]}; });
+ok(r.res==='ok'&&r.body.checkOnly===true,'the password re-check asks for "check only" and a yes is "ok"');
+r=await p.evaluate(async()=>{ __reply={status:401,body:{error:'Invalid credentials'}}; return await checkPasswordWithServer(1111,'a'.repeat(64)); });
+ok(r==='wrong','a refusal is still "wrong"');
+const finish=(spent)=>p.evaluate(async spent=>{
+  __reply={status:200,body:{token:'x.'+btoa(JSON.stringify({uid:'u1111',claims:{number:'1111'}}))+'.y',twoFa:'verified'}};
+  await firebase.auth().signInWithCustomToken('x.'+btoa(JSON.stringify({uid:'u1111',claims:{number:'1111'}}))+'.y');
+  __mints.length=0; _loginRawPwd='a'.repeat(64); _loginGoogleCredential=null; _scbCodeSpentFor=spent?'1111':null;
+  try{ await finishLogin({number:1111,name:'A',email:'a@x.com'},'v3$x$y$z'); }catch(e){}
+  return {mints:__mints.length,cleared:_scbCodeSpentFor};
+},spent);
+let f1=await finish(true), f0=await finish(false);
+ok(f1.mints===0&&f1.cleared===null,'after a code was already used, finishLogin does not ask the Worker again');
+ok(f0.mints>=1,'without that, finishLogin signs in as before');
+
 console.log('2FA screen when the secret is not on the device (fails closed)');
 const screen=(reply,secretOnDevice)=>p.evaluate(async([reply,secretOnDevice])=>{
   _featureFlagsCache={private_secrets:true}; __mints.length=0; window.__fin=0; _clearLoginRateLimit&&_clearLoginRateLimit('2fa_1111');

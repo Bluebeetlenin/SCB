@@ -9,6 +9,9 @@ FIREBASE_PROJECT_ID = "socloudybro-b8606"
 # that send the 2FA code are out. Then set to "1" and deploy. See
 # DATABASE_RULES_PLAN.md.
 # ENFORCE_2FA = "1"
+# How long an underage sign-up block is kept, in days. Unset keeps it forever.
+# Pick the period with advice, then set it here and deploy.
+# BLACKLIST_TTL_DAYS = "365"
 
 # Secrets — set each with:
 #   wrangler secret put SERVICE_ACCOUNT_JSON

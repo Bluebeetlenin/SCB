@@ -48,53 +48,78 @@ async function mint(body, enforce = '1') {
   return { status: res.status, body: await res.json() };
 }
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
+const twoFa = (extra = {}) => reset(baseUser({ totpEnabled: true, totpSecret: SECRET, ...extra }));
+let r;
 
 console.log('account without 2FA');
-reset(baseUser()); let r = await mint({ password: PWD });
+reset(baseUser()); r = await mint({ password: PWD });
 ok(r.status === 200 && r.body.token && r.body.twoFa === 'not-required', 'password alone signs in');
 
 console.log('2FA on, enforcement off (the safe default)');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET })); r = await mint({ password: PWD }, '0');
+twoFa(); r = await mint({ password: PWD }, '0');
 ok(r.status === 200 && r.body.token && r.body.twoFa === 'off', 'old behaviour unchanged until you turn it on (reply says nothing was checked)');
 
 console.log('2FA on, enforcement on');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET })); r = await mint({ password: PWD });
+twoFa(); r = await mint({ password: PWD });
 ok(r.status === 403 && r.body.need2fa && !r.body.token, 'password alone is refused when 2FA is enforced');
-r = await mint({ password: PWD, totpCode: totp(now()) });
-ok(r.status === 200 && r.body.token, 'password + correct code signs in');
-ok(r.body.twoFa === 'verified', 'the reply says the code was checked');
-r = await mint({ password: PWD, totpCode: totp(now() - 1) });
+twoFa(); r = await mint({ password: PWD, totpCode: totp(now()) });
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'verified', 'password + correct code signs in, and the reply says the code was checked');
+twoFa(); r = await mint({ password: PWD, totpCode: totp(now() - 1) });
 ok(r.status === 200, 'code from the previous 30s window is accepted');
-r = await mint({ password: PWD, totpCode: totp(now() - 5) });
+twoFa(); r = await mint({ password: PWD, totpCode: totp(now() - 5) });
 ok(r.status === 401 && r.body.need2fa && !r.body.token, 'an old code is rejected');
-r = await mint({ password: 'b'.repeat(64), totpCode: totp(now()) });
+twoFa(); r = await mint({ password: 'b'.repeat(64), totpCode: totp(now()) });
 ok(r.status === 401 && !r.body.need2fa, 'wrong password is still just "invalid credentials"');
-r = await mint({ totpCode: totp(now()) });
+twoFa(); r = await mint({ totpCode: totp(now()) });
 ok(r.status === 400, 'a code without any password proof is refused');
 
+console.log('a code works once');
+twoFa(); await mint({ password: PWD, totpCode: totp(now()) });
+r = await mint({ password: PWD, totpCode: totp(now()) });
+ok(r.status === 401 && r.body.need2fa && !r.body.token, 'the same code a second time is refused');
+twoFa(); await mint({ password: PWD, totpCode: totp(now()) });
+r = await mint({ password: PWD, totpCode: totp(now() - 1) });
+ok(r.status === 401, 'an older code after a newer one is refused');
+twoFa(); await mint({ password: PWD, totpCode: totp(now() - 1) });
+r = await mint({ password: PWD, totpCode: totp(now()) });
+ok(r.status === 200, 'a newer code after an older one is accepted');
+twoFa(); await mint({ password: PWD, totpCode: totp(now()) });
+ok(db.users_private[1111] && db.users_private[1111].totpLastStep === now(), 'the step is remembered in the owner-only area, not on the shared record');
+ok(db.users[1111].totpLastStep === undefined, 'nothing is added to the shared record');
+
+console.log('"just check" (the app re-checks a password and wants no session)');
+twoFa(); r = await mint({ password: PWD, checkOnly: true });
+ok(r.status === 200 && r.body.ok && !r.body.token, 'right password: answered yes, nothing issued, no code needed');
+twoFa(); r = await mint({ password: 'b'.repeat(64), checkOnly: true });
+ok(r.status === 401, 'wrong password: refused');
+twoFa(); for (let i = 0; i < 4; i++) await mint({ password: PWD, totpCode: '000000' });
+await mint({ password: PWD, checkOnly: true });
+r = await mint({ password: PWD, totpCode: '000000' });
+const r2 = await mint({ password: PWD, totpCode: totp(now()) });
+ok(r.status === 401 && r2.status === 429, 'checking a password does not reset the code-guess counter');
+
 console.log('trusted devices');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET, trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() + 1e6 }] }));
+twoFa({ trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() + 1e6 }] });
 r = await mint({ password: PWD, trustedDeviceToken: 'dev-token' });
 ok(r.status === 200 && r.body.token && r.body.twoFa === 'trusted', 'a trusted device skips the code and the reply says so');
 r = await mint({ password: PWD, trustedDeviceToken: 'someone-elses' });
 ok(r.status === 403, 'an unknown device token does not');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET, trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() - 1 }] }));
+twoFa({ trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() - 1 }] });
 r = await mint({ password: PWD, trustedDeviceToken: 'dev-token' });
 ok(r.status === 403, 'an expired trusted device does not');
 
 console.log('guessing is limited');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET }));
+twoFa();
 const statuses = [];
 for (let i = 0; i < 6; i++) statuses.push((await mint({ password: PWD, totpCode: '000000' })).status);
-ok(statuses.slice(0, 4).every(s => s === 401) && statuses[5] === 429, 'locked out after 5 wrong codes: ' + statuses.join(','));
+ok(statuses.slice(0, 5).every(s => s === 401) && statuses[5] === 429, 'locked out after 5 wrong codes: ' + statuses.join(','));
 r = await mint({ password: PWD, totpCode: totp(now()) });
 ok(r.status === 429, 'even the right code is refused while locked');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET }));
-for (let i = 0; i < 4; i++) await mint({ password: PWD, totpCode: '000000' });
+twoFa(); for (let i = 0; i < 4; i++) await mint({ password: PWD, totpCode: '000000' });
 await mint({ password: PWD });   // password right, code missing: must NOT reset the counter
 r = await mint({ password: PWD, totpCode: '000000' });
-const r2 = await mint({ password: PWD, totpCode: totp(now()) });
-ok(r.status === 401 && r2.status === 429, 'a correct password does not reset the code-guess counter');
+const r3 = await mint({ password: PWD, totpCode: totp(now()) });
+ok(r.status === 401 && r3.status === 429, 'a correct password does not reset the code-guess counter');
 
 console.log('secret kept in users_private (the later migration)');
 reset(baseUser({ totpEnabled: true })); db.users_private[1111] = { totpSecret: SECRET };
@@ -104,7 +129,7 @@ r = await mint({ password: PWD, totpCode: totp(now()) });
 ok(r.status === 200, 'and accepts the right code');
 
 console.log('passkey / security answers are not affected (same as the app today)');
-reset(baseUser({ totpEnabled: true, totpSecret: SECRET, secQuestions: [{ hash: 'x' }, { hash: 'y' }] }));
+twoFa({ secQuestions: [{ hash: 'x' }, { hash: 'y' }] });
 r = await mint({ secAnswers: ['a', 'b'] });
 ok(r.status !== 403 || !r.body.need2fa, 'no 2FA demanded on the recovery path');
 

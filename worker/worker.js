@@ -85,6 +85,9 @@ export default {
       if (path === '/blacklist-add' && req.method === 'POST') {
         return await handleBlacklistAdd(req, env, corsHeaders);
       }
+      if (path === '/mass-report-check' && req.method === 'POST') {
+        return await handleMassReportCheck(req, env, corsHeaders);
+      }
       if (path === '/send-otp' && req.method === 'POST') {
         return await handleSendOtp(req, env, corsHeaders);
       }
@@ -174,6 +177,14 @@ async function handleMintToken(req, env, corsHeaders) {
     return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders);
   }
 
+  // "Just check": the app asks whether a password is right (re-checks before
+  // sensitive actions) and does not want a session. Nothing is issued, so no
+  // 2FA is needed. It must NOT reset the failed-attempt counter, or a person who
+  // knows the password could use it to get unlimited 2FA-code guesses.
+  if (body.checkOnly === true) {
+    return jsonResp({ ok: true, checkOnly: true }, 200, corsHeaders);
+  }
+
   // Two-factor check. Runs after the password/Google proof and BEFORE the
   // failed-attempt counter is reset, so wrong codes count against the same
   // limit as wrong passwords. Off unless ENFORCE_2FA is "1", so deploying this
@@ -213,7 +224,20 @@ async function readBlacklist(env, accessToken) {
   const r = await fetch(`${dbBaseUrl(env)}/blacklist.json?access_token=${accessToken}`);
   if (!r.ok) throw new Error('blacklist read failed');
   const raw = await r.json();
-  return (Array.isArray(raw) ? raw : Object.values(raw || {})).filter(Boolean);
+  const list = (Array.isArray(raw) ? raw : Object.values(raw || {})).filter(Boolean);
+  // Optional retention: with BLACKLIST_TTL_DAYS set, entries older than that are
+  // ignored and deleted. Unset (the default) keeps entries forever, as before.
+  // Older entries with no blockedAt date can't be aged and are kept.
+  const days = Number(env.BLACKLIST_TTL_DAYS);
+  if (!(days > 0)) return list;
+  const cutoff = Date.now() - days * 86400000;
+  const live = [];
+  for (const b of list) {
+    if (b.blockedAt && b.blockedAt < cutoff) {
+      if (validDeviceId(b.deviceId)) { try { await fetch(`${dbBaseUrl(env)}/blacklist/${b.deviceId}.json?access_token=${accessToken}`, { method: 'DELETE' }); } catch (e) {} }
+    } else live.push(b);
+  }
+  return live;
 }
 async function handleBlacklistCheck(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
@@ -249,6 +273,60 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
     if (!put.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders);
   }
   return jsonResp({ ok: true }, 200, corsHeaders);
+}
+
+// ── Mass-report detection ───────────────────────────────────────────────────
+// If one account is reported by several DIFFERENT people within an hour, an
+// entry goes into the admin spam queue. This used to run in each reporter's
+// browser against that browser's own cache of reports (so it rarely saw anyone
+// else's), and needed every user to be able to read every report. Here it runs
+// against the real reports, and the browser reads none of them.
+const MASS_REPORT_WINDOW_MS = 60 * 60 * 1000;
+const MASS_REPORT_THRESHOLD = 3;
+const MASS_REPORT_CHECKS_PER_HOUR = 30;
+async function allowPerHour(env, accessToken, bucket, ip, limit) {
+  if (!ip) return true;
+  const key = (await sha256Hex(ip)).slice(0, 32);
+  const url = `${dbBaseUrl(env)}/rate_limits/${bucket}/${key}.json?access_token=${accessToken}`;
+  let rl = null; try { const r = await fetch(url); if (r.ok) rl = await r.json(); } catch (e) {}
+  const now = Date.now();
+  const fresh = rl && rl.windowStart && now - rl.windowStart < 3600000;
+  if (fresh && rl.count >= limit) return false;
+  try { await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fresh ? { windowStart: rl.windowStart, count: rl.count + 1 } : { windowStart: now, count: 1 }) }); } catch (e) {}
+  return true;
+}
+async function handleMassReportCheck(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const reported = Number(body && body.reportedNumber);
+  if (!Number.isInteger(reported) || reported < 1 || reported > 999999999) return jsonResp({ error: 'Missing reportedNumber' }, 400, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'mass_report_check', callerIp(req), MASS_REPORT_CHECKS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  let reports;
+  try {
+    const r = await fetch(`${dbBaseUrl(env)}/reports.json?access_token=${accessToken}`);
+    if (!r.ok) throw new Error('read failed');
+    const raw = await r.json();
+    reports = (Array.isArray(raw) ? raw : Object.values(raw || {})).filter(Boolean);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+  const now = Date.now(), cutoff = now - MASS_REPORT_WINDOW_MS;
+  const recent = reports.filter(x => Number(x.reportedNumber) === reported && x.time > cutoff);
+  const count = new Set(recent.map(x => x.reporterNumber)).size;
+  if (count < MASS_REPORT_THRESHOLD) return jsonResp({ flagged: false }, 200, corsHeaders);
+  // Don't add another flag if an unresolved one from this window already exists.
+  try {
+    const f = await fetch(`${dbBaseUrl(env)}/spam_flags.json?access_token=${accessToken}&orderBy=%22number%22&equalTo=${reported}`);
+    if (f.ok) {
+      const flags = Object.values((await f.json()) || {});
+      if (flags.some(v => v && v.type === 'mass_reported' && !v.resolved && v.at > cutoff)) return jsonResp({ flagged: false }, 200, corsHeaders);
+    }
+  } catch (e) {}
+  const name = (recent[recent.length - 1] && recent[recent.length - 1].reportedName) || '';
+  const post = await fetch(`${dbBaseUrl(env)}/spam_flags.json?access_token=${accessToken}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ number: reported, name, type: 'mass_reported', reportCount: count, at: now, resolved: false })
+  });
+  if (!post.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders);
+  return jsonResp({ flagged: true }, 200, corsHeaders);
 }
 
 // Counts a failed sign-in against the account and locks it after too many.
@@ -288,13 +366,15 @@ async function totpCodeAt(secretB32, step) {
   const code = (((h[o] & 0x7f) << 24) | ((h[o + 1] & 0xff) << 16) | ((h[o + 2] & 0xff) << 8) | (h[o + 3] & 0xff)) % 1000000;
   return code.toString().padStart(6, '0');
 }
-async function verifyTotpCode(secretB32, code) {
-  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return false;
+// Returns the 30-second step the code belongs to (this one or a neighbour), or null.
+async function totpMatchStep(secretB32, code) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
   const step = Math.floor(Date.now() / 1000 / 30);
-  let ok = false;
-  for (const drift of [0, -1, 1]) { if ((await totpCodeAt(secretB32, step + drift)) === code) ok = true; }
-  return ok;
+  let matched = null;
+  for (const drift of [0, -1, 1]) { if ((await totpCodeAt(secretB32, step + drift)) === code) matched = step + drift; }
+  return matched;
 }
+async function verifyTotpCode(secretB32, code) { return (await totpMatchStep(secretB32, code)) !== null; }
 // Mirrors what the app does today: password and Google sign-ins need a code on
 // a device that is not trusted. Passkeys and security answers do not.
 // Returns {required, ok, wrongCode}.
@@ -318,7 +398,14 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
     if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true, via: 'trusted' };
   }
   if (typeof body.totpCode !== 'string' || !body.totpCode) return { required: true, ok: false, wrongCode: false };
-  const ok = await verifyTotpCode(secret, body.totpCode);
+  // A code works once: remember the newest step used and refuse that step or
+  // any older one, so a code that was seen (over a shoulder, in a log) is useless.
+  const step = await totpMatchStep(secret, body.totpCode);
+  const stepUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpLastStep.json?access_token=${accessToken}`;
+  let last = -1;
+  try { const r = await fetch(stepUrl); if (r.ok) { const v = await r.json(); if (typeof v === 'number') last = v; } } catch (e) {}
+  const ok = step !== null && step > last;
+  if (ok) { try { await fetch(stepUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(step) }); } catch (e) {} }
   return { required: true, ok, wrongCode: !ok, via: 'code' };
 }
 

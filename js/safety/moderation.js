@@ -73,8 +73,24 @@ function checkSpamRate(text){
    spike doesn't push a new flag for every report past the threshold. ===== */
 const MASS_REPORT_WINDOW_MS=60*60*1000; // 1 hour
 const MASS_REPORT_THRESHOLD=3; // distinct reporters within the window
+// The Worker does this check against the real reports (this browser never sees
+// them). Returns true when the Worker answered, false to fall back to the
+// older in-browser check below.
+const MASS_REPORT_ENDPOINT=MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'mass-report-check');
+async function _massReportViaWorker(reportedNumber){
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+    try{
+      const res=await fetch(MASS_REPORT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reportedNumber}),signal:ctl.signal});
+      if(!res.ok) return false;
+      const d=await res.json();
+      return !!d&&typeof d.flagged==='boolean';
+    } finally { clearTimeout(t); }
+  }catch(e){ return false; }
+}
 async function _checkMassReportSpike(reportedNumber,reportedName,allReports){
   if(!reportedNumber) return;
+  if(await _massReportViaWorker(reportedNumber)) return;
   try{
     const cutoff=Date.now()-MASS_REPORT_WINDOW_MS;
     const recent=(allReports||[]).filter(r=>r&&r.reportedNumber===reportedNumber&&r.time>cutoff);
