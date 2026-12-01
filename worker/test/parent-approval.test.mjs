@@ -1,0 +1,103 @@
+// Tests the Worker's blacklist routes. Run: node worker/test/blacklist.test.mjs
+import { generateKeyPairSync, createSign } from 'node:crypto';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url));
+const dir = mkdtempSync(join(tmpdir(), 'scb-worker-'));
+writeFileSync(join(dir, 'worker.mjs'), readFileSync(join(here, '..', 'worker.js'), 'utf8'));
+const worker = (await import(pathToFileURL(join(dir, 'worker.mjs')).href)).default;
+const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const SA = JSON.stringify({ client_email: 't@t.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+
+// ---- signing keys for test sign-in tokens (the Worker fetches the public half) ----
+const fb = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const other = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const jwk = { ...fb.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' };
+const b64u = b => Buffer.from(b).toString('base64url');
+function token(over = {}, key = fb.privateKey, kid = 'k1') {
+  const now = Math.floor(Date.now() / 1000);
+  const claims = { iss: 'https://securetoken.google.com/p', aud: 'p', iat: now - 5, exp: now + 3000, sub: 'u1', firebase: { sign_in_provider: 'custom' }, number: '1', email: 'parent@x.com', ...over };
+  const h = b64u(JSON.stringify({ alg: 'RS256', kid, typ: 'JWT' })), p = b64u(JSON.stringify(claims));
+  const sig = createSign('RSA-SHA256').update(h + '.' + p).sign(key).toString('base64url');
+  return h + '.' + p + '.' + sig;
+}
+
+let db; const reset = (users, priv = {}) => { db = { users, users_private: priv, rate_limits: {} }; };
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url); const json = (b, status = 200) => new Response(JSON.stringify(b), { status });
+  if (u.hostname === 'oauth2.googleapis.com') return json({ access_token: 'tok' });
+  if (u.hostname === 'www.googleapis.com' && u.pathname.includes('securetoken')) return json({ keys: [jwk] });
+  if (u.hostname.endsWith('firebasedatabase.app')) {
+    const parts = decodeURIComponent(u.pathname).replace(/\.json$/, '').split('/').filter(Boolean);
+    let parent = db; for (let i = 0; i < parts.length - 1; i++) { if (parent[parts[i]] == null) parent[parts[i]] = {}; parent = parent[parts[i]]; }
+    const last = parts[parts.length - 1]; const m = init.method || 'GET';
+    if (m === 'GET') return json(parent[last] ?? null);
+    if (m === 'PUT') { parent[last] = JSON.parse(init.body); return json(parent[last]); }
+    if (m === 'DELETE') { delete parent[last]; return json(null); }
+  }
+  throw new Error('unexpected fetch ' + url);
+};
+async function call(path, body, ip = '203.0.113.7') {
+  const res = await worker.fetch(new Request('https://w.test' + path, { method: 'POST', headers: { 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }), { SERVICE_ACCOUNT_JSON: SA, FIREBASE_PROJECT_ID: 'p' });
+  return { status: res.status, body: await res.json() };
+}
+const kid = (n, extra = {}) => ({ number: n, name: 'enc:Kid' + n, birthdate: '2016-05-05', parentalConsentStatus: 'pending', ...extra });
+let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
+let r;
+
+console.log('who a parent sees');
+reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }), 2002: kid(2002), 2003: kid(2003, { parentEmail: 'someone@else.com' }), 2004: kid(2004, { parentEmail: 'parent@x.com', parentalConsentStatus: 'approved' }), 1: { number: 1, name: 'Parent' } }, { 2002: { parentEmail: 'Parent@X.com' } });
+r = await call('/parent/pending', { idToken: token() });
+ok(r.status === 200 && r.body.children.map(c => c.number).sort().join() === '2001,2002', 'sees children whose email matches, in the shared record or the private one, ignoring case');
+ok(!r.body.children.some(c => c.number === 2003 || c.number === 2004), 'not other people\'s children, and not ones already decided');
+ok(Object.keys(r.body.children[0]).sort().join() === 'birthdate,name,number', 'only name, number and birthdate come back (never any email)');
+r = await call('/parent/pending', { idToken: token({ email: 'other@x.com' }) }); ok(r.body.children.length === 0, 'a different parent sees nothing');
+r = await call('/parent/pending', { idToken: token({ email: undefined }) }); ok(r.status === 200 && r.body.children.length === 0, 'an account with no email sees nothing');
+reset({ users: [kid(2001, { parentEmail: 'parent@x.com' })] }); r = await call('/parent/pending', { idToken: token() }); ok(r.body.children.length === 1, 'the older list-shaped account store works too');
+reset({ 1: kid(1, { parentEmail: 'parent@x.com' }) }); r = await call('/parent/pending', { idToken: token() }); ok(r.body.children.length === 0, 'an account is never its own pending child');
+
+console.log('tokens that must be refused');
+reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }) });
+for (const [label, t] of [
+  ['expired', token({ exp: Math.floor(Date.now() / 1000) - 10 })],
+  ['another project', token({ aud: 'other', iss: 'https://securetoken.google.com/other' })],
+  ['anonymous session', token({ firebase: { sign_in_provider: 'anonymous' }, number: undefined })],
+  ['signed with a different key', token({}, other.privateKey)],
+  ['unknown key id', token({}, fb.privateKey, 'nope')],
+  ['not a token', 'abc'],
+]) { r = await call('/parent/pending', { idToken: t }); ok(r.status === 401, label + ': 401'); }
+r = await call('/parent/pending', {}); ok(r.status === 401, 'no token: 401');
+
+console.log('deciding');
+const fresh = () => reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }), 2002: kid(2002, { parentEmail: 'someone@else.com' }) });
+fresh(); r = await call('/parent/decide', { idToken: token({ number: '1' }), childNumber: 2001, decision: 'approved' });
+ok(r.status === 200 && db.users[2001].parentalConsentStatus === 'approved' && db.users[2001].parentNumber === 1, 'approve: status set and the parent\'s number recorded');
+fresh(); r = await call('/parent/decide', { idToken: token(), childNumber: 2001, decision: 'denied' });
+ok(r.status === 200 && db.users[2001].parentalConsentStatus === 'denied' && db.users[2001].parentNumber === undefined, 'deny: status set, no parent number');
+fresh(); r = await call('/parent/decide', { idToken: token(), childNumber: 2002, decision: 'approved' });
+ok(r.status === 403 && db.users[2002].parentalConsentStatus === 'pending', 'someone else\'s child: refused and unchanged');
+fresh(); r = await call('/parent/decide', { idToken: token({ email: 'other@x.com' }), childNumber: 2001, decision: 'approved' });
+ok(r.status === 403 && db.users[2001].parentalConsentStatus === 'pending', 'the wrong parent: refused and unchanged');
+fresh(); await call('/parent/decide', { idToken: token(), childNumber: 2001, decision: 'approved' });
+r = await call('/parent/decide', { idToken: token(), childNumber: 2001, decision: 'denied' });
+ok(r.status === 409 && db.users[2001].parentalConsentStatus === 'approved', 'a decision already made cannot be flipped');
+fresh(); r = await call('/parent/decide', { idToken: token(), childNumber: 2001, decision: 'maybe' }); ok(r.status === 400, 'a bad decision is refused');
+r = await call('/parent/decide', { idToken: token(), childNumber: 'x', decision: 'approved' }); ok(r.status === 400, 'a bad child number is refused');
+r = await call('/parent/decide', { idToken: token(), childNumber: 9999, decision: 'approved' }); ok(r.status === 403, 'a child that does not exist is refused');
+reset({ 2001: kid(2001) }, { 2001: { parentEmail: 'parent@x.com' } }); r = await call('/parent/decide', { idToken: token(), childNumber: 2001, decision: 'approved' });
+ok(r.status === 200 && db.users[2001].parentalConsentStatus === 'approved', 'works when the email is only in the owner-only area');
+fresh(); r = await call('/parent/decide', { idToken: token({ firebase: { sign_in_provider: 'anonymous' }, number: undefined }), childNumber: 2001, decision: 'approved' });
+ok(r.status === 401 && db.users[2001].parentalConsentStatus === 'pending', 'an anonymous session cannot decide');
+
+console.log('admin lookup');
+fresh(); r = await call('/admin/parent-email', { idToken: token({ number: '2015', email: 'owner@x.com' }), number: 2001 });
+ok(r.status === 200 && r.body.parentEmail === 'parent@x.com', 'the owner can read a child\'s parent email');
+r = await call('/admin/parent-email', { idToken: token({ number: '1' }), number: 2001 }); ok(r.status === 403 && r.body.parentEmail === undefined, 'anyone else is refused');
+r = await call('/admin/parent-email', { idToken: token({ number: '2015' }), number: 'x' }); ok(r.status === 400, 'a bad number is refused');
+
+console.log('limits');
+fresh(); const st = []; for (let i = 0; i < 62; i++) st.push((await call('/parent/pending', { idToken: token() }, '192.0.2.88')).status);
+ok(st.slice(0, 60).every(s => s === 200) && st[60] === 429, 'limited to 60 requests per hour per IP');
+console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

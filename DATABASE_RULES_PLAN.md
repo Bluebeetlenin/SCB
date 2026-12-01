@@ -13,6 +13,8 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 | Underage sign-up blacklist checked by the Worker | none (falls back to the old read) | `node worker/test/blacklist.test.mjs`, `node scripts/local-test/blacklist-client.test.js` |
 | Mass-report detection moved into the Worker (the browser no longer needs to read reports) | none (falls back to the old check) | `node worker/test/mass-report.test.mjs`, `node scripts/local-test/mass-report-client.test.js` |
 | Optional retention for underage sign-up blocks | `BLACKLIST_TTL_DAYS` Worker variable (unset keeps them forever) | `node worker/test/blacklist.test.mjs` |
+| Parent/guardian email moved to the owner-only area; the Worker finds pending children and records approvals | `private_parent_email` feature flag | `node worker/test/parent-approval.test.mjs`, `node scripts/local-test/parent-email.test.js` |
+| Owner tool: move existing parent emails (Admin → Danger Zone), only runs with the flag on | none, owner clicks it | `node scripts/local-test/parent-email.test.js` |
 | Owner tool: remove old face sign-in data from accounts (Admin → Danger Zone → "Remove old face sign-in data"; counts, asks, then removes only the face fields) | none, owner clicks it | `node scripts/local-test/face-data-cleanup.test.js` |
 
 ## Order
@@ -20,7 +22,7 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 1. Merge and ship the app. Let every device update.
 2. Deploy the Worker.
 3. Set `ENFORCE_2FA` to `"1"` and deploy the Worker again.
-4. Turn on `private_secrets`, then `convo_index`, one at a time, checking sign-in and chat after each.
+4. Turn on `private_secrets`, `private_parent_email`, then `convo_index`, one at a time, checking sign-in and chat after each.
 5. Only then change the database rules (a separate, reviewed step).
 
 Never turn `private_secrets` on before step 3.

@@ -524,6 +524,18 @@ async function movePublicTotpSecret(record){
     delete record.totpSecret;
   }catch(e){ console.warn('Moving the 2FA secret failed (non-fatal):',e.message); }
 }
+// Moves the parent/guardian email off the account record (which every signed-in
+// user can read) into users_private. Only with the 'private_parent_email' flag
+// on. Same rules as movePublicKeyBackups: the record changes only once the
+// private copy is safely saved, and a private copy that exists already wins.
+async function movePublicParentEmail(record){
+  if(!record||!record.parentEmail||!isFeatureEnabled('private_parent_email',false)) return;
+  try{
+    const ref=fbdb.ref(USERS_PRIVATE+'/'+record.number+'/parentEmail');
+    if(!(await ref.once('value')).exists()) await ref.set(record.parentEmail);
+    delete record.parentEmail;
+  }catch(e){ console.warn('Moving the parent email failed (non-fatal):',e.message); }
+}
 // Set when a restore couldn't look at the private copy, so that "couldn't read
 // it" is never mistaken for "there is none".
 var _keyBackupUnreadable=false;

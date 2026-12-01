@@ -427,6 +427,10 @@ async function checkEmailVerifyStatus(){
 function showParentalPendingScreen(){
   const denied=me.parentalConsentStatus==='denied';
   document.getElementById('parental-pending-email').textContent=me.parentEmail||'';
+  // With the parent email moved to the owner-only area, read this account's own copy.
+  if(!me.parentEmail&&isFeatureEnabled('private_parent_email',false)){
+    try{ fbdb.ref(USERS_PRIVATE+'/'+me.number+'/parentEmail').once('value').then(sn=>{ const v=sn.val(); if(v){ me.parentEmail=v; document.getElementById('parental-pending-email').textContent=v; } }).catch(()=>{}); }catch(e){}
+  }
   const screen=document.getElementById('parental-pending-screen');
   document.getElementById('parental-pending-title').textContent=denied?'Account not approved':'Waiting for parent approval';
   document.getElementById('parental-pending-body').style.display=denied?'none':'block';
@@ -453,11 +457,31 @@ async function checkParentalConsentStatus(){
     }
   }catch(e){ showToast('Couldn\'t check',scbErr('SCB-FAM-01','Your account\'s approval status couldn\'t be checked.',(e.message||'Try again in a moment.'))); }
 }
+// With the 'private_parent_email' flag on, the parent email is not on the shared
+// account record, so the Worker finds pending children and records decisions.
+// It checks the caller's own sign-in token. Returns {ok,status,data,error}.
+async function _parentWorker(route,body){
+  try{
+    const cu=firebase.auth&&firebase.auth().currentUser;
+    if(!cu||cu.isAnonymous) return {ok:false,status:401,error:'Sign out and back in first.'};
+    const idToken=await cu.getIdToken();
+    const res=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,route),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,idToken})});
+    const data=await res.json().catch(()=>({}));
+    return {ok:res.ok,status:res.status,data,error:data&&data.error};
+  }catch(e){ return {ok:false,status:0,error:e&&e.message}; }
+}
 async function checkPendingChildApprovals(){
   if(!me||!me.email) return;
   try{
-    const users=await getUsers();
-    const pending=users.filter(u=>u.number!==me.number&&(u.parentEmail||'').toLowerCase()===me.email.toLowerCase()&&u.parentalConsentStatus==='pending');
+    let pending;
+    if(isFeatureEnabled('private_parent_email',false)){
+      const r=await _parentWorker('parent/pending',{});
+      if(!r.ok){ console.warn('pending children check failed:',r.status,r.error); return; }
+      pending=r.data.children||[];
+    }else{
+      const users=await getUsers();
+      pending=users.filter(u=>u.number!==me.number&&(u.parentEmail||'').toLowerCase()===me.email.toLowerCase()&&u.parentalConsentStatus==='pending');
+    }
     if(!pending.length) return;
     const list=document.getElementById('parental-approval-list');
     list.innerHTML='';
@@ -481,6 +505,14 @@ async function checkPendingChildApprovals(){
   }catch(e){ console.error('checkPendingChildApprovals failed:',e); }
 }
 async function approveChildAccount(childNumber){
+  if(isFeatureEnabled('private_parent_email',false)){
+    const r=await _parentWorker('parent/decide',{childNumber,decision:'approved'});
+    if(!r.ok){ showToast('Approval failed',scbErr('SCB-FAM-03','That account couldn\'t be approved.',(r.error||''))); return; }
+    showToast('Approved','#'+childNumber+' can now use SoCloudyBro.');
+    await checkPendingChildApprovals();
+    if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
+    return;
+  }
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===childNumber);
@@ -501,6 +533,14 @@ async function approveChildAccount(childNumber){
 }
 async function denyChildAccount(childNumber){
   if(!confirm('Deny this account? They will not be able to use SoCloudyBro with this signup.')) return;
+  if(isFeatureEnabled('private_parent_email',false)){
+    const r=await _parentWorker('parent/decide',{childNumber,decision:'denied'});
+    if(!r.ok){ showToast('Failed',scbErr('SCB-FAM-04','That account couldn\'t be denied.',(r.error||''))); return; }
+    showToast('Denied','');
+    await checkPendingChildApprovals();
+    if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
+    return;
+  }
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===childNumber);
