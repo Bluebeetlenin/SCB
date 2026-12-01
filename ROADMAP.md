@@ -12,7 +12,7 @@ Built from four research reports on WhatsApp, Telegram, Signal, iMessage, Discor
 
 ## Already in the app. Do not build again
 
-Scheduled send, disappearing/self-destruct messages, pinned messages, reply/quote, threads, polls, edit message, reactions, voice channels, view-once media, usernames, parental approval for minors, birthdate/age checks, E2EE and encrypted backups, quiet hours, translation, summaries, screenshot protection, key-change warnings, 2FA, passkeys, face login, chat lock, meetings, business bot, slash commands, stories/status, GIFs, call history, block/report, spam handling, typing-race activity.
+Scheduled send, disappearing/self-destruct messages, pinned messages, reply/quote, threads, polls, edit message, reactions, voice channels, view-once media, usernames, parental approval for minors, birthdate/age checks, E2EE and encrypted backups, quiet hours, translation, summaries, screenshot protection, key-change warnings, 2FA, passkeys, chat lock, meetings, business bot, slash commands, stories/status, GIFs, call history, block/report, spam handling, typing-race activity.
 
 This is most of the "table stakes" list in the reports. The roadmap below is only the gaps.
 

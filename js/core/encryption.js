@@ -148,6 +148,14 @@ async function _prepareProof(number, proof, signal){
   }
   return {proof:ready};
 }
+// Set by submit2faCode() while it finishes a login, cleared right after.
+var _scbMintTotp=null;
+// What the Worker said about the 2FA check on the last sign-in request:
+// 'verified', 'trusted', 'not-required' or 'off' (not enforcing). null if none.
+var _lastMintTwoFa=null;
+function _scbTrustedDeviceToken(number){
+  try{ return localStorage.getItem('cc_trusted_device_'+number)||undefined; }catch(e){ return undefined; }
+}
 async function _tryUpgradeToCustomAuth(number, proof){
   if(!number || !proof || !(proof.password||proof.googleCredential||proof.passkeyAssertion||proof.secAnswers) || !MINT_TOKEN_ENDPOINT) return false;
   try{
@@ -159,12 +167,16 @@ async function _tryUpgradeToCustomAuth(number, proof){
       if(!prepared.proof) return false;
       res = await fetch(MINT_TOKEN_ENDPOINT, {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({number, ...prepared.proof}),
+        // The 2FA code (only set for the moment right after the user typed it)
+        // and this device's trusted-device token. The Worker checks both when
+        // it enforces 2FA; undefined values are dropped by JSON.stringify.
+        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number)}),
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }
     if(!res.ok) return false;
     const data = await res.json().catch(()=>null);
+    _lastMintTwoFa=(data&&data.twoFa)||null;
     if(!data || !data.token) return false;
     await firebase.auth().signInWithCustomToken(data.token);
     return true;
@@ -186,7 +198,7 @@ async function checkPasswordWithServer(number, password){
     if(!prepared.proof) return prepared.status===429 ? 'locked' : 'unavailable';
     const res = await fetch(MINT_TOKEN_ENDPOINT, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({number, ...prepared.proof}), signal: ctl.signal,
+      body: JSON.stringify({number, ...prepared.proof, checkOnly:true}), signal: ctl.signal,
     });
     if(res.ok) return 'ok';
     if(res.status===401) return 'wrong';
@@ -499,6 +511,30 @@ async function movePublicKeyBackups(record){
       delete record[field];
     }catch(e){ console.warn('Moving the key backup failed (non-fatal):',e.message); }
   }
+}
+// Moves this account's 2FA secret off the account record, which every signed-in
+// user can read, into users_private. Only with the 'private_secrets' flag on.
+// Same rules as movePublicKeyBackups: the record changes only once the private
+// copy is safely saved, and a private copy that exists already wins.
+async function movePublicTotpSecret(record){
+  if(!record||!record.totpSecret||!isFeatureEnabled('private_secrets',false)) return;
+  try{
+    const ref=fbdb.ref(USERS_PRIVATE+'/'+record.number+'/totpSecret');
+    if(!(await ref.once('value')).exists()) await ref.set(record.totpSecret);
+    delete record.totpSecret;
+  }catch(e){ console.warn('Moving the 2FA secret failed (non-fatal):',e.message); }
+}
+// Moves the parent/guardian email off the account record (which every signed-in
+// user can read) into users_private. Only with the 'private_parent_email' flag
+// on. Same rules as movePublicKeyBackups: the record changes only once the
+// private copy is safely saved, and a private copy that exists already wins.
+async function movePublicParentEmail(record){
+  if(!record||!record.parentEmail||!isFeatureEnabled('private_parent_email',false)) return;
+  try{
+    const ref=fbdb.ref(USERS_PRIVATE+'/'+record.number+'/parentEmail');
+    if(!(await ref.once('value')).exists()) await ref.set(record.parentEmail);
+    delete record.parentEmail;
+  }catch(e){ console.warn('Moving the parent email failed (non-fatal):',e.message); }
 }
 // Set when a restore couldn't look at the private copy, so that "couldn't read
 // it" is never mistaken for "there is none".

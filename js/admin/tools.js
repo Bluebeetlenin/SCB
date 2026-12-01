@@ -150,7 +150,13 @@ async function openUserRecordModal(number){
     html+='<div style="color:var(--muted)">Joined</div><div>'+fmt(u.createdAt)+'</div>';
     html+='<div style="color:var(--muted)">Status</div><div>'+(u.banned?'<span style="color:var(--danger)">Banned</span> ':'')+(u.shadowMuted?'<span style="color:var(--warn)">Shadow-muted</span> ':'')+(u.verified?'Verified ':'')+(!u.banned&&!u.shadowMuted?'Active':'')+'</div>';
     html+='<div style="color:var(--muted)">2FA</div><div>'+(u.totpEnabled?'Authenticator app':'Off')+'</div>';
-    html+='<div style="color:var(--muted)">Parent email</div><div>'+esc(u.parentEmail||'—')+(u.parentalConsentStatus?' ('+esc(u.parentalConsentStatus)+')':'')+'</div>';
+    // With the parent email moved to the owner-only area, ask the Worker (owner only).
+    let parentEmail=u.parentEmail||'';
+    if(!parentEmail&&u.parentalConsentStatus&&isFeatureEnabled('private_parent_email',false)&&me.number===ADMIN_NUMBER){
+      const pr=await _parentWorker('admin/parent-email',{number});
+      if(pr.ok&&pr.data&&pr.data.parentEmail) parentEmail=pr.data.parentEmail;
+    }
+    html+='<div style="color:var(--muted)">Parent email</div><div>'+esc(parentEmail||'—')+(u.parentalConsentStatus?' ('+esc(u.parentalConsentStatus)+')':'')+'</div>';
     html+='</div>';
 
     html+='<h4 style="margin:14px 0 6px;font-size:12.5px;color:var(--text)">📝 Admin notes <span style="font-weight:400;color:var(--muted)">(internal only, never shown to the user)</span></h4>';
@@ -821,6 +827,109 @@ async function _fbRestAuthParam(){
 //     locks the rightful owner out.
 //   - stale (30+ day) open reports on an account still active: that's an
 //     actual moderation decision, not a data-integrity fix.
+// Moves parent/guardian emails that are still on account records into the
+// owner-only area, for accounts that will not sign in again to do it themselves
+// (a child waiting for approval, for one). Owner only, and only once the
+// 'private_parent_email' flag is on: until the app and the Worker use the
+// private copy, taking the email off the record would break parent approval.
+async function adminMoveParentEmails() {
+  if(!requireAdmin()) return;
+  if(!isFeatureEnabled('private_parent_email',false)){ showToast('Turn the flag on first','Switch on private_parent_email in the feature flags, then run this.'); return; }
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&u.parentEmail).map(u=>({number:u.number,email:u.parentEmail}));
+  }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-27','Could not read the accounts to look for parent emails.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('Nothing to move','No account still has a parent email on its shared record.'); return; }
+  if(!confirm('Move the parent email of '+found.length+' account'+(found.length===1?'':'s')+' into the owner-only area? Parent approval will then go through the Worker.')) return;
+  let moved=0, failed=0;
+  for(const f of found){
+    try{
+      const ref=fbdb.ref(USERS_PRIVATE+'/'+f.number+'/parentEmail');
+      if(!(await ref.once('value')).exists()) await ref.set(f.email);
+      await fbdb.ref(USERS_BIN+'/'+f.number+'/parentEmail').remove();
+      moved++;
+    }catch(e){ failed++; console.warn('parent email move failed for',f.number,e&&e.message); }
+  }
+  showToast('Parent emails moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
+// Moves device lists and remote sign-out records that are still on account
+// records into the owner-only area, for accounts that will not sign in again to
+// do it themselves. Owner only, and only with the 'private_devices' flag on.
+// Run it only after apps have updated: an old app version looks for these on the
+// shared record, so it would stop seeing a pending remote sign-out.
+async function adminMoveDeviceHistory() {
+  if(!requireAdmin()) return;
+  if(!isFeatureEnabled('private_devices',false)){ showToast('Turn the flag on first','Switch on private_devices in the feature flags, then run this.'); return; }
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&OWN_DEVICE_FIELDS.some(f=>u[f]!==undefined&&u[f]!==null));
+  }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-28','Could not read the accounts to look for device lists.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('Nothing to move','No account still has a device list on its shared record.'); return; }
+  if(!confirm('Move the device list and sign-out records of '+found.length+' account'+(found.length===1?'':'s')+' into the owner-only area? Only do this once every device has updated the app: an old version would stop seeing a pending remote sign-out.')) return;
+  let moved=0, failed=0;
+  for(const u of found){
+    try{
+      const ref=fbdb.ref(USERS_PRIVATE+'/'+u.number);
+      const existing=(await ref.once('value')).val()||{};
+      const put={};
+      OWN_DEVICE_FIELDS.forEach(f=>{ if(u[f]!==undefined&&u[f]!==null&&(existing[f]===undefined||existing[f]===null)) put[f]=u[f]; });
+      if(Object.keys(put).length) await ref.update(put);
+      for(const f of OWN_DEVICE_FIELDS){ if(u[f]!==undefined&&u[f]!==null) await fbdb.ref(USERS_BIN+'/'+u.number+'/'+f).remove(); }
+      moved++;
+    }catch(e){ failed++; console.warn('device history move failed for',u.number,e&&e.message); }
+  }
+  showToast('Device history moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
+// Moves passkey lists that are still on account records into the owner-only
+// area. Owner only, and only with the 'private_passkeys' flag on. Deploy the
+// Worker first: it reads the owner-only list at sign-in, and the old Worker
+// reads only the shared record, so passkey sign-in would stop working.
+async function adminMovePasskeys() {
+  if(!requireAdmin()) return;
+  if(!isFeatureEnabled('private_passkeys',false)){ showToast('Turn the flag on first','Switch on private_passkeys in the feature flags, then run this.'); return; }
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&u.passkeys!==undefined&&u.passkeys!==null);
+  }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-29','Could not read the accounts to look for passkeys.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('Nothing to move','No account still has passkeys on its shared record.'); return; }
+  if(!confirm('Move the passkeys of '+found.length+' account'+(found.length===1?'':'s')+' into the owner-only area? The Worker must already be deployed with passkey support, or passkey sign-in will stop working.')) return;
+  let moved=0, failed=0;
+  for(const u of found){
+    try{
+      const ref=fbdb.ref(USERS_PRIVATE+'/'+u.number+'/passkeys');
+      if(!(await ref.once('value')).exists()) await ref.set(u.passkeys);
+      await fbdb.ref(USERS_BIN+'/'+u.number+'/passkeys').remove();
+      moved++;
+    }catch(e){ failed++; console.warn('passkey move failed for',u.number,e&&e.message); }
+  }
+  showToast('Passkeys moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
+// Removes the old face-sign-in data (biometric) that accounts may still carry.
+// Owner only. Counts first, asks, then removes just the face fields one account
+// at a time, so no other part of any record is touched.
+async function adminRemoveFaceData() {
+  if(!requireAdmin()) return;
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&(u.faceDescriptor!=null||u.faceMfaEnabled!==undefined)).map(u=>u.number);
+  }catch(e){ showToast('Face data scan failed',scbErr('SCB-ADMIN-26','Could not read the accounts to look for old face data.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('No face data found','No account has old face data on its record.'); return; }
+  if(!confirm('Found old face data on '+found.length+' account'+(found.length===1?'':'s')+'. Remove it permanently? This cannot be undone.')) return;
+  let removed=0, failed=0;
+  for(const n of found){
+    try{
+      await fbdb.ref(USERS_BIN+'/'+n+'/faceDescriptor').remove();
+      await fbdb.ref(USERS_BIN+'/'+n+'/faceMfaEnabled').remove();
+      await fbdb.ref(USERS_PRIVATE+'/'+n+'/faceDescriptor').remove();
+      removed++;
+    }catch(e){ failed++; console.warn('face data removal failed for',n,e&&e.message); }
+  }
+  showToast('Face data removed',removed+' account'+(removed===1?'':'s')+' cleaned'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
 async function adminCleanFirebase() {
   if(!requireAdmin()) return;
   if (!confirm('This will scan ALL Firebase data and remove corrupted/bad records. This may take a while. Continue?')) return;

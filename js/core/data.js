@@ -394,6 +394,48 @@ async function _fbReadWithFallback(path,label){
   }
 }
 
+// -- OWN SIGN-IN HISTORY IN THE OWNER-ONLY AREA ---------------------------------
+// With the 'private_devices' flag on, an account's device list and remote
+// sign-out records live in users_private/<number>, which only that account can
+// read, instead of on the shared account record. The code that works on
+// u.devices is unchanged: getUsers() merges the private copy onto the own record
+// when reading, and writes of the own record split it back out. If the private
+// copy can't be read or written, everything behaves as it did before and nothing
+// is lost. Each person's history moves on their first save with the flag on.
+const OWN_PRIVATE_FIELD_FLAGS={devices:'private_devices',revokedDeviceIds:'private_devices',revokedDeviceMeta:'private_devices',passkeys:'private_passkeys'};
+const OWN_PRIVATE_FIELDS=Object.keys(OWN_PRIVATE_FIELD_FLAGS);
+const OWN_DEVICE_FIELDS=['devices','revokedDeviceIds','revokedDeviceMeta'];
+let _ownPrivateLoaded=false;
+// The fields whose flag is on right now.
+function _ownPrivateFieldsOn(){ return me?OWN_PRIVATE_FIELDS.filter(f=>isFeatureEnabled(OWN_PRIVATE_FIELD_FLAGS[f],false)):[]; }
+function _privateDevicesOn(){ return _ownPrivateFieldsOn().length>0; }
+async function _hydrateOwnPrivateFields(records){
+  _ownPrivateLoaded=false;
+  if(!_privateDevicesOn()) return;
+  try{
+    const rec=records.find(u=>u&&Number(u.number)===Number(me.number));
+    if(!rec) return;
+    const priv=(await fbdb.ref(USERS_PRIVATE+'/'+me.number).once('value')).val()||{};
+    _ownPrivateFieldsOn().forEach(f=>{ if(priv[f]!==undefined&&priv[f]!==null) rec[f]=priv[f]; });
+    _ownPrivateLoaded=true;
+  }catch(e){ console.warn('Could not read the private sign-in history (using the shared record):',e&&e.message); }
+}
+function _splitOwnRecord(u){
+  const pub=JSON.parse(JSON.stringify(u)); const priv={};
+  _ownPrivateFieldsOn().forEach(f=>{ priv[f]=(u[f]===undefined?null:JSON.parse(JSON.stringify(u[f]))); delete pub[f]; });
+  return {pub,priv};
+}
+// True when this record is the signed-in account's and should be split on write.
+function _shouldSplitOwn(x){ return _privateDevicesOn()&&_ownPrivateLoaded&&x&&Number(x.number)===Number(me.number); }
+// Writes the own account record. The private part goes first: if that is refused,
+// the whole record is written as before, so nothing is ever dropped.
+async function _persistOwnRecord(u){
+  if(!_shouldSplitOwn(u)) return fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+  const {pub,priv}=_splitOwnRecord(u);
+  try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); }
+  catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); return fbdb.ref(USERS_BIN+'/'+me.number).set(u); }
+  return fbdb.ref(USERS_BIN+'/'+me.number).set(pub);
+}
 // -- USERS ---------------------------------------------------------------------
 async function getUsers(){
   const val=await _fbReadWithFallback(USERS_BIN,'Loading accounts');
@@ -404,6 +446,7 @@ async function getUsers(){
   } else {
     usersCache=Object.values(val||{}).filter(u=>u&&u.number!=null);
   }
+  await _hydrateOwnPrivateFields(usersCache);
   // Callers mutate the objects in usersCache directly (fetch, change one
   // field, save back), so usersCache itself can't serve as the "what did
   // this look like before" baseline for saveUsers() — by the time save
@@ -437,7 +480,14 @@ async function saveUsers(u){
   for(const x of valid){
     seenNumbers.add(x.number);
     const before=prevByNum.get(x.number);
-    if(!before||JSON.stringify(before)!==JSON.stringify(x)) updates[USERS_BIN+'/'+x.number]=x;
+    if(!before||JSON.stringify(before)!==JSON.stringify(x)){
+      if(_shouldSplitOwn(x)){
+        // Own record: private part first, then the shared part without it.
+        const {pub,priv}=_splitOwnRecord(x);
+        try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); updates[USERS_BIN+'/'+x.number]=pub; }
+        catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); updates[USERS_BIN+'/'+x.number]=x; }
+      }else updates[USERS_BIN+'/'+x.number]=x;
+    }
   }
   for(const before of prevByNum.values()){
     if(!seenNumbers.has(before.number)) updates[USERS_BIN+'/'+before.number]=null;
@@ -624,7 +674,7 @@ async function remoteWipeSessionEntry(id,label){
       if(!Array.isArray(u.revokedDeviceMeta)) u.revokedDeviceMeta=[];
       u.revokedDeviceMeta=u.revokedDeviceMeta.filter(m=>m.id!==id);
       u.revokedDeviceMeta.push({id,at:Date.now(),wipe:true});
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
     renderSessionsList();
     showToast('Wipe scheduled','That device will be signed out and wiped the next time it checks in.');
@@ -660,7 +710,7 @@ async function removeSessionEntry(id){
       delete u.devices[id];
       if(!Array.isArray(u.revokedDeviceMeta)) u.revokedDeviceMeta=[];
       u.revokedDeviceMeta.push({id,at:Date.now()});
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
     renderSessionsList();
     showToast('Device removed','It will be signed out automatically on its next check-in.');
@@ -678,7 +728,7 @@ async function logOutOtherSessions(){
       u.devices = devs;
       if(!Array.isArray(u.revokedDeviceMeta)) u.revokedDeviceMeta=[];
       toRevoke.forEach(id=>u.revokedDeviceMeta.push({id,at:Date.now()}));
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
     renderSessionsList();
     showToast('Other devices signed out','They will be logged out automatically on their next check-in.');
@@ -864,7 +914,9 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // Write only our own record — avoids a race where two users calling saveUsers()
   // concurrently overwrite each other's changes with stale full-array snapshots.
   await movePublicKeyBackups(u);
-  await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+  await movePublicTotpSecret(u);
+  await movePublicParentEmail(u);
+  await _persistOwnRecord(u);
   // Mirror sensitive auth fields to the private node (read-restricted to the
   // account owner and the Worker's service-account token). Kept as a fire-and-
   // forget parallel write — never blocking the main profile write — because a
@@ -903,7 +955,7 @@ async function heartbeat(){
         return;
       }
       // Write only our own record — no full-array write needed
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
   }catch{}
 }
@@ -966,6 +1018,102 @@ function _normalizeConvo(c){
     if(!c.memberMsgCount) c.memberMsgCount={};
   }
 }
+// ── Per-user chat index ─────────────────────────────────────────────────────
+// user_convos/<number>/<convoKey>:true lists the chats a user is in, so the
+// client can load just those instead of the whole conversations tree (which
+// holds everyone's chats). Gated by the 'convo_index' feature flag, off by
+// default. See DATABASE_RULES_PLAN.md.
+const USER_CONVOS_BIN='user_convos';
+let _convoIndexActive=false, _convoIndexBackfilled=false;
+function _convoRoster(c){
+  if(!c) return [];
+  const out=new Set();
+  [c.participants,c.members,c.memberSet&&Object.keys(c.memberSet)].forEach(list=>{
+    Object.values(list||{}).forEach(n=>{ if(n!=null&&n!==''&&!isNaN(Number(n))) out.add(String(Number(n))); });
+  });
+  return [...out];
+}
+// Returns {<key>:convo} for this user's own chats, or null to use the full read.
+async function _loadOwnConvosViaIndex(){
+  if(!me||!isFeatureEnabled('convo_index',false)) return null;
+  try{
+    const idx=await _fbReadWithFallback(USER_CONVOS_BIN+'/'+me.number,'Loading chat list');
+    const keys=idx?Object.keys(idx).filter(k=>idx[k]):[];
+    if(!keys.length) return null; // no index yet
+    const raw={};
+    const results=await Promise.allSettled(keys.map(k=>_fbReadWithFallback(CONVOS_BIN+'/'+k,'Loading chat')));
+    for(const [i,res] of results.entries()){
+      const k=keys[i];
+      if(res.status==='fulfilled'){ if(res.value&&res.value.key) raw[k]=res.value; }
+      else if(/permission/i.test(String((res.reason&&(res.reason.code||'')+' '+(res.reason&&res.reason.message))))){
+        // No longer a member: drop the stale entry from this user's own list.
+        try{ fbdb.ref(USER_CONVOS_BIN+'/'+me.number+'/'+k).remove().catch(()=>{}); }catch(e){}
+      } else return null; // network trouble: use the full read instead
+    }
+    return raw;
+  }catch(e){ console.warn('chat index load failed, using full read',e&&e.message); return null; }
+}
+// Once per session, list this user's chats in their own index. Best effort:
+// until the rules allow user_convos this is simply refused, and nothing breaks.
+function _backfillConvoIndexOnce(val){
+  if(_convoIndexBackfilled||!me||!val||typeof val!=='object') return;
+  _convoIndexBackfilled=true;
+  try{
+    const mine=Object.values(val).filter(c=>c&&c.key&&_convoRoster(c).includes(String(Number(me.number))));
+    if(!mine.length) return;
+    const upd={}; mine.forEach(c=>{ upd[me.number+'/'+c.key]=true; });
+    fbdb.ref(USER_CONVOS_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// After a save: add new members to each changed chat's index. Separate from
+// the chat write on purpose, so a refused index write can never lose a message.
+function _writeConvoIndex(changed,prevByKey){
+  try{
+    const upd={};
+    for(const c of changed){
+      const before=new Set(_convoRoster(prevByKey.get(c.key)));
+      _convoRoster(c).forEach(n=>{ if(!before.has(n)) upd[n+'/'+c.key]=true; });
+    }
+    if(Object.keys(upd).length) fbdb.ref(USER_CONVOS_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// ── Invite-code index ───────────────────────────────────────────────────────
+// invite_codes/<CODE> = {key,name,issuedAt,expiry,maxUses,used} lets someone with
+// a code find that one server without downloading every chat (and every other
+// server's code). Admins keep it up to date. Joining reads it when the
+// 'convo_index' flag is on.
+const INVITE_CODES_BIN='invite_codes';
+let _inviteIndexBackfilled=false;
+function _inviteEntry(c){
+  return {key:c.key,name:c.name||'',issuedAt:c.inviteIssuedAt||null,expiry:c.inviteExpiry||0,maxUses:c.inviteMaxUses||0,used:c.inviteUsed||0};
+}
+// Best effort and separate from saving the chat, so a refused write loses nothing.
+function _syncInviteIndex(c,oldCode){
+  try{
+    if(!c||!c.isServer||!c.inviteCode) return;
+    const upd={}; upd[c.inviteCode]=_inviteEntry(c);
+    if(oldCode&&oldCode!==c.inviteCode) upd[oldCode]=null;
+    fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// Once per session: list the codes of servers this user administers.
+function _backfillInviteIndexOnce(){
+  if(_inviteIndexBackfilled||!me||!convosCache) return;
+  _inviteIndexBackfilled=true;
+  try{
+    const upd={};
+    convosCache.forEach(c=>{
+      if(c&&c.isServer&&c.inviteCode&&Array.isArray(c.admins)&&c.admins.map(Number).includes(Number(me.number))) upd[c.inviteCode]=_inviteEntry(c);
+    });
+    if(Object.keys(upd).length) fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// Returns the entry for a code, or null if there is none.
+async function lookupInviteCode(code){
+  const snap=await fbdb.ref(INVITE_CODES_BIN+'/'+code).once('value');
+  const v=snap.exists()?snap.val():null;
+  return v&&v.key?v:null;
+}
 async function getConvos(){
   if(_saveConvosPending){
     // Our own mutation is still queued in the 350ms debounce — reading the
@@ -975,7 +1123,12 @@ async function getConvos(){
     // write to land first, so we always read at least what we just wrote.
     await _saveConvosPending.catch(()=>{});
   }
-  const val=await _fbReadWithFallback(CONVOS_BIN,'Loading conversations');
+  // With the 'convo_index' flag on, load only this user's own chats. Anything
+  // unexpected returns null and the whole-tree read below runs as before.
+  const viaIndex=await _loadOwnConvosViaIndex();
+  _convoIndexActive=!!viaIndex;
+  const val=viaIndex||await _fbReadWithFallback(CONVOS_BIN,'Loading conversations');
+  if(!viaIndex) _backfillConvoIndexOnce(val);
   let rawArr=[];
   if(val){
     if(val.conversations!==undefined){
@@ -1000,6 +1153,7 @@ async function getConvos(){
   // since that's what every conversation's OWN snapshot was also taken
   // after, making the comparison apples-to-apples).
   _convosCacheSnapshot=JSON.parse(JSON.stringify(convosCache));
+  _backfillInviteIndexOnce();
   return convosCache;
 }
 let _convosCacheSnapshot=[];
@@ -1093,6 +1247,7 @@ function saveConvos(){
         // the old key and re-reading stale data, making new messages vanish on reload.
         convoUpdates['conversations']=null;
         await fbdb.ref(CONVOS_BIN).update(convoUpdates); _saveConvosPending=null; _convosDirty=false;
+        _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
         _convosCacheSnapshot=JSON.parse(JSON.stringify(convosCache));
         resolve(); }
       catch(e){ _saveConvosPending=null; reject(e); }

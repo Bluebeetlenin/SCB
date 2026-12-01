@@ -684,7 +684,14 @@ async function confirmTotpSetup(){
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
-    if(u){ u.totpSecret=_pendingTotpSecret; u.totpEnabled=true; }
+    if(u){
+      u.totpEnabled=true;
+      if(isFeatureEnabled('private_secrets',false)){
+        // Secret goes to the owner-only node; the shared record only says 2FA is on.
+        await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/totpSecret').set(_pendingTotpSecret);
+        delete u.totpSecret;
+      }else u.totpSecret=_pendingTotpSecret;
+    }
     await saveUsers(users);
     me.totpEnabled=true; saveStorage();
     updateTotpStatusUI();
@@ -698,6 +705,7 @@ async function disableTotp(){
     const u=users.find(x=>x.number===me.number);
     if(u){ u.totpEnabled=false; u.totpSecret=''; }
     await saveUsers(users);
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/totpSecret').remove(); }catch(e){ console.warn('could not clear the private 2FA secret',e&&e.message); }
     me.totpEnabled=false; saveStorage();
     updateTotpStatusUI();
     showToast('2FA disabled','');
@@ -730,6 +738,11 @@ function initNoiseSuppressPref(){
 }
 
 let pending2fa=null; // {user, pwdToStore}
+var _scbCodeSpentFor=null; // number whose 2FA code was already used for this sign-in
+// 2FA applies when it is on and either this device can see the secret (older
+// accounts) or the secret has moved to users_private and the Worker checks the
+// code (the 'private_secrets' flag).
+function _totpRequired(user){ return !!(user&&user.totpEnabled&&(user.totpSecret||isFeatureEnabled('private_secrets',false))); }
 // Login rate limiting: max 5 attempts per identity per 5 minutes
 function _loginRateLimitKey(identity){ return 'cc_ratelimit_'+String(identity).toLowerCase(); }
 function _checkLoginRateLimit(identity){
@@ -872,7 +885,7 @@ async function submitLogin() {
       return;
     }
 
-    if(user.totpEnabled && user.totpSecret && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
+    if(_totpRequired(user) && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
       pending2fa = { user, pwdToStore };
       document.getElementById('login-2fa-code').value = '';
       document.getElementById('login-2fa-error').textContent = '';
@@ -904,7 +917,7 @@ async function submitLoginSetEmail(){
     const user={..._pendingEmailSetup.user, email};
     const pwdToStore=_pendingEmailSetup.pwdToStore;
     _pendingEmailSetup=null;
-    if(user.totpEnabled && user.totpSecret && !(await isThisDeviceTrusted(user))){
+    if(_totpRequired(user) && !(await isThisDeviceTrusted(user))){
       pending2fa = { user, pwdToStore };
       document.getElementById('login-2fa-code').value = '';
       document.getElementById('login-2fa-error').textContent = '';
@@ -931,7 +944,21 @@ async function submit2faCode(){
   if(rl&&rl.count>=5){ err.textContent=scbErr('SCB-AUTH-22','Too many incorrect codes. Try again in 5 minutes.'); return; }
   const btn=document.getElementById('login-2fa-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
   try{
-    const ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
+    let ok;
+    if(pending2fa.user.totpSecret){
+      ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
+    }else{
+      // The secret is not on this device: only the Worker can check the code.
+      // Ask it now, and refuse unless it says it really checked.
+      _scbMintTotp=entered; _lastMintTwoFa=null;
+      try{
+        const proof=_loginRawPwd?{password:_loginRawPwd}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:null);
+        ok=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof)&&(_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
+        // A code works once. This one is spent and the device is already signed
+        // in, so finishLogin() must not ask the Worker again with the same code.
+        if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
+      }finally{ _scbMintTotp=null; }
+    }
     if(!ok){
       const rd=_recordLoginFailure(rlId);
       const remaining=5-rd.count;
@@ -943,7 +970,11 @@ async function submit2faCode(){
     _clearLoginRateLimit(rlId);
     const trustEl=document.getElementById('login-2fa-trust-device');
     if(trustEl&&trustEl.checked) await trustThisDevice(pending2fa.user).catch(()=>{});
-    await finishLogin(pending2fa.user, pending2fa.pwdToStore);
+    // The Worker checks the code too when it enforces 2FA, so send it along
+    // with the sign-in request that finishLogin() makes.
+    _scbMintTotp=entered;
+    try{ await finishLogin(pending2fa.user, pending2fa.pwdToStore); }
+    finally{ _scbMintTotp=null; }
     pending2fa=null;
   }catch(e){ err.textContent=scbErr('SCB-AUTH-23','Your two-factor code couldn\'t be checked — the server request failed.',e.message); }
   finally{ btn.disabled=false; btn.textContent='Verify ↗'; }
@@ -979,10 +1010,13 @@ async function finishLogin(user, pwdToStore){
   // checked first; a login only ever has one set at a time.
   try{
     let _upgraded=false;
-    if(_loginRawPwd) _upgraded=await _tryUpgradeToCustomAuth(me.number, {password:_loginRawPwd});
+    const _cu=firebase.auth&&firebase.auth().currentUser;
+    if(_scbCodeSpentFor===String(me.number)&&_cu&&!_cu.isAnonymous) _upgraded=true;
+    else if(_loginRawPwd) _upgraded=await _tryUpgradeToCustomAuth(me.number, {password:_loginRawPwd});
     else if(_loginGoogleCredential) _upgraded=await _tryUpgradeToCustomAuth(me.number, {googleCredential:_loginGoogleCredential});
     else if(_loginPasskeyProof) _upgraded=await _tryUpgradeToCustomAuth(me.number, {passkeyAssertion:_loginPasskeyProof});
 
+    _scbCodeSpentFor=null;
     if(!_upgraded) showToast('Session notice','Could not fully verify your session. Some features may be limited. Try logging out and back in.',7000);
   }catch(e){}
   // A passkey assertion works once, so drop it straight away.
@@ -1041,6 +1075,29 @@ function _derToRawEcdsaSig(der){
 function passkeysSupported(){
   return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
 }
+// The signed-in account's passkey list. With the 'private_passkeys' flag on it
+// lives in the owner-only area; until each account is moved, a list still on the
+// shared record is used. If the owner-only area refuses a write, the list is
+// saved on the shared record as before, so a passkey is never lost.
+async function _readOwnPasskeys(){
+  const toList=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);
+  if(isFeatureEnabled('private_passkeys',false)){
+    try{ const priv=toList((await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/passkeys').once('value')).val()); if(priv.length) return priv; }catch(e){}
+  }
+  return toList((await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').once('value')).val());
+}
+async function _writeOwnPasskeys(list){
+  let saved=false;
+  if(isFeatureEnabled('private_passkeys',false)){
+    try{
+      await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/passkeys').set(list);
+      saved=true;
+      await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').remove().catch(()=>{});
+    }catch(e){ if(!saved) console.warn('Private passkey write refused, saving on the shared record:',e&&e.message); }
+  }
+  if(!saved) await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').set(list);
+  const u=(usersCache||[]).find(x=>x.number===me.number); if(u) u.passkeys=list;
+}
 async function registerPasskey(){
   if(!me){ showToast('Not logged in','Log in first.'); return; }
   if(!passkeysSupported()){ showToast('Not supported','Passkeys aren\'t supported in this browser or device.'); return; }
@@ -1058,10 +1115,9 @@ async function registerPasskey(){
     const spki=cred.response.getPublicKey&&cred.response.getPublicKey();
     if(!spki){ showToast('Not supported','This device didn\'t return a usable public key — passkey not added.'); return; }
     const entry={ id:_b64url(cred.rawId), publicKeySpki:_b64(spki), name:(navigator.platform||'Device'), createdAt:Date.now() };
-    const snap=await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').once('value');
-    const list=Array.isArray(snap.val())?snap.val():[];
+    const list=await _readOwnPasskeys();
     list.push(entry);
-    await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').set(list);
+    await _writeOwnPasskeys(list);
     await _logSecurityEvent('passkey_added','New passkey registered on this device').catch(()=>{});
     showToast('Passkey added','You can now sign in with this device\'s passkey.');
     dismissFaceRemovalNotice();
@@ -1072,9 +1128,8 @@ async function removePasskey(credId){
   if(!me) return;
   if(!confirm('Remove this passkey? You\'ll need to sign in another way on that device from now on.')) return;
   try{
-    const snap=await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').once('value');
-    const list=(Array.isArray(snap.val())?snap.val():[]).filter(p=>p.id!==credId);
-    await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').set(list);
+    const list=(await _readOwnPasskeys()).filter(p=>p.id!==credId);
+    await _writeOwnPasskeys(list);
     showToast('Passkey removed','');
     renderSecurityPasskeysList();
   }catch(e){ showToast('Failed','Could not remove that passkey.'); }
@@ -1112,10 +1167,20 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
   if(!passkeysSupported()){ showToast('Not supported','Passkeys aren\'t supported in this browser or device.'); return; }
   try{
     const passkeys=Array.isArray(user.passkeys)?user.passkeys:[];
-    if(!passkeys.length){ if(err) err.textContent=scbErr('SCB-AUTH-19','This account has no passkeys set up yet. Log in normally, then add one in Settings → Security.'); return; }
+    const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
+    let credIds=passkeys.map(p=>p.id);
+    // With the passkey list in the owner-only area this screen can't see the
+    // public keys: only the Worker can check the assertion, and it hands back just
+    // the credential ids needed to ask the device.
+    if(!credIds.length&&isFeatureEnabled('private_passkeys',false)){
+      try{
+        const optRes=await fetch(workerBase+'/passkey-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:user.number})});
+        if(optRes.ok) credIds=(await optRes.json()).credentialIds||[];
+      }catch(e){}
+    }
+    if(!credIds.length){ if(err) err.textContent=scbErr('SCB-AUTH-19','This account has no passkeys set up yet. Log in normally, then add one in Settings → Security.'); return; }
     // Fetch a one-time server challenge so the Worker can verify the assertion
     // isn't a replay of a previously captured one (60-second TTL).
-    const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
     const challengeRes=await fetch(workerBase+'/passkey-challenge');
     if(!challengeRes.ok) throw new Error('Could not get passkey challenge from server');
     const {challenge:challengeB64u,challengeToken}=await challengeRes.json();
@@ -1123,13 +1188,19 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
     const challengeBytes=Uint8Array.from(atob(challengeB64u.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const assertion=await navigator.credentials.get({publicKey:{
       challenge:challengeBytes,
-      allowCredentials:passkeys.map(p=>({type:'public-key',id:_unb64url(p.id)})),
+      allowCredentials:credIds.map(id=>({type:'public-key',id:_unb64url(id)})),
       userVerification:'required',
       timeout:60000,
     }});
     if(!assertion){ if(err) err.textContent=scbErr('SCB-AUTH-20','Passkey sign-in was cancelled.'); return; }
     const matched=passkeys.find(p=>p.id===_b64url(assertion.rawId));
-    if(!matched||!(await _verifyPasskeyAssertion(assertion,matched,challengeBytes))){
+    if(passkeys.length){
+      // Public keys are on the record: check the assertion here as before.
+      if(!matched||!(await _verifyPasskeyAssertion(assertion,matched,challengeBytes))){
+        if(err) err.textContent=scbErr('SCB-AUTH-21','That passkey could not be verified.');
+        return;
+      }
+    }else if(!credIds.includes(_b64url(assertion.rawId))){
       if(err) err.textContent=scbErr('SCB-AUTH-21','That passkey could not be verified.');
       return;
     }
@@ -1146,6 +1217,18 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
       signature:_b64(assertion.response.signature),
       challengeToken,
     };
+    if(!passkeys.length){
+      // Only the Worker can check this assertion, so ask it now and refuse unless
+      // it signs this device in. An assertion works once, so finishLogin() must
+      // not send it again.
+      const upgraded=await _tryUpgradeToCustomAuth(user.number,{passkeyAssertion:_loginPasskeyProof});
+      if(!upgraded){
+        _loginPasskeyProof=null;
+        if(err) err.textContent=scbErr('SCB-AUTH-21','That passkey could not be verified.');
+        return;
+      }
+      _scbCodeSpentFor=String(user.number);
+    }
     await finishLogin(user, pwdToStore);
   }catch(e){
     if(err) err.textContent=scbErr('SCB-AUTH-22','Passkey sign-in failed.',e.message||'');
@@ -1343,7 +1426,7 @@ async function performScheduledAccountDeletion(){
     // The record above doesn't cover the private node, which holds the message
     // key copies and may hold data saved by an older version of the app.
     try{
-      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null});
+      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null,totpSecret:null});
     }catch(e){ console.error('performScheduledAccountDeletion: could not clear private data:',e); }
   }catch(e){ console.error('performScheduledAccountDeletion failed:',e); }
   clearLocalSessionPreservingE2EKeys();
