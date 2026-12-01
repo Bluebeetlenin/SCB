@@ -1026,6 +1026,43 @@ function _writeConvoIndex(changed,prevByKey){
     if(Object.keys(upd).length) fbdb.ref(USER_CONVOS_BIN).update(upd).catch(()=>{});
   }catch(e){}
 }
+// ── Invite-code index ───────────────────────────────────────────────────────
+// invite_codes/<CODE> = {key,name,issuedAt,expiry,maxUses,used} lets someone with
+// a code find that one server without downloading every chat (and every other
+// server's code). Admins keep it up to date. Joining reads it when the
+// 'convo_index' flag is on.
+const INVITE_CODES_BIN='invite_codes';
+let _inviteIndexBackfilled=false;
+function _inviteEntry(c){
+  return {key:c.key,name:c.name||'',issuedAt:c.inviteIssuedAt||null,expiry:c.inviteExpiry||0,maxUses:c.inviteMaxUses||0,used:c.inviteUsed||0};
+}
+// Best effort and separate from saving the chat, so a refused write loses nothing.
+function _syncInviteIndex(c,oldCode){
+  try{
+    if(!c||!c.isServer||!c.inviteCode) return;
+    const upd={}; upd[c.inviteCode]=_inviteEntry(c);
+    if(oldCode&&oldCode!==c.inviteCode) upd[oldCode]=null;
+    fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// Once per session: list the codes of servers this user administers.
+function _backfillInviteIndexOnce(){
+  if(_inviteIndexBackfilled||!me||!convosCache) return;
+  _inviteIndexBackfilled=true;
+  try{
+    const upd={};
+    convosCache.forEach(c=>{
+      if(c&&c.isServer&&c.inviteCode&&Array.isArray(c.admins)&&c.admins.map(Number).includes(Number(me.number))) upd[c.inviteCode]=_inviteEntry(c);
+    });
+    if(Object.keys(upd).length) fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// Returns the entry for a code, or null if there is none.
+async function lookupInviteCode(code){
+  const snap=await fbdb.ref(INVITE_CODES_BIN+'/'+code).once('value');
+  const v=snap.exists()?snap.val():null;
+  return v&&v.key?v:null;
+}
 async function getConvos(){
   if(_saveConvosPending){
     // Our own mutation is still queued in the 350ms debounce — reading the
@@ -1065,6 +1102,7 @@ async function getConvos(){
   // since that's what every conversation's OWN snapshot was also taken
   // after, making the comparison apples-to-apples).
   _convosCacheSnapshot=JSON.parse(JSON.stringify(convosCache));
+  _backfillInviteIndexOnce();
   return convosCache;
 }
 let _convosCacheSnapshot=[];

@@ -470,6 +470,17 @@ function removeMember(num){
 // E2E key for themselves, so joining creates a request an existing admin
 // must approve (their browser has the key and does the wrapping), same as
 // any ordinary "add member" already works.
+// Like generateInviteCode(), but with the chat index on the local cache no
+// longer holds other servers, so ask the invite index too.
+async function generateUniqueInviteCode(){
+  for(let i=0;i<8;i++){
+    const code=generateInviteCode();
+    if(!isFeatureEnabled('convo_index',false)) return code;
+    try{ if(!(await fbdb.ref('invite_codes/'+code).once('value')).exists()) return code; }
+    catch(e){ return code; }
+  }
+  return generateInviteCode();
+}
 function generateInviteCode(){
   const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I — easy to misread
   const existing=new Set((convosCache||[]).filter(c=>c&&c.isServer&&c.inviteCode).map(c=>c.inviteCode));
@@ -516,7 +527,7 @@ async function submitNewGroup(){
       channels:isServer
         ?[{id:'general',name:'general',type:'text',order:0},{id:'announcements',name:'announcements',type:'text',order:1},{id:'voice',name:'Voice Chat',type:'voice',order:2}]
         :[{id:'general',name:'general',type:'text',order:0},{id:'voice',name:'Voice Chat',type:'voice',order:1}]};
-    if(isServer){ c.inviteCode=generateInviteCode(); c.joinRequests=[]; }
+    if(isServer){ c.inviteCode=await generateUniqueInviteCode(); c.joinRequests=[]; }
     // Generate a random E2E group key and wrap it individually for each member (Signal-style key wrapping)
     try{
       await ensureE2EKeypair();
@@ -528,6 +539,7 @@ async function submitNewGroup(){
     }catch(e){}
     convosCache.push(c);
     await saveConvos();
+    _syncInviteIndex(c);
   }
   renderSidebar();closeModal('group-modal');openChat(g);
 }

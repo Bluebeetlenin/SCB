@@ -681,14 +681,15 @@ async function regenerateServerInviteCode(){
   if(!conv||!conv.isServer) return;
   if(!(conv.admins&&conv.admins.includes(me.number))){ showToast('Admins only',scbErr('SCB-GRP-32','Only server admins can regenerate the invite code.')); return; }
   if(!confirm('Generate a new invite code? The old code will stop working.')) return;
-  conv.inviteCode=generateInviteCode();
+  const _oldInviteCode=conv.inviteCode;
+  conv.inviteCode=await generateUniqueInviteCode();
   conv.inviteIssuedAt=Date.now();
   conv.inviteUsed=0;
   const expiryEl=document.getElementById('gp-invite-expiry');
   const maxUsesEl=document.getElementById('gp-invite-maxuses');
   conv.inviteExpiry=expiryEl?parseInt(expiryEl.value)||0:0;
   conv.inviteMaxUses=maxUsesEl?parseInt(maxUsesEl.value)||0:0;
-  try{ await saveConvos(); openGroupPanel(); showToast('New invite code','The old code no longer works.'); }
+  try{ await saveConvos(); _syncInviteIndex(conv,_oldInviteCode); openGroupPanel(); showToast('New invite code','The old code no longer works.'); }
   catch(e){ showToast('Failed',scbErr('SCB-GRP-33','That code couldn\'t be regenerated — the server rejected the write.',(e.message||''))); }
 }
 function openJoinServer(){
@@ -702,7 +703,21 @@ async function submitJoinServer(){
   const codeRaw=document.getElementById('join-server-code').value.trim().toUpperCase();
   if(!codeRaw){ err.textContent=scbErr('SCB-GRP-35','Enter an invite code.'); return; }
   if(!convosCache) await getConvos();
-  const conv=convosCache.find(c=>c&&c.isServer&&c.inviteCode===codeRaw);
+  // With the chat index on, this device only holds its own chats, so look the
+  // code up in the invite index (one small read) instead of searching every chat.
+  const viaIndex=isFeatureEnabled('convo_index',false);
+  let conv;
+  if(viaIndex){
+    let entry=null;
+    try{ entry=await lookupInviteCode(codeRaw); }
+    catch(e){ err.textContent=scbErr('SCB-GRP-36','That code couldn\'t be checked right now. Try again.',(e.message||'')); return; }
+    if(!entry){ err.textContent=scbErr('SCB-GRP-36','No server found with that code.'); return; }
+    conv={key:entry.key,name:entry.name,isServer:true,inviteCode:codeRaw,inviteIssuedAt:entry.issuedAt,inviteExpiry:entry.expiry,inviteMaxUses:entry.maxUses,inviteUsed:entry.used||0,joinRequests:[],members:[]};
+    const mine=convosCache.find(c=>c&&c.key===entry.key);
+    if(mine) conv.members=mine.participants||mine.members||[];
+  }else{
+    conv=convosCache.find(c=>c&&c.isServer&&c.inviteCode===codeRaw);
+  }
   if(!conv){ err.textContent=scbErr('SCB-GRP-36','No server found with that code.'); return; }
   // Check expiry
   if(conv.inviteExpiry&&conv.inviteIssuedAt&&(Date.now()>conv.inviteIssuedAt+conv.inviteExpiry)){
@@ -725,7 +740,10 @@ async function submitJoinServer(){
     // the requester isn't a member yet, so the Firebase rule only allows
     // them to write this one specific path, not the conversation as a
     // whole. See the conversations rule's joinRequests sub-rule comment.
-    await fbdb.ref('conversations/'+conv.key+'/joinRequests').set(conv.joinRequests);
+    // Index mode can't read the existing list (not a member), so add only this
+    // person's own request; admins' clients read the list back as an array.
+    if(viaIndex) await fbdb.ref('conversations/'+conv.key+'/joinRequests/'+me.number).set(conv.joinRequests[conv.joinRequests.length-1]);
+    else await fbdb.ref('conversations/'+conv.key+'/joinRequests').set(conv.joinRequests);
     closeModal('join-server-modal');
     showToast('Request sent','An admin needs to approve your request to join "'+(conv.name||'that server')+'".');
   }catch(e){ err.textContent=scbErr('SCB-GRP-39','That request couldn\'t be sent — the server rejected the write.',(e.message||'')); }

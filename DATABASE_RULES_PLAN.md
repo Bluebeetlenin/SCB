@@ -61,8 +61,17 @@ This needs a **Worker deploy** (Cloudflare), which I won't do. Old app versions 
   // no node-level read: nobody can list every chat
   ".write": "auth != null && auth.token.firebase.sign_in_provider == 'custom'",
   "$convoId": {
-    ".read": "auth.token.firebase.sign_in_provider == 'custom' && (data.child('memberSet').child(auth.token.number).exists() || data.child('public').val() == true)",
+    ".read": "auth.token.firebase.sign_in_provider == 'custom' && data.child('memberSet').child(auth.token.number).exists()",
     ".write": "!data.exists() || !data.child('memberSet').exists() || data.child('memberSet').child(auth.token.number).exists()"
+  }
+},
+"invite_codes": {
+  // no node-level read: a code can be looked up one at a time but never listed
+  "$code": {
+    ".read": "auth.token.firebase.sign_in_provider == 'custom'",
+    // a member of the server the entry points to can create/replace/remove it;
+    // an existing code can't be pointed at a different server
+    ".write": "auth.token.firebase.sign_in_provider == 'custom' && ((!data.exists() && root.child('conversations').child(newData.child('key').val()).child('memberSet').child(auth.token.number).exists()) || (data.exists() && root.child('conversations').child(data.child('key').val()).child('memberSet').child(auth.token.number).exists() && (!newData.exists() || newData.child('key').val() == data.child('key').val())))"
   }
 },
 "user_convos": {
@@ -79,10 +88,12 @@ This needs a **Worker deploy** (Cloudflare), which I won't do. Old app versions 
 "blacklist":  { ".read": "<admin only>" }   // sign-up check must move to the Worker first
 ```
 
-Open questions for you:
-1. Discoverable public servers: should non-members be able to read them? The draft allows `public == true`; the flag name needs confirming against how public servers are stored.
-2. The underage sign-up check reads `blacklist/` from the client (`js/auth/account.js:540`). Closing it needs a small Worker route.
-3. Group chats that are read before a user is a member (join requests) need a check once step 2 is built.
+**Public servers (answered while building):** there is no public server browsing in the app. The only way a non-member reaches a server is typing its invite code, and the app found it by downloading every chat, including every server's invite code. Now `invite_codes/<CODE>` holds just the server key, name, issue time, expiry and max uses. Joining reads one code (with the `convo_index` flag on) and writes only its own `joinRequests/<number>`. Admins list their servers' codes when they create or regenerate one and once per session (self-backfill). Tests: `node scripts/local-test/invite-index.test.js` (19 checks).
+
+Remaining before step 3:
+1. The underage sign-up check reads `blacklist/` from the client (`js/auth/account.js:540`). Closing it needs a small Worker route.
+2. `reports/`, `spam_flags/`, `presence/`, `read_receipts/` and `reactions/` are still readable by any session; each needs the same check for what the client reads.
+3. The `max uses` counter was never saved by the join flow (it only changed locally); that is unchanged, so max-uses is not enforced yet.
 
 ## Face sign-in
 
