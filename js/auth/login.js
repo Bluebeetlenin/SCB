@@ -1075,6 +1075,29 @@ function _derToRawEcdsaSig(der){
 function passkeysSupported(){
   return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
 }
+// The signed-in account's passkey list. With the 'private_passkeys' flag on it
+// lives in the owner-only area; until each account is moved, a list still on the
+// shared record is used. If the owner-only area refuses a write, the list is
+// saved on the shared record as before, so a passkey is never lost.
+async function _readOwnPasskeys(){
+  const toList=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);
+  if(isFeatureEnabled('private_passkeys',false)){
+    try{ const priv=toList((await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/passkeys').once('value')).val()); if(priv.length) return priv; }catch(e){}
+  }
+  return toList((await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').once('value')).val());
+}
+async function _writeOwnPasskeys(list){
+  let saved=false;
+  if(isFeatureEnabled('private_passkeys',false)){
+    try{
+      await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/passkeys').set(list);
+      saved=true;
+      await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').remove().catch(()=>{});
+    }catch(e){ if(!saved) console.warn('Private passkey write refused, saving on the shared record:',e&&e.message); }
+  }
+  if(!saved) await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').set(list);
+  const u=(usersCache||[]).find(x=>x.number===me.number); if(u) u.passkeys=list;
+}
 async function registerPasskey(){
   if(!me){ showToast('Not logged in','Log in first.'); return; }
   if(!passkeysSupported()){ showToast('Not supported','Passkeys aren\'t supported in this browser or device.'); return; }
@@ -1092,10 +1115,9 @@ async function registerPasskey(){
     const spki=cred.response.getPublicKey&&cred.response.getPublicKey();
     if(!spki){ showToast('Not supported','This device didn\'t return a usable public key — passkey not added.'); return; }
     const entry={ id:_b64url(cred.rawId), publicKeySpki:_b64(spki), name:(navigator.platform||'Device'), createdAt:Date.now() };
-    const snap=await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').once('value');
-    const list=Array.isArray(snap.val())?snap.val():[];
+    const list=await _readOwnPasskeys();
     list.push(entry);
-    await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').set(list);
+    await _writeOwnPasskeys(list);
     await _logSecurityEvent('passkey_added','New passkey registered on this device').catch(()=>{});
     showToast('Passkey added','You can now sign in with this device\'s passkey.');
     dismissFaceRemovalNotice();
@@ -1106,9 +1128,8 @@ async function removePasskey(credId){
   if(!me) return;
   if(!confirm('Remove this passkey? You\'ll need to sign in another way on that device from now on.')) return;
   try{
-    const snap=await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').once('value');
-    const list=(Array.isArray(snap.val())?snap.val():[]).filter(p=>p.id!==credId);
-    await fbdb.ref(USERS_BIN+'/'+me.number+'/passkeys').set(list);
+    const list=(await _readOwnPasskeys()).filter(p=>p.id!==credId);
+    await _writeOwnPasskeys(list);
     showToast('Passkey removed','');
     renderSecurityPasskeysList();
   }catch(e){ showToast('Failed','Could not remove that passkey.'); }
@@ -1146,10 +1167,20 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
   if(!passkeysSupported()){ showToast('Not supported','Passkeys aren\'t supported in this browser or device.'); return; }
   try{
     const passkeys=Array.isArray(user.passkeys)?user.passkeys:[];
-    if(!passkeys.length){ if(err) err.textContent=scbErr('SCB-AUTH-19','This account has no passkeys set up yet. Log in normally, then add one in Settings → Security.'); return; }
+    const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
+    let credIds=passkeys.map(p=>p.id);
+    // With the passkey list in the owner-only area this screen can't see the
+    // public keys: only the Worker can check the assertion, and it hands back just
+    // the credential ids needed to ask the device.
+    if(!credIds.length&&isFeatureEnabled('private_passkeys',false)){
+      try{
+        const optRes=await fetch(workerBase+'/passkey-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:user.number})});
+        if(optRes.ok) credIds=(await optRes.json()).credentialIds||[];
+      }catch(e){}
+    }
+    if(!credIds.length){ if(err) err.textContent=scbErr('SCB-AUTH-19','This account has no passkeys set up yet. Log in normally, then add one in Settings → Security.'); return; }
     // Fetch a one-time server challenge so the Worker can verify the assertion
     // isn't a replay of a previously captured one (60-second TTL).
-    const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
     const challengeRes=await fetch(workerBase+'/passkey-challenge');
     if(!challengeRes.ok) throw new Error('Could not get passkey challenge from server');
     const {challenge:challengeB64u,challengeToken}=await challengeRes.json();
@@ -1157,13 +1188,19 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
     const challengeBytes=Uint8Array.from(atob(challengeB64u.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const assertion=await navigator.credentials.get({publicKey:{
       challenge:challengeBytes,
-      allowCredentials:passkeys.map(p=>({type:'public-key',id:_unb64url(p.id)})),
+      allowCredentials:credIds.map(id=>({type:'public-key',id:_unb64url(id)})),
       userVerification:'required',
       timeout:60000,
     }});
     if(!assertion){ if(err) err.textContent=scbErr('SCB-AUTH-20','Passkey sign-in was cancelled.'); return; }
     const matched=passkeys.find(p=>p.id===_b64url(assertion.rawId));
-    if(!matched||!(await _verifyPasskeyAssertion(assertion,matched,challengeBytes))){
+    if(passkeys.length){
+      // Public keys are on the record: check the assertion here as before.
+      if(!matched||!(await _verifyPasskeyAssertion(assertion,matched,challengeBytes))){
+        if(err) err.textContent=scbErr('SCB-AUTH-21','That passkey could not be verified.');
+        return;
+      }
+    }else if(!credIds.includes(_b64url(assertion.rawId))){
       if(err) err.textContent=scbErr('SCB-AUTH-21','That passkey could not be verified.');
       return;
     }
@@ -1180,6 +1217,18 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
       signature:_b64(assertion.response.signature),
       challengeToken,
     };
+    if(!passkeys.length){
+      // Only the Worker can check this assertion, so ask it now and refuse unless
+      // it signs this device in. An assertion works once, so finishLogin() must
+      // not send it again.
+      const upgraded=await _tryUpgradeToCustomAuth(user.number,{passkeyAssertion:_loginPasskeyProof});
+      if(!upgraded){
+        _loginPasskeyProof=null;
+        if(err) err.textContent=scbErr('SCB-AUTH-21','That passkey could not be verified.');
+        return;
+      }
+      _scbCodeSpentFor=String(user.number);
+    }
     await finishLogin(user, pwdToStore);
   }catch(e){
     if(err) err.textContent=scbErr('SCB-AUTH-22','Passkey sign-in failed.',e.message||'');

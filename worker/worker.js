@@ -97,6 +97,9 @@ export default {
       if (path === '/admin/parent-email' && req.method === 'POST') {
         return await handleAdminParentEmail(req, env, corsHeaders);
       }
+      if (path === '/passkey-options' && req.method === 'POST') {
+        return await handlePasskeyOptions(req, env, corsHeaders);
+      }
       if (path === '/send-otp' && req.method === 'POST') {
         return await handleSendOtp(req, env, corsHeaders);
       }
@@ -178,6 +181,7 @@ async function handleMintToken(req, env, corsHeaders) {
   }
 
   await addPrivatePassword(user, number, env, accessToken);
+  await addPrivatePasskeys(user, number, env, accessToken);
 
   const verified = user ? await verifyMintProof(user, { password, googleCredential, passkeyAssertion, secAnswers }, env) : false;
 
@@ -433,6 +437,40 @@ async function handleMassReportCheck(req, env, corsHeaders) {
   });
   if (!post.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders);
   return jsonResp({ flagged: true }, 200, corsHeaders);
+}
+
+// ── Passkeys kept in the owner-only area ────────────────────────────────────
+// A passkey entry is a credential id plus a public key. With them moved off the
+// shared account record, the Worker reads them itself: `addPrivatePasskeys`
+// fills them in for verification (never written back), and /passkey-options
+// hands the sign-in screen just the credential ids it needs to ask the device.
+async function addPrivatePasskeys(user, number, env, accessToken) {
+  if (!user || (Array.isArray(user.passkeys) && user.passkeys.length)) return;
+  try {
+    const r = await fetch(`${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/passkeys.json?access_token=${accessToken}`);
+    if (!r.ok) return;
+    const raw = await r.json();
+    const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+    if (list.length) user.passkeys = list.filter(Boolean);
+  } catch (e) {}
+}
+async function handlePasskeyOptions(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const number = Number(body && body.number);
+  if (!Number.isInteger(number) || number < 1 || number > 999999999) return jsonResp({ error: 'Missing number' }, 400, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'passkey_options', callerIp(req), 60))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  let user;
+  try {
+    const r = await fetch(`${dbBaseUrl(env)}/users/${number}.json?access_token=${accessToken}`);
+    if (!r.ok) throw new Error('read failed');
+    user = await r.json();
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+  // Same answer for "no such account", "closed account" and "no passkeys".
+  if (!user || user.banned || user.deleted) return jsonResp({ credentialIds: [] }, 200, corsHeaders);
+  await addPrivatePasskeys(user, number, env, accessToken);
+  const list = Array.isArray(user.passkeys) ? user.passkeys : Object.values(user.passkeys || {});
+  return jsonResp({ credentialIds: list.filter(p => p && typeof p.id === 'string').map(p => p.id) }, 200, corsHeaders);
 }
 
 // Counts a failed sign-in against the account and locks it after too many.

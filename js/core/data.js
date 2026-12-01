@@ -402,9 +402,13 @@ async function _fbReadWithFallback(path,label){
 // when reading, and writes of the own record split it back out. If the private
 // copy can't be read or written, everything behaves as it did before and nothing
 // is lost. Each person's history moves on their first save with the flag on.
-const OWN_PRIVATE_FIELDS=['devices','revokedDeviceIds','revokedDeviceMeta'];
+const OWN_PRIVATE_FIELD_FLAGS={devices:'private_devices',revokedDeviceIds:'private_devices',revokedDeviceMeta:'private_devices',passkeys:'private_passkeys'};
+const OWN_PRIVATE_FIELDS=Object.keys(OWN_PRIVATE_FIELD_FLAGS);
+const OWN_DEVICE_FIELDS=['devices','revokedDeviceIds','revokedDeviceMeta'];
 let _ownPrivateLoaded=false;
-function _privateDevicesOn(){ return !!(me&&isFeatureEnabled('private_devices',false)); }
+// The fields whose flag is on right now.
+function _ownPrivateFieldsOn(){ return me?OWN_PRIVATE_FIELDS.filter(f=>isFeatureEnabled(OWN_PRIVATE_FIELD_FLAGS[f],false)):[]; }
+function _privateDevicesOn(){ return _ownPrivateFieldsOn().length>0; }
 async function _hydrateOwnPrivateFields(records){
   _ownPrivateLoaded=false;
   if(!_privateDevicesOn()) return;
@@ -412,13 +416,13 @@ async function _hydrateOwnPrivateFields(records){
     const rec=records.find(u=>u&&Number(u.number)===Number(me.number));
     if(!rec) return;
     const priv=(await fbdb.ref(USERS_PRIVATE+'/'+me.number).once('value')).val()||{};
-    OWN_PRIVATE_FIELDS.forEach(f=>{ if(priv[f]!==undefined&&priv[f]!==null) rec[f]=priv[f]; });
+    _ownPrivateFieldsOn().forEach(f=>{ if(priv[f]!==undefined&&priv[f]!==null) rec[f]=priv[f]; });
     _ownPrivateLoaded=true;
   }catch(e){ console.warn('Could not read the private sign-in history (using the shared record):',e&&e.message); }
 }
 function _splitOwnRecord(u){
   const pub=JSON.parse(JSON.stringify(u)); const priv={};
-  OWN_PRIVATE_FIELDS.forEach(f=>{ priv[f]=(u[f]===undefined?null:JSON.parse(JSON.stringify(u[f]))); delete pub[f]; });
+  _ownPrivateFieldsOn().forEach(f=>{ priv[f]=(u[f]===undefined?null:JSON.parse(JSON.stringify(u[f]))); delete pub[f]; });
   return {pub,priv};
 }
 // True when this record is the signed-in account's and should be split on write.

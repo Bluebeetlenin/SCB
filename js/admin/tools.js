@@ -864,7 +864,7 @@ async function adminMoveDeviceHistory() {
   let found=[];
   try{
     const users=await getUsers();
-    found=users.filter(u=>u&&u.number!=null&&OWN_PRIVATE_FIELDS.some(f=>u[f]!==undefined&&u[f]!==null));
+    found=users.filter(u=>u&&u.number!=null&&OWN_DEVICE_FIELDS.some(f=>u[f]!==undefined&&u[f]!==null));
   }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-28','Could not read the accounts to look for device lists.',(e&&e.message)||'')); return; }
   if(!found.length){ showToast('Nothing to move','No account still has a device list on its shared record.'); return; }
   if(!confirm('Move the device list and sign-out records of '+found.length+' account'+(found.length===1?'':'s')+' into the owner-only area? Only do this once every device has updated the app: an old version would stop seeing a pending remote sign-out.')) return;
@@ -874,13 +874,38 @@ async function adminMoveDeviceHistory() {
       const ref=fbdb.ref(USERS_PRIVATE+'/'+u.number);
       const existing=(await ref.once('value')).val()||{};
       const put={};
-      OWN_PRIVATE_FIELDS.forEach(f=>{ if(u[f]!==undefined&&u[f]!==null&&(existing[f]===undefined||existing[f]===null)) put[f]=u[f]; });
+      OWN_DEVICE_FIELDS.forEach(f=>{ if(u[f]!==undefined&&u[f]!==null&&(existing[f]===undefined||existing[f]===null)) put[f]=u[f]; });
       if(Object.keys(put).length) await ref.update(put);
-      for(const f of OWN_PRIVATE_FIELDS){ if(u[f]!==undefined&&u[f]!==null) await fbdb.ref(USERS_BIN+'/'+u.number+'/'+f).remove(); }
+      for(const f of OWN_DEVICE_FIELDS){ if(u[f]!==undefined&&u[f]!==null) await fbdb.ref(USERS_BIN+'/'+u.number+'/'+f).remove(); }
       moved++;
     }catch(e){ failed++; console.warn('device history move failed for',u.number,e&&e.message); }
   }
   showToast('Device history moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
+// Moves passkey lists that are still on account records into the owner-only
+// area. Owner only, and only with the 'private_passkeys' flag on. Deploy the
+// Worker first: it reads the owner-only list at sign-in, and the old Worker
+// reads only the shared record, so passkey sign-in would stop working.
+async function adminMovePasskeys() {
+  if(!requireAdmin()) return;
+  if(!isFeatureEnabled('private_passkeys',false)){ showToast('Turn the flag on first','Switch on private_passkeys in the feature flags, then run this.'); return; }
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&u.passkeys!==undefined&&u.passkeys!==null);
+  }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-29','Could not read the accounts to look for passkeys.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('Nothing to move','No account still has passkeys on its shared record.'); return; }
+  if(!confirm('Move the passkeys of '+found.length+' account'+(found.length===1?'':'s')+' into the owner-only area? The Worker must already be deployed with passkey support, or passkey sign-in will stop working.')) return;
+  let moved=0, failed=0;
+  for(const u of found){
+    try{
+      const ref=fbdb.ref(USERS_PRIVATE+'/'+u.number+'/passkeys');
+      if(!(await ref.once('value')).exists()) await ref.set(u.passkeys);
+      await fbdb.ref(USERS_BIN+'/'+u.number+'/passkeys').remove();
+      moved++;
+    }catch(e){ failed++; console.warn('passkey move failed for',u.number,e&&e.message); }
+  }
+  showToast('Passkeys moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
 }
 // Removes the old face-sign-in data (biometric) that accounts may still carry.
 // Owner only. Counts first, asks, then removes just the face fields one account
