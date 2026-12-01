@@ -79,6 +79,12 @@ export default {
       if (path === '/hash-params' && req.method === 'POST') {
         return await handleHashParams(req, env, corsHeaders);
       }
+      if (path === '/blacklist-check' && req.method === 'POST') {
+        return await handleBlacklistCheck(req, env, corsHeaders);
+      }
+      if (path === '/blacklist-add' && req.method === 'POST') {
+        return await handleBlacklistAdd(req, env, corsHeaders);
+      }
       if (path === '/send-otp' && req.method === 'POST') {
         return await handleSendOtp(req, env, corsHeaders);
       }
@@ -193,6 +199,56 @@ async function handleMintToken(req, env, corsHeaders) {
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
   return jsonResp({ token: customToken, twoFa: twoFaState }, 200, corsHeaders);
+}
+
+// ── Underage sign-up blacklist ──────────────────────────────────────────────
+// The browser used to read the whole blacklist (every device ID and IP in it) to
+// ask "is this device blocked?". These routes answer only yes or no, and only
+// about the caller's own device ID and own IP (from Cloudflare's header, never
+// from the request body), so nobody can use them to look up anyone else.
+const BLACKLIST_ADD_PER_HOUR = 5;
+function callerIp(req) { return req.headers.get('CF-Connecting-IP') || null; }
+function validDeviceId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{6,80}$/.test(id); }
+async function readBlacklist(env, accessToken) {
+  const r = await fetch(`${dbBaseUrl(env)}/blacklist.json?access_token=${accessToken}`);
+  if (!r.ok) throw new Error('blacklist read failed');
+  const raw = await r.json();
+  return (Array.isArray(raw) ? raw : Object.values(raw || {})).filter(Boolean);
+}
+async function handleBlacklistCheck(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const deviceId = body && body.deviceId;
+  if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+  const ip = callerIp(req);
+  return jsonResp({ blocked: list.some(b => b.deviceId === deviceId || (ip && b.ip === ip)) }, 200, corsHeaders);
+}
+async function handleBlacklistAdd(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const deviceId = body && body.deviceId;
+  if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const ip = callerIp(req);
+  // A few additions per hour per IP, so this can't be used to fill the list.
+  if (ip) {
+    const key = (await sha256Hex(ip)).slice(0, 32);
+    const url = `${dbBaseUrl(env)}/rate_limits/blacklist_add/${key}.json?access_token=${accessToken}`;
+    let rl = null; try { const r = await fetch(url); if (r.ok) rl = await r.json(); } catch (e) {}
+    const now = Date.now();
+    const fresh = rl && rl.windowStart && now - rl.windowStart < 3600000;
+    if (fresh && rl.count >= BLACKLIST_ADD_PER_HOUR) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+    try { await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fresh ? { windowStart: rl.windowStart, count: rl.count + 1 } : { windowStart: now, count: 1 }) }); } catch (e) {}
+  }
+  let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
+  if (!list.some(b => b.deviceId === deviceId || (ip && b.ip === ip))) {
+    const put = await fetch(`${dbBaseUrl(env)}/blacklist/${deviceId}.json?access_token=${accessToken}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceId, ip: ip || null, reason: 'underage_signup', blockedAt: Date.now() })
+    });
+    if (!put.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders);
+  }
+  return jsonResp({ ok: true }, 200, corsHeaders);
 }
 
 // Counts a failed sign-in against the account and locks it after too many.

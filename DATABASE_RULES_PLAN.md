@@ -85,13 +85,13 @@ This needs a **Worker deploy** (Cloudflare), which I won't do. Old app versions 
 },
 "reports":    { ".read": "<admin only, same expression as errors/>" },
 "spam_flags": { ".read": "<admin only>" },
-"blacklist":  { ".read": "<admin only>" }   // sign-up check must move to the Worker first
+"blacklist":  { ".read": "<admin only>" }   // after the Worker routes are deployed and apps have updated
 ```
 
 **Public servers (answered while building):** there is no public server browsing in the app. The only way a non-member reaches a server is typing its invite code, and the app found it by downloading every chat, including every server's invite code. Now `invite_codes/<CODE>` holds just the server key, name, issue time, expiry and max uses. Joining reads one code (with the `convo_index` flag on) and writes only its own `joinRequests/<number>`. Admins list their servers' codes when they create or regenerate one and once per session (self-backfill). Tests: `node scripts/local-test/invite-index.test.js` (19 checks).
 
 Remaining before step 3:
-1. The underage sign-up check reads `blacklist/` from the client (`js/auth/account.js:540`). Closing it needs a small Worker route.
+1. ~~Blacklist~~ **Done (works without a flag):** the Worker has `/blacklist-check` (yes/no about the caller's own device and IP, taken from Cloudflare's header) and `/blacklist-add` (5 per hour per IP). The app tries them first and falls back to the direct read, so it works before the Worker is deployed. After the Worker is deployed and apps have updated, `blacklist/` can become admin-read-only. Tests: `node worker/test/blacklist.test.mjs` (14) and `node scripts/local-test/blacklist-client.test.js` (10).
 2. `reports/`, `spam_flags/`, `presence/`, `read_receipts/` and `reactions/` are still readable by any session; each needs the same check for what the client reads.
 3. The `max uses` counter was never saved by the join flow (it only changed locally); that is unchanged, so max-uses is not enforced yet.
 

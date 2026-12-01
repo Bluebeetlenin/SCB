@@ -531,8 +531,26 @@ async function getDeviceIP(){
     return d.ip || null;
   }catch{ return null; }
 }
+// The blacklist is checked by the Worker, which answers only yes or no about
+// this device and this connection's own IP, so the browser never downloads the
+// list. If the Worker can't be reached (or is an older version without these
+// routes), fall back to reading the list directly, as before.
+const BLACKLIST_CHECK_ENDPOINT = MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'blacklist-check');
+const BLACKLIST_ADD_ENDPOINT = MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'blacklist-add');
+async function _blacklistViaWorker(url){
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+    try{
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId}),signal:ctl.signal});
+      if(!res.ok) return null;
+      return await res.json();
+    } finally { clearTimeout(t); }
+  }catch(e){ return null; }
+}
 async function blockDeviceForAge(){
   localStorage.setItem('cc_age_blocked','1');
+  const viaWorker=await _blacklistViaWorker(BLACKLIST_ADD_ENDPOINT);
+  if(viaWorker&&viaWorker.ok) return;
   try{
     const ip = await getDeviceIP();
     // Blacklist lives at its own top-level path — NOT nested in users — so reading
@@ -551,6 +569,11 @@ async function blockDeviceForAge(){
 }
 async function isDeviceOrIPBlacklisted(){
   if(isDeviceAgeBlocked()) return true;
+  const viaWorker=await _blacklistViaWorker(BLACKLIST_CHECK_ENDPOINT);
+  if(viaWorker&&typeof viaWorker.blocked==='boolean'){
+    if(viaWorker.blocked) localStorage.setItem('cc_age_blocked','1');
+    return viaWorker.blocked;
+  }
   try{
     const snap = await fbdb.ref('blacklist').get();
     const raw = snap.exists() ? snap.val() : [];
