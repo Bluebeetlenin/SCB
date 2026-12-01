@@ -148,6 +148,11 @@ async function _prepareProof(number, proof, signal){
   }
   return {proof:ready};
 }
+// Set by submit2faCode() while it finishes a login, cleared right after.
+var _scbMintTotp=null;
+function _scbTrustedDeviceToken(number){
+  try{ return localStorage.getItem('cc_trusted_device_'+number)||undefined; }catch(e){ return undefined; }
+}
 async function _tryUpgradeToCustomAuth(number, proof){
   if(!number || !proof || !(proof.password||proof.googleCredential||proof.passkeyAssertion||proof.secAnswers) || !MINT_TOKEN_ENDPOINT) return false;
   try{
@@ -159,7 +164,10 @@ async function _tryUpgradeToCustomAuth(number, proof){
       if(!prepared.proof) return false;
       res = await fetch(MINT_TOKEN_ENDPOINT, {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({number, ...prepared.proof}),
+        // The 2FA code (only set for the moment right after the user typed it)
+        // and this device's trusted-device token. The Worker checks both when
+        // it enforces 2FA; undefined values are dropped by JSON.stringify.
+        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number)}),
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }

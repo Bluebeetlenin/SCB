@@ -164,19 +164,23 @@ async function handleMintToken(req, env, corsHeaders) {
   const verified = user ? await verifyMintProof(user, { password, googleCredential, passkeyAssertion, secAnswers }, env) : false;
 
   if (!verified) {
-    const count = (attempts && attempts.count || 0) + 1;
-    const MAX_ATTEMPTS = 5, LOCKOUT_MS = 5 * 60 * 1000;
-    const justLockedOut = count >= MAX_ATTEMPTS;
-    const next = justLockedOut ? { count: 0, lockUntil: now + LOCKOUT_MS } : { count, lockUntil: null };
-    try {
-      await fetch(attemptsUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
-    } catch (e) {}
-    if (justLockedOut && user) {
-      try {
-        await fetch(`${dbBaseUrl(env)}/users/${encodeURIComponent(number)}/lastLockoutAt.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(now) });
-      } catch (e) {}
-    }
+    await recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken);
     return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders);
+  }
+
+  // Two-factor check. Runs after the password/Google proof and BEFORE the
+  // failed-attempt counter is reset, so wrong codes count against the same
+  // limit as wrong passwords. Off unless ENFORCE_2FA is "1", so deploying this
+  // does not lock out app versions that don't send a code yet.
+  if (env.ENFORCE_2FA === '1') {
+    const twoFa = await checkTwoFactor(user, number, body, env, accessToken);
+    if (twoFa.required && !twoFa.ok) {
+      if (twoFa.wrongCode) {
+        await recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken);
+        return jsonResp({ error: 'Incorrect code', need2fa: true }, 401, corsHeaders);
+      }
+      return jsonResp({ error: 'Two-factor code required', need2fa: true }, 403, corsHeaders);
+    }
   }
 
   if (attempts) {
@@ -185,6 +189,77 @@ async function handleMintToken(req, env, corsHeaders) {
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
   return jsonResp({ token: customToken }, 200, corsHeaders);
+}
+
+// Counts a failed sign-in against the account and locks it after too many.
+async function recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken) {
+  const count = (attempts && attempts.count || 0) + 1;
+  const MAX_ATTEMPTS = 5, LOCKOUT_MS = 5 * 60 * 1000;
+  const justLockedOut = count >= MAX_ATTEMPTS;
+  const next = justLockedOut ? { count: 0, lockUntil: now + LOCKOUT_MS } : { count, lockUntil: null };
+  try {
+    await fetch(attemptsUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+  } catch (e) {}
+  if (justLockedOut && user) {
+    try {
+      await fetch(`${dbBaseUrl(env)}/users/${encodeURIComponent(number)}/lastLockoutAt.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(now) });
+    } catch (e) {}
+  }
+}
+
+// ── Two-factor codes ────────────────────────────────────────────────────────
+function base32DecodeBytes(str) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  str = String(str || '').replace(/=+$/, '').toUpperCase();
+  let bits = '';
+  for (const c of str) { const i = alphabet.indexOf(c); if (i !== -1) bits += i.toString(2).padStart(5, '0'); }
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.substr(i, 8), 2));
+  return new Uint8Array(bytes);
+}
+async function totpCodeAt(secretB32, step) {
+  const key = await crypto.subtle.importKey('raw', base32DecodeBytes(secretB32), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const counter = new ArrayBuffer(8);
+  const view = new DataView(counter);
+  view.setUint32(4, step >>> 0);
+  view.setUint32(0, Math.floor(step / 0x100000000));
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, counter));
+  const o = h[h.length - 1] & 0xf;
+  const code = (((h[o] & 0x7f) << 24) | ((h[o + 1] & 0xff) << 16) | ((h[o + 2] & 0xff) << 8) | (h[o + 3] & 0xff)) % 1000000;
+  return code.toString().padStart(6, '0');
+}
+async function verifyTotpCode(secretB32, code) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return false;
+  const step = Math.floor(Date.now() / 1000 / 30);
+  let ok = false;
+  for (const drift of [0, -1, 1]) { if ((await totpCodeAt(secretB32, step + drift)) === code) ok = true; }
+  return ok;
+}
+// Mirrors what the app does today: password and Google sign-ins need a code on
+// a device that is not trusted. Passkeys and security answers do not.
+// Returns {required, ok, wrongCode}.
+async function checkTwoFactor(user, number, body, env, accessToken) {
+  const usesPassword = !(typeof body.googleCredential === 'string' && body.googleCredential)
+    && !(body.passkeyAssertion && typeof body.passkeyAssertion === 'object')
+    && !isValidSecAnswers(body.secAnswers);
+  const usesGoogle = typeof body.googleCredential === 'string' && !!body.googleCredential;
+  if (!user || !user.totpEnabled || !(usesPassword || usesGoogle)) return { required: false, ok: true };
+  let secret = user.totpSecret;
+  if (!secret) {
+    try {
+      const r = await fetch(`${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpSecret.json?access_token=${accessToken}`);
+      if (r.ok) secret = await r.json();
+    } catch (e) {}
+  }
+  if (!secret || typeof secret !== 'string') return { required: false, ok: true };
+  const token = body.trustedDeviceToken;
+  if (typeof token === 'string' && token && Array.isArray(user.trustedDevices)) {
+    const hash = await sha256Hex(token);
+    if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true };
+  }
+  if (typeof body.totpCode !== 'string' || !body.totpCode) return { required: true, ok: false, wrongCode: false };
+  const ok = await verifyTotpCode(secret, body.totpCode);
+  return { required: true, ok, wrongCode: !ok };
 }
 
 // The account record can only be written by its owner or an admin, so what it

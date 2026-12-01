@@ -34,6 +34,7 @@ This means the secret can't just be moved to `users_private`: login would stop b
 1. `handleMintToken` reads `totpSecret`, `totpEnabled` and `trustedDevices` itself (the Worker uses the service account, so it can read anything) and, when 2FA is on and the device isn't trusted, requires a valid `totpCode`.
 2. The client sends the code in the same request, and stops reading `totpSecret`.
 3. Then `totpSecret` moves to `users_private` and the `users` read can be tightened.
+**Built (off by default):** the Worker check (`checkTwoFactor` in `worker/worker.js`, switched on by the `ENFORCE_2FA` variable) and the app sending the code and its trusted-device token. Tests: `node worker/test/two-factor.test.mjs` (17 checks) and `node scripts/local-test/two-factor-client.test.js`. Known limits when enforcement is on: a 2FA user with no email on file can't finish the "add an email" screen before the code step (rare); the password hash upgrade is skipped for 2FA users until a later login; passkey and security-answer sign-ins are unchanged, as in the app today.
 This needs a **Worker deploy** (Cloudflare), which I won't do. Old app versions that don't send a code would be refused until they update, so the order is: ship the client, let apps update, deploy the Worker, then move the field.
 
 **Step 2. Per-user chat index (built, behind a flag, off by default).**

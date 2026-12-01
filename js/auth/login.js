@@ -943,7 +943,11 @@ async function submit2faCode(){
     _clearLoginRateLimit(rlId);
     const trustEl=document.getElementById('login-2fa-trust-device');
     if(trustEl&&trustEl.checked) await trustThisDevice(pending2fa.user).catch(()=>{});
-    await finishLogin(pending2fa.user, pending2fa.pwdToStore);
+    // The Worker checks the code too when it enforces 2FA, so send it along
+    // with the sign-in request that finishLogin() makes.
+    _scbMintTotp=entered;
+    try{ await finishLogin(pending2fa.user, pending2fa.pwdToStore); }
+    finally{ _scbMintTotp=null; }
     pending2fa=null;
   }catch(e){ err.textContent=scbErr('SCB-AUTH-23','Your two-factor code couldn\'t be checked — the server request failed.',e.message); }
   finally{ btn.disabled=false; btn.textContent='Verify ↗'; }

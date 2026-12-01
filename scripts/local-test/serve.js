@@ -1,6 +1,6 @@
 // Serves the repo from disk inside Playwright; blocks every external host.
 const fs=require('fs'),path=require('path');
-const ROOT=path.resolve(__dirname,'../..'), ORIGIN='http://scb.local';
+const ROOT=path.resolve(__dirname,'../..'), ORIGIN='http://localhost:8765';
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp4':'video/mp4'};
 exports.ORIGIN=ORIGIN;
 exports.install=async(page,stubs={})=>{
