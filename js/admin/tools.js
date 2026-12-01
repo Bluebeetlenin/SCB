@@ -821,6 +821,29 @@ async function _fbRestAuthParam(){
 //     locks the rightful owner out.
 //   - stale (30+ day) open reports on an account still active: that's an
 //     actual moderation decision, not a data-integrity fix.
+// Removes the old face-sign-in data (biometric) that accounts may still carry.
+// Owner only. Counts first, asks, then removes just the face fields one account
+// at a time, so no other part of any record is touched.
+async function adminRemoveFaceData() {
+  if(!requireAdmin()) return;
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&(u.faceDescriptor!=null||u.faceMfaEnabled!==undefined)).map(u=>u.number);
+  }catch(e){ showToast('Face data scan failed',scbErr('SCB-ADMIN-26','Could not read the accounts to look for old face data.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('No face data found','No account has old face data on its record.'); return; }
+  if(!confirm('Found old face data on '+found.length+' account'+(found.length===1?'':'s')+'. Remove it permanently? This cannot be undone.')) return;
+  let removed=0, failed=0;
+  for(const n of found){
+    try{
+      await fbdb.ref(USERS_BIN+'/'+n+'/faceDescriptor').remove();
+      await fbdb.ref(USERS_BIN+'/'+n+'/faceMfaEnabled').remove();
+      await fbdb.ref(USERS_PRIVATE+'/'+n+'/faceDescriptor').remove();
+      removed++;
+    }catch(e){ failed++; console.warn('face data removal failed for',n,e&&e.message); }
+  }
+  showToast('Face data removed',removed+' account'+(removed===1?'':'s')+' cleaned'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
 async function adminCleanFirebase() {
   if(!requireAdmin()) return;
   if (!confirm('This will scan ALL Firebase data and remove corrupted/bad records. This may take a while. Continue?')) return;

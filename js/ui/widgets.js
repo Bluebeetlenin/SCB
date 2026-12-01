@@ -933,6 +933,7 @@ document.addEventListener('click', function(e){
   if(!t) return;
   const d = t.dataset;
   switch(d.act){
+    case 'adminRemoveFaceData': adminRemoveFaceData(); break;
     case 'bizView': openBizViewModal(lookupUser(Number(d.number))); break;
     case 'dismissGroupDesc': dismissGroupDescBanner(d.key); break;
     case 'removeMember': removeMember(t.closest('.chip').dataset.num); break;

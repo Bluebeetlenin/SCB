@@ -11,6 +11,7 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 | Two-factor codes checked in the Worker | `ENFORCE_2FA` Worker variable | `node worker/test/two-factor.test.mjs`, `node scripts/local-test/two-factor-client.test.js` |
 | Two-factor secret moved to the owner-only area | `private_secrets` feature flag | `node scripts/local-test/two-factor-client.test.js` |
 | Underage sign-up blacklist checked by the Worker | none (falls back to the old read) | `node worker/test/blacklist.test.mjs`, `node scripts/local-test/blacklist-client.test.js` |
+| Owner tool: remove old face sign-in data from accounts (Admin → Danger Zone → "Remove old face sign-in data"; counts, asks, then removes only the face fields) | none, owner clicks it | `node scripts/local-test/face-data-cleanup.test.js` |
 
 ## Order
 
