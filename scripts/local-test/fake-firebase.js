@@ -46,7 +46,12 @@
   const auth=()=>({get currentUser(){return authUser;},
     onAuthStateChanged:cb=>{authCbs.push(cb);setTimeout(()=>cb(authUser),0);return()=>{}},
     signInAnonymously:async()=>{setAuth({uid:'anon-'+Math.random().toString(36).slice(2),isAnonymous:true,getIdToken:async()=>'anon',providerId:'anonymous'});return {user:authUser};},
-    signInWithCustomToken:async t=>{const c=JSON.parse(atob(String(t).split('.')[1]||'e30='));setAuth({uid:c.uid,isAnonymous:false,number:c.claims&&c.claims.number,getIdToken:async()=>t});return {user:authUser};},
+    signInWithCustomToken:async t=>{
+      let seg=String(t).split('.')[1]||'e30'; seg=seg.replace(/-/g,'+').replace(/_/g,'/'); while(seg.length%4) seg+='=';
+      const c=JSON.parse(atob(seg));
+      // Tests can set window.__idTokenMinter to hand back a properly signed ID token, as Firebase would.
+      setAuth({uid:c.uid,isAnonymous:false,number:c.claims&&c.claims.number,claims:c.claims,getIdToken:async()=>(window.__idTokenMinter?await window.__idTokenMinter(c.uid,c.claims||{}):t)});
+      return {user:authUser};},
     signOut:async()=>setAuth(null)});
   window.firebase={apps:[1],initializeApp(){return {}},database,auth,storage:()=>({ref:()=>({put:async()=>({}),getDownloadURL:async()=>''})}),
     app:()=>({})};
