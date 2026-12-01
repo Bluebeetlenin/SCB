@@ -394,6 +394,44 @@ async function _fbReadWithFallback(path,label){
   }
 }
 
+// -- OWN SIGN-IN HISTORY IN THE OWNER-ONLY AREA ---------------------------------
+// With the 'private_devices' flag on, an account's device list and remote
+// sign-out records live in users_private/<number>, which only that account can
+// read, instead of on the shared account record. The code that works on
+// u.devices is unchanged: getUsers() merges the private copy onto the own record
+// when reading, and writes of the own record split it back out. If the private
+// copy can't be read or written, everything behaves as it did before and nothing
+// is lost. Each person's history moves on their first save with the flag on.
+const OWN_PRIVATE_FIELDS=['devices','revokedDeviceIds','revokedDeviceMeta'];
+let _ownPrivateLoaded=false;
+function _privateDevicesOn(){ return !!(me&&isFeatureEnabled('private_devices',false)); }
+async function _hydrateOwnPrivateFields(records){
+  _ownPrivateLoaded=false;
+  if(!_privateDevicesOn()) return;
+  try{
+    const rec=records.find(u=>u&&Number(u.number)===Number(me.number));
+    if(!rec) return;
+    const priv=(await fbdb.ref(USERS_PRIVATE+'/'+me.number).once('value')).val()||{};
+    OWN_PRIVATE_FIELDS.forEach(f=>{ if(priv[f]!==undefined&&priv[f]!==null) rec[f]=priv[f]; });
+    _ownPrivateLoaded=true;
+  }catch(e){ console.warn('Could not read the private sign-in history (using the shared record):',e&&e.message); }
+}
+function _splitOwnRecord(u){
+  const pub=JSON.parse(JSON.stringify(u)); const priv={};
+  OWN_PRIVATE_FIELDS.forEach(f=>{ priv[f]=(u[f]===undefined?null:JSON.parse(JSON.stringify(u[f]))); delete pub[f]; });
+  return {pub,priv};
+}
+// True when this record is the signed-in account's and should be split on write.
+function _shouldSplitOwn(x){ return _privateDevicesOn()&&_ownPrivateLoaded&&x&&Number(x.number)===Number(me.number); }
+// Writes the own account record. The private part goes first: if that is refused,
+// the whole record is written as before, so nothing is ever dropped.
+async function _persistOwnRecord(u){
+  if(!_shouldSplitOwn(u)) return fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+  const {pub,priv}=_splitOwnRecord(u);
+  try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); }
+  catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); return fbdb.ref(USERS_BIN+'/'+me.number).set(u); }
+  return fbdb.ref(USERS_BIN+'/'+me.number).set(pub);
+}
 // -- USERS ---------------------------------------------------------------------
 async function getUsers(){
   const val=await _fbReadWithFallback(USERS_BIN,'Loading accounts');
@@ -404,6 +442,7 @@ async function getUsers(){
   } else {
     usersCache=Object.values(val||{}).filter(u=>u&&u.number!=null);
   }
+  await _hydrateOwnPrivateFields(usersCache);
   // Callers mutate the objects in usersCache directly (fetch, change one
   // field, save back), so usersCache itself can't serve as the "what did
   // this look like before" baseline for saveUsers() — by the time save
@@ -437,7 +476,14 @@ async function saveUsers(u){
   for(const x of valid){
     seenNumbers.add(x.number);
     const before=prevByNum.get(x.number);
-    if(!before||JSON.stringify(before)!==JSON.stringify(x)) updates[USERS_BIN+'/'+x.number]=x;
+    if(!before||JSON.stringify(before)!==JSON.stringify(x)){
+      if(_shouldSplitOwn(x)){
+        // Own record: private part first, then the shared part without it.
+        const {pub,priv}=_splitOwnRecord(x);
+        try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); updates[USERS_BIN+'/'+x.number]=pub; }
+        catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); updates[USERS_BIN+'/'+x.number]=x; }
+      }else updates[USERS_BIN+'/'+x.number]=x;
+    }
   }
   for(const before of prevByNum.values()){
     if(!seenNumbers.has(before.number)) updates[USERS_BIN+'/'+before.number]=null;
@@ -624,7 +670,7 @@ async function remoteWipeSessionEntry(id,label){
       if(!Array.isArray(u.revokedDeviceMeta)) u.revokedDeviceMeta=[];
       u.revokedDeviceMeta=u.revokedDeviceMeta.filter(m=>m.id!==id);
       u.revokedDeviceMeta.push({id,at:Date.now(),wipe:true});
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
     renderSessionsList();
     showToast('Wipe scheduled','That device will be signed out and wiped the next time it checks in.');
@@ -660,7 +706,7 @@ async function removeSessionEntry(id){
       delete u.devices[id];
       if(!Array.isArray(u.revokedDeviceMeta)) u.revokedDeviceMeta=[];
       u.revokedDeviceMeta.push({id,at:Date.now()});
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
     renderSessionsList();
     showToast('Device removed','It will be signed out automatically on its next check-in.');
@@ -678,7 +724,7 @@ async function logOutOtherSessions(){
       u.devices = devs;
       if(!Array.isArray(u.revokedDeviceMeta)) u.revokedDeviceMeta=[];
       toRevoke.forEach(id=>u.revokedDeviceMeta.push({id,at:Date.now()}));
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
     renderSessionsList();
     showToast('Other devices signed out','They will be logged out automatically on their next check-in.');
@@ -866,7 +912,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   await movePublicKeyBackups(u);
   await movePublicTotpSecret(u);
   await movePublicParentEmail(u);
-  await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+  await _persistOwnRecord(u);
   // Mirror sensitive auth fields to the private node (read-restricted to the
   // account owner and the Worker's service-account token). Kept as a fire-and-
   // forget parallel write — never blocking the main profile write — because a
@@ -905,7 +951,7 @@ async function heartbeat(){
         return;
       }
       // Write only our own record — no full-array write needed
-      await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+      await _persistOwnRecord(u);
     }
   }catch{}
 }

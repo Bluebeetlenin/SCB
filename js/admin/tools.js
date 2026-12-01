@@ -853,6 +853,35 @@ async function adminMoveParentEmails() {
   }
   showToast('Parent emails moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
 }
+// Moves device lists and remote sign-out records that are still on account
+// records into the owner-only area, for accounts that will not sign in again to
+// do it themselves. Owner only, and only with the 'private_devices' flag on.
+// Run it only after apps have updated: an old app version looks for these on the
+// shared record, so it would stop seeing a pending remote sign-out.
+async function adminMoveDeviceHistory() {
+  if(!requireAdmin()) return;
+  if(!isFeatureEnabled('private_devices',false)){ showToast('Turn the flag on first','Switch on private_devices in the feature flags, then run this.'); return; }
+  let found=[];
+  try{
+    const users=await getUsers();
+    found=users.filter(u=>u&&u.number!=null&&OWN_PRIVATE_FIELDS.some(f=>u[f]!==undefined&&u[f]!==null));
+  }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-28','Could not read the accounts to look for device lists.',(e&&e.message)||'')); return; }
+  if(!found.length){ showToast('Nothing to move','No account still has a device list on its shared record.'); return; }
+  if(!confirm('Move the device list and sign-out records of '+found.length+' account'+(found.length===1?'':'s')+' into the owner-only area? Only do this once every device has updated the app: an old version would stop seeing a pending remote sign-out.')) return;
+  let moved=0, failed=0;
+  for(const u of found){
+    try{
+      const ref=fbdb.ref(USERS_PRIVATE+'/'+u.number);
+      const existing=(await ref.once('value')).val()||{};
+      const put={};
+      OWN_PRIVATE_FIELDS.forEach(f=>{ if(u[f]!==undefined&&u[f]!==null&&(existing[f]===undefined||existing[f]===null)) put[f]=u[f]; });
+      if(Object.keys(put).length) await ref.update(put);
+      for(const f of OWN_PRIVATE_FIELDS){ if(u[f]!==undefined&&u[f]!==null) await fbdb.ref(USERS_BIN+'/'+u.number+'/'+f).remove(); }
+      moved++;
+    }catch(e){ failed++; console.warn('device history move failed for',u.number,e&&e.message); }
+  }
+  showToast('Device history moved',moved+' account'+(moved===1?'':'s')+' updated'+(failed?', '+failed+' failed (see the console)':'')+'.');
+}
 // Removes the old face-sign-in data (biometric) that accounts may still carry.
 // Owner only. Counts first, asks, then removes just the face fields one account
 // at a time, so no other part of any record is touched.

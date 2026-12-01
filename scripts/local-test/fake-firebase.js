@@ -1,6 +1,8 @@
 // In-memory stand-in for Firebase compat SDK (app + database + auth). Test-only.
 (function(){
-  const db={}; const log=[]; const __deny=[]; const listeners=[]; let authUser=null; const authCbs=[];
+  const db={}; const log=[]; const __deny=[]; const __denyW=[];
+  const wDenied=p=>__denyW.some(re=>re.test('/'+parts(p).join('/')));
+  const rejectW=()=>Promise.reject(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'})); const listeners=[]; let authUser=null; const authCbs=[];
   const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
   const parts=p=>String(p||'').split('/').filter(Boolean);
   const getAt=(path)=>{let n=db;for(const k of parts(path)){if(n==null||typeof n!=='object')return null;n=n[k];}return n===undefined?null:n;};
@@ -27,9 +29,9 @@
     const r={key:parts(path).pop()||null,path,parent:parts(path).length?mkRef(parts(path).slice(0,-1).join('/')):null,
       ref:null,toString:()=>path,
       child:c=>mkRef(path+'/'+c), once:()=>read('read'), get:()=>read('read'),
-      set:v=>{rec('write',path);setAt(path,v);fire();return Promise.resolve();},
-      update:o=>{rec('update',path);for(const k of Object.keys(o||{}))setAt(path+'/'+k,o[k]);fire();return Promise.resolve();},
-      remove:()=>{rec('remove',path);setAt(path,null);fire();return Promise.resolve();},
+      set:v=>{if(wDenied(path))return rejectW();rec('write',path);setAt(path,v);fire();return Promise.resolve();},
+      update:o=>{if(Object.keys(o||{}).some(k=>wDenied(path+'/'+k)))return rejectW();rec('update',path);for(const k of Object.keys(o||{}))setAt(path+'/'+k,o[k]);fire();return Promise.resolve();},
+      remove:()=>{if(wDenied(path))return rejectW();rec('remove',path);setAt(path,null);fire();return Promise.resolve();},
       push:v=>{const id=pushId();const c=mkRef(path+'/'+id);if(v===undefined)return c;rec('push',path);setAt(path+'/'+id,v);fire();const p=Promise.resolve();c.then=p.then.bind(p);c.catch=p.catch.bind(p);return c;},
       transaction:async f=>{rec('transaction',path);const nv=f(clone(getAt(path)));if(nv!==undefined){setAt(path,nv);fire();}return {committed:nv!==undefined,snapshot:snap(path,clone(getAt(path)))};},
       on:(ev,cb)=>{rec('listen',path);const l={path,cb,last:undefined};listeners.push(l);setTimeout(()=>{l.last=JSON.stringify(view());cb(snap(path,view()));},0);return cb;},
@@ -48,6 +50,6 @@
     signOut:async()=>setAuth(null)});
   window.firebase={apps:[1],initializeApp(){return {}},database,auth,storage:()=>({ref:()=>({put:async()=>({}),getDownloadURL:async()=>''})}),
     app:()=>({})};
-  window.__fake={db,log,deny:__deny,seed:(o)=>{for(const k of Object.keys(o))setAt(k,o[k]);},get:getAt,reset:()=>{log.length=0;},setAuth,
+  window.__fake={db,log,deny:__deny,denyWrite:__denyW,seed:(o)=>{for(const k of Object.keys(o))setAt(k,o[k]);},get:getAt,reset:()=>{log.length=0;},setAuth,
     reads:()=>log.filter(x=>x.op.startsWith('read')||x.op==='listen')};
 })();
