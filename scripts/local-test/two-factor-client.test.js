@@ -38,5 +38,49 @@ r=await p.evaluate(async(secret)=>{
 },SECRET);
 ok(r.mints.includes(r.code),'the code typed on the screen reaches the Worker');
 ok(r.stillSet===null,'the code is cleared afterwards');
+
+console.log('when 2FA is asked for');
+r=await p.evaluate(()=>{ const f=(o,flag)=>{ _featureFlagsCache={private_secrets:flag}; return _totpRequired(o); };
+  return {withSecret:f({totpEnabled:true,totpSecret:'S'},false), moved_flagOff:f({totpEnabled:true},false), moved_flagOn:f({totpEnabled:true},true), off:f({totpEnabled:false,totpSecret:'S'},true)}; });
+ok(r.withSecret===true,'on, secret visible: asked (as before)');
+ok(r.moved_flagOff===false,'secret hidden, flag off: not asked (as before)');
+ok(r.moved_flagOn===true,'secret hidden, flag on: asked, the Worker checks it');
+ok(r.off===false,'2FA off: not asked');
+
+console.log('moving the secret to the owner-only node');
+await p.evaluate(async()=>{ await firebase.auth().signInWithCustomToken('x.'+btoa(JSON.stringify({uid:'u1111',claims:{number:'1111'}}))+'.y'); });
+r=await p.evaluate(async()=>{ _featureFlagsCache={private_secrets:false}; const rec={number:1111,totpEnabled:true,totpSecret:'SEC'}; await movePublicTotpSecret(rec); return {rec,priv:__fake.get('users_private/1111/totpSecret')}; });
+ok(r.rec.totpSecret==='SEC'&&r.priv===null,'flag off: nothing moves');
+r=await p.evaluate(async()=>{ _featureFlagsCache={private_secrets:true}; const rec={number:1111,totpEnabled:true,totpSecret:'SEC'}; await movePublicTotpSecret(rec); return {rec,priv:__fake.get('users_private/1111/totpSecret')}; });
+ok(r.priv==='SEC'&&r.rec.totpSecret===undefined&&r.rec.totpEnabled===true,'flag on: copied to users_private, removed from the record, 2FA stays on');
+r=await p.evaluate(async()=>{ __fake.seed({'users_private/1111/totpSecret':'KEEP'}); const rec={number:1111,totpEnabled:true,totpSecret:'OTHER'}; await movePublicTotpSecret(rec); return {rec,priv:__fake.get('users_private/1111/totpSecret')}; });
+ok(r.priv==='KEEP'&&r.rec.totpSecret===undefined,'an existing private copy is not overwritten');
+r=await p.evaluate(async()=>{ __fake.deny.push(/users_private/); const rec={number:1111,totpEnabled:true,totpSecret:'SEC2'}; await movePublicTotpSecret(rec); __fake.deny.length=0; return rec; });
+ok(r.totpSecret==='SEC2','if the private copy can\'t be saved, the public one is kept (nothing lost)');
+
+console.log('2FA screen when the secret is not on the device (fails closed)');
+const screen=(reply,secretOnDevice)=>p.evaluate(async([reply,secretOnDevice])=>{
+  _featureFlagsCache={private_secrets:true}; __mints.length=0; window.__fin=0; _clearLoginRateLimit&&_clearLoginRateLimit('2fa_1111');
+  window.finishLogin=async()=>{ window.__fin++; };
+  __reply=reply; _loginRawPwd='a'.repeat(64); _loginGoogleCredential=null;
+  document.getElementById('login-2fa-code').value='123456'; document.getElementById('login-2fa-error').textContent='';
+  const user={number:1111,name:'A',totpEnabled:true}; if(secretOnDevice) user.totpSecret='JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+  pending2fa={user,pwdToStore:'v3$x$y$z'};
+  await submit2faCode();
+  return {finished:__fin, error:document.getElementById('login-2fa-error').textContent, sent:__mints.map(m=>m.totpCode), cleared:_scbMintTotp};
+},[reply,secretOnDevice]);
+const tok='x.'+Buffer.from(JSON.stringify({uid:'u1111',claims:{number:'1111'}})).toString('base64')+'.y';
+r=await screen({status:200,body:{token:tok,twoFa:'verified'}},false);
+ok(r.finished===1&&!r.error&&r.sent.includes('123456'),'Worker says it checked the code: sign-in completes');
+r=await screen({status:200,body:{token:tok,twoFa:'trusted'}},false);
+ok(r.finished===1,'trusted device: completes');
+r=await screen({status:200,body:{token:tok,twoFa:'off'}},false);
+ok(r.finished===0&&r.error,'Worker is not enforcing (twoFa "off"): refused, nobody signed in');
+r=await screen({status:200,body:{token:tok}},false);
+ok(r.finished===0&&r.error,'an older Worker that says nothing: refused');
+r=await screen({status:401,body:{error:'Incorrect code',need2fa:true}},false);
+ok(r.finished===0&&r.error&&/ncorrect/i.test(r.error),'wrong code: refused with "incorrect"');
+r=await screen({status:200,body:{token:tok,twoFa:'verified'}},false);
+ok(r.cleared===null,'the code is not kept afterwards');
 console.log(failed?`\n${failed} FAILED`:'\nall passed'); await b.close(); process.exit(failed?1:0);
 })();

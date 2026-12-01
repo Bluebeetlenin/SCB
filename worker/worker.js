@@ -172,8 +172,12 @@ async function handleMintToken(req, env, corsHeaders) {
   // failed-attempt counter is reset, so wrong codes count against the same
   // limit as wrong passwords. Off unless ENFORCE_2FA is "1", so deploying this
   // does not lock out app versions that don't send a code yet.
+  // The reply says whether this request was really checked (twoFa), so an app
+  // that has no secret of its own can refuse a sign-in the Worker never checked.
+  let twoFaState = 'off';
   if (env.ENFORCE_2FA === '1') {
     const twoFa = await checkTwoFactor(user, number, body, env, accessToken);
+    twoFaState = !twoFa.required ? 'not-required' : (twoFa.via === 'trusted' ? 'trusted' : 'verified');
     if (twoFa.required && !twoFa.ok) {
       if (twoFa.wrongCode) {
         await recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken);
@@ -188,7 +192,7 @@ async function handleMintToken(req, env, corsHeaders) {
   }
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
-  return jsonResp({ token: customToken }, 200, corsHeaders);
+  return jsonResp({ token: customToken, twoFa: twoFaState }, 200, corsHeaders);
 }
 
 // Counts a failed sign-in against the account and locks it after too many.
@@ -255,11 +259,11 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   const token = body.trustedDeviceToken;
   if (typeof token === 'string' && token && Array.isArray(user.trustedDevices)) {
     const hash = await sha256Hex(token);
-    if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true };
+    if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true, via: 'trusted' };
   }
   if (typeof body.totpCode !== 'string' || !body.totpCode) return { required: true, ok: false, wrongCode: false };
   const ok = await verifyTotpCode(secret, body.totpCode);
-  return { required: true, ok, wrongCode: !ok };
+  return { required: true, ok, wrongCode: !ok, via: 'code' };
 }
 
 // The account record can only be written by its owner or an admin, so what it

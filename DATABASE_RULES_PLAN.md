@@ -25,6 +25,8 @@ Rules can only allow or deny a path. A rule that hides other people's chats woul
 
 ## Plan, in order
 
+**Step 1 status:** the 2FA secret is done (behind the `private_secrets` flag, off by default). With the flag on: each account's secret moves to `users_private` the next time its owner signs in; new 2FA setups store it there; the 2FA screen no longer needs the secret on the device and instead asks the Worker, and **refuses the sign-in unless the Worker says it checked the code** (so the app fails closed if the Worker isn't enforcing). Do not turn `private_secrets` on until `ENFORCE_2FA` is deployed. Google ID, passkeys, devices and `parentEmail` are still in `users/`: login looks accounts up by them before anyone is signed in, so they need Worker lookups first.
+
 **Step 1. Move secrets out of `users/` (client change, then data move).**
 Move `totpSecret`, `googleSub`, `passkeys`, `devices` and `parentEmail` to `users_private/$uid`, the same way `pwd` and the message keys already moved. Delete leftover `faceDescriptor` values (biometric data) from live records. The code already clears them on login; a one-off cleanup covers accounts that never log in again. That is a production data change, so it needs your go-ahead.
 

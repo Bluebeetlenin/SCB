@@ -684,7 +684,14 @@ async function confirmTotpSetup(){
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
-    if(u){ u.totpSecret=_pendingTotpSecret; u.totpEnabled=true; }
+    if(u){
+      u.totpEnabled=true;
+      if(isFeatureEnabled('private_secrets',false)){
+        // Secret goes to the owner-only node; the shared record only says 2FA is on.
+        await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/totpSecret').set(_pendingTotpSecret);
+        delete u.totpSecret;
+      }else u.totpSecret=_pendingTotpSecret;
+    }
     await saveUsers(users);
     me.totpEnabled=true; saveStorage();
     updateTotpStatusUI();
@@ -698,6 +705,7 @@ async function disableTotp(){
     const u=users.find(x=>x.number===me.number);
     if(u){ u.totpEnabled=false; u.totpSecret=''; }
     await saveUsers(users);
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/totpSecret').remove(); }catch(e){ console.warn('could not clear the private 2FA secret',e&&e.message); }
     me.totpEnabled=false; saveStorage();
     updateTotpStatusUI();
     showToast('2FA disabled','');
@@ -730,6 +738,10 @@ function initNoiseSuppressPref(){
 }
 
 let pending2fa=null; // {user, pwdToStore}
+// 2FA applies when it is on and either this device can see the secret (older
+// accounts) or the secret has moved to users_private and the Worker checks the
+// code (the 'private_secrets' flag).
+function _totpRequired(user){ return !!(user&&user.totpEnabled&&(user.totpSecret||isFeatureEnabled('private_secrets',false))); }
 // Login rate limiting: max 5 attempts per identity per 5 minutes
 function _loginRateLimitKey(identity){ return 'cc_ratelimit_'+String(identity).toLowerCase(); }
 function _checkLoginRateLimit(identity){
@@ -872,7 +884,7 @@ async function submitLogin() {
       return;
     }
 
-    if(user.totpEnabled && user.totpSecret && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
+    if(_totpRequired(user) && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
       pending2fa = { user, pwdToStore };
       document.getElementById('login-2fa-code').value = '';
       document.getElementById('login-2fa-error').textContent = '';
@@ -904,7 +916,7 @@ async function submitLoginSetEmail(){
     const user={..._pendingEmailSetup.user, email};
     const pwdToStore=_pendingEmailSetup.pwdToStore;
     _pendingEmailSetup=null;
-    if(user.totpEnabled && user.totpSecret && !(await isThisDeviceTrusted(user))){
+    if(_totpRequired(user) && !(await isThisDeviceTrusted(user))){
       pending2fa = { user, pwdToStore };
       document.getElementById('login-2fa-code').value = '';
       document.getElementById('login-2fa-error').textContent = '';
@@ -931,7 +943,18 @@ async function submit2faCode(){
   if(rl&&rl.count>=5){ err.textContent=scbErr('SCB-AUTH-22','Too many incorrect codes. Try again in 5 minutes.'); return; }
   const btn=document.getElementById('login-2fa-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
   try{
-    const ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
+    let ok;
+    if(pending2fa.user.totpSecret){
+      ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
+    }else{
+      // The secret is not on this device: only the Worker can check the code.
+      // Ask it now, and refuse unless it says it really checked.
+      _scbMintTotp=entered; _lastMintTwoFa=null;
+      try{
+        const proof=_loginRawPwd?{password:_loginRawPwd}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:null);
+        ok=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof)&&(_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
+      }finally{ _scbMintTotp=null; }
+    }
     if(!ok){
       const rd=_recordLoginFailure(rlId);
       const remaining=5-rd.count;
@@ -1347,7 +1370,7 @@ async function performScheduledAccountDeletion(){
     // The record above doesn't cover the private node, which holds the message
     // key copies and may hold data saved by an older version of the app.
     try{
-      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null});
+      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null,totpSecret:null});
     }catch(e){ console.error('performScheduledAccountDeletion: could not clear private data:',e); }
   }catch(e){ console.error('performScheduledAccountDeletion failed:',e); }
   clearLocalSessionPreservingE2EKeys();

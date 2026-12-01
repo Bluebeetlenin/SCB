@@ -864,6 +864,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // Write only our own record — avoids a race where two users calling saveUsers()
   // concurrently overwrite each other's changes with stale full-array snapshots.
   await movePublicKeyBackups(u);
+  await movePublicTotpSecret(u);
   await fbdb.ref(USERS_BIN+'/'+me.number).set(u);
   // Mirror sensitive auth fields to the private node (read-restricted to the
   // account owner and the Worker's service-account token). Kept as a fire-and-

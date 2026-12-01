@@ -468,7 +468,7 @@ async function _sweepSelfDestructAccounts(){
       u.googleSub=null; u.googleEmail=''; u.linkedSyntaxAccount=null; u.linkedSyntaxAccountName='';
       u.selfDestructMonths=0;
       delete u.e2eEnc; delete u.e2eEncG;
-      await fbdb.ref(USERS_PRIVATE+'/'+u.number).update({e2eEnc:null,e2eEncG:null}).catch(e=>console.warn('Could not clear private key copies',e.message));
+      await fbdb.ref(USERS_PRIVATE+'/'+u.number).update({e2eEnc:null,e2eEncG:null,totpSecret:null}).catch(e=>console.warn('Could not clear private key copies',e.message));
       anyDestroyed=true;
     }
     if(anyDestroyed) await saveUsers(users);
@@ -608,7 +608,7 @@ async function _doRotateE2EKeys(){
   _myKeyPair=null; _myPubJwk=null;
   [_dmAesCache,_groupAesCache].forEach(cache=>Object.keys(cache).forEach(k=>delete cache[k]));
   // The saved copies hold the old key, so remove them and don't restore from them.
-  await fbdb.ref(USERS_PRIVATE+'/'+window.me.number).update({e2eEnc:null,e2eEncG:null}).catch(e=>console.warn('Could not remove old key copies',e.message));
+  await fbdb.ref(USERS_PRIVATE+'/'+window.me.number).update({e2eEnc:null,e2eEncG:null,totpSecret:null}).catch(e=>console.warn('Could not remove old key copies',e.message));
   _forceNewE2EKey=true;
   let kp=null;
   try{ kp=await ensureE2EKeypair(); } finally{ _forceNewE2EKey=false; }

@@ -326,7 +326,7 @@ async function googleAuthenticate(identity){
       // keypair on a device that signs in with Google only (see
       // _loginGoogleSub's definition for why that copy exists at all).
       _loginGoogleSub=claims.sub;
-      if(user.totpEnabled && user.totpSecret && !(await isThisDeviceTrusted(user))){
+      if(_totpRequired(user) && !(await isThisDeviceTrusted(user))){
         pending2fa={user, pwdToStore};
         document.getElementById('login-2fa-code').value='';
         document.getElementById('login-2fa-error').textContent='';

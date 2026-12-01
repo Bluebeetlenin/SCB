@@ -51,17 +51,18 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
 
 console.log('account without 2FA');
 reset(baseUser()); let r = await mint({ password: PWD });
-ok(r.status === 200 && r.body.token, 'password alone signs in');
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'not-required', 'password alone signs in');
 
 console.log('2FA on, enforcement off (the safe default)');
 reset(baseUser({ totpEnabled: true, totpSecret: SECRET })); r = await mint({ password: PWD }, '0');
-ok(r.status === 200 && r.body.token, 'old behaviour unchanged until you turn it on');
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'off', 'old behaviour unchanged until you turn it on (reply says nothing was checked)');
 
 console.log('2FA on, enforcement on');
 reset(baseUser({ totpEnabled: true, totpSecret: SECRET })); r = await mint({ password: PWD });
 ok(r.status === 403 && r.body.need2fa && !r.body.token, 'password alone is refused (this was the bypass)');
 r = await mint({ password: PWD, totpCode: totp(now()) });
 ok(r.status === 200 && r.body.token, 'password + correct code signs in');
+ok(r.body.twoFa === 'verified', 'the reply says the code was checked');
 r = await mint({ password: PWD, totpCode: totp(now() - 1) });
 ok(r.status === 200, 'code from the previous 30s window is accepted');
 r = await mint({ password: PWD, totpCode: totp(now() - 5) });
@@ -74,7 +75,7 @@ ok(r.status === 400, 'a code without any password proof is refused');
 console.log('trusted devices');
 reset(baseUser({ totpEnabled: true, totpSecret: SECRET, trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() + 1e6 }] }));
 r = await mint({ password: PWD, trustedDeviceToken: 'dev-token' });
-ok(r.status === 200 && r.body.token, 'a trusted device skips the code');
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'trusted', 'a trusted device skips the code and the reply says so');
 r = await mint({ password: PWD, trustedDeviceToken: 'someone-elses' });
 ok(r.status === 403, 'an unknown device token does not');
 reset(baseUser({ totpEnabled: true, totpSecret: SECRET, trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() - 1 }] }));
