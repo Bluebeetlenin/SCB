@@ -28,6 +28,14 @@ Rules can only allow or deny a path. A rule that hides other people's chats woul
 **Step 1. Move secrets out of `users/` (client change, then data move).**
 Move `totpSecret`, `googleSub`, `passkeys`, `devices` and `parentEmail` to `users_private/$uid`, the same way `pwd` and the message keys already moved. Delete leftover `faceDescriptor` values (biometric data) from live records. The code already clears them on login; a one-off cleanup covers accounts that never log in again. That is a production data change, so it needs your go-ahead.
 
+**Finding while starting step 1: 2FA is only checked in the browser.**
+`worker/worker.js` `handleMintToken` signs a user in on the password alone (or Google, passkey, or security answers). It never checks a 2FA code. The code check (`submit2faCode` in `js/auth/login.js`) runs afterwards in the browser, using `totpSecret` downloaded from the shared user list. Anyone who knows an account's password can call `/mint-token` directly and skip 2FA, and anyone signed in can read every user's `totpSecret`.
+This means the secret can't just be moved to `users_private`: login would stop being able to check it. The fix is to check the code in the Worker:
+1. `handleMintToken` reads `totpSecret`, `totpEnabled` and `trustedDevices` itself (the Worker uses the service account, so it can read anything) and, when 2FA is on and the device isn't trusted, requires a valid `totpCode`.
+2. The client sends the code in the same request, and stops reading `totpSecret`.
+3. Then `totpSecret` moves to `users_private` and the `users` read can be tightened.
+This needs a **Worker deploy** (Cloudflare), which I won't do. Old app versions that don't send a code would be refused until they update, so the order is: ship the client, let apps update, deploy the Worker, then move the field.
+
 **Step 2. Per-user chat index (built, behind a flag, off by default).**
 `user_convos/$uid/$convoKey: true` lists each user's chats. With the `convo_index` feature flag on, the app reads that list and loads only those chats, and watches only those chats. Details:
 - With the flag off, behaviour is unchanged.
