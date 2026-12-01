@@ -25,7 +25,7 @@
         if(q.equalTo!==undefined)e=e.filter(x=>key(x)===q.equalTo); if(q.startAt!==undefined)e=e.filter(x=>key(x)>=q.startAt);
         if(q.orderBy)e.sort((a,b)=>(key(a)>key(b))-(key(a)<key(b)));
         if(q.limitFirst)e=e.slice(0,q.limitFirst); if(q.limitLast)e=e.slice(-q.limitLast); v=e.length?Object.fromEntries(e):null;} return v;};
-    const read=op=>{if(__deny.some(re=>re.test('/'+parts(path).join('/'))))return Promise.reject(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'}));rec(op+(q.orderBy?'[orderBy '+q.orderBy+(q.equalTo!==undefined?'='+q.equalTo:'')+']':''),path);return Promise.resolve(snap(path,view()));};
+    const read=op=>{if(path==='.info/connected')return Promise.resolve(snap(path,true));if(__deny.some(re=>re.test('/'+parts(path).join('/'))))return Promise.reject(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'}));rec(op+(q.orderBy?'[orderBy '+q.orderBy+(q.equalTo!==undefined?'='+q.equalTo:'')+']':''),path);return Promise.resolve(snap(path,view()));};
     const r={key:parts(path).pop()||null,path,parent:parts(path).length?mkRef(parts(path).slice(0,-1).join('/')):null,
       ref:null,toString:()=>path,
       child:c=>mkRef(path+'/'+c), once:()=>read('read'), get:()=>read('read'),
@@ -46,7 +46,12 @@
   const auth=()=>({get currentUser(){return authUser;},
     onAuthStateChanged:cb=>{authCbs.push(cb);setTimeout(()=>cb(authUser),0);return()=>{}},
     signInAnonymously:async()=>{setAuth({uid:'anon-'+Math.random().toString(36).slice(2),isAnonymous:true,getIdToken:async()=>'anon',providerId:'anonymous'});return {user:authUser};},
-    signInWithCustomToken:async t=>{const c=JSON.parse(atob(String(t).split('.')[1]||'e30='));setAuth({uid:c.uid,isAnonymous:false,number:c.claims&&c.claims.number,getIdToken:async()=>t});return {user:authUser};},
+    signInWithCustomToken:async t=>{
+      let seg=String(t).split('.')[1]||'e30'; seg=seg.replace(/-/g,'+').replace(/_/g,'/'); while(seg.length%4) seg+='=';
+      const c=JSON.parse(atob(seg));
+      // Tests can set window.__idTokenMinter to hand back a properly signed ID token, as Firebase would.
+      setAuth({uid:c.uid,isAnonymous:false,number:c.claims&&c.claims.number,claims:c.claims,getIdToken:async()=>(window.__idTokenMinter?await window.__idTokenMinter(c.uid,c.claims||{}):t)});
+      return {user:authUser};},
     signOut:async()=>setAuth(null)});
   window.firebase={apps:[1],initializeApp(){return {}},database,auth,storage:()=>({ref:()=>({put:async()=>({}),getDownloadURL:async()=>''})}),
     app:()=>({})};

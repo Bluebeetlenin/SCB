@@ -957,6 +957,12 @@ async function submit2faCode(){
         // A code works once. This one is spent and the device is already signed
         // in, so finishLogin() must not ask the Worker again with the same code.
         if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
+        else{
+          // Refused, but the Worker may already have handed this device an account
+          // session (it does when it isn't enforcing 2FA). Drop it: back to anonymous.
+          const cu=firebase.auth&&firebase.auth().currentUser;
+          if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
+        }
       }finally{ _scbMintTotp=null; }
     }
     if(!ok){
