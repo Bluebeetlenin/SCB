@@ -1,6 +1,6 @@
 // In-memory stand-in for Firebase compat SDK (app + database + auth). Test-only.
 (function(){
-  const db={}; const log=[]; const listeners=[]; let authUser=null; const authCbs=[];
+  const db={}; const log=[]; const __deny=[]; const listeners=[]; let authUser=null; const authCbs=[];
   const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
   const parts=p=>String(p||'').split('/').filter(Boolean);
   const getAt=(path)=>{let n=db;for(const k of parts(path)){if(n==null||typeof n!=='object')return null;n=n[k];}return n===undefined?null:n;};
@@ -23,7 +23,7 @@
         if(q.equalTo!==undefined)e=e.filter(x=>key(x)===q.equalTo); if(q.startAt!==undefined)e=e.filter(x=>key(x)>=q.startAt);
         if(q.orderBy)e.sort((a,b)=>(key(a)>key(b))-(key(a)<key(b)));
         if(q.limitFirst)e=e.slice(0,q.limitFirst); if(q.limitLast)e=e.slice(-q.limitLast); v=e.length?Object.fromEntries(e):null;} return v;};
-    const read=op=>{rec(op+(q.orderBy?'[orderBy '+q.orderBy+(q.equalTo!==undefined?'='+q.equalTo:'')+']':''),path);return Promise.resolve(snap(path,view()));};
+    const read=op=>{if(__deny.some(re=>re.test('/'+parts(path).join('/'))))return Promise.reject(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'}));rec(op+(q.orderBy?'[orderBy '+q.orderBy+(q.equalTo!==undefined?'='+q.equalTo:'')+']':''),path);return Promise.resolve(snap(path,view()));};
     const r={key:parts(path).pop()||null,path,parent:parts(path).length?mkRef(parts(path).slice(0,-1).join('/')):null,
       ref:null,toString:()=>path,
       child:c=>mkRef(path+'/'+c), once:()=>read('read'), get:()=>read('read'),
@@ -48,6 +48,6 @@
     signOut:async()=>setAuth(null)});
   window.firebase={apps:[1],initializeApp(){return {}},database,auth,storage:()=>({ref:()=>({put:async()=>({}),getDownloadURL:async()=>''})}),
     app:()=>({})};
-  window.__fake={db,log,seed:(o)=>{for(const k of Object.keys(o))setAt(k,o[k]);},get:getAt,reset:()=>{log.length=0;},setAuth,
+  window.__fake={db,log,deny:__deny,seed:(o)=>{for(const k of Object.keys(o))setAt(k,o[k]);},get:getAt,reset:()=>{log.length=0;},setAuth,
     reads:()=>log.filter(x=>x.op.startsWith('read')||x.op==='listen')};
 })();

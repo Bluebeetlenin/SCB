@@ -127,34 +127,61 @@ function _scbMyConvoFingerprint(raw, myNumber){
   const mine=entries.filter(c=>c&&c.key&&(c.participants||c.members||[]).map(Number).includes(Number(myNumber)));
   return JSON.stringify(mine);
 }
+// One handler for both watchers. `raw` is a {<key>:convo} map.
+function _scbOnConvoRaw(raw){
+  if(_scbRtTimer) clearTimeout(_scbRtTimer);
+  _scbRtTimer=setTimeout(()=>{ // 80ms — instant enough to feel live without hammering the renderer
+    try{
+      // Never overwrite local state while our own write is in flight or
+      // while unsent messages are only held locally — those cases are the
+      // outbox's job and the 25s poll already handles them.
+      if(_saveConvosPending) return;
+      if(!netOnline || outboxCount()>0) return;
+      const fp=_scbMyConvoFingerprint(raw, me&&me.number);
+      if(fp===_scbLastMyConvoFingerprint) return; // nothing this user is part of actually changed
+      _scbLastMyConvoFingerprint=fp;
+      _scbApplyConvoSnapshot(raw);
+      syncContactsFromConvos();
+      renderSidebar();
+      if(activeConvo){
+        const c=convosCache.find(x=>x&&x.key===activeConvo.key);
+        if(c) renderMessages(c.messages);
+      }
+    }catch(e){ console.warn('realtime convo refresh failed', e); }
+  }, 80);
+}
+// Index mode: watch the user's own chat list and one listener per chat.
+let _scbIdxListRef=null, _scbIdxListCb=null, _scbIdxChatRefs={}, _scbIdxRaw={};
+function _startIndexedRealtime(){
+  if(!_convoIndexActive||!me) return false;
+  _scbIdxRaw={};
+  _scbIdxListRef=fbdb.ref(USER_CONVOS_BIN+'/'+me.number);
+  _scbIdxListCb=_scbIdxListRef.on('value',(snap)=>{
+    const keys=new Set(Object.keys(snap.val()||{}).filter(k=>(snap.val()||{})[k]));
+    Object.keys(_scbIdxChatRefs).forEach(k=>{
+      if(!keys.has(k)){ try{ _scbIdxChatRefs[k].ref.off('value',_scbIdxChatRefs[k].cb); }catch(e){} delete _scbIdxChatRefs[k]; delete _scbIdxRaw[k]; }
+    });
+    keys.forEach(k=>{
+      if(_scbIdxChatRefs[k]) return;
+      const ref=fbdb.ref(CONVOS_BIN+'/'+k);
+      const cb=ref.on('value',(cs)=>{
+        const v=cs.val();
+        if(v&&v.key) _scbIdxRaw[k]=v; else delete _scbIdxRaw[k];
+        _scbOnConvoRaw({..._scbIdxRaw});
+      },(err)=>{ console.warn('chat watch error',k,err); });
+      _scbIdxChatRefs[k]={ref,cb};
+    });
+  },(err)=>{ console.warn('chat list watch error', err); });
+  return true;
+}
 function startConvoRealtime(){
-  if(_scbConvoWatchRef) return;
+  if(_scbConvoWatchRef||_scbIdxListRef) return;
   _scbLastMyConvoFingerprint=null; // force the first snapshot after (re)starting to always apply
+  try{ if(_startIndexedRealtime()) return; }
+  catch(e){ console.warn('indexed realtime unavailable, using the full watcher', e); stopConvoRealtime(); }
   try{
     _scbConvoWatchRef=fbdb.ref(CONVOS_BIN);
-    _scbConvoWatchCb=_scbConvoWatchRef.on('value',(snap)=>{
-      if(_scbRtTimer) clearTimeout(_scbRtTimer);
-      _scbRtTimer=setTimeout(()=>{ // 80ms — instant enough to feel live without hammering the renderer
-        try{
-          // Never overwrite local state while our own write is in flight or
-          // while unsent messages are only held locally — those cases are the
-          // outbox's job and the 25s poll already handles them.
-          if(_saveConvosPending) return;
-          if(!netOnline || outboxCount()>0) return;
-          const raw=snap.val()||{};
-          const fp=_scbMyConvoFingerprint(raw, me&&me.number);
-          if(fp===_scbLastMyConvoFingerprint) return; // nothing this user is part of actually changed
-          _scbLastMyConvoFingerprint=fp;
-          _scbApplyConvoSnapshot(raw);
-          syncContactsFromConvos();
-          renderSidebar();
-          if(activeConvo){
-            const c=convosCache.find(x=>x&&x.key===activeConvo.key);
-            if(c) renderMessages(c.messages);
-          }
-        }catch(e){ console.warn('realtime convo refresh failed', e); }
-      }, 80);
-    },(err)=>{ console.warn('realtime convo watch error', err); });
+    _scbConvoWatchCb=_scbConvoWatchRef.on('value',(snap)=>_scbOnConvoRaw(snap.val()||{}),(err)=>{ console.warn('realtime convo watch error', err); });
   }catch(e){
     _scbConvoWatchRef=null;
     console.warn('realtime convo watch unavailable — falling back to polling only', e);
@@ -163,6 +190,9 @@ function startConvoRealtime(){
 function stopConvoRealtime(){
   try{ if(_scbConvoWatchRef&&_scbConvoWatchCb) _scbConvoWatchRef.off('value',_scbConvoWatchCb); }catch(e){}
   _scbConvoWatchRef=null; _scbConvoWatchCb=null;
+  try{ if(_scbIdxListRef&&_scbIdxListCb) _scbIdxListRef.off('value',_scbIdxListCb); }catch(e){}
+  Object.values(_scbIdxChatRefs).forEach(x=>{ try{ x.ref.off('value',x.cb); }catch(e){} });
+  _scbIdxListRef=null; _scbIdxListCb=null; _scbIdxChatRefs={}; _scbIdxRaw={};
 }
 // Coming back to the tab shouldn't mean waiting for the next tick either.
 document.addEventListener('visibilitychange',()=>{

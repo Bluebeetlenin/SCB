@@ -966,6 +966,65 @@ function _normalizeConvo(c){
     if(!c.memberMsgCount) c.memberMsgCount={};
   }
 }
+// ── Per-user chat index ─────────────────────────────────────────────────────
+// user_convos/<number>/<convoKey>:true lists the chats a user is in, so the
+// client can load just those instead of the whole conversations tree (which
+// holds everyone's chats). Gated by the 'convo_index' feature flag, off by
+// default. See DATABASE_RULES_PLAN.md.
+const USER_CONVOS_BIN='user_convos';
+let _convoIndexActive=false, _convoIndexBackfilled=false;
+function _convoRoster(c){
+  if(!c) return [];
+  const out=new Set();
+  [c.participants,c.members,c.memberSet&&Object.keys(c.memberSet)].forEach(list=>{
+    Object.values(list||{}).forEach(n=>{ if(n!=null&&n!==''&&!isNaN(Number(n))) out.add(String(Number(n))); });
+  });
+  return [...out];
+}
+// Returns {<key>:convo} for this user's own chats, or null to use the full read.
+async function _loadOwnConvosViaIndex(){
+  if(!me||!isFeatureEnabled('convo_index',false)) return null;
+  try{
+    const idx=await _fbReadWithFallback(USER_CONVOS_BIN+'/'+me.number,'Loading chat list');
+    const keys=idx?Object.keys(idx).filter(k=>idx[k]):[];
+    if(!keys.length) return null; // no index yet
+    const raw={};
+    const results=await Promise.allSettled(keys.map(k=>_fbReadWithFallback(CONVOS_BIN+'/'+k,'Loading chat')));
+    for(const [i,res] of results.entries()){
+      const k=keys[i];
+      if(res.status==='fulfilled'){ if(res.value&&res.value.key) raw[k]=res.value; }
+      else if(/permission/i.test(String((res.reason&&(res.reason.code||'')+' '+(res.reason&&res.reason.message))))){
+        // No longer a member: drop the stale entry from this user's own list.
+        try{ fbdb.ref(USER_CONVOS_BIN+'/'+me.number+'/'+k).remove().catch(()=>{}); }catch(e){}
+      } else return null; // network trouble: use the full read instead
+    }
+    return raw;
+  }catch(e){ console.warn('chat index load failed, using full read',e&&e.message); return null; }
+}
+// Once per session, list this user's chats in their own index. Best effort:
+// until the rules allow user_convos this is simply refused, and nothing breaks.
+function _backfillConvoIndexOnce(val){
+  if(_convoIndexBackfilled||!me||!val||typeof val!=='object') return;
+  _convoIndexBackfilled=true;
+  try{
+    const mine=Object.values(val).filter(c=>c&&c.key&&_convoRoster(c).includes(String(Number(me.number))));
+    if(!mine.length) return;
+    const upd={}; mine.forEach(c=>{ upd[me.number+'/'+c.key]=true; });
+    fbdb.ref(USER_CONVOS_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
+// After a save: add new members to each changed chat's index. Separate from
+// the chat write on purpose, so a refused index write can never lose a message.
+function _writeConvoIndex(changed,prevByKey){
+  try{
+    const upd={};
+    for(const c of changed){
+      const before=new Set(_convoRoster(prevByKey.get(c.key)));
+      _convoRoster(c).forEach(n=>{ if(!before.has(n)) upd[n+'/'+c.key]=true; });
+    }
+    if(Object.keys(upd).length) fbdb.ref(USER_CONVOS_BIN).update(upd).catch(()=>{});
+  }catch(e){}
+}
 async function getConvos(){
   if(_saveConvosPending){
     // Our own mutation is still queued in the 350ms debounce — reading the
@@ -975,7 +1034,12 @@ async function getConvos(){
     // write to land first, so we always read at least what we just wrote.
     await _saveConvosPending.catch(()=>{});
   }
-  const val=await _fbReadWithFallback(CONVOS_BIN,'Loading conversations');
+  // With the 'convo_index' flag on, load only this user's own chats. Anything
+  // unexpected returns null and the whole-tree read below runs as before.
+  const viaIndex=await _loadOwnConvosViaIndex();
+  _convoIndexActive=!!viaIndex;
+  const val=viaIndex||await _fbReadWithFallback(CONVOS_BIN,'Loading conversations');
+  if(!viaIndex) _backfillConvoIndexOnce(val);
   let rawArr=[];
   if(val){
     if(val.conversations!==undefined){
@@ -1093,6 +1157,7 @@ function saveConvos(){
         // the old key and re-reading stale data, making new messages vanish on reload.
         convoUpdates['conversations']=null;
         await fbdb.ref(CONVOS_BIN).update(convoUpdates); _saveConvosPending=null; _convosDirty=false;
+        _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
         _convosCacheSnapshot=JSON.parse(JSON.stringify(convosCache));
         resolve(); }
       catch(e){ _saveConvosPending=null; reject(e); }

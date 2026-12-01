@@ -28,8 +28,15 @@ Rules can only allow or deny a path. A rule that hides other people's chats woul
 **Step 1. Move secrets out of `users/` (client change, then data move).**
 Move `totpSecret`, `googleSub`, `passkeys`, `devices` and `parentEmail` to `users_private/$uid`, the same way `pwd` and the message keys already moved. Delete leftover `faceDescriptor` values (biometric data) from live records. The code already clears them on login; a one-off cleanup covers accounts that never log in again. That is a production data change, so it needs your go-ahead.
 
-**Step 2. Per-user chat index (client change).**
-Add `user_convos/$uid/$convoKey: true`, written when a member is added. The client then loads only its own chats (`conversations/$key`) and watches `user_convos/$uid`. `memberSet` already exists on every chat, so the rule can check it.
+**Step 2. Per-user chat index (built, behind a flag, off by default).**
+`user_convos/$uid/$convoKey: true` lists each user's chats. With the `convo_index` feature flag on, the app reads that list and loads only those chats, and watches only those chats. Details:
+- With the flag off, behaviour is unchanged.
+- Empty index, network trouble, or any unexpected error: the app falls back to the old whole-tree read, so no chat can go missing.
+- A chat the rules refuse (you left the group): skipped, and the stale entry is removed from your own list.
+- Saving a chat adds new members to their index. This is a separate write that is allowed to fail, so a refused index write never loses a message.
+- Each client fills in its own index once per session after a full read (self-backfill), so no admin migration is needed.
+- Tests: `node scripts/local-test/convo-index.test.js` (17 checks against a fake Firebase).
+- Roll out: ship the code, let everyone's app update and backfill, publish the `user_convos` rule, turn the flag on, check, then do step 3. Chats that old, not-yet-updated apps create won't be indexed until a member opens them in a new app, which is why step 3 comes last.
 
 **Step 3. Tighten the rules (this file's draft, publish last).**
 
@@ -50,7 +57,10 @@ Add `user_convos/$uid/$convoKey: true`, written when a member is added. The clie
 "user_convos": {
   "$uid": {
     ".read": "auth.token.number == $uid",
-    ".write": "auth.token.number == $uid || auth.token.number == '2015'"
+    // you can always write your own list; a chat member can add someone to a chat they are in
+    "$convoKey": {
+      ".write": "auth.token.number == $uid || auth.token.number == '2015' || root.child('conversations').child($convoKey).child('memberSet').child(auth.token.number).exists()"
+    }
   }
 },
 "reports":    { ".read": "<admin only, same expression as errors/>" },
