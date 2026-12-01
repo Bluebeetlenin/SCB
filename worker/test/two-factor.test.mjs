@@ -59,7 +59,7 @@ ok(r.status === 200 && r.body.token && r.body.twoFa === 'off', 'old behaviour un
 
 console.log('2FA on, enforcement on');
 reset(baseUser({ totpEnabled: true, totpSecret: SECRET })); r = await mint({ password: PWD });
-ok(r.status === 403 && r.body.need2fa && !r.body.token, 'password alone is refused (this was the bypass)');
+ok(r.status === 403 && r.body.need2fa && !r.body.token, 'password alone is refused when 2FA is enforced');
 r = await mint({ password: PWD, totpCode: totp(now()) });
 ok(r.status === 200 && r.body.token, 'password + correct code signs in');
 ok(r.body.twoFa === 'verified', 'the reply says the code was checked');
