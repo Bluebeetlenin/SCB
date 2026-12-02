@@ -47,7 +47,7 @@ select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 @media (pointer:coarse){
   .sb-tab{ min-height:36px; padding:8px 12px; }
   #sb-search input{ min-height:40px; font-size:16px; }
-  .modal-close,.icon-btn{ min-width:40px; min-height:40px; }
+  .icon-btn{ min-width:40px; min-height:40px; }
   .btn.btn-sm{ min-height:36px; }
   #lp-footer-privacy,#lp-footer-tos,#lp-footer-a11y,#lp-footer-contact{ display:inline-block; padding:10px 6px; }
   input[type=text],input[type=number],input[type=password],input[type=email],input[type=search],
@@ -68,20 +68,6 @@ select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
   #scb-cookie-banner > span button{ padding:8px 2px !important; margin:-8px 0; }
   #scb-cookie-banner > div{ width:100%; }
   #scb-cookie-banner > div button{ flex:1; min-height:40px; }
-}
-
-/* Sizes that the utility classes ask for but a later ".modal{max-width:420px}"
-   rule had been overriding (a class loses to a later class of equal weight, where
-   the original inline style would have won). Desktop only: on phones the
-   bottom-sheet rules apply. */
-@media (min-width:641px){
-  html body #admin-dashboard-modal .modal{ width:min(96vw,1400px); max-width:none; height:min(94vh,1050px); }
-  html body #contact-us-modal .modal{ max-width:480px; }
-  html body #security-disclosure-modal .modal{ max-width:520px; }
-  html body #biz-products-modal .modal{ max-width:500px; }
-  html body #biz-view-modal .modal{ max-width:460px; }
-  html body #admin-panel-modal .modal{ max-width:460px; }
-  html body #group-panel-overlay .modal{ max-width:440px; }
 }
 
 /* Settings rows with several buttons (Theme: Light/Dark/Auto/Schedule) used to

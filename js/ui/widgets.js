@@ -986,6 +986,38 @@ document.addEventListener('error', function(e){
   }
 }, true);
 
+// Dialog tidy-up for the static markup: every dialog with a heading gets a close
+// button, and footers list Cancel before the main action so the Tab order
+// matches what is on screen (the stylesheet puts the main action on the right).
+(function scbTidyModals(){
+  try{
+    document.querySelectorAll('.overlay .modal').forEach(function(m){
+      const ov=m.closest('.overlay');
+      const head=m.querySelector(':scope>.modal-header');
+      const foot=m.querySelector(':scope>.modal-footer');
+      if(head&&foot&&ov&&ov.id&&!head.querySelector('.modal-close')){
+        const closer=Array.prototype.find.call(foot.querySelectorAll('button'),function(b){
+          const oc=b.getAttribute('onclick')||'';
+          return oc.indexOf("closeModal('"+ov.id+"')")!==-1;
+        });
+        if(closer){
+          const x=document.createElement('button');
+          x.type='button'; x.className='modal-close'; x.textContent='✕';
+          x.setAttribute('aria-label','Close');
+          x.addEventListener('click',function(){ if(typeof closeModal==='function') closeModal(ov.id); });
+          head.appendChild(x);
+        }
+      }
+      if(foot){
+        const btns=Array.prototype.filter.call(foot.children,function(n){ return n.tagName==='BUTTON'; });
+        if(btns.length>1&&btns.length===foot.children.length){
+          btns.filter(function(b){ return b.classList.contains('btn-ghost'); }).forEach(function(b){ foot.insertBefore(b,foot.firstChild); });
+        }
+      }
+    });
+  }catch(e){ console.warn('modal tidy failed',e); }
+})();
+
 // Accessibility pass for the static markup: dialog semantics for every modal,
 // accessible names for icon-only buttons, and a polite live region for toasts.
 (function a11yEnhance(){
