@@ -1429,10 +1429,18 @@ async function performScheduledAccountDeletion(){
       googleSub:null,googleEmail:'',linkedSyntaxAccount:null,linkedSyntaxAccountName:''
     };
     await saveUsers(users);
-    // The record above doesn't cover the private node, which holds the message
-    // key copies and may hold data saved by an older version of the app.
+    // The record above doesn't cover the private node: message key copies, the
+    // password hash, two-factor secret, parent email, passkeys, device lists and
+    // sign-out records all live there. Erase the whole node (right to erasure).
+    // If the full removal is refused, fall back to clearing the known fields.
     try{
-      if(fbdb) await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null,totpSecret:null});
+      if(fbdb){
+        try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).remove(); }
+        catch(e){
+          console.warn('performScheduledAccountDeletion: full removal refused, clearing fields:',e);
+          await fbdb.ref(USERS_PRIVATE+'/'+me.number).update({e2eEnc:null,e2eEncG:null,faceDescriptor:null,backupPinHash:null,totpSecret:null,pwd:null,parentEmail:null,passkeys:null,devices:null,revokedDeviceIds:null,revokedDeviceMeta:null});
+        }
+      }
     }catch(e){ console.error('performScheduledAccountDeletion: could not clear private data:',e); }
   }catch(e){ console.error('performScheduledAccountDeletion failed:',e); }
   clearLocalSessionPreservingE2EKeys();
