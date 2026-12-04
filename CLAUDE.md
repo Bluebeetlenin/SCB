@@ -121,6 +121,7 @@ After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it
 - [ ] Tell Steve in two lines what changed and what you could not check
 
 ## Mobile / phones
+Device emulator: `node scripts/local-test/screens.js <outDir> dark|light [filter]` shows every layout change on real phone, tablet and desktop sizes. Run it for any layout change and look at `contact-sheet.png`.
 Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and the media queries there. Toasts sit at the top on phones so they never cover the composer. Check any layout change at 390x844 (`#chat-header`, `#compose-*`, `#dashboard-grid`).
 
 ## Known remaining issues
