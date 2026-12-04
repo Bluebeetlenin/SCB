@@ -36,7 +36,6 @@ body.device-phone:has(#main-empty.visible) #sidebar{display:none}
 body.device-phone:has(#main-empty.visible) #main-empty{display:flex}
 body.device-phone #chat-back-btn{display:inline-flex}
 body.device-phone:has(#main-empty.visible) #home-back-btn{display:inline-flex}
-body.device-phone .modal{max-width:94vw!important;max-height:92dvh}
 body.device-phone .msg-body{max-width:82%}
 /* Keep the chat header from getting congested: truncate name/status to one
    line and let the action icons scroll horizontally instead of overflowing */
@@ -169,19 +168,6 @@ body.device-tablet .msg-body{max-width:74%}
      shown, and #home-back-btn stuck at its base display:none. */
   body:has(#main-empty.visible) #home-back-btn { display: inline-flex !important; }
 
-  /* Modals: full-width bottom-sheet style */
-  .overlay { align-items: flex-end !important; padding: 0 !important; }
-  .modal {
-    max-width: 100% !important;
-    max-height: 92dvh !important;
-    border-radius: 20px 20px 0 0 !important;
-    animation: slideUpModal 0.25s cubic-bezier(0.16,1,0.3,1) !important;
-  }
-  @keyframes slideUpModal {
-    from { transform: translateY(100%); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
-  }
-
   /* Message bubbles */
   .msg-body { max-width: 82% !important; }
 
@@ -284,9 +270,6 @@ body.device-tablet .msg-body{max-width:74%}
 
   /* Sidebar bottom actions: smaller icons */
   #sb-bottom { padding: 6px 8px; gap: 2px; }
-
-  /* Modal body: ensure it scrolls */
-  .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
   /* Context menu: never clip off right edge */
   #ctx-menu { max-width: calc(100vw - 24px); }

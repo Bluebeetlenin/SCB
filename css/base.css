@@ -95,7 +95,7 @@ button,.icon-btn,.compose-btn,#send-btn,.btn,.sb-item,.sb-tab,#my-card,.ctx-item
 .sb-item,.search-result-item,.settings-row,.ctx-item,#my-card{transition-property:background;transition-duration:0.12s}
 img,.avatar img{transition:opacity 0.25s var(--ease-fluent-soft)}
 #messages-wrap{scroll-behavior:smooth}
-.modal,#ctx-menu,#contact-ctx-menu,#toast{transition-timing-function:var(--ease-fluent)}
+#ctx-menu,#contact-ctx-menu,#toast{transition-timing-function:var(--ease-fluent)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 
 :focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--focus-ring) 35%,transparent)}

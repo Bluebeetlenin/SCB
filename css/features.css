@@ -149,7 +149,6 @@
   #sidebar #sb-bottom{padding:2px 4px}
   #sidebar #sb-bottom .icon-btn{height:30px !important;min-height:30px}
   #settings-tab-bar .stab .ico{display:none}
-  .modal{max-height:96dvh}
 }
 /* Narrow phones: every chat header button stays on screen, the menu included. */
 @media (max-width:639px){
@@ -158,10 +157,4 @@
 @media (max-width:419px){
   #chat-header .header-actions{gap:0 !important}
   #chat-header .header-actions .icon-btn{min-width:32px !important;width:32px !important;padding:4px !important}
-}
-/* On short screens a dialog scrolls as a whole, so its heading can move out of
-   the way instead of leaving a sliver for the content. */
-@media (max-height:500px){
-  .modal{overflow-y:auto !important}
-  .modal>.modal-body{flex:none;max-height:none;overflow:visible}
 }

@@ -1,0 +1,19 @@
+/* Fonts per script, and right-to-left fixes. Loaded after modals.css.
+   No web fonts are downloaded: each device's own script fonts are used. */
+html[lang^="zh"]{--modal-font:'Commissioner','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Noto Sans SC',system-ui,sans-serif}
+html[lang^="ja"]{--modal-font:'Commissioner','Hiragino Sans','Yu Gothic UI','Meiryo','Noto Sans CJK JP','Noto Sans JP',system-ui,sans-serif}
+html[lang^="hi"],html[lang^="mr"]{--modal-font:'Commissioner','Noto Sans Devanagari','Nirmala UI','Kohinoor Devanagari',system-ui,sans-serif}
+html[lang^="bn"]{--modal-font:'Commissioner','Noto Sans Bengali','Nirmala UI','Kohinoor Bangla',system-ui,sans-serif}
+html[lang^="te"]{--modal-font:'Commissioner','Noto Sans Telugu','Nirmala UI','Kohinoor Telugu',system-ui,sans-serif}
+html[lang^="ar"],html[lang^="arz"]{--modal-font:'Commissioner','Noto Naskh Arabic','Segoe UI','Geeza Pro','Tahoma',system-ui,sans-serif}
+html[lang^="ur"]{--modal-font:'Commissioner','Noto Nastaliq Urdu','Noto Naskh Arabic','Segoe UI','Geeza Pro',system-ui,sans-serif}
+html[lang^="zh"] body,html[lang^="ja"] body{font-family:var(--modal-font)}
+html[lang^="hi"] body,html[lang^="mr"] body,html[lang^="bn"] body,html[lang^="te"] body{font-family:var(--modal-font)}
+html[lang^="ar"] body,html[lang^="arz"] body,html[lang^="ur"] body{font-family:var(--modal-font)}
+/* Letters that are not Latin look wrong tightened or in italics. */
+html:is([lang^="zh"],[lang^="ja"],[lang^="hi"],[lang^="mr"],[lang^="bn"],[lang^="te"],[lang^="ar"],[lang^="arz"],[lang^="ur"]) .modal-header h2{letter-spacing:0}
+/* Right-to-left: the dialog close button and the footer follow the reading side. */
+[dir="rtl"] .modal-header{padding:18px 22px 15px 56px}
+[dir="rtl"] .modal-close{right:auto;left:14px}
+[dir="rtl"] .modal-footer>:not(.btn):not(button):not(a){margin-right:0;margin-left:auto}
+@media (pointer:coarse){ [dir="rtl"] .modal-close{left:9px} }
