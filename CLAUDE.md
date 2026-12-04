@@ -14,6 +14,7 @@ git push origin scb/main
 - `scb/main` — production. Always push here.
 - `claude/file-error-check-test-41ozdr` — dev/isolated only.
 - Never force-push. Never push to any other branch without explicit permission.
+- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the CSP check and the Vercel preview are green, and starts Remote Deploy. To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
 
 ## Deploy pipeline
 Push `scb/main` → GitHub Action → `scripts/csp_check.py` (validates against `vercel.json` + live CSP, waits up to 10 min) → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner.
@@ -95,11 +96,25 @@ Before committing:
 - [ ] New banner? Use `.onclick =` not `onclick=` string
 - [ ] New Firebase listener? Add error callback as 2nd arg
 - [ ] Edited inline `<script>`? Run `update-csp-hashes.ps1`
+- [ ] Edited anything in `js/` or `css/`? Re-stamp `?v=` in the HTML (full-check fails on a stale stamp)
+- [ ] Run `node scripts/full-check.js --quick` and fix every FAIL. For a new feature or bigger change run `/scb-fullcheck` (all layers) and report what was not checked
+- [ ] Hover, modal, or layout change? Look at it in a browser on desktop and mobile, not only the tests
+- [ ] User text going into `innerHTML`? Wrap it in `esc()`. Never trust names, bios or messages
+- [ ] Async or Firebase call? Handle failure (`try/catch` or `.catch`) and show the user something, never a silent freeze
+- [ ] Lists of people or chats? Use `knownContacts()` and `unreadMessagesIn()` so message requests stay hidden
+- [ ] New visible text? Keep it short and plain English (the site translates it). Check it still fits in a long language (de, ru) and flips right in RTL (ar, ur)
+- [ ] New modal? Open it with `openModal`/`closeModal` so focus trap, Escape and focus restore work. Only one dialog may open per action
+- [ ] Looks right at 390px wide and at desktop, in dark and light, with no overlap or sideways scroll
+- [ ] New logic? Add a test in `scripts/local-test/` (copy `devices.test.js`). Fixing a bug? Add the test that would have caught it
+- [ ] Nothing leftover: no `console.log` debugging, no secrets or passwords, no commented-out code, no unrelated edits in the diff
+- [ ] Touches money, rules, flags or live data? Stop. No money features. Database rules, flag flips and data changes need Emil's explicit "do it"
 
-After pushing to `scb/main`:
+After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it is marked ready; add the `hold` label to stop it):
 - [ ] GitHub Action green (≤2 min)
 - [ ] RTDB `admin_site/html` updated
 - [ ] Live app shows site-update banner
+- [ ] Live check while logged in: `.info/connected` is `true`, no `violates` errors in the console, the changed screen works
+- [ ] Tell Emil in two lines what changed and what you could not check
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
