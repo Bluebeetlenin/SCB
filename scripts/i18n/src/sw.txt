@@ -1,0 +1,510 @@
+0|(unaona wewe tu)
+1|(si lazima)
+2|Ongeza
+3|Ongeza chaguo
+4|Saa 1
+5|Saa 24
+6|Siku 30
+7|Siku 7
+8|Ufikivu
+9|Taarifa ya ufikivu
+10|Namba ya akaunti
+11|Ongeza wanachama
+12|Ongeza wasifu wa mtoto
+13|Ongeza wanachama
+14|Pia hitaji nenosiri jipya.
+15|Uliza kikundi chako swali.
+16|Wasifu mfupi
+17|Ghairi
+18|Jina la mtoto linaloonekana
+19|Chagua picha
+20|Chagua PIN ya mzazi
+21|Bofya kuchagua picha
+22|Funga
+23|Funga madirisha / ghairi jibu
+24|Thibitisha PIN
+25|Thibitisha nenosiri jipya
+26|Unganisha
+27|Endelea
+28|Inaendelea na Google
+29|Nakili
+30|Unda
+31|Unda kikundi
+32|Unda kiungo cha simu
+33|Unda wasifu wa mtoto
+34|Nenosiri la sasa
+35|Imeunganishwa kwa sasa na
+36|Tarehe ya kuzaliwa
+37|Siku
+38|Jina linaloonekana
+39|Imekamilika
+40|Hariri wasifu
+41|Barua pepe
+42|Washa 2FA
+43|Umesahau nenosiri?
+44|Sambaza ujumbe
+45|Anza
+46|Taarifa za kikundi
+47|Jina la kikundi
+48|Tusaidie kuboresha SoCloudyBro
+49|Inapatikanaje?
+50|Simu ya sauti inayoingia…
+51|Ondoka kwenye kikundi
+52|Unganisha akaunti ya mzazi
+53|Unganisha mzazi
+54|Ingia
+55|Simamia akaunti za watoto
+56|Wanachama
+57|Jina
+58|Gumzo jipya
+59|Kikundi kipya
+60|Mstari mpya
+61|Nenosiri jipya
+62|Jina la utani
+63|Hakuna sehemu zinazolingana
+64|Hakuna
+65|Hakuna — yeyote anaweza kuzungumza
+66|Dokezo kwangu
+67|Fungua mipangilio
+68|Au jiunge kwa msimbo
+69|Nyingine
+70|Namba ya akaunti ya mzazi
+71|Nenosiri la akaunti ya mzazi
+72|Barua pepe ya mzazi/mlezi
+73|PIN ya mzazi
+74|Nenosiri
+75|Watu unaoweza kuwajua
+76|Sera ya faragha
+77|Rejesha akaunti
+78|Nikumbushe baadaye
+79|Ondoa PIN
+80|Ripoti mtumiaji
+81|Omba kujiunga
+82|Hifadhi
+83|Hifadhi na uendelee
+84|Hifadhi na uwashe
+85|Tafuta ujumbe
+86|Ufunguo wa siri (kuingiza mwenyewe)
+87|Tuma
+88|Tuma ripoti
+89|Tuma ujumbe
+90|Weka PIN
+91|Jisajili
+92|Ingia kwa Google
+93|Anza gumzo
+94|Anza kuzungumza
+95|Piga picha
+96|Masharti ya huduma
+97|Namba yao
+98|Hili haliwezi kutenduliwa.
+99|Badilisha utepe wa pembeni
+100|Ijaribu
+101|Tenganisha mzazi
+102|Sasisha nenosiri
+103|Tumia njia nyingine
+104|Msimbo wa uthibitisho
+105|Thibitisha
+106|Sauti
+107|Karibu SoCloudyBro
+108|Namba yako
+109|au
+110|Njia za mkato za kibodi
+111|Futa akaunti
+112|Hariri
+113|Andika swali langu mwenyewe…
+114|Kubali
+115|Kataa
+116|Mapya
+117|Binafsisha mwonekano
+118|Cheza mchezo
+119|Idhinisha akaunti
+120|Ujumbe
+121|Hifadhi kwenye kumbukumbu
+122|Pakia picha
+123|Wasiliana nasi
+124|Piga na utume
+125|Chagua picha
+126|Badilisha nenosiri
+127|Maswali ya usalama
+128|Ingia kwa passkey
+129|Gumzo limefungwa
+130|Futa
+131|Ongeza akaunti
+132|Akaunti
+133|Ongeza watu wako
+134|Baada ya miezi 12 bila matumizi
+135|Baada ya miezi 3 bila matumizi
+136|Baada ya miezi 6 bila matumizi
+137|Wote
+138|Yeyote
+139|Mwonekano
+140|Tumia
+141|Kumbukumbu
+142|Ambatisha faili
+143|Otomatiki
+144|Mlio wa simu
+145|Simu
+146|Badilisha
+147|Orodha ya mabadiliko
+148|Mandharinyuma ya gumzo
+149|Gumzo
+150|Ondoa vingine
+151|Ondoa vifaa vingine
+152|Msimbo umetumwa kwa
+153|Ujumbe mfupi zaidi
+154|Orodha fupi ya gumzo
+155|Akaunti zilizounganishwa
+156|Mwasiliani
+157|Nakili kiungo
+158|Fungua akaunti yako
+159|Usimbaji fiche kati ya vifaa
+160|Saa za hali ya giza
+161|Vifaa na shughuli
+162|Vifaa vilivyoingia
+163|Tenganisha
+164|Usisumbue
+165|Washa
+166|Weka PIN yako kuendelea
+167|Hamisha
+168|Hamisha data yangu
+169|Familia na udhibiti wa wazazi
+170|Hufuata mfumo
+171|Umesahau PIN?
+172|Sambaza
+173|GIF
+174|Hali ya mchezo
+175|Masasisho ya mchezo
+176|Habari za asubuhi
+177|Akaunti ya Google
+178|Kuingia kwa Google hakupatikani
+179|Msaada
+180|Haya ndiyo yanayoendelea
+181|Skrini ya mwanzo
+182|Lugha
+183|Ondoka
+184|Inapakia…
+185|Toka
+186|Toka
+187|Historia ya kuingia
+188|Ifanye yako
+189|Simamia
+190|Simamia akaunti zilizounganishwa
+191|Sauti ya ujumbe
+192|Maombi ya ujumbe
+193|Ujumbe
+194|Kutuma ujumbe
+195|Muziki
+196|Mahali pangu
+197|Inayofuata
+198|Hakuna wasifu mfupi
+199|Hakuna akaunti nyingine zilizohifadhiwa.
+200|Hakuna mtu
+201|Kupunguza kelele
+202|Haijaunganishwa
+203|Haijawekwa
+204|Arifa
+205|Zima
+206|Mtandaoni
+207|Hali ya mtandaoni
+208|Fungua
+209|Kufunga kwa PIN
+210|Passkey
+211|Chagua namba yako
+212|Bandika / acha kubandika
+213|Cheza mchezo
+214|Rangi kuu
+215|Faragha
+216|Faragha, kwa lugha rahisi
+217|Wasifu
+218|Saa za utulivu
+219|Risiti za kusoma
+220|Inapendekezwa
+221|Jibu
+222|Weka upya
+223|Zungusha
+224|Zungusha funguo za usimbaji fiche
+225|Usalama na data
+226|Akaunti zilizohifadhiwa
+227|Skrini imefichwa
+228|Rangi ya pili
+229|Onyo la kiungo salama
+230|Usalama
+231|Kumbukumbu ya usalama
+232|Alama ya usalama
+233|Ona unachopata
+234|Ona yaliyobadilika hivi karibuni
+235|Jifute akaunti yenyewe
+236|Tuma msimbo
+237|Weka mipangilio
+238|Weka akaunti
+239|Mipangilio
+240|Ingia
+241|Inaingia
+242|Maandishi makubwa, rahisi
+243|Ruka
+244|Sauti
+245|Anza kwa hatua tatu
+246|Ishara ya kutelezesha (simu)
+247|Piga picha
+248|Ongea na
+249|Mandhari
+250|Rangi za mandhari
+251|Kifaa hiki
+252|Vifaa vinavyoaminika
+253|Uthibitishaji wa hatua mbili
+254|Andika ujumbe…
+255|Ambazo hazijasomwa
+256|Sasisha nenosiri la akaunti yako
+257|Mtumiaji
+258|Ujumbe wa kuonekana mara moja
+259|Sauti hadi maandishi
+260|Inasubiri idhini ya mzazi
+261|Karibu tena,
+262|Kinacholindwa
+263|Wakati wa kuarifu
+264|Tukutane wapi?
+265|Nani anaweza kuniongeza kwenye vikundi
+266|Nani anaweza kuona namba yangu
+267|Nani anaweza kukufikia
+268|Yanayofaa kujua
+269|Wewe unaamua nani anakufikia
+270|Watu wako wanakusubiri.
+271|Hali ya kutohifadhi data
+272|ℹ Taarifa
+273|Ujumbe unaojifuta
+274|Hakiki
+275|— mtandaoni
+276|Mwangaza
+277|Vipendwa
+278|Ongeza kwenye vipendwa
+279|Chagua
+280|Zuia
+281|Washa/zima
+282|— ambazo hazijasomwa
+283|Punguza
+284|Giza
+285|SoCloudyBro hutumia
+286|Nyamazisha
+287|GIF
+288|Bandika
+289|Achia kutuma
+290|Hamisha gumzo
+291|Zuia simu pekee
+292|Picha yangu
+293|Kamera
+294|Zuia ujumbe pekee
+295|Thibitisha usalama
+296|Imesimbwa
+297|Shiriki skrini
+298|Ondoa mwasiliani
+299|Emoji
+300|Ripoti
+301|Ondoa
+302|Tarakimu 4–8
+303|Msimbo wa tarakimu 6
+304|Ongeza jina la utani…
+305|Ongeza kwa namba, mfano 4821
+306|Ongeza mwanachama
+307|Angalau herufi 8
+308|Ambatisha faili (kiwango cha juu MB 50)
+309|Ufunguo wa kuweka kithibitishaji
+310|Rudi nyuma
+311|Rudi kwenye gumzo
+312|Mlio wa simu
+313|Ghairi jibu
+314|Bofya kwa taarifa
+315|Bofya kubadilisha ikoni ya kikundi
+316|Bofya kuchagua picha ya kikundi
+317|Funga utafutaji
+318|Kunja
+319|Mandhari za rangi
+320|Idhini ya vidakuzi na hifadhi
+321|Unda nenosiri
+322|Buruta kubadilisha ukubwa
+323|Maliza simu
+324|Weka nenosiri lako
+325|Hali ya umakini — ficha utepe wa pembeni
+326|Dashibodi ya mwanzo
+327|Mwalike mtu
+328|Ruka hadi ujumbe wa mwisho
+329|Njia za mkato za kibodi (?)
+330|Sheria na msaada
+331|Funga gumzo
+332|Sauti ya ujumbe
+333|Ujumbe…
+334|Zaidi
+335|Chaguo zaidi za ujumbe
+336|Chaguo zaidi
+337|Gumzo jipya
+338|Kikundi kipya
+339|Linalofuata
+340|Arifa za gumzo hili
+341|Lililotangulia
+342|Jina la bidhaa au tovuti
+343|Picha ya wasifu
+344|Mwisho wa saa za utulivu
+345|Rekodi ujumbe wa sauti
+346|Rudia nenosiri jipya
+347|Tafuta GIF…
+348|Tafuta kwenye gumzo
+349|Tafuta kwenye gumzo hili…
+350|Tafuta sehemu...
+351|Jifute
+352|Tuma tarehe na saa
+353|Maelezo mafupi
+354|Onyesha nenosiri
+355|Kitendo cha kutelezesha
+356|Badilisha hali ya giza/mwanga
+357|Andika swali lako mwenyewe
+358|Simu ya sauti
+359|Jibu lako
+360|Tafuta gumzo na ujumbe…
+361|Vikundi
+362|Klasiki
+363|Bahari
+364|Msitu
+365|Machweo
+366|Usiku wa manane
+367|Waridi
+368|Jina la mtumiaji
+369|Watumiaji
+370|Muhtasari
+371|watu wako.
+372|Ujumbe, simu na nafasi za vikundi kwa marafiki, familia na vilabu. Bila malipo, kwenye kivinjari chako, bila kusakinisha chochote.
+373|Kwa umri wa miaka 13 na zaidi. Walio chini ya miaka 18 wanahitaji idhini ya mzazi au mlezi.
+374|Simu ya sauti · 02:14
+375|Mipango ya wikendi
+376|Wanachama 4
+377|Bado tuko pamoja Jumamosi?
+378|Ndiyo. Nitaleta michezo ya ubao.
+379|Bustani
+380|Bustani basi. Tuonane saa 2.
+381|Maya anaandika
+382|Unachopata
+383|Jibu, toa miitikio, bandika na hariri. Tafuta kwenye gumzo zako, au weka ujumbe ujifute.
+384|Simu na mikutano
+385|Mpigie rafiki simu ya sauti, au fungua mkutano wenye video na kushiriki skrini, kisha waalike watu kwa kiungo.
+386|Vituo, kura, matukio na kutajwa kwa marafiki, familia na vilabu.
+387|Picha, faili na jumbe za sauti
+388|Tuma viambatisho hadi MB 50. Akaunti mpya kabisa zinaweza kutuma faili baada ya siku yake ya kwanza.
+389|Ujumbe kutoka kwa watu wapya husubiri idhini yako. Mzuie yeyote, na usimamie akaunti ya mtoto kama mzazi.
+390|Mwanga au giza, rangi zako mwenyewe na mandharinyuma ya gumzo, na skrini ya mwanzo unayoipanga.
+391|Ujumbe wa maandishi na GIF husimbwa kwenye kifaa chako gumzo likiwa na funguo za usimbaji.
+392|Nenosiri lako huhifadhiwa kama thamani iliyochanganywa tu, kamwe si kama ulivyoliandika.
+393|Ingia kwa passkey, ongeza misimbo ya hatua mbili, na funga gumzo kwa PIN.
+394|Hakuna matangazo, na data yako haiuzwi.
+395|Picha, faili na jumbe za sauti hazisimbwi mwanzo hadi mwisho.
+396|Wasifu, majina na nani anazungumza na nani havifichwi kwa huduma.
+397|SoCloudyBro ni programu ndogo ambayo usalama wake bado unaboreshwa. Usitume chochote kilicho nyeti sana.
+398|Weka jina lako, barua pepe, tarehe ya kuzaliwa na nenosiri.
+399|Chagua namba yoyote isiyotumika kutoka 1000 hadi 99999. Ndiyo marafiki hukutafutia.
+400|Shiriki namba yako, ongeza yao na uanze kuzungumza.
+401|Inachukua dakika chache, na ni bure.
+402|1000–99999 · lazima iwe ya kipekee · hiki ni kitambulisho chako cha kudumu
+403|1000–99999. Hii ni namba tofauti na namba yako ya SoCloudyBro — inaweza kuwa tarakimu zilezile au la.
+404|Orodha ya namba, moja kwa kila mstari au zitenganishwe kwa koma
+405|Kwa kujisajili unakubali
+406|Chagua PIN ya tarakimu 4 kulinda akaunti yako.
+407|Chagua mawasiliano ya kuongeza kwenye kikundi hiki.
+408|Chagua nani wa kumtumia hii.
+409|Unda gumzo la kikundi na uwaalike mawasiliano yako.
+410|Unda na udhibiti wasifu wa watoto walio chini ya miaka 8, na weka vikwazo kwa yeyote aliye chini ya miaka 18 aliyekuunganisha kama mzazi wake.
+411|Fungua akaunti yako. Chagua namba yoyote ya tarakimu 4–5 isiyotumika (1000–99999) — ni kitambulisho chako cha kudumu. Barua pepe inahitajika kwa kuingia na kurejesha akaunti.
+412|Weka namba ya mtu ili kuanza mazungumzo.
+413|Weka msimbo wa tarakimu 6 kutoka kwenye programu ili kuthibitisha
+414|Weka msimbo wa tarakimu 6 kutoka kwenye programu yako ya kithibitishaji.
+415|Weka PIN yako kuthibitisha kuwa ni wewe kweli
+416|Weka PIN yako kufungua gumzo hili.
+417|Weka namba ya akaunti yako ili kuanza.
+418|Kwenye programu yako ya kithibitishaji: Ongeza akaunti → Weka ufunguo wa kuweka mwenyewe → bandika hii, jina la akaunti SoCloudyBro.
+419|Ingia kwa barua pepe na nenosiri lako. Ikiwa ulijisajili kabla barua pepe haijaongezwa, tumia chaguo la namba hapa chini.
+420|Si lazima. Mzazi aliyeunganishwa anaweza kuzima vipengele fulani kwenye akaunti yako.
+421|Chagua mpangilio au pakia picha yako mwenyewe.
+422|Tofauti na nenosiri lako. Utaihitaji kutenganisha baadaye.
+423|Ulijisajili kabla barua pepe haijaongezwa? Ingia kwa namba yako
+424|Mtu amejisajili akitumia barua pepe yako kama mawasiliano ya mzazi/mlezi.
+425|Ujumbe wa mwisho wachache katika gumzo hili utaambatishwa kama ushahidi kwa mkaguzi.
+426|Haya yanatumika kwa kila gumzo, kikundi, mkutano na wasifu kwenye SoCloudyBro.
+427|Hii inafuta akaunti yako mara moja na kabisa. Wasifu wako na kuingia vinaondolewa mara moja — ujumbe ulioutuma utaonyeshwa kama "Deleted User".
+428|Taarifa hii inaonekana kwenye wasifu wako kwa kila mtu kuona
+429|Hii itatuma ripoti ya barua pepe kwa ukaguzi.
+430|Iamini kifaa hiki kwa siku 30 — ruka hatua hii wakati ujao
+431|Sasisha jina lako linaloonekana na wasifu mfupi.
+432|Hutumika kuthibitisha kuwa unatimiza umri wa chini unaohitajika
+433|Video, sauti, kushiriki skrini na gumzo katika chumba kimoja.
+434|Ulisoma shule gani ya msingi?
+435|Ulizaliwa hospitali gani?
+436|Filamu unayoipenda zaidi wakati wote ni ipi?
+437|Jina la ukoo la mama yako kabla ya kuolewa ni lipi?
+438|Ulicheza mchezo gani shuleni?
+439|Ulikulia mtaa gani?
+440|Gari lako la kwanza lilikuwa la kampuni gani?
+441|Rafiki yako wa karibu wa utotoni aliitwa nani?
+442|Mnyama wako wa kwanza kufuga aliitwa nani?
+443|Jina lako la utani la utotoni lilikuwa lipi?
+444|Ulikuwa unapenda kwenda likizo wapi ulipokuwa mtoto?
+445|Jina la ukoo la mwalimu wako uliyempenda zaidi ni lipi?
+446|Akaunti yako bado haina barua pepe — ongeza sasa ili uweze kuingia nayo kuanzia sasa.
+447|Ujumbe wako utatumwa wakati utakaochagua.
+448|Mzazi wako huiweka mwenyewe — inathibitisha kuwa ni yeye kweli na haihifadhiwi kamwe.
+449|Orodha ya vifaa vilivyotumia akaunti yako. Ondoa vile usivyovitambua.
+450|Futa akaunti hii kiotomatiki baada ya kipindi cha kutotumika. Kuingia tu kunaanzisha upya hesabu.
+451|Nyamazisha arifa kiotomatiki katika kipindi hiki kila siku
+452|Maandishi makubwa na vitufe vikubwa kila mahali. Si lazima — imezimwa hadi uiwashe.
+453|Futa uwazi wa picha kutoka kwa watu usiowajua
+454|Rangi zinazofaa wasioona rangi vizuri
+455|Thibitisha kabla ya kufungua viungo vya nje kwenye ujumbe
+456|Thibitisha barua pepe yako ili kuendelea
+457|Hudhibiti nani anaweza kukuongeza kwenye kikundi au seva bila kukuuliza kwanza
+458|Hudhibiti nani anaona namba ya akaunti yako kwenye orodha za wanachama wa kikundi
+459|Unda wasifu kwa mtoto aliye chini ya miaka 8 na uchague anachoweza kufanya
+460|Vifaa vinavyoruka msimbo wa 2FA kwa siku 30 baada ya kuchagua "Iamini kifaa hiki"
+461|Hukuarifu mtu anapotuma @everyone au @all kwenye kikundi
+462|Pakua mazungumzo, mawasiliano na mipangilio yako yote kama faili ya JSON
+463|Usimbaji fiche na ulinzi wa akaunti
+464|Umeona tatizo la usalama? Liripoti kwa uwajibikaji — si kama ripoti ya hitilafu ya umma
+465|Umeona kitu kimeharibika? Tuambie
+466|Jinsi idadi ya ambazo hazijasomwa inavyoonekana kwenye kichupo cha Ambazo hazijasomwa na dashibodi
+467|Waruhusu wengine waone ukiwa mtandaoni
+468|Waruhusu wengine waone ukiandika
+469|Waruhusu wengine waone ulipozisoma jumbe zao
+470|Mahali (kwa hali ya hewa na saa)
+471|Ujumbe na simu kutoka kwa watu ambao hujawaongeza husubiri idhini yako
+472|Nafasi zaidi ya skrini, vikengeusha vichache vya kivinjari
+473|Haijawekwa — njia pekee ya kurejesha akaunti yako ukisahau nenosiri
+474|Hakuna cha kusimamia kwenye akaunti hii.
+475|Imezimwa — ujumbe una nafasi ya kawaida
+476|Imezimwa — tumia programu ya kithibitishaji kwa hatua ya ziada ya kuingia
+477|Imezimwa — utapata arifa kama kawaida
+478|Au thibitisha kwa Google badala yake
+479|Futa akaunti na data yako kabisa
+480|Picha, GIF na video hubaki zimefichwa hadi uzibonye. Picha hazikaguliwi.
+481|Cheza sauti kwa ujumbe mpya kwenye gumzo lililo wazi
+482|Cheza sauti mtu anapokugongea
+483|Kuingia, mabadiliko ya nenosiri na matukio ya 2FA ya hivi karibuni
+484|Punguza kelele ya mandharinyuma kwenye simu (inatumika utakapojiunga mara nyingine)
+485|Ondoa kila kifaa isipokuwa hiki kwenye orodha
+486|Hubadilisha funguo zako sasa. Ujumbe uliotumwa kabla hautasomeka tena.
+487|Vikwazo kwa walio chini ya miaka 18 waliokuunganisha kama mzazi wao
+488|Lia kwa simu za sauti zinazoingia
+489|Ona kuingia kwako 5 vya mwisho na kifaa kilichotumika
+490|Shiriki mawazo, mapendekezo, au maoni ya jumla
+491|Onyesha wanachocheza mawasiliano yako
+492|Ingia kwenye kifaa hiki bila nenosiri, kwa Face/Touch ID au ufunguo wa usalama
+493|Toka kwenye akaunti yako kwenye kifaa hiki
+494|Safu ndogo, bila hakiki ya ujumbe — weka gumzo zaidi kwenye skrini
+495|SoCloudyBro inahitaji barua pepe yako ithibitishwe kabla ya kutumia akaunti yako. Tutatuma msimbo wa tarakimu 6 kwa barua pepe yako.
+496|Hubadilisha rangi za hali (mafanikio/onyo/hatari) kwa seti inayoonekana tofauti kwa wasioona vizuri nyekundu-kijani na bluu-njano
+497|Hubadilika kiotomatiki saa hizi kila siku
+498|Tuambie ungeipa SoCloudyBro alama ngapi
+499|Tumia barua pepe nyingine / tuma tena
+500|Video, sauti, kushiriki skrini na gumzo — hadi watu 6 kwa kila chumba
+501|Kinachotarajiwa hapa, jinsi ya kuripoti tatizo, na kinachofuata
+502|Ufunguo wako wa kusimbua husawazishwa kiotomatiki — ingia tu kwenye kifaa chochote kusoma ujumbe wako
+503|Mzazi au mlezi wako hakuidhinisha akaunti hii. Wasiliana naye ikiwa unadhani ni kosa.
+504|ili kuhifadhi kipindi chako, mapendeleo na ujumbe uliohifadhiwa. Hakuna vidakuzi vya kufuatilia, hakuna matangazo. Kwa kuendelea unakubali
+505|— wataona ombi lako likisubiri huko.
+506|Msaidizi wa sauti wa Cloudy — sema "Hey Cloudy…"
+507|Unda kikundi na mwasiliani huyu
+508|Pakua ikiwa imesimbwa kwa nenosiri ulilolichagua
+509|Endeleza mkutano na urudi kwenye programu

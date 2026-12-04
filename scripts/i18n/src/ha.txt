@@ -1,0 +1,510 @@
+0|(kai kaɗai ke gani)
+1|(zaɓi)
+2|Ƙara
+3|Ƙara zaɓi
+4|Awa 1
+5|Awa 24
+6|Kwana 30
+7|Kwana 7
+8|Samun dama
+9|Bayanin samun dama
+10|Lambar asusu
+11|Ƙara mambobi
+12|Ƙara bayanin yaro
+13|Ƙara mambobi
+14|Kuma buƙaci sabon kalmar sirri.
+15|Yi wa ƙungiyarka tambaya.
+16|Taƙaitaccen bayani
+17|Soke
+18|Sunan yaro da ake nunawa
+19|Zaɓi hoto
+20|Zaɓi PIN na iyaye
+21|Danna don zaɓar hoto
+22|Rufe
+23|Rufe tagogi / soke amsa
+24|Tabbatar da PIN
+25|Tabbatar da sabon kalmar sirri
+26|Haɗa
+27|Ci gaba
+28|Ana ci gaba da Google
+29|Kwafi
+30|Ƙirƙira
+31|Ƙirƙiri ƙungiya
+32|Ƙirƙiri hanyar kira
+33|Ƙirƙiri bayanin yaro
+34|Kalmar sirri ta yanzu
+35|A yanzu an haɗa da
+36|Ranar haihuwa
+37|Kwanaki
+38|Sunan da ake nunawa
+39|An gama
+40|Gyara bayani
+41|Imel
+42|Kunna 2FA
+43|Ka manta kalmar sirri?
+44|Tura saƙo
+45|Fara
+46|Bayanin ƙungiya
+47|Sunan ƙungiya
+48|Taimaka mana mu inganta SoCloudyBro
+49|Yaya ake samunsa?
+50|Kiran murya mai shigowa…
+51|Bar ƙungiya
+52|Haɗa asusun iyaye
+53|Haɗa iyaye
+54|Shiga
+55|Sarrafa asusun yara
+56|Mambobi
+57|Suna
+58|Sabon hira
+59|Sabuwar ƙungiya
+60|Sabon layi
+61|Sabon kalmar sirri
+62|Suna na yabo
+63|Babu sassan da suka dace
+64|Babu
+65|Babu — kowa na iya yin hira
+66|Bayani zuwa kaina
+67|Buɗe saitunan
+68|Ko ka shiga da lamba
+69|Wani
+70|Lambar asusun iyaye
+71|Kalmar sirrin asusun iyaye
+72|Imel ɗin iyaye/mai kula
+73|PIN na iyaye
+74|Kalmar sirri
+75|Mutanen da za ka iya sani
+76|Manufar sirri
+77|Dawo da asusu
+78|Tuna mini daga baya
+79|Cire PIN
+80|Kai rahoton mai amfani
+81|Nemi shiga
+82|Ajiye
+83|Ajiye ka ci gaba
+84|Ajiye ka kunna
+85|Bincika saƙonni
+86|Maɓallin sirri (shigarwa da hannu)
+87|Aika
+88|Aika rahoto
+89|Aika saƙo
+90|Saita PIN
+91|Yi rajista
+92|Shiga da Google
+93|Fara hira
+94|Fara hira
+95|Ɗauki hoto
+96|Sharuɗɗan sabis
+97|Lambarsu
+98|Ba za a iya mayar da wannan ba.
+99|Buɗe/rufe ɓangaren gefe
+100|Gwada shi
+101|Cire haɗin iyaye
+102|Sabunta kalmar sirri
+103|Yi amfani da wata hanya
+104|Lambar tabbatarwa
+105|Tabbatar
+106|Murya
+107|Barka da zuwa SoCloudyBro
+108|Lambarka
+109|ko
+110|Gajerun hanyoyin allon rubutu
+111|Share asusu
+112|Gyara
+113|Rubuta tambayata
+114|Karɓa
+115|Ƙi
+116|Sababbi
+117|Keɓance kamanni
+118|Yi wasa
+119|Amince da asusu
+120|Saƙo
+121|Adana a tarihi
+122|Ɗora hoto
+123|Tuntuɓe mu
+124|Ɗauka ka aika
+125|Zaɓi hoto
+126|Canja kalmar sirri
+127|Tambayoyin tsaro
+128|Shiga da passkey
+129|An kulle hira
+130|Share
+131|Ƙara asusu
+132|Asusu
+133|Ƙara mutanenka
+134|Bayan watanni 12 ba a yi amfani ba
+135|Bayan watanni 3 ba a yi amfani ba
+136|Bayan watanni 6 ba a yi amfani ba
+137|Duka
+138|Kowa
+139|Kamanni
+140|Aiwatar
+141|An adana a tarihi
+142|Haɗa fayil
+143|Kai tsaye
+144|Sautin kira
+145|Kira
+146|Canja
+147|Jerin canje-canje
+148|Bayan hira
+149|Hirarraki
+150|Share sauran
+151|Share sauran na'urori
+152|An aika lamba zuwa
+153|Ƙaramin saƙo
+154|Ƙaramin jerin hira
+155|Asusun da aka haɗa
+156|Abokin tuntuɓa
+157|Kwafi hanyar haɗi
+158|Buɗe asusunka
+159|Boye-boye tsakanin na'urori
+160|Lokutan yanayin duhu
+161|Na'urori da ayyuka
+162|Na'urorin da aka shiga
+163|Yanke haɗi
+164|Kada a dame ni
+165|Kunna
+166|Shigar da PIN ɗinka don ci gaba
+167|Fitar
+168|Fitar da bayanaina
+169|Iyali da sarrafa iyaye
+170|Yana bin tsarin na'ura
+171|Ka manta PIN?
+172|Tura
+173|GIF
+174|Matsayin wasa
+175|Sabunta wasa
+176|Barka da safiya
+177|Asusun Google
+178|Shiga da Google ba ya samuwa
+179|Taimako
+180|Ga abin da ke faruwa
+181|Allon farko
+182|Harshe
+183|Bar
+184|Ana lodawa…
+185|Fita
+186|Fita
+187|Tarihin shiga
+188|Mai da shi naka
+189|Sarrafa
+190|Sarrafa asusun da aka haɗa
+191|Sautin saƙo
+192|Buƙatun saƙo
+193|Saƙonni
+194|Aika saƙo
+195|Kiɗa
+196|Wurina
+197|Na gaba
+198|Babu taƙaitaccen bayani
+199|Babu wasu asusu da aka ajiye.
+200|Ba kowa
+201|Rage hayaniya
+202|Ba a haɗa ba
+203|Ba a saita ba
+204|Sanarwa
+205|A kashe
+206|A kan layi
+207|Matsayin kan layi
+208|Buɗe
+209|Kulle da PIN
+210|Passkey
+211|Zaɓi lambarka
+212|Maƙala / cire maƙala
+213|Yi wasa
+214|Babban launi
+215|Sirri
+216|Sirri, a sauƙaƙe
+217|Bayani
+218|Lokutan natsuwa
+219|Shaidar karatu
+220|An ba da shawara
+221|Amsa
+222|Sake saita
+223|Juya
+224|Juya maɓallan boye-boye
+225|Tsaro da bayanai
+226|Asusun da aka ajiye
+227|An ɓoye allo
+228|Launi na biyu
+229|Gargaɗin hanyar haɗi mai tsaro
+230|Tsaro
+231|Rajistar tsaro
+232|Makin tsaro
+233|Duba abin da za ka samu
+234|Duba abin da ya canza kwanan nan
+235|Lalata asusu da kansa
+236|Aika lamba
+237|Saita
+238|Saita asusu
+239|Saituna
+240|Shiga
+241|Ana shiga
+242|Rubutu mafi girma, mai sauƙi
+243|Tsallake
+244|Sautuna
+245|Fara da matakai uku
+246|Motsin shafawa (wayar hannu)
+247|Ɗauki hoto
+248|Yi magana da
+249|Jigo
+250|Launukan jigo
+251|Wannan na'ura
+252|Na'urori amintattu
+253|Tabbatarwa mai matakai biyu
+254|Rubuta saƙo…
+255|Ba a karanta ba
+256|Sabunta kalmar sirrin asusunka
+257|Mai amfani
+258|Saƙon da ake gani sau ɗaya
+259|Murya zuwa rubutu
+260|Ana jiran amincewar iyaye
+261|Barka da dawowa,
+262|Abin da aka kare
+263|Lokacin sanarwa
+264|Ina za mu haɗu?
+265|Wa zai iya ƙara ni cikin ƙungiyoyi
+266|Wa zai iya ganin lambata
+267|Wa zai iya samunka
+268|Abin da ya dace a sani
+269|Kai ne ke yanke wa zai iya samunka
+270|Mutanenka suna jiranka.
+271|Yanayin rashin riƙe bayanai
+272|ℹ Bayani
+273|Saƙonnin da ke ɓacewa
+274|Duba kafin aika
+275|— a kan layi
+276|Haske
+277|Waɗanda aka fi so
+278|Ƙara cikin waɗanda aka fi so
+279|Zaɓa
+280|Toshe
+281|Kunna/kashe
+282|— ba a karanta ba
+283|Rage girma
+284|Duhu
+285|SoCloudyBro na amfani da
+286|Yi shiru
+287|GIF
+288|Maƙala
+289|Saki don aikawa
+290|Fitar da hira
+291|Toshe kira kawai
+292|Hotona
+293|Kyamara
+294|Toshe saƙonni kawai
+295|Tabbatar da tsaro
+296|An yi boye-boye
+297|Raba allo
+298|Cire abokin tuntuɓa
+299|Emoji
+300|Kai rahoto
+301|Kora
+302|Lambobi 4–8
+303|Lambar lambobi 6
+304|Ƙara suna na yabo…
+305|Ƙara da lamba, misali 4821
+306|Ƙara memba
+307|Aƙalla haruffa 8
+308|Haɗa fayil (mafi girma MB 50)
+309|Maɓallin saita mai tabbatarwa
+310|Koma baya
+311|Koma zuwa hirarraki
+312|Sautin kira
+313|Soke amsa
+314|Danna don bayani
+315|Danna don canja alamar ƙungiya
+316|Danna don zaɓar hoton ƙungiya
+317|Rufe bincike
+318|Naɗe
+319|Jigogin launi
+320|Amincewa da kukis da ajiya
+321|Ƙirƙiri kalmar sirri
+322|Ja don canja girma
+323|Kawo ƙarshen kira
+324|Shigar da kalmar sirrinka
+325|Yanayin natsuwa — ɓoye ɓangaren gefe
+326|Allon gida
+327|Gayyaci wani
+328|Tsallaka zuwa sabon saƙo
+329|Gajerun hanyoyin allon rubutu (?)
+330|Doka da taimako
+331|Kulle hira
+332|Sautin saƙo
+333|Saƙo…
+334|Ƙari
+335|Ƙarin zaɓuɓɓukan saƙo
+336|Ƙarin zaɓuɓɓuka
+337|Sabon hira
+338|Sabuwar ƙungiya
+339|Mai zuwa
+340|Sanarwa na wannan hira
+341|Na baya
+342|Sunan samfur ko gidan yanar gizo
+343|Hoton bayani
+344|Ƙarshen lokutan natsuwa
+345|Rikodi saƙon murya
+346|Maimaita sabon kalmar sirri
+347|Bincika GIF…
+348|Bincika cikin hira
+349|Bincika cikin wannan hira…
+350|Bincika sassa...
+351|Lalata kai
+352|Aika kwanan wata da lokaci
+353|Taƙaitaccen bayani
+354|Nuna kalmar sirri
+355|Aikin shafawa
+356|Canja yanayin duhu/haske
+357|Rubuta tambayarka
+358|Kiran murya
+359|Amsarka
+360|Bincika hirarraki da saƙonni…
+361|Ƙungiyoyi
+362|Na gargajiya
+363|Teku
+364|Daji
+365|Faɗuwar rana
+366|Tsakar dare
+367|Fure
+368|Sunan mai amfani
+369|Masu amfani
+370|Taƙaitawa
+371|mutanenka.
+372|Saƙonni, kira da wuraren ƙungiya don abokai, iyalai da ƙungiyoyi. Kyauta, a cikin burauzarka, ba tare da shigar da komai ba.
+373|Ga masu shekara 13 zuwa sama. Waɗanda ba su kai 18 ba suna buƙatar izinin iyaye ko mai kula.
+374|Kiran murya · 02:14
+375|Shirin ƙarshen mako
+376|Mambobi 4
+377|Har yanzu muna tare ranar Asabar?
+378|Eh. Zan kawo wasannin allo.
+379|Wurin shakatawa
+380|To wurin shakatawa. Mu haɗu ƙarfe 2.
+381|Maya na rubutu
+382|Abin da za ka samu
+383|Amsa, mayar da martani, maƙala da gyara. Bincika cikin hirarrakinka, ko ka saita saƙonni su ɓace.
+384|Kira da taruka
+385|Kira aboki da murya, ko ka buɗe taro da bidiyo da raba allo, ka gayyaci mutane da hanyar haɗi.
+386|Tashoshi, zaɓe, abubuwan da za su faru da ambato don abokai, iyalai da ƙungiyoyi.
+387|Hotuna, fayiloli da saƙonnin murya
+388|Aika haɗe-haɗe har zuwa MB 50. Sabbin asusu na iya aika fayiloli bayan ranarsu ta farko.
+389|Saƙonni daga sababbin mutane suna jiran amincewarka. Toshe kowa, ka sarrafa asusun yaro a matsayin iyaye.
+390|Haske ko duhu, launukanka da bayan hira, da allon farko da ka tsara.
+391|Ana yin boye-boye ga saƙonnin rubutu da GIF a na'urarka idan hirar tana da maɓallan boye-boye.
+392|Ana adana kalmar sirrinka ne kawai a matsayin ƙimar da aka cakuɗa, ba yadda ka rubuta ta ba.
+393|Shiga da passkey, ƙara lambobin matakai biyu, ka kulle hirarraki da PIN.
+394|Babu talla, kuma ba a sayar da bayananka.
+395|Ba a yi boye-boye daga ƙarshe zuwa ƙarshe ga hotuna, fayiloli da saƙonnin murya.
+396|Ba a ɓoye bayanai, sunaye da wanda ke magana da wane daga sabis ɗin.
+397|SoCloudyBro ƙaramar manhaja ce wadda ake ci gaba da inganta tsaronta. Kada ka aika wani abu mai matuƙar muhimmanci.
+398|Shigar da sunanka, imel, ranar haihuwa da kalmar sirri.
+399|Zaɓi kowace lamba kyauta daga 1000 zuwa 99999. Ita ce abokai ke samunka da ita.
+400|Raba lambarka, ƙara tasu ka fara magana.
+401|Yana ɗaukar mintuna kaɗan, kuma kyauta ne.
+402|1000–99999 · dole ta zama ta musamman · wannan ce ainihin lambarka ta dindindin
+403|1000–99999. Wannan lamba ce dabam da lambar SoCloudyBro ɗinka — za ta iya zama iri ɗaya ko a'a.
+404|Jerin lambobi, ɗaya a kowane layi ko an raba da waƙafi
+405|Ta yin rajista ka yarda da
+406|Zaɓi PIN mai lambobi 4 don kare asusunka.
+407|Zaɓi abokan tuntuɓa da za a ƙara cikin wannan ƙungiya.
+408|Zaɓi wanda za a tura wa wannan.
+409|Ƙirƙiri hirar ƙungiya ka gayyaci abokan tuntuɓarka.
+410|Ƙirƙira da sarrafa bayanan yara 'yan ƙasa da shekara 8, ka saita hani ga duk wanda bai kai 18 ba da ya haɗa ka a matsayin iyayensa.
+411|Buɗe asusunka. Zaɓi kowace lamba mai lambobi 4–5 da ba a yi amfani da ita ba (1000–99999) — ita ce lambarka ta dindindin. Ana buƙatar imel don shiga da dawo da asusu.
+412|Shigar da lambar wani don fara tattaunawa.
+413|Shigar da lambar lambobi 6 daga manhajar don tabbatarwa
+414|Shigar da lambar lambobi 6 daga manhajar mai tabbatarwa.
+415|Shigar da PIN ɗinka don tabbatar kai ne
+416|Shigar da PIN ɗinka don buɗe wannan hira.
+417|Shigar da lambar asusunka don farawa.
+418|A manhajar mai tabbatarwa: Ƙara asusu → Shigar da maɓallin saita da hannu → manna wannan, sunan asusu SoCloudyBro.
+419|Shiga da imel da kalmar sirrinka. Idan ka yi rajista kafin a ƙara imel, yi amfani da zaɓin lamba a ƙasa.
+420|Zaɓi ne. Iyayen da aka haɗa na iya kashe wasu fasaloli a asusunka.
+421|Zaɓi wanda aka riga aka tsara ko ɗora hotonka.
+422|Dabam da kalmar sirrinka. Za ka buƙace ta don cire haɗin daga baya.
+423|Ka yi rajista kafin a ƙara imel? Shiga da lambarka
+424|Wani ya yi rajista da imel ɗinka a matsayin abokin tuntuɓar iyaye/mai kula.
+425|Za a haɗa saƙonni na ƙarshe kaɗan na wannan hira a matsayin shaida ga mai dubawa.
+426|Waɗannan sun shafi kowace hira, ƙungiya, taro da bayani a SoCloudyBro.
+427|Wannan yana share asusunka nan take kuma har abada. Ana cire bayaninka da shigarka nan take — saƙonnin da ka aika za su bayyana a matsayin "Deleted User".
+428|Wannan bayani yana bayyana a bayaninka don kowa ya gani
+429|Wannan zai aika rahoton imel don dubawa.
+430|Amince da wannan na'ura har kwana 30 — a tsallake wannan mataki a gaba
+431|Sabunta sunanka da ake nunawa da taƙaitaccen bayani.
+432|Ana amfani da shi don tabbatar da ka cika mafi ƙarancin shekarun da ake buƙata
+433|Bidiyo, murya, raba allo da hira a ɗaki ɗaya.
+434|Wace makarantar firamare ka halarta?
+435|A wane asibiti aka haife ka?
+436|Menene fim ɗin da ka fi so a kowane lokaci?
+437|Menene sunan mahaifiyarka kafin aure?
+438|Wane wasa ka yi a makaranta?
+439|A wace titi ka tashi?
+440|Wace mota ce motarka ta farko?
+441|Menene sunan babban abokinka na yarinta?
+442|Menene sunan dabbar gidanka ta farko?
+443|Menene sunanka na yabo a yarinta?
+444|Ina ne wurin hutun da ka fi so a yarinta?
+445|Menene sunan ƙarshe na malamin da ka fi so?
+446|Asusunka ba shi da imel tukuna — ƙara ɗaya yanzu don ka iya shiga da shi nan gaba.
+447|Za a aika saƙonka a lokacin da ka zaɓa.
+448|Iyayenka ne ke shigar da shi da kansu — yana tabbatar da cewa su ne kuma ba a adana shi.
+449|Jerin na'urorin da suka yi amfani da asusunka. Cire waɗanda ba ka gane ba.
+450|A share wannan asusu kai tsaye bayan wani lokaci na rashin amfani. Shiga kawai yana sake fara ƙirgan.
+451|Yi shiru da sanarwa kai tsaye a wannan lokaci kowace rana
+452|Rubutu mafi girma da maɓallai masu faɗi a ko'ina. Zaɓi ne — a kashe sai ka kunna.
+453|Ɓoye hotuna daga mutanen da ba ka sani ba
+454|Launuka masu dacewa da makafin launi
+455|Tabbatar kafin buɗe hanyoyin haɗi na waje a saƙonni
+456|Tabbatar da imel ɗinka don ci gaba
+457|Yana sarrafa wanda zai iya ƙara ka cikin ƙungiya ko sabar ba tare da tambayarka ba
+458|Yana sarrafa wanda ke ganin lambar asusunka a jerin mambobin ƙungiya
+459|Ƙirƙiri bayani ga yaro ɗan ƙasa da shekara 8, ka zaɓi abin da zai iya yi
+460|Na'urorin da ke tsallake lambar 2FA na kwana 30 bayan ka duba "Amince da wannan na'ura"
+461|Kada a sanar da kai idan wani ya aika @everyone ko @all a ƙungiya
+462|Sauke duka tattaunawarka, abokan tuntuɓa da saituna a matsayin fayil na JSON
+463|Boye-boye da kariyar asusu
+464|Ka ga matsalar tsaro? Kai rahoto cikin nauyi — ba a matsayin rahoton kuskure na jama'a ba
+465|Ka ga wani abu ya lalace? Sanar da mu
+466|Yadda ake nuna adadin waɗanda ba a karanta ba a shafin Ba a karanta ba da allon gida
+467|Bari wasu su ga lokacin da kake kan layi
+468|Bari wasu su ga lokacin da kake rubutu
+469|Bari wasu su ga lokacin da ka karanta saƙonninsu
+470|Wuri (don yanayi da agogo)
+471|Saƙonni da kira daga mutanen da ba ka ƙara ba suna jiran amincewarka
+472|Ƙarin sarari a allo, ƙarancin abubuwan jan hankali na burauza
+473|Ba a saita ba — ita ce kaɗai hanyar dawo da asusunka idan ka manta kalmar sirri
+474|Babu abin da za a sarrafa a wannan asusu.
+475|A kashe — saƙonni suna da tazara mai daɗi
+476|A kashe — yi amfani da manhajar mai tabbatarwa don ƙarin mataki na shiga
+477|A kashe — za ka samu sanarwa kamar yadda aka saba
+478|Ko ka tabbatar da Google maimakon haka
+479|Cire asusunka da bayananka har abada
+480|Hotuna, GIF da bidiyo suna ɓoye har sai ka taɓa su. Ba a duba hotuna.
+481|Kunna sauti ga sababbin saƙonni a hira da ke buɗe
+482|Kunna sauti lokacin da wani ya dame ka
+483|Shigar kwanan nan, canjin kalmar sirri da abubuwan 2FA
+484|Rage hayaniyar bayan fage a kira (yana aiki a lokaci na gaba da ka shiga)
+485|Cire kowace shigarwa sai wannan na'ura daga jerin
+486|Yana maye gurbin maɓallanka yanzu. Ba za a iya karanta saƙonnin da aka aika a baya ba.
+487|Hani ga waɗanda ba su kai 18 ba da suka haɗa ka a matsayin iyayensu
+488|Yi ƙara ga kiran murya mai shigowa
+489|Duba shigarka 5 na ƙarshe da na'urar da aka yi amfani da ita
+490|Raba ra'ayoyi, shawarwari, ko tunani gabaɗaya
+491|Nuna abin da abokan tuntuɓa ke wasa
+492|Shiga a wannan na'ura ba tare da kalmar sirri ba, da Face/Touch ID ko maɓallin tsaro
+493|Fita daga asusunka a wannan na'ura
+494|Ƙananan layuka, babu duba saƙo — a saka ƙarin hirarraki a allo
+495|SoCloudyBro na buƙatar a tabbatar da imel ɗinka kafin ka yi amfani da asusunka. Za mu aika lambar lambobi 6 zuwa imel ɗinka.
+496|Yana musanya launukan matsayi (nasara/gargaɗi/haɗari) da saiti da ke bambanta ga masu makancewar launi ja-kore da shuɗi-rawaya
+497|Yana canzawa kai tsaye a waɗannan lokuta kowace rana
+498|Gaya mana yadda za ka kimanta SoCloudyBro
+499|Yi amfani da wani imel / sake aikawa
+500|Bidiyo, murya, raba allo da hira — har mutum 6 a kowane ɗaki
+501|Abin da ake tsammani a nan, yadda ake kai rahoton matsala, da abin da ke biyo baya
+502|Maɓallin buɗe boye-boyenka yana aiki tare kai tsaye — kawai ka shiga a kowace na'ura don karanta saƙonninka
+503|Iyayenka ko mai kula da kai bai amince da wannan asusu ba. Tuntuɓe shi idan kana ganin kuskure ne.
+504|don ajiye zamanka, abubuwan da ka fi so da saƙonnin da aka ajiye. Babu kukis na bin diddigi, babu talla. Ta ci gaba ka yarda da
+505|— za su ga buƙatarka na jira a can.
+506|Mataimakin murya na Cloudy — ce "Hey Cloudy…"
+507|Ƙirƙiri ƙungiya da wannan abokin tuntuɓa
+508|Saukewa an yi masa boye-boye da kalmar sirrin da ka saita
+509|Ci gaba da taron ka koma manhajar
