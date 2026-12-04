@@ -597,7 +597,7 @@ function injectFeatureSettings(){
   document.getElementById('scb-syntax-connect-btn').onclick=openSyntaxLinkModal;
   document.getElementById('scb-syntax-disconnect-btn').onclick=disconnectSyntaxAccount;
   const sel=document.getElementById('scb-language-select');
-  Object.keys(I18N).forEach(code=>{
+  (typeof SCB_LANGS!=='undefined'?SCB_LANGS.map(l=>l.code):Object.keys(I18N)).forEach(code=>{
     const o=document.createElement('option');
     o.value=code; o.textContent=I18N[code]._name;
     sel.appendChild(o);
