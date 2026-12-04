@@ -95,8 +95,11 @@ Before committing:
 - [ ] New banner? Use `.onclick =` not `onclick=` string
 - [ ] New Firebase listener? Add error callback as 2nd arg
 - [ ] Edited inline `<script>`? Run `update-csp-hashes.ps1`
+- [ ] Edited anything in `js/` or `css/`? Re-stamp `?v=` in the HTML (full-check fails on a stale stamp)
+- [ ] Run `node scripts/full-check.js --quick` and fix every FAIL. For a new feature or bigger change run `/scb-fullcheck` (all layers) and report what was not checked
+- [ ] Hover, modal, or layout change? Look at it in a browser on desktop and mobile, not only the tests
 
-After pushing to `scb/main`:
+After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it is marked ready; add the `hold` label to stop it):
 - [ ] GitHub Action green (≤2 min)
 - [ ] RTDB `admin_site/html` updated
 - [ ] Live app shows site-update banner
