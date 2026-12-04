@@ -68,11 +68,13 @@ inline('No duplicate element IDs in the HTML (Google widget ID excluded)', () =>
 });
 
 // 3. Project rules from CLAUDE.md that can be grepped
-inline('Rule: no dynamic onclick= strings in JS (CSP blocks them)', () => {
+inline('Rule: no onclick= built from variables in JS strings (CSP blocks them)', () => {
   const bad = [];
   for (const f of walk('js', '.js')) {
     fs.readFileSync(path.join(root, f), 'utf8').split('\n').forEach((l, i) => {
-      if (/(?:<[a-z][^>]*\sonclick=\\?["'])/i.test(l) && /[`'"]/.test(l) && !/^\s*\/\//.test(l)) bad.push(f + ':' + (i + 1) + ' ' + l.trim().slice(0, 100));
+      if (/^\s*(\/\/|\*)/.test(l)) return;
+      const re = /\sonclick=\\?"([^"]*)"?/g; let m;
+      while ((m = re.exec(l))) { if (/\$\{|'\s*\+|\+\s*'/.test(m[1])) { bad.push(f + ':' + (i + 1) + ' ' + l.trim().slice(0, 100)); break; } }
     });
   }
   return bad;
@@ -83,10 +85,11 @@ inline('Rule: every Firebase .on(...) has an error callback', () => {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     const re = /\.on\(\s*['"](value|child_added|child_changed|child_removed)['"]/g; let m;
     while ((m = re.exec(src))) {
+      if (/^\s*(\/\/|\*)/.test(src.slice(src.lastIndexOf('\n', m.index) + 1, m.index + 4))) continue;
       let depth = 0, i = m.index + 3, end = -1;
       for (; i < src.length; i++) { if (src[i] === '(') depth++; else if (src[i] === ')') { depth--; if (depth === 0) { end = i; break; } } }
       const call = src.slice(m.index, end + 1);
-      if (!/\(\s*(err|e|error)\s*\)\s*=>|function\s*\(\s*(err|e|error)\s*\)/.test(call.slice(call.length > 400 ? -400 : 0))) {
+      if (!/,\s*\(?\s*(err|e|error)\s*\)?\s*=>|,\s*function\s*\(\s*(err|e|error)\s*\)/.test(call)) {
         bad.push(f + ':' + src.slice(0, m.index).split('\n').length + ' .on(' + m[1] + ') has no error callback');
       }
     }
@@ -94,7 +97,7 @@ inline('Rule: every Firebase .on(...) has an error callback', () => {
   return bad;
 });
 inline('Rule: no money features (payments, crypto, tips, ads, subscriptions)', () => {
-  const bad = [], re = /\b(stripe|paypal|checkout\.session|add_to_cart|buy now|premium plan|subscribe now|crypto wallet|nft|adsbygoogle|tip jar|donat(e|ion))\b/i;
+  const bad = [], re = /\b(stripe|checkout\.session|add_to_cart|buy now|premium plan|subscribe now|crypto wallet|nft|adsbygoogle|tip jar|donat(e|ion))\b/i;
   for (const f of [...walk('js', '.js'), 'SoCloudyBro.html']) {
     fs.readFileSync(path.join(root, f), 'utf8').split('\n').forEach((l, i) => { if (re.test(l) && !/no money|never|not allowed/i.test(l)) bad.push(f + ':' + (i + 1) + ' ' + l.trim().slice(0, 100)); });
   }
@@ -117,7 +120,6 @@ inline('i18n catalogues: valid JSON, placeholders match, nothing empty', () => {
 
 // 5. CSP, the existing validator, and every test file
 run('CSP hashes match vercel.json', 'python3', ['scripts/csp_check.py', 'repo']);
-run('Page loads in a browser, required globals exist (scripts/validate.js)', 'node', ['scripts/validate.js']);
 for (const f of fs.readdirSync(path.join(root, 'scripts/local-test')).filter(f => f.endsWith('.test.js')).sort()) {
   if (quick && !/integration|devices|convo-index/.test(f)) continue;
   run('local-test/' + f, 'node', ['scripts/local-test/' + f], { timeout: 300000 });

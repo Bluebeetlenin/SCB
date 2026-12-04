@@ -13,3 +13,5 @@ Other tests: `node scripts/local-test/integration.test.js` (real app against the
 Console snippets for the live site (paste into the browser console while logged in): `scripts/console/health-check.js` (read-only check of sign-in, chats, shared-list exposure and the Worker routes) and `scripts/console/set-flag.js` (owner only, flips a feature flag).
 
 Design tool: `node scripts/local-test/modal-shots.js <outDir> [desktop|mobile|both] [light|dark]` screenshots every modal in the app so a restyle can be compared before and after. It changes nothing.
+
+Everything at once: `node scripts/full-check.js` (add `--quick` for the three main suites). It runs every check and test above plus static rules, and exits 1 on any failure. The `/scb-fullcheck` skill adds browser passes on top. `node scripts/local-test/smoke.test.js` checks the page loads, key globals exist and nothing errors, on desktop and mobile.
