@@ -15,3 +15,6 @@ Console snippets for the live site (paste into the browser console while logged 
 Design tool: `node scripts/local-test/modal-shots.js <outDir> [desktop|mobile|both] [light|dark]` screenshots every modal in the app so a restyle can be compared before and after. It changes nothing.
 
 Everything at once: `node scripts/full-check.js` (add `--quick` for the three main suites). It runs every check and test above plus static rules, and exits 1 on any failure. The `/scb-fullcheck` skill adds browser passes on top. `node scripts/local-test/smoke.test.js` checks the page loads, key globals exist and nothing errors, on desktop and mobile.
+
+## Device emulator
+`node scripts/local-test/screens.js [outDir] [dark|light] [filter]` loads the real app at the true size, pixel ratio, touch and user agent of 8 real phones/tablets (Playwright device list) and 3 desktop sizes. It screenshots landing, home, chat and a dialog for each, reports page errors, sideways scroll, content past the screen edge and touch targets under 32px, and writes `contact-sheet.png` (all devices at one scale, so proportions are true). Exit 1 on errors or sideways scroll.
