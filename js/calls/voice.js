@@ -538,6 +538,7 @@ function leaveVoiceChannel(){
   if(localScreenStream) stopScreenShare();
   _voiceRefs.forEach(({ref,event,handler})=>{ try{ ref.off(event,handler); }catch(e){} });
   _voiceRefs=[];
+  if(typeof stopWatchingIncomingCalls==='function') stopWatchingIncomingCalls();
   Object.keys(voicePeers).map(Number).forEach(teardownVoicePeer);
   voicePeers={};
   if(voiceLocalStream){ voiceLocalStream.getTracks().forEach(t=>t.stop()); voiceLocalStream=null; }
@@ -708,6 +709,10 @@ function watchIncomingCalls(){
   _globalCallsRef=ref;
 }
 let _globalCallsHandler=null, _globalCallsRef=null;
+function stopWatchingIncomingCalls(){
+  if(_globalCallsRef&&_globalCallsHandler){ try{ _globalCallsRef.off('value',_globalCallsHandler); }catch(e){} }
+  _globalCallsHandler=null; _globalCallsRef=null;
+}
 let _numbersInActiveCall=new Set(); // live "currently in a call" presence, kept in sync by watchIncomingCalls' listener below
 function showIncomingCallModal(pairKey,c){
   _incomingCallPairKey=pairKey; _incomingCallFrom=c.from; _incomingCallFromName=c.fromName||('#'+c.from);

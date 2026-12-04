@@ -17,14 +17,23 @@ Any FAIL: find the root cause. A flake is not a cause. Re-run once at most, and 
 
 ## Layer 2 — the real app in a browser (default)
 Use Playwright (pre-installed, `require('playwright')`) with `scripts/local-test/serve.js` and `fake-firebase.js`. Write scripts in the scratchpad, not the repo. Collect for every step: `console.error`, `pageerror`, failed requests, CSP violations ("violates"), and any element that overflows the viewport.
+
+**Known selectors and function names (verified Dec 2026):**
+- Splash element: `#scb-splash` (not `#splash-screen`)
+- Settings opener: `showSettings()` (not `openSettings()`)
+- Banner stack: `#top-banner-stack` — created dynamically by JS, not in static HTML; test after triggering a banner
+- Required globals to check: `renderSidebar`, `openChat`, `sendMsg`, `showToast`, `openModal`, `closeModal`, `enc`, `dec`, `hashPasswordV2`, `showSettings`, `openUserProfile`, `showUserHoverCard`
+
+**CryptoJS:** serve.js blocks all external hosts. `enc()`/`dec()` fall back to plaintext if CryptoJS is not stubbed. For Layer 5 (encryption roundtrip), download CryptoJS 4.2.0 from cdnjs.cloudflare.com to your scratchpad and pass it as a stub: `'crypto-js': fs.readFileSync('.../crypto-js.min.js','utf8')`.
+
 Run each pass at desktop 1280x800 and mobile 390x844 (touch):
-1. Cold load, logged out: leaves the splash, no errors.
+1. Cold load, logged out: `#scb-splash` visible, no errors.
 2. Sign up / log in / log out / wrong password / lockout banner.
 3. Every modal: `node scripts/local-test/modal-shots.js <scratch dir> both dark`, then again with `light`. Read the screenshots. Look for overlap, clipping, unreadable text, stacked dialogs.
 4. Chat: open DM, send, edit, delete, reply, react, attach, search, note-to-self, group create, member list, unread counts, message requests stay hidden until accepted.
 5. Hover a name (header, group sender, quoted name): card at the pointer, once, closes on leave. Click header name: exactly one dialog.
 6. Calls UI: start, end, call links.
-7. Settings, profile, privacy, consent, parent email, devices, passkeys, 2FA screens.
+7. Settings (`showSettings()`), profile, privacy, consent, parent email, devices, passkeys, 2FA screens.
 8. Admin (owner and non-owner): every tab opens, Errors tab paints at once, section search box not overlapping.
 9. Keyboard: Tab order, focus trap and focus restore in modals, Escape closes the top modal only.
 10. Languages: English plus at least `es`, `ar` (RTL), `ur` (RTL), `zh`, `hi`. Check layout, direction, untranslated gaps, text overflow.
@@ -41,6 +50,12 @@ Using fake-firebase or a scratchpad script, call `enc(str)` on a known plaintext
 
 ## Layer 6 — Firebase listener cleanup
 After each major navigation (open DM → go back → open another DM, open group → leave → open settings), count active `.on()` listeners via the fake-firebase stub or by patching `firebase.database.prototype.on` to track calls vs `.off()` calls. Flag any listener that was registered but never detached. A leaked listener means stale data, duplicate events, and Firebase billing at scale.
+
+**Static analysis note:** Count `.on('value'|'child_added'|...)` vs `.off(` per file, but watch for false positives:
+- Lines starting with `//` or inside comments count as false positives — skip them
+- `lkRoom.on(LK.RoomEvent.*)` in `safety/family-meetings.js` are LiveKit events, not Firebase — exclude them
+- Intentional persistent listeners (e.g. admin version watcher in `admin/panel.js`) are not bugs — note them as "intentional persistent"
+- Cleanup via `.forEach(r => r.ref.off(...))` in a teardown array counts as matching `.off()` calls for all listeners registered into that array
 
 ## Report (short, no filler)
 1. One line: PASS or N problems.

@@ -107,14 +107,14 @@ Before committing:
 - [ ] Looks right at 390px wide and at desktop, in dark and light, with no overlap or sideways scroll
 - [ ] New logic? Add a test in `scripts/local-test/` (copy `devices.test.js`). Fixing a bug? Add the test that would have caught it
 - [ ] Nothing leftover: no `console.log` debugging, no secrets or passwords, no commented-out code, no unrelated edits in the diff
-- [ ] Touches money, rules, flags or live data? Stop. No money features. Database rules, flag flips and data changes need Emil's explicit "do it"
+- [ ] Touches money, rules, flags or live data? Stop. No money features. Database rules, flag flips and data changes need Steve's explicit "do it"
 
 After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it is marked ready; add the `hold` label to stop it):
 - [ ] GitHub Action green (≤2 min)
 - [ ] RTDB `admin_site/html` updated
 - [ ] Live app shows site-update banner
 - [ ] Live check while logged in: `.info/connected` is `true`, no `violates` errors in the console, the changed screen works
-- [ ] Tell Emil in two lines what changed and what you could not check
+- [ ] Tell Steve in two lines what changed and what you could not check
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
