@@ -19,6 +19,8 @@ git push origin scb/main
 ## Deploy pipeline
 Push `scb/main` → GitHub Action → `scripts/csp_check.py` (validates against `vercel.json` + live CSP, waits up to 10 min) → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner.
 
+Vercel's Production Branch is `scb/main` (set Nov 23 2026), so a merge there also deploys JS/CSS/i18n files. `scripts/csp_check.py` runs twice before the HTML goes to Firebase: against the repo's `vercel.json` and against the CSP header production actually serves, so a build the live CSP would block never reaches users.
+
 **Verify deploy:** GitHub Action green → RTDB `admin_site/html` updated → live app shows site-update banner (~30s after Action).
 
 ## File structure & load order
@@ -60,6 +62,8 @@ After editing any inline `<script>` in `SoCloudyBro.html`, run:
 powershell -File scripts/update-csp-hashes.ps1
 ```
 Commit `vercel.json` with the HTML. If you skip this, the browser blocks the script and the app freezes on the splash screen (happened Nov 22 2026).
+
+The script also covers static `on*="..."` handlers. Handlers built inside JS strings must be constant text or the CSP blocks them. For selects use `data-change`. When `csp_check.py` warns the CSP header is getting large (~60 bytes per hash), run `powershell -File scripts/update-csp-hashes.ps1 -Prune` to drop unused hashes.
 
 For JS-built UI: use `data-act` + delegated click handler (end of Block F), or `.onclick =`. **Never** `onclick="..."` strings in `innerHTML` — they're not hashed → CSP violation.
 
@@ -116,6 +120,16 @@ After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it
 - [ ] Live check while logged in: `.info/connected` is `true`, no `violates` errors in the console, the changed screen works
 - [ ] Tell Steve in two lines what changed and what you could not check
 
+## Mobile / phones
+Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and the media queries there. Toasts sit at the top on phones so they never cover the composer. Check any layout change at 390x844 (`#chat-header`, `#compose-*`, `#dashboard-grid`).
+
+## Known remaining issues
+- Every Firebase `.on(...)` has an error callback (fixed Nov 2026). Keep it that way. `scripts/full-check.js` enforces it.
+- All dynamic `onclick=` strings in `innerHTML` were removed (Nov 2026). JS-built UI uses `data-act` + the delegated click handler at the end of Block F (before `init();`), or `.onclick =` when `stopPropagation` is needed.
+- Modals: `openModal`/`closeModal` manage the z-stack, focus-in and focus-restore. A Tab trap and `a11yEnhance()` live at the end of Block F.
+- The `button-label` duplicate ID comes from Google's sign-in widget, not our code.
+- The live database rules still let any signed-in session write any chat (`conversations` has a node-level `.write`). Fixing it needs the app to stop writing the whole `conversations` node first.
+
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
 2. **Silent Firebase denial** — listener fires with `null` snap. Always check `snap.exists()` + add error callback.
@@ -147,4 +161,5 @@ Do not implement any of the above until Steve explicitly says SCB is ready.
 - Stay in the same chat session, don't start fresh.
 - Fix issues AND improvements in the same session.
 - Short, direct responses. No lengthy explanations unless asked.
+- Public speaking coach: keep language clear, confident, no filler.
 - App should look and feel polished — visual improvements always welcome.

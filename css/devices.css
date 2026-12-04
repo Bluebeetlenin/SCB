@@ -315,3 +315,17 @@ body.device-tablet .msg-body{max-width:74%}
   #chat-header { min-height: 52px; }
 }
 
+
+/* Phone polish (Dec 2026): less wasted space, nothing covering the composer. */
+body.device-phone #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
+body.device-phone #dashboard-grid{grid-auto-rows:auto!important;gap:10px!important}
+body.device-phone .dash-widget{height:auto!important;align-self:start}
+body.device-phone .dash-widget{min-height:0;padding:12px 14px}
+body.device-phone #chat-header,body.device-phone #settings-header{padding:6px 8px;gap:6px}
+body.device-phone #chat-header .icon-btn{width:34px;height:34px}
+body.device-phone #chat-header .header-actions{gap:0}
+body.device-phone #chat-header .avatar{width:34px;height:34px}
+body.device-phone #compose-actions{padding:4px 10px}
+body.device-phone .compose-btn{width:36px;height:36px}
+body.device-phone #compose-input-row{padding:6px 10px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+body.device-phone #msg-input{min-height:40px;padding:8px 14px}
