@@ -1,0 +1,69 @@
+name: Auto-merge claude PRs
+
+# A PR from a claude/* branch in THIS repo merges itself once it is marked
+# ready (not draft), has no `hold` label, passes the CSP hash check, and the
+# Vercel preview is green. Marking a PR ready is the approval.
+# Add the `hold` label to a PR to stop it merging.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: read
+  actions: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    if: >-
+      github.event.pull_request.draft == false &&
+      startsWith(github.event.pull_request.head.ref, 'claude/') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == 'scb/main' &&
+      !contains(github.event.pull_request.labels.*.name, 'hold')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: CSP hashes must match vercel.json
+        run: python3 scripts/csp_check.py repo
+
+      - name: Wait for the Vercel preview to be green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for i in $(seq 1 60); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq .state)
+            echo "vercel/commit status: $state"
+            [ "$state" = success ] && exit 0
+            [ "$state" = failure ] || [ "$state" = error ] && { echo "Not green, not merging."; exit 1; }
+            sleep 15
+          done
+          echo "Timed out waiting for Vercel."; exit 1
+
+      - name: Merge (only if the head is unchanged and still not on hold)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          held=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '[.[].name]|index("hold")')
+          [ "$held" != null ] && { echo "On hold, not merging."; exit 0; }
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=merge -f sha="$SHA"
+
+      # A merge made with GITHUB_TOKEN does not fire the push trigger, so
+      # start the production deploy explicitly.
+      - name: Start Remote Deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run remote-deploy.yml --ref scb/main
