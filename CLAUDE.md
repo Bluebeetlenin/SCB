@@ -1,95 +1,119 @@
 # SoCloudyBro — Claude context
 
-Chat app. Markup is in **`SoCloudyBro.html`**; scripts are in `js/`, styles in `css/`.
+**Keep this file current.** If you learn something a future session should know — a bug fix, a new pattern, a gotcha, a changed file structure — add it here before you push. This file is the team memory.
+
+Chat app. Markup in **`SoCloudyBro.html`**; scripts in `js/`, styles in `css/`.
 
 ## First thing every session
-There are unpushed commits on `scb/main`. Push them immediately:
 ```bash
 git push origin scb/main
 ```
-`.claude/settings.json` already grants `Bash(git push*)` permission so this works without prompts.
+`.claude/settings.json` grants `Bash(git push*)`. Then verify: `git log --oneline origin/scb/main -3`
 
 ## Branches
 - `scb/main` — production. Always push here.
-- `claude/file-error-check-test-41ozdr` — dev/isolated changes only.
+- `claude/file-error-check-test-41ozdr` — dev/isolated only.
+- Never force-push. Never push to any other branch without explicit permission.
 
 ## Deploy pipeline
-Push `scb/main` → GitHub Action → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner. No Vercel action needed for content changes.
-Vercel Production Branch is `scb/main` (set Nov 23 2026), so every push there deploys to production automatically. Before sending the HTML to Firebase the Action runs `scripts/csp_check.py` twice: against the repo's `vercel.json` and against the CSP header production is actually serving (waits up to 10 min), so a build the live CSP would block never reaches users.
+Push `scb/main` → GitHub Action → `scripts/csp_check.py` (validates against `vercel.json` + live CSP, waits up to 10 min) → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner.
 
-## Files and load order (critical)
-Scripts are plain (non-module) files sharing one global scope, loaded by `<script>` tags in `SoCloudyBro.html`. **Order matters**: top-level code may only use names from the same file or an earlier one.
+**Verify deploy:** GitHub Action green → RTDB `admin_site/html` updated → live app shows site-update banner (~30s after Action).
+
+## File structure & load order
+Scripts are plain (non-module) files sharing one global scope. **Order matters** — top-level code may only use names from the same file or an earlier one.
 
 | Folder | Contents |
 |--------|----------|
 | `js/core/` | config, errors, diagnostics, encryption, data |
 | `js/auth/` | login, account, sign-in |
-| `js/chat/`, `js/calls/`, `js/social/` | conversations, messages, voice, profiles and groups |
-| `js/admin/`, `js/safety/`, `js/ui/`, `js/dashboard/` | admin tools, moderation, widgets, home dashboard |
-| `js/privacy.js`, `js/consent.js` | load after the main files |
-| `css/` | loaded in the order listed in the HTML; later files override earlier ones |
+| `js/chat/`, `js/calls/`, `js/social/` | conversations, messages, voice, profiles, groups |
+| `js/admin/`, `js/safety/`, `js/ui/`, `js/dashboard/` | admin, moderation, widgets, home |
+| `js/privacy.js`, `js/consent.js` | load after main files |
+| `css/` | loaded in HTML order; later files override earlier |
 
-Loaded last, in this order: `js/chat/{search,note-to-self,events}.js`, `js/calls/call-links.js`, `js/safety/requests.js`, `js/ui/buttons.js`. Several of them wrap earlier functions (`openChat`, `renderSidebar`, `renderMessages`, `launch`), so keep that order.
+Loaded last: `js/chat/{search,note-to-self,events}.js`, `js/calls/call-links.js`, `js/safety/requests.js`, `js/ui/buttons.js`. These wrap earlier functions — keep that order.
 
-Show only the user's own conversations: `convosCache` also holds everyone else's. Use `knownContacts()` for lists and `unreadMessagesIn()` for unread counts, so message requests stay hidden until accepted.
-
-`init()` runs on `DOMContentLoaded` (end of `js/ui/widgets.js`), after every script has loaded. From earlier files, still guard names defined later:
+`init()` runs on `DOMContentLoaded` (end of `js/ui/widgets.js`). Guard names defined in later files:
 ```js
 const orig = typeof someFn === 'function' ? someFn : null;
 ```
+Root cause of the Nov 2026 splash-screen force-dismiss bug (`onMsgInput`, `msgKeydown`).
 
-## After editing anything in `js/`, `css/` or inline code
+## Key functions
+| Function | File/Line | Purpose |
+|----------|-----------|---------|
+| `scbErr(code, msg, detail)` | core/errors ~5975 | Structured error creation |
+| `selfHeal(code, err, opts)` | core/errors ~6100 | Auto-recovery |
+| `_runSCBChecks(onProgress)` | core/diagnostics ~6783 | Full diagnostics suite |
+| `_tryUpgradeToCustomAuth(n, proof)` | auth ~7013 | Auth upgrade flow |
+| `registerOrUpdate(...)` | auth ~8407 | User registration/profile write |
+| `_bannerRow(id)` | ui ~8843 | Add banner to `#top-banner-stack` |
+| `enc(str)` / `dec(str)` | core/encryption ~7197/7216 | Message encryption |
+| `hashPasswordV2(p, salt, iter)` | core ~10938 | PBKDF2-HMAC-SHA256, 210K iterations |
+| `applySiteUpdate()` | chat ~21044 | Apply Firebase-pushed HTML update |
+
+## CSP — critical rules
+After editing any inline `<script>` in `SoCloudyBro.html`, run:
 ```powershell
 powershell -File scripts/update-csp-hashes.ps1
 ```
-It updates the `?v=` stamps in the HTML and the CSP hashes. Commit those with your change, or the deploy check fails.
+Commit `vercel.json` with the HTML. If you skip this, the browser blocks the script and the app freezes on the splash screen (happened Nov 22 2026).
 
-## CSP — run before every push that edits an inline `<script>`
-`vercel.json` only allows inline scripts whose sha256 is listed. Editing ANY inline `<script>` in `SoCloudyBro.html` changes its hash, the browser blocks it, and the app freezes on the splash screen (happened Nov 22 2026). After editing, run:
-```powershell
-powershell -File scripts/update-csp-hashes.ps1
-```
-then commit `vercel.json` together with the HTML. Verify on the live site afterwards (the page must leave the splash).
-The script also covers static `on*="..."` handlers. Handlers built inside JS strings must be constant text or the CSP blocks them: use `data-act` (click), `data-change` (select) or `.onclick =` instead of `onclick="..."` in `innerHTML`.
-The CSP header is ~27 KB because every hash adds ~60 bytes. When `scripts/csp_check.py` warns it is getting large, run `powershell -File scripts/update-csp-hashes.ps1 -Prune` to drop unused hashes (safe: it keeps anything a JS-built handler could match).
+For JS-built UI: use `data-act` + delegated click handler (end of Block F), or `.onclick =`. **Never** `onclick="..."` strings in `innerHTML` — they're not hashed → CSP violation.
 
-## CSP — realtime database hosts (learned the hard way, Nov 24 2026)
-Firebase RTDB does not stay on the database's own hostname: it hops to a shard host like `s-gke-euw1-nssi2-7.europe-west1.firebasedatabase.app`. `connect-src` (https + wss), `script-src` (long-poll fallback) and `frame-src` (long-poll iframe) therefore all need `*.europe-west1.firebasedatabase.app`, not just the exact hostnames. Listing exact hosts silently broke realtime for logged-in users (WebSocket blocked, ~10s startup, stale "Set up account" header).
-**After ANY CSP change, test while LOGGED IN**, not just on the logged-out page: in the browser console run `firebase.database().ref('.info/connected').once('value',s=>console.log(s.val()))` (expect `true`) and check the console for `Connecting to ... violates` / `Framing ... violates` errors. Logged-out checks do not exercise realtime.
-If the Firebase SDK ever records a WebSocket failure it caches `firebase:previous_websocket_failure` in localStorage and tries long-polling first on every load; the one-time reset near `firebase.initializeApp` clears it (bump `scb_ws_reset_vN` to re-run it for everyone).
+**Firebase RTDB CSP (learned Nov 24 2026):** RTDB hops to shard hosts like `s-gke-euw1-nssi2-7.europe-west1.firebasedatabase.app`. `connect-src`, `script-src`, and `frame-src` all need `*.europe-west1.firebasedatabase.app`, not exact hostnames. After any CSP change, **test while logged in**: `firebase.database().ref('.info/connected').once('value',s=>console.log(s.val()))` must return `true`.
 
-## CSP details
-`vercel.json` has `Content-Security-Policy` with `unsafe-hashes` + 522 sha256 hashes for static `on*=` handlers. Dynamic `onclick=` via `innerHTML` are NOT hashed → console spam. Fix: always use `.onclick =` property or `addEventListener` in JS-built UI. Static HTML `onclick=` are fine (they're hashed).
+If Firebase SDK caches a WebSocket failure (`firebase:previous_websocket_failure` in localStorage), it falls back to long-polling. The one-time reset near `firebase.initializeApp` clears it — bump `scb_ws_reset_vN` to re-run for all users.
 
 ## Banner system
-`_bannerRow(id)` → adds row to `#top-banner-stack`. CSS classes for buttons:
-- `.tbr-btn .tbr-btn-action` — primary action (white bg)
-- `.tbr-btn .tbr-btn-ghost` — secondary (semi-transparent)
-- `.tbr-dismiss` — ✕ close button
-- `.tbr-progress` / `.tbr-progress-fill` — countdown bar
-
-Never use `onclick=` strings in banner innerHTML. Use `.onclick =` on created elements.
-
-## Key CSS variables
-`--accent:#5A52D5` · `--bg:#12161a` · `--surface:#1e252b` · `--danger:#d13438` · `--border2` · `--shadow-lg` · `--r-card:8px`
+`_bannerRow(id)` → `#top-banner-stack`. Never use `onclick=` strings. Use `.onclick =` on created elements.
+Classes: `.tbr-btn-action` (primary) · `.tbr-btn-ghost` (secondary) · `.tbr-dismiss` (✕) · `.tbr-progress/.tbr-progress-fill` (countdown)
+CSP-fixed banners: security-setup, site-update, edit-bar, key-change, birthday.
 
 ## Firebase
 Project: `socloudybro-b8606`. Owner: `bluebeetlenin01@gmail.com`. RTDB: `europe-west1`.
-Do NOT run destructive operations on live production Firebase data.
+**Do NOT run destructive operations on live production data.**
 
-## User preferences (Emil)
-- Wants changes pushed immediately after each commit — don't leave things unpushed.
-- Prefers staying in the same chat session rather than starting fresh.
-- Wants fixes AND improvements in the same session — don't just find issues, fix them.
-- Keep responses short and direct. No lengthy explanations unless asked.
-- Wants the app to look and feel polished — visual improvements are always welcome.
-- Public speaking coach — keep language clear, confident, no filler.
+RTDB top-level nodes: `users/<number>` · `msgs/<roomId>/<msgId>` · `admin_site/html` · `admin_site/audit_log` (ordered by push key, not `at`)
+
+Auth flow: anonymous → bootstrap write → custom token upgrade → full profile write.
+
+For `.on('value', cb)` listeners, always provide an error callback:
+```js
+ref.on('value', snap => { /* ... */ }, err => scbErr('FB_LISTEN', 'denied', err));
+```
+
+## Key CSS variables
+`--accent:#5A52D5` · `--bg:#12161a` · `--surface:#1e252b` · `--danger:#d13438`
+`--border2` · `--shadow-lg` · `--r-card:8px` · `--muted` · `--surface2`
+
+## Testing & verification checklist
+Before committing:
+- [ ] Correct file? Don't edit a function that has a duplicate in another file
+- [ ] Cross-file name reference? Add `typeof` guard
+- [ ] New banner? Use `.onclick =` not `onclick=` string
+- [ ] New Firebase listener? Add error callback as 2nd arg
+- [ ] Edited inline `<script>`? Run `update-csp-hashes.ps1`
+
+After pushing to `scb/main`:
+- [ ] GitHub Action green (≤2 min)
+- [ ] RTDB `admin_site/html` updated
+- [ ] Live app shows site-update banner
+
+## Common pitfalls
+1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
+2. **Silent Firebase denial** — listener fires with `null` snap. Always check `snap.exists()` + add error callback.
+3. **Auth not ready** — `firebase.auth().currentUser` is null at startup. Never read user data before `onAuthStateChanged`.
+4. **innerHTML + onclick** — CSP trap. Use `createElement` + `.onclick =` or `data-act`.
+5. **Missed CSP hash** — edited an inline script but didn't run `update-csp-hashes.ps1`. App freezes on splash.
 
 ## Product rules
-- **No money features, ever.** No payments, crypto, NFTs, paid gifts, tipping, subscriptions, premium tiers or ads in SCB. Don't propose or build them, and don't add integrations that need them.
+- **No money features, ever.** No payments, crypto, NFTs, tipping, subscriptions, premium tiers, or ads. Don't propose or build them.
 
-## Known remaining issues
-- Firebase `.on(...)` listeners now all have an error callback (fixed Nov 2026). Keep it that way: pass `(err)=>console.warn(...)` as the last argument to every new `.on()`.
-- All dynamic `onclick=` strings in `innerHTML` were removed (Nov 2026). JS-built UI uses `data-act` + the delegated click handler at the end of Block F (before `init();`), or `.onclick =` when `stopPropagation` is needed.
-- Modals: `openModal`/`closeModal` manage the z-stack, focus-in and focus-restore; a Tab trap and `a11yEnhance()` (dialog roles, labels) live at the end of Block F.
-- Unfixed: the `button-label` duplicate ID comes from Google's sign-in widget, not our code.
+## User preferences (Steve)
+- Push immediately after every commit — never leave things unpushed.
+- Stay in the same chat session, don't start fresh.
+- Fix issues AND improvements in the same session.
+- Short, direct responses. No lengthy explanations unless asked.
+- App should look and feel polished — visual improvements always welcome.
