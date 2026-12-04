@@ -169,6 +169,7 @@ async function _origOpenChat(c){
     // wiring openUserProfile here too stacked two dialogs on one click. The
     // avatar below opens the profile card.
     document.getElementById('chat-header-name').onclick=null;
+    document.getElementById('chat-header-name').dataset.hoverUser=c.number;
     // .onX property assignment (not addEventListener) is safe to repeat on
     // every openChat() call — this is a persistent element reused across
     // every chat, so addEventListener here would stack a fresh listener
@@ -181,6 +182,7 @@ async function _origOpenChat(c){
     }
   } else {
     document.getElementById('chat-header-name').onclick=null;
+    delete document.getElementById('chat-header-name').dataset.hoverUser;
     if(chatHeaderAv){ chatHeaderAv.onmouseenter=null; chatHeaderAv.onmouseleave=null; }
     if(chatHeaderAv){ chatHeaderAv.style.cursor=''; chatHeaderAv.onclick=null; }
   }

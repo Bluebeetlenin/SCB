@@ -288,7 +288,7 @@ function renderMessages(msgs) {
     if (activeConvo && activeConvo.type === 'group' && !isMe) {
       const sn = document.createElement('div'); sn.className = 'msg-sender-name';
       sn.style.cssText = 'cursor:pointer;width:fit-content';
-      sn.title = 'View profile';
+      sn.title = 'View profile'; sn.dataset.hoverUser = m.from;
       const u = lookupUser(m.from) || {}; sn.innerHTML = esc(dec(u.name || '') || '#' + m.from) + verifiedBadge(m.from) + equippedBadgeHtml(m.from);
       sn.onclick = (ev) => { ev.stopPropagation(); openUserProfile(m.from); };
       body.appendChild(sn);
@@ -782,7 +782,7 @@ function showUserHoverCard(number, anchorEl) {
   const card = document.getElementById('user-hover-card');
   if (!card) return;
   const avEl = document.getElementById('user-hover-card-avatar');
-  avEl.innerHTML = ''; renderAvatar(avEl, { name: dec(u.name || ''), avatar: u.avatar || '' }, 52);
+  avEl.innerHTML = ''; renderAvatar(avEl, { name: dec(u.name || ''), avatar: u.avatar || '' }, 38);
   const name = dec(u.name || '') || ('#' + number);
   document.getElementById('user-hover-card-name').innerHTML = esc(name) + verifiedBadge(number) + equippedBadgeHtml(number);
   renderProfileBadges(document.getElementById('user-hover-card-badges'), number, true);
@@ -795,15 +795,22 @@ function showUserHoverCard(number, anchorEl) {
   bioEl.textContent = bio; bioEl.style.display = bio ? 'block' : 'none';
   const msgBtn = document.getElementById('user-hover-card-msg-btn');
   msgBtn.style.display = number === me.number ? 'none' : 'block';
-  // Position below the avatar by default, flipping above it if there isn't
-  // room, and clamped horizontally so it never runs off either edge.
+  // Beside a name (to its right, or its left when there's no room); below an
+  // avatar. Always flipped/clamped so it stays fully on screen.
   const rect = anchorEl.getBoundingClientRect();
   card.classList.add('visible'); // needs real layout for offsetHeight below
-  const cardW = card.offsetWidth || 240, cardH = card.offsetHeight || 100;
-  let top = rect.bottom + 6;
-  if (top + cardH > window.innerHeight - 8) top = rect.top - cardH - 6;
+  const cardW = card.offsetWidth || 204, cardH = card.offsetHeight || 90;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let top, left;
+  if (anchorEl.dataset && (anchorEl.dataset.hoverUser || anchorEl.dataset.number)) {
+    left = rect.right + 8;
+    if (left + cardW > vw - 8) left = rect.left - cardW - 8;
+    if (left < 8) { left = Math.max(8, Math.min(rect.left, vw - cardW - 8)); top = rect.bottom + 6; }
+    else top = rect.top - 4;
+  } else { left = rect.left; top = rect.bottom + 6; }
+  if (top + cardH > vh - 8) top = Math.max(8, vh - cardH - 8);
   card.style.top = Math.max(8, top) + 'px';
-  card.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - cardW - 8)) + 'px';
+  card.style.left = Math.max(8, Math.min(left, vw - cardW - 8)) + 'px';
 }
 function hideUserHoverCard() {
   const card = document.getElementById('user-hover-card');
@@ -815,6 +822,11 @@ function hideUserHoverCard() {
     card.addEventListener('mouseenter', () => clearTimeout(_hoverCardHideTimer));
     card.addEventListener('mouseleave', cancelUserHoverCard);
   }
+  // Hovering a person's name, anywhere one is shown, previews them too.
+  const NAME_SEL = '[data-hover-user],span[data-number][title="View profile"]';
+  const nameOf = el => { const t = el && el.closest ? el.closest(NAME_SEL) : null; return t ? { t, n: Number(t.dataset.hoverUser || t.dataset.number) } : null; };
+  document.addEventListener('mouseover', e => { const h = nameOf(e.target); if (h && h.n && !(h.t.contains(e.relatedTarget))) scheduleUserHoverCard(h.n, h.t); });
+  document.addEventListener('mouseout', e => { const h = nameOf(e.target); if (h && !(h.t.contains(e.relatedTarget))) cancelUserHoverCard(); });
 })();
 
 // ── PATCH submitReport TO INCLUDE ADMIN LINK ─────────────────────────────────
