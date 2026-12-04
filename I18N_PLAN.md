@@ -67,4 +67,15 @@ found). `node scripts/i18n/coverage.js` shows what each language is missing.
 
 ## Status
 
-See the bottom of this file. Updated as each phase lands.
+**Phase 1 (framework): done.** Runtime translator, language picker, RTL, fonts.
+
+**Phase 2a (core strings): done for all 19 non-English languages.** Each catalogue
+covers the 510 core strings (dialogs, settings, sign-in, landing page). Coverage of
+everything found in the site today: about 43% of modal strings, 55% of page
+strings, 60% of attributes, 3% of strings built in code. Anything untranslated shows
+in English.
+
+**Still to do:** phase 3 RTL checks on ur and arz screens beyond the dialogs;
+phase 4 toasts, errors and lists built in code (912 strings); phase 5 the remaining
+page strings. Native review is needed before launch, most of all for pcm, ha, arz
+(high risk) and bn, ur, mr, te, sw (medium). Legal text stays English.
