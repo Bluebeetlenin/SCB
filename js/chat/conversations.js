@@ -165,7 +165,10 @@ async function _origOpenChat(c){
   // so left as-is rather than wiring it to something that doesn't exist.
   const chatHeaderAv=document.getElementById('chat-header-av');
   if(c.type!=='group'&&c.number){
-    document.getElementById('chat-header-name').onclick=()=>openUserProfile(c.number);
+    // The name opens the contact panel (see the click listener in extras.js);
+    // wiring openUserProfile here too stacked two dialogs on one click. The
+    // avatar below opens the profile card.
+    document.getElementById('chat-header-name').onclick=null;
     // .onX property assignment (not addEventListener) is safe to repeat on
     // every openChat() call — this is a persistent element reused across
     // every chat, so addEventListener here would stack a fresh listener
