@@ -759,6 +759,8 @@ function quickMessageUser(number) {
 // effectively harder to use. Those devices keep tap-to-open as their only,
 // unchanged path.
 const _supportsHoverCard = typeof window.matchMedia === 'function' && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+const _hoverPtr = { x: -1, y: -1 };
+document.addEventListener('mousemove', e => { _hoverPtr.x = e.clientX; _hoverPtr.y = e.clientY; }, { passive: true });
 let _userHoverCardTarget = null, _hoverCardShowTimer = null, _hoverCardHideTimer = null;
 function scheduleUserHoverCard(number, anchorEl) {
   if (!_supportsHoverCard) return;
@@ -795,20 +797,16 @@ function showUserHoverCard(number, anchorEl) {
   bioEl.textContent = bio; bioEl.style.display = bio ? 'block' : 'none';
   const msgBtn = document.getElementById('user-hover-card-msg-btn');
   msgBtn.style.display = number === me.number ? 'none' : 'block';
-  // Beside a name (to its right, or its left when there's no room); below an
-  // avatar. Always flipped/clamped so it stays fully on screen.
-  const rect = anchorEl.getBoundingClientRect();
+  // At the mouse pointer (just below-right so it never covers the cursor);
+  // flipped above/left when near an edge, always clamped on screen.
   card.classList.add('visible'); // needs real layout for offsetHeight below
   const cardW = card.offsetWidth || 204, cardH = card.offsetHeight || 90;
   const vw = window.innerWidth, vh = window.innerHeight;
-  let top, left;
-  if (anchorEl.dataset && (anchorEl.dataset.hoverUser || anchorEl.dataset.number)) {
-    left = rect.right + 8;
-    if (left + cardW > vw - 8) left = rect.left - cardW - 8;
-    if (left < 8) { left = Math.max(8, Math.min(rect.left, vw - cardW - 8)); top = rect.bottom + 6; }
-    else top = rect.top - 4;
-  } else { left = rect.left; top = rect.bottom + 6; }
-  if (top + cardH > vh - 8) top = Math.max(8, vh - cardH - 8);
+  const rect = anchorEl.getBoundingClientRect();
+  const px = _hoverPtr.x >= 0 ? _hoverPtr.x : rect.left, py = _hoverPtr.y >= 0 ? _hoverPtr.y : rect.bottom;
+  let left = px + 12, top = py + 14;
+  if (left + cardW > vw - 8) left = px - cardW - 12;
+  if (top + cardH > vh - 8) top = py - cardH - 14;
   card.style.top = Math.max(8, top) + 'px';
   card.style.left = Math.max(8, Math.min(left, vw - cardW - 8)) + 'px';
 }
