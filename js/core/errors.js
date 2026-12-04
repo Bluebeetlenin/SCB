@@ -617,20 +617,27 @@ const _ERR_FILTERS=[
   {id:'healed',label:'Recovered',test:e=>e.healed},
 ];
 let _errView={filter:'all',query:''};
+let _errRenderTok=0;
 async function renderAdminErrorsTab(){
   const body=document.getElementById('admin-dashboard-body');
   if(!body) return;
+  const tok=++_errRenderTok;
   const isOwner=!!(me&&me.number===ADMIN_NUMBER&&typeof fbdb!=='undefined');
+  // Draw at once from this device's log, then fill in the saved log when it
+  // arrives. A late answer is dropped if the admin has moved to another tab.
+  _paintAdminErrors(body,isOwner,[],'',isOwner);
+  if(!isOwner) return;
   let remote=[], remoteFailed='';
-  if(isOwner){
-    try{
-      // By key, which follows the time of writing: the two shapes keep their
-      // time in different fields.
-      const snap=await fbdb.ref('errors').limitToLast(300).once('value');
-      if(snap.exists()) snap.forEach(c=>{ if(c.val()) remote.push(c.val()); });
-    }catch(e){ remoteFailed=e.message||'read failed'; }
-  }
-  const seen=new Set(_errorLog.map(e=>e.ts+'|'+e.code));
+  try{
+    // By key, which follows the time of writing: the two shapes keep their
+    // time in different fields.
+    const snap=await fbdb.ref('errors').limitToLast(300).once('value');
+    if(snap.exists()) snap.forEach(c=>{ if(c.val()) remote.push(c.val()); });
+  }catch(e){ remoteFailed=e.message||'read failed'; }
+  if(tok!==_errRenderTok||!body.isConnected||!body.querySelector('#err-log-list')) return;
+  _paintAdminErrors(body,isOwner,remote,remoteFailed,false);
+}
+function _paintAdminErrors(body,isOwner,remote,remoteFailed,loading){
   const entries=[..._errorLog,...remote.filter(e=>!seen.has(e.ts+'|'+e.code))].map(_normalizeErrorEntry);
   const rows=_groupErrorEntries(entries);
   const count=id=>entries.filter(_ERR_FILTERS.find(f=>f.id===id).test).length;
@@ -646,6 +653,7 @@ async function renderAdminErrorsTab(){
       <button type="button" class="btn btn-sm btn-ghost" id="err-refresh">Refresh</button>
       <button type="button" class="btn btn-sm" id="err-copy">Copy report</button>
     </div>
+    ${loading?'<div class="adm-note">Loading the saved log…</div>':''}
     ${remoteFailed?`<div class="adm-note bad">The saved log couldn't be read (${esc(remoteFailed)}). Showing this device only.</div>`:''}
     <div class="err-log-wrap adm-list" id="err-log-list"></div>
     <div class="adm-toolbar adm-end">
@@ -691,7 +699,7 @@ async function renderAdminErrorsTab(){
   const search=body.querySelector('#err-search');
   search.value=_errView.query;
   search.addEventListener('input',()=>{ _errView.query=search.value; draw(); });
-  body.querySelector('#err-refresh').onclick=renderAdminErrorsTab;
+  body.querySelector('#err-refresh').onclick=()=>renderAdminErrorsTab();
   body.querySelector('#err-copy').onclick=()=>navigator.clipboard.writeText(_buildErrorReport(shown()))
     .then(()=>showToast('Copied','Error report copied to clipboard.'),()=>showToast('Not copied','The browser blocked clipboard access.'));
   body.querySelector('#err-clear-local').onclick=()=>{ if(confirm('Clear the error log kept on this device?')){ _clearErrorLog(); renderAdminErrorsTab(); } };
