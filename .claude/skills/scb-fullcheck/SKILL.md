@@ -36,6 +36,12 @@ Log in with the test account the user gave, password only via an env var, never 
 ## Layer 4 — read the code for what tests can't see
 Skim recent diffs (`git log -20`, `git diff origin/scb/main`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP.
 
+## Layer 5 — encryption roundtrip
+Using fake-firebase or a scratchpad script, call `enc(str)` on a known plaintext, store the result, retrieve it, call `dec()`, and assert the output matches exactly. Test: empty string, unicode (emoji, Arabic, Chinese), a string containing the delimiter character. Any mismatch is a critical bug — report immediately and do not mark the run as passing.
+
+## Layer 6 — Firebase listener cleanup
+After each major navigation (open DM → go back → open another DM, open group → leave → open settings), count active `.on()` listeners via the fake-firebase stub or by patching `firebase.database.prototype.on` to track calls vs `.off()` calls. Flag any listener that was registered but never detached. A leaked listener means stale data, duplicate events, and Firebase billing at scale.
+
 ## Report (short, no filler)
 1. One line: PASS or N problems.
 2. A table: problem · where (file:line or screen) · how to reproduce · severity.
