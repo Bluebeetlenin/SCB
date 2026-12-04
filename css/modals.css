@@ -84,6 +84,10 @@
 .modal :is(input[type=text],input[type=number],input[type=password],input[type=email],input[type=date],input[type=time],input[type=datetime-local],input[type=search],input[type=tel],input[type=url],select){
   min-height:44px;border:2px solid var(--ink);border-radius:6px;background-color:transparent;color:var(--text);font-weight:550;
 }
+/* Search box with an icon inside: the generic input rule above would otherwise
+   win over the box's own left padding and put the text under the icon. */
+.modal .admin-dash-search-wrap .admin-dash-search-input{min-height:38px;padding:7px 10px 7px 34px;font-size:13px}
+.modal .admin-dash-search-wrap svg{left:12px;width:14px;height:14px}
 .modal textarea{border:2px solid var(--ink);border-radius:6px;background-color:transparent;color:var(--text);font-weight:550}
 .modal :is(input,select,textarea):focus{border-color:var(--ink);box-shadow:3px 3px 0 var(--accent)}
 .modal .btn{border-radius:6px;font-weight:700}
