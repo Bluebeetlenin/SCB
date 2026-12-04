@@ -1,0 +1,510 @@
+0|(solo tú ves esto)
+1|(opcional)
+2|Añadir
+3|Añadir opción
+4|1 hora
+5|24 horas
+6|30 días
+7|7 días
+8|Accesibilidad
+9|Declaración de accesibilidad
+10|Número de cuenta
+11|Añadir miembros
+12|Añadir un perfil infantil
+13|Añadir miembros
+14|También exigir una contraseña nueva.
+15|Haz una pregunta a tu grupo.
+16|Biografía
+17|Cancelar
+18|Nombre visible del menor
+19|Elegir avatar
+20|Elige un PIN parental
+21|Haz clic para elegir un avatar
+22|Cerrar
+23|Cerrar ventanas / cancelar respuesta
+24|Confirmar PIN
+25|Confirmar contraseña nueva
+26|Conectar
+27|Continuar
+28|Continuando con Google
+29|Copiar
+30|Crear
+31|Crear grupo
+32|Crear un enlace de llamada
+33|Crear perfil infantil
+34|Contraseña actual
+35|Vinculado actualmente a
+36|Fecha de nacimiento
+37|Días
+38|Nombre visible
+39|Hecho
+40|Editar perfil
+41|Correo electrónico
+42|Activar 2FA
+43|¿Olvidaste tu contraseña?
+44|Reenviar mensaje
+45|Empezar
+46|Información del grupo
+47|Nombre del grupo
+48|Ayúdanos a mejorar SoCloudyBro
+49|¿Cómo se consigue?
+50|Llamada de voz entrante…
+51|Salir del grupo
+52|Vincular una cuenta de padre o madre
+53|Vincular padre/madre
+54|Iniciar sesión
+55|Gestionar cuentas infantiles
+56|Miembros
+57|Nombre
+58|Chat nuevo
+59|Grupo nuevo
+60|Nueva línea
+61|Contraseña nueva
+62|Apodo
+63|No hay secciones que coincidan
+64|Ninguno
+65|Ninguno: cualquiera puede escribir
+66|Nota para mí
+67|Abrir ajustes
+68|O únete con un código
+69|Otro
+70|Número de cuenta del padre o la madre
+71|Contraseña de la cuenta del padre o la madre
+72|Correo del padre, la madre o tutor
+73|PIN parental
+74|Contraseña
+75|Personas que quizá conozcas
+76|Política de privacidad
+77|Recuperar cuenta
+78|Recordármelo más tarde
+79|Quitar PIN
+80|Denunciar usuario
+81|Solicitar unirse
+82|Guardar
+83|Guardar y continuar
+84|Guardar y activar
+85|Buscar mensajes
+86|Clave secreta (entrada manual)
+87|Enviar
+88|Enviar denuncia
+89|Enviar mensaje
+90|Establecer PIN
+91|Registrarse
+92|Iniciar sesión con Google
+93|Iniciar chat
+94|Empieza a chatear
+95|Hacer una foto
+96|Términos del servicio
+97|Su número
+98|Esto no se puede deshacer.
+99|Mostrar u ocultar la barra lateral
+100|Pruébalo
+101|Desvincular padre/madre
+102|Actualizar contraseña
+103|Usar otro método
+104|Código de verificación
+105|Verificar
+106|Voz
+107|Te damos la bienvenida a SoCloudyBro
+108|Tu número
+109|o
+110|Atajos de teclado
+111|Eliminar cuenta
+112|Editar
+113|Escribir mi propia pregunta…
+114|Aceptar
+115|Rechazar
+116|Novedades
+117|Personalizar la interfaz
+118|Jugar
+119|Aprobar cuenta
+120|Mensaje
+121|Archivar
+122|Subir imagen
+123|Contáctanos
+124|Capturar y enviar
+125|Elegir imagen
+126|Cambiar contraseña
+127|Preguntas de seguridad
+128|Iniciar sesión con una clave de acceso
+129|Chat bloqueado
+130|Eliminar
+131|Añadir cuenta
+132|Cuenta
+133|Añade a tu gente
+134|Tras 12 meses de inactividad
+135|Tras 3 meses de inactividad
+136|Tras 6 meses de inactividad
+137|Todos
+138|Cualquiera
+139|Apariencia
+140|Aplicar
+141|Archivados
+142|Adjuntar archivo
+143|Automático
+144|Tono de llamada
+145|Llamadas
+146|Cambiar
+147|Registro de cambios
+148|Fondo del chat
+149|Chats
+150|Cerrar otras
+151|Cerrar sesión en otros dispositivos
+152|Código enviado a
+153|Mensajes compactos
+154|Lista de chats compacta
+155|Cuentas conectadas
+156|Contacto
+157|Copiar enlace
+158|Crea tu cuenta
+159|Cifrado entre dispositivos
+160|Horario del modo oscuro
+161|Dispositivos y actividad
+162|Dispositivos con sesión iniciada
+163|Desconectar
+164|No molestar
+165|Activar
+166|Introduce tu PIN para continuar
+167|Exportar
+168|Exportar mis datos
+169|Familia y control parental
+170|Según el sistema
+171|¿Olvidaste tu PIN?
+172|Reenviar
+173|GIF
+174|Estado del juego
+175|Novedades de juegos
+176|Buenos días
+177|Cuenta de Google
+178|Inicio de sesión con Google no disponible
+179|Ayuda
+180|Esto es lo que está pasando
+181|Pantalla de inicio
+182|Idioma
+183|Salir
+184|Cargando…
+185|Cerrar sesión
+186|Cerrar sesión
+187|Historial de inicios de sesión
+188|Hazlo tuyo
+189|Gestionar
+190|Gestionar cuentas vinculadas
+191|Sonido de mensaje
+192|Solicitudes de mensajes
+193|Mensajes
+194|Mensajería
+195|Música
+196|Mi lugar
+197|Siguiente
+198|Sin biografía
+199|No hay otras cuentas guardadas.
+200|Nadie
+201|Supresión de ruido
+202|No conectado
+203|Sin configurar
+204|Notificaciones
+205|Desactivado
+206|En línea
+207|Estado en línea
+208|Abrir
+209|Bloqueo con PIN
+210|Claves de acceso
+211|Elige tu número
+212|Fijar / desfijar
+213|Jugar
+214|Color principal
+215|Privacidad
+216|Privacidad, en pocas palabras
+217|Perfil
+218|Horas de silencio
+219|Confirmaciones de lectura
+220|Recomendado
+221|Responder
+222|Restablecer
+223|Rotar
+224|Rotar claves de cifrado
+225|Seguridad y datos
+226|Cuentas guardadas
+227|Pantalla oculta
+228|Color secundario
+229|Aviso de enlace seguro
+230|Seguridad
+231|Registro de seguridad
+232|Puntuación de seguridad
+233|Mira lo que obtienes
+234|Mira qué ha cambiado últimamente
+235|Cuenta autodestructiva
+236|Enviar código
+237|Configurar
+238|Configurar cuenta
+239|Ajustes
+240|Iniciar sesión
+241|Iniciando sesión
+242|Texto simplificado y más grande
+243|Omitir
+244|Sonidos
+245|Empieza en tres pasos
+246|Gesto de deslizar (móvil)
+247|Hacer foto
+248|Habla con
+249|Tema
+250|Colores del tema
+251|Este dispositivo
+252|Dispositivos de confianza
+253|Autenticación en dos pasos
+254|Escribe un mensaje…
+255|No leídos
+256|Actualiza la contraseña de tu cuenta
+257|Usuario
+258|Mensaje de una sola vez
+259|Voz a texto
+260|Esperando la aprobación del padre o la madre
+261|Te damos la bienvenida de nuevo,
+262|Qué está protegido
+263|Cuándo notificar
+264|¿Dónde quedamos?
+265|Quién puede añadirme a grupos
+266|Quién puede ver mi número
+267|Quién puede contactarte
+268|Conviene saber
+269|Tú decides quién te contacta
+270|Tu gente te está esperando.
+271|Modo de retención cero
+272|ℹ Información
+273|Mensajes que desaparecen
+274|Vista previa
+275|— en línea
+276|Claro
+277|Favoritos
+278|Añadir a favoritos
+279|Seleccionar
+280|Bloquear
+281|Alternar
+282|— sin leer
+283|Minimizar
+284|Oscuro
+285|SoCloudyBro usa
+286|Silenciar
+287|GIFs
+288|Fijar
+289|Suelta para enviar
+290|Exportar chat
+291|Bloquear solo llamadas
+292|Mi foto
+293|Cámara
+294|Bloquear solo mensajes
+295|Verificar seguridad
+296|Cifrado
+297|Compartir pantalla
+298|Eliminar contacto
+299|Emoji
+300|Denunciar
+301|Expulsar
+302|4–8 dígitos
+303|Código de 6 dígitos
+304|Añade un apodo…
+305|Añadir por número, p. ej. 4821
+306|Añadir miembro
+307|Al menos 8 caracteres
+308|Adjuntar archivo (máx. 50 MB)
+309|Clave de configuración del autenticador
+310|Atrás
+311|Volver a los chats
+312|Tono de llamada
+313|Cancelar respuesta
+314|Haz clic para ver la información
+315|Haz clic para cambiar el icono del grupo
+316|Haz clic para elegir el avatar del grupo
+317|Cerrar búsqueda
+318|Contraer
+319|Temas de color
+320|Consentimiento de cookies y almacenamiento
+321|Crea una contraseña
+322|Arrastra para cambiar el tamaño
+323|Finalizar llamada
+324|Introduce tu contraseña
+325|Modo de concentración: ocultar barra lateral
+326|Panel de inicio
+327|Invitar a alguien
+328|Ir al último mensaje
+329|Atajos de teclado (?)
+330|Legal y ayuda
+331|Bloquear chat
+332|Sonido de mensaje
+333|Mensaje…
+334|Más
+335|Más opciones del mensaje
+336|Más opciones
+337|Chat nuevo
+338|Grupo nuevo
+339|Siguiente resultado
+340|Notificaciones de este chat
+341|Resultado anterior
+342|Nombre del producto o sitio web
+343|Foto de perfil
+344|Fin de las horas de silencio
+345|Grabar mensaje de voz
+346|Repite la contraseña nueva
+347|Buscar GIFs…
+348|Buscar en el chat
+349|Buscar en este chat…
+350|Buscar secciones...
+351|Autodestrucción
+352|Fecha y hora de envío
+353|Descripción breve
+354|Mostrar contraseña
+355|Acción de deslizar
+356|Cambiar entre modo oscuro y claro
+357|Escribe tu propia pregunta
+358|Llamada de voz
+359|Tu respuesta
+360|Buscar chats y mensajes…
+361|Grupos
+362|Clásico
+363|Océano
+364|Bosque
+365|Atardecer
+366|Medianoche
+367|Rosa
+368|Nombre de usuario
+369|Usuarios
+370|Resumen
+371|tu gente.
+372|Mensajes, llamadas y espacios de grupo para amigos, familias y clubes. Gratis, en tu navegador y sin instalar nada.
+373|Para mayores de 13 años. Los menores de 18 necesitan el consentimiento de un padre, una madre o un tutor.
+374|Llamada de voz · 02:14
+375|Planes del fin de semana
+376|4 miembros
+377|¿Seguimos en pie para el sábado?
+378|Sí. Llevo los juegos de mesa.
+379|El parque
+380|Pues el parque. Nos vemos a las 2.
+381|Maya está escribiendo
+382|Qué obtienes
+383|Responde, reacciona, fija y edita. Busca en tus chats o haz que los mensajes desaparezcan.
+384|Llamadas y reuniones
+385|Llama por voz a un amigo o abre una reunión con vídeo y pantalla compartida e invita a gente con un enlace.
+386|Canales, encuestas, eventos y menciones para amigos, familias y clubes.
+387|Fotos, archivos y notas de voz
+388|Envía archivos adjuntos de hasta 50 MB. Las cuentas recién creadas pueden enviar archivos pasado su primer día.
+389|Los mensajes de personas nuevas esperan tu aprobación. Bloquea a quien quieras y, si eres padre o madre, gestiona la cuenta de un menor.
+390|Claro u oscuro, tus propios colores y fondos de chat, y una pantalla de inicio que organizas tú.
+391|Los mensajes de texto y los GIF se cifran en tu dispositivo cuando el chat tiene claves de cifrado configuradas.
+392|Tu contraseña se guarda solo como un valor codificado, nunca tal como la escribiste.
+393|Inicia sesión con una clave de acceso, añade códigos de dos pasos y bloquea chats con un PIN.
+394|Sin anuncios, y tus datos no se venden.
+395|Las fotos, los archivos y las notas de voz no tienen cifrado de extremo a extremo.
+396|Los perfiles, los nombres y quién habla con quién no están ocultos para el servicio.
+397|SoCloudyBro es una aplicación pequeña cuya seguridad todavía se está mejorando. No envíes nada muy sensible.
+398|Introduce tu nombre, correo electrónico, fecha de nacimiento y una contraseña.
+399|Elige cualquier número libre del 1000 al 99999. Así te encuentran tus amigos.
+400|Comparte tu número, añade el suyo y empieza a hablar.
+401|Lleva unos minutos y es gratis.
+402|1000–99999 · debe ser único · es tu identificador permanente
+403|1000–99999. Es un número distinto de tu número de SoCloudyBro; puede que coincidan o no.
+404|Una lista de números, uno por línea o separados por comas
+405|Al registrarte aceptas nuestros
+406|Elige un PIN de 4 dígitos para proteger tu cuenta.
+407|Elige los contactos que quieres añadir a este grupo.
+408|Elige a quién reenviar esto.
+409|Crea un chat de grupo e invita a tus contactos.
+410|Crea y controla perfiles de menores de 8 años y define restricciones para cualquier menor de 18 que te haya vinculado como su padre o madre.
+411|Crea tu cuenta. Elige cualquier número libre de 4 o 5 dígitos (1000–99999): es tu identificador permanente. Se necesita un correo para iniciar sesión y recuperar la cuenta.
+412|Introduce el número de alguien para iniciar una conversación.
+413|Introduce el código de 6 dígitos de la aplicación para confirmar
+414|Introduce el código de 6 dígitos de tu aplicación de autenticación.
+415|Introduce tu PIN para confirmar que eres tú
+416|Introduce tu PIN para desbloquear este chat.
+417|Introduce tu número de cuenta para empezar.
+418|En tu aplicación de autenticación: Añadir cuenta → Introducir clave de configuración manualmente → pega esto; nombre de cuenta SoCloudyBro.
+419|Inicia sesión con tu correo y tu contraseña. Si te registraste antes de que se añadiera el correo, usa la opción de número que aparece abajo.
+420|Opcional. Un padre o madre vinculado puede desactivar funciones concretas de tu cuenta.
+421|Elige un ajuste predefinido o sube tu propia imagen.
+422|Distinto de tu contraseña. Lo necesitarás para desvincular más adelante.
+423|¿Te registraste antes de que se añadiera el correo? Inicia sesión con tu número
+424|Alguien se registró usando tu correo como contacto de padre, madre o tutor.
+425|Los últimos mensajes de este chat se adjuntarán como prueba para quien revise la denuncia.
+426|Esto se aplica a todos los chats, grupos, reuniones y perfiles de SoCloudyBro.
+427|Esto elimina tu cuenta de inmediato y de forma permanente. Tu perfil y tu acceso se eliminan al instante; los mensajes que enviaste se mostrarán como "Deleted User".
+428|Esta información aparece en tu perfil y la ve todo el mundo
+429|Esto enviará un informe por correo para su revisión.
+430|Confiar en este dispositivo durante 30 días: omite este paso la próxima vez
+431|Actualiza tu nombre visible y tu biografía.
+432|Se usa para comprobar que cumples nuestro requisito de edad mínima
+433|Vídeo, voz, pantalla compartida y chat en una sola sala.
+434|¿A qué escuela primaria fuiste?
+435|¿En qué hospital naciste?
+436|¿Cuál es tu película favorita de todos los tiempos?
+437|¿Cuál es el apellido de soltera de tu madre?
+438|¿Qué deporte practicabas en el colegio?
+439|¿En qué calle creciste?
+440|¿De qué marca fue tu primer coche?
+441|¿Cómo se llamaba tu mejor amigo de la infancia?
+442|¿Cómo se llamaba tu primera mascota?
+443|¿Cuál era tu apodo de la infancia?
+444|¿Cuál era tu destino de vacaciones favorito de niño?
+445|¿Cuál es el apellido de tu profesor favorito?
+446|Tu cuenta aún no tiene un correo registrado: añade uno ahora para poder iniciar sesión con él.
+447|Tu mensaje se enviará a la hora que elijas.
+448|El padre o la madre lo introduce personalmente: demuestra que es esa persona y nunca se guarda.
+449|Una lista de los dispositivos que han usado tu cuenta. Quita las entradas que no reconozcas.
+450|Elimina esta cuenta automáticamente tras un periodo de inactividad. Iniciar sesión, aunque sea una vez, reinicia el contador.
+451|Silencia las notificaciones automáticamente durante este intervalo cada día
+452|Texto más grande y botones más amplios en toda la aplicación. Opcional: desactivado salvo que lo actives.
+453|Difuminar las fotos de personas que no conoces
+454|Paleta apta para daltónicos
+455|Confirmar antes de abrir enlaces externos en los mensajes
+456|Confirma tu correo para continuar
+457|Controla quién puede añadirte a un grupo o servidor sin preguntarte antes
+458|Controla quién ve tu número de cuenta en las listas de miembros de grupos compartidos
+459|Crea un perfil para un menor de 8 años y elige lo que puede hacer
+460|Dispositivos que omiten el código 2FA durante 30 días después de marcar "Confiar en este dispositivo"
+461|No te avisa cuando alguien envía @everyone o @all en un grupo
+462|Descarga todas tus conversaciones, contactos y ajustes en un archivo JSON
+463|Cifrado y protección de la cuenta
+464|¿Has encontrado un problema de seguridad? Infórmalo de forma responsable, no como un error público
+465|¿Algo no funciona? Cuéntanoslo
+466|Cómo se muestran los no leídos en la pestaña No leídos y en el panel
+467|Permite que otros vean cuándo estás activo
+468|Permite que otros vean cuándo estás escribiendo
+469|Permite que otros vean cuándo has leído sus mensajes
+470|Ubicación (para el tiempo y la hora)
+471|Los mensajes y las llamadas de personas que no has añadido esperan tu aprobación
+472|Más espacio en pantalla, menos distracciones del navegador
+473|Sin configurar: es la única forma de recuperar tu cuenta si olvidas la contraseña
+474|No hay nada que gestionar en esta cuenta.
+475|Desactivado: los mensajes tienen un espaciado cómodo
+476|Desactivado: usa una aplicación de autenticación para un paso extra al iniciar sesión
+477|Desactivado: recibirás las notificaciones con normalidad
+478|O verifica con Google
+479|Elimina tu cuenta y tus datos de forma permanente
+480|Las fotos, los GIF y los vídeos permanecen ocultos hasta que los toques. Las imágenes no se analizan.
+481|Reproduce un sonido con los mensajes nuevos de un chat abierto
+482|Reproduce un sonido cuando alguien te hace un ping
+483|Inicios de sesión recientes, cambios de contraseña y eventos de 2FA
+484|Reduce el ruido de fondo en las llamadas (se aplica la próxima vez que te unas a una)
+485|Quita de la lista todas las entradas excepto este dispositivo
+486|Sustituye tus claves ahora. Los mensajes enviados antes ya no se podrán leer.
+487|Restricciones para los menores de 18 que te han vinculado como su padre o madre
+488|Suena en las llamadas de voz entrantes
+489|Consulta tus últimos 5 inicios de sesión y el dispositivo usado
+490|Comparte ideas, sugerencias u opiniones en general
+491|Mostrar a qué juegan tus contactos
+492|Inicia sesión en este dispositivo sin contraseña, con Face ID, Touch ID o una llave de seguridad
+493|Cierra la sesión de tu cuenta en este dispositivo
+494|Filas más pequeñas y sin vista previa del mensaje: caben más chats en pantalla
+495|SoCloudyBro necesita que confirmes tu correo antes de que puedas usar tu cuenta. Te enviaremos un código de 6 dígitos.
+496|Cambia los colores de estado (éxito, aviso, peligro) por un conjunto que se distingue con daltonismo rojo-verde y azul-amarillo
+497|Cambia automáticamente a estas horas cada día
+498|Cuéntanos cómo valorarías SoCloudyBro
+499|Usar otro correo / reenviar
+500|Vídeo, voz, pantalla compartida y chat: hasta 6 personas por sala
+501|Lo que se espera aquí, cómo denunciar un problema y qué ocurre después
+502|Tu clave de descifrado se sincroniza automáticamente: solo inicia sesión en cualquier dispositivo para leer tus mensajes
+503|Tu padre, madre o tutor no aprobó esta cuenta. Ponte en contacto con esa persona si crees que es un error.
+504|para guardar tu sesión, tus preferencias y los mensajes en caché. Sin cookies de seguimiento ni anuncios. Al continuar aceptas nuestra
+505|— verán tu solicitud esperando allí.
+506|Asistente de voz Cloudy: di "Oye Cloudy…"
+507|Crear un grupo con este contacto
+508|Descarga cifrada con una contraseña que tú eliges
+509|Mantén la reunión en marcha y vuelve a la aplicación

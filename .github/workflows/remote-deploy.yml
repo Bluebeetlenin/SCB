@@ -7,6 +7,8 @@ on:
       - scb/main
     paths:
       - 'SoCloudyBro.html'
+      - 'js/**'
+      - 'css/**'
   workflow_dispatch:
 
 jobs:
@@ -16,8 +18,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-          sparse-checkout: SoCloudyBro.html
+          sparse-checkout: |
+            SoCloudyBro.html
+            vercel.json
+            scripts/csp_check.py
+            js
+            css
           sparse-checkout-cone-mode: false
+
+      # Every inline <script> must have its sha256 in vercel.json's CSP, or the
+      # browser blocks it and the app freezes on the splash screen. Deploying a
+      # page that fails this check would push a broken app to every user via
+      # the site-update banner, so stop here instead.
+      - name: Check inline-script hashes against the CSP in the repo
+        run: python3 scripts/csp_check.py repo
+        shell: bash
+
+      # The repo's vercel.json is not enough: Vercel only changes what
+      # production serves when a deployment is promoted. Wait until the LIVE
+      # site's CSP header allows every inline script before pushing the HTML to
+      # users, otherwise they rewrite themselves with scripts the live CSP
+      # blocks and get stuck on the splash screen.
+      - name: Wait for production to serve a matching CSP
+        run: python3 scripts/csp_check.py live https://socloudybro.vercel.app/ 600
+        shell: bash
 
       - name: Push HTML to Firebase via Worker
         env:

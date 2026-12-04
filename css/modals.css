@@ -1,0 +1,163 @@
+/* ════════════════════════════════════════════════════════════════════════
+   MODALS: the one place dialogs are styled.   Design: "Crisp Ink"
+
+   A thick ink outline, a hard offset shadow, square-ish corners, sentence-case
+   labels and one accent colour (the main button). No gradients, no blur, no
+   glow. The font is Commissioner, for dialogs only.
+
+   This file loads LAST on purpose (after features.css), so it is the single
+   authority on how a dialog looks. Do not add modal rules to other files.
+
+   Sections
+     1  Ink colour and font
+     2  Overlay (the dimmed page behind a dialog)
+     3  Shell
+     4  Header and close button
+     5  Body
+     6  Fields inside dialogs
+     7  Footer and buttons
+     8  Sizes (desktop)
+     9  Special dialogs
+    10  Phones: bottom sheet
+    11  Short screens, touch, motion, focus, forced colours
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · INK COLOUR AND FONT ──
+   Ink is the outline and shadow colour. Graphite on light, pale indigo on
+   dark: both are at least 3:1 against the card AND against the dimmed page
+   behind it. Mirrors the theme switch in base.css (OS preference, then an
+   explicit data-theme wins). */
+:root{
+  --ink:#16161d;
+  --modal-font:'Commissioner','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){ :root{ --ink:#b4aefc; } }
+[data-theme="dark"]{ --ink:#b4aefc; }
+[data-theme="light"]{ --ink:#16161d; }
+
+/* ── 2 · OVERLAY ── */
+.overlay{
+  position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:rgba(8,9,14,.58);
+}
+.overlay.visible{display:flex;animation:overlayIn .18s ease-out}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+
+/* ── 3 · SHELL ── */
+.modal{
+  position:relative;display:flex;flex-direction:column;width:100%;max-width:440px;
+  max-height:90vh;max-height:min(90dvh,820px);overflow:hidden;padding:0;
+  background:var(--surface);color:var(--text);font-family:var(--modal-font);
+  border:2px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);
+  animation:modalIn .26s cubic-bezier(.2,.9,.25,1.05);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+/* Buttons and fields do not inherit fonts by default. */
+.modal :is(button,input,select,textarea){font-family:inherit}
+
+/* ── 4 · HEADER AND CLOSE BUTTON ── */
+.modal-header{position:relative;flex-shrink:0;padding:18px 56px 15px 22px;border-bottom:2px solid var(--ink)}
+.modal-header h2{margin:0 0 3px;padding-right:0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.modal-header p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.modal-close{
+  position:absolute;top:14px;right:14px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--text);
+  font-size:14px;font-weight:700;line-height:1;cursor:pointer;transition:background .12s,color .12s;
+}
+.modal-close:hover{background:var(--ink);color:var(--surface)}
+
+/* ── 5 · BODY ── */
+.modal-body{
+  flex:1 1 auto;min-height:0;padding:20px 22px;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--ink) transparent;
+}
+
+/* ── 6 · FIELDS INSIDE DIALOGS ──
+   Labels are plain sentence case (no tiny capitals). Fields are outlined in
+   ink; focus adds a hard accent shadow instead of a glow. Only colour and
+   border are set (not the background shorthand) so a select keeps its arrow. */
+.modal .field{margin-bottom:16px}
+.modal .field label{margin-bottom:6px;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text)}
+.modal .field-hint{font-size:12px;color:var(--muted)}
+.modal .error-text:empty{min-height:0;margin:0}
+.modal :is(input[type=text],input[type=number],input[type=password],input[type=email],input[type=date],input[type=time],input[type=datetime-local],input[type=search],input[type=tel],input[type=url],select){
+  min-height:44px;border:2px solid var(--ink);border-radius:6px;background-color:transparent;color:var(--text);font-weight:550;
+}
+/* Search box with an icon inside: the generic input rule above would otherwise
+   win over the box's own left padding and put the text under the icon. */
+.modal .admin-dash-search-wrap .admin-dash-search-input{min-height:38px;padding:7px 10px 7px 34px;font-size:13px}
+.modal .admin-dash-search-wrap svg{left:12px;width:14px;height:14px}
+.modal textarea{border:2px solid var(--ink);border-radius:6px;background-color:transparent;color:var(--text);font-weight:550}
+.modal :is(input,select,textarea):focus{border-color:var(--ink);box-shadow:3px 3px 0 var(--accent)}
+.modal .btn{border-radius:6px;font-weight:700}
+.modal .btn-ghost{border:2px solid var(--ink);color:var(--text)}
+
+/* ── 7 · FOOTER AND BUTTONS ──
+   Cancel on the left, the main action on the right. The order is set in
+   the page by scbTidyModals() (so keyboard order matches what you see) and
+   again here with `order`, so dialogs built later by script look the same. */
+.modal-footer{
+  flex-shrink:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;
+  padding:14px 22px;border-top:2px solid var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);
+}
+.modal-footer>:not(.btn):not(button):not(a){margin-right:auto}
+.modal-footer .btn{width:auto;min-width:84px;min-height:40px;margin:0;padding:0 18px;border:2px solid var(--ink);border-radius:6px;font-weight:750}
+.modal-footer .btn-ghost{background:transparent;color:var(--text)}
+.modal-footer .btn:not(.btn-ghost){order:2;background:var(--accent);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.modal-footer .btn.btn-danger{background:var(--danger);color:#fff}
+.modal-footer .btn:not(.btn-ghost):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ── 8 · SIZES (desktop) ──
+   Default is 440px. Text-heavy dialogs get room to read; a few are tuned. */
+@media (min-width:641px){
+  #msg-info-overlay .modal{max-width:340px}
+  #group-panel-overlay .modal,#admin-panel-modal .modal,#biz-view-modal .modal{max-width:460px}
+  #contact-us-modal .modal{max-width:480px}
+  #biz-products-modal .modal,#security-disclosure-modal .modal{max-width:520px}
+  #changelog-modal .modal{max-width:560px}
+  #privacy-modal .modal,#tos-modal .modal,#accessibility-modal .modal,#scb-rules-modal .modal{max-width:640px}
+  #admin-dashboard-modal .modal{width:min(96vw,1400px);max-width:none;height:min(94vh,1050px);max-height:none}
+}
+
+/* ── 9 · SPECIAL DIALOGS ──
+   Stacking order for dialogs that open on top of others (JS also sets a z-index
+   when it opens one). The sign-in dialog and the call screens have their own
+   branded looks in theme.css; they keep their own colours and spacing. */
+#avatar-modal{z-index:610}
+#privacy-modal,#camera-modal{z-index:600}
+/* Destructive confirmation: the whole outline turns red. */
+#delete-account-modal .modal{--ink:var(--danger)}
+
+/* ── 10 · PHONES: BOTTOM SHEET ── */
+@media (max-width:639px){
+  .overlay{align-items:flex-end;padding:0}
+  .modal{
+    max-width:100%;max-height:92vh;max-height:92dvh;border-width:2px 0 0;border-radius:14px 14px 0 0;box-shadow:none;
+    animation:sheetIn .26s cubic-bezier(.2,.9,.25,1);
+  }
+  /* The little grab handle at the top of the sheet. */
+  .modal::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:var(--ink);opacity:.45;pointer-events:none;z-index:2}
+  .modal-header{padding-top:24px}
+  .modal-footer{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .modal-footer .btn{flex:1 1 0;min-width:0}
+}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+
+/* ── 11 · SHORT SCREENS, TOUCH, MOTION, FOCUS, FORCED COLOURS ── */
+/* On a short screen (a phone on its side) the whole dialog scrolls, so the
+   heading can move out of the way instead of leaving a sliver for content. */
+@media (max-height:500px){
+  .modal{max-height:96vh;max-height:96dvh;overflow-y:auto}
+  .modal>.modal-body{flex:none;max-height:none;overflow:visible}
+}
+@media (pointer:coarse){
+  .modal-close{top:9px;right:9px;width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .overlay.visible,.modal{animation:none}
+}
+.modal :is(button,a,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (forced-colors:active){
+  .modal{box-shadow:none}
+}

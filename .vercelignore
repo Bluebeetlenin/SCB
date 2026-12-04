@@ -1,0 +1,10 @@
+# Files that are not part of the website. Without this, every file in the
+# repository is served to the public on the live site and on preview links.
+# THIRD_PARTY_NOTICES.md stays served: the app links to it.
+CLAUDE.md
+ROADMAP.md
+DATABASE_RULES_PLAN.md
+.claude
+scripts
+worker
+I18N_PLAN.md

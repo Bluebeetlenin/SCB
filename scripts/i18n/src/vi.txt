@@ -1,0 +1,510 @@
+0|(chỉ bạn nhìn thấy)
+1|(không bắt buộc)
+2|Thêm
+3|Thêm tùy chọn
+4|1 giờ
+5|24 giờ
+6|30 ngày
+7|7 ngày
+8|Trợ năng
+9|Tuyên bố về khả năng tiếp cận
+10|Số tài khoản
+11|Thêm thành viên
+12|Thêm hồ sơ trẻ em
+13|Thêm thành viên
+14|Đồng thời yêu cầu mật khẩu mới.
+15|Hỏi nhóm của bạn một câu.
+16|Tiểu sử
+17|Hủy
+18|Tên hiển thị của trẻ
+19|Chọn ảnh đại diện
+20|Chọn mã PIN phụ huynh
+21|Nhấp để chọn ảnh đại diện
+22|Đóng
+23|Đóng cửa sổ / hủy trả lời
+24|Xác nhận mã PIN
+25|Xác nhận mật khẩu mới
+26|Kết nối
+27|Tiếp tục
+28|Đang tiếp tục với Google
+29|Sao chép
+30|Tạo
+31|Tạo nhóm
+32|Tạo liên kết cuộc gọi
+33|Tạo hồ sơ trẻ em
+34|Mật khẩu hiện tại
+35|Hiện đang liên kết với
+36|Ngày sinh
+37|Ngày
+38|Tên hiển thị
+39|Xong
+40|Chỉnh sửa hồ sơ
+41|Email
+42|Bật xác thực hai yếu tố
+43|Quên mật khẩu?
+44|Chuyển tiếp tin nhắn
+45|Bắt đầu
+46|Thông tin nhóm
+47|Tên nhóm
+48|Giúp chúng tôi cải thiện SoCloudyBro
+49|Làm sao để nhận được?
+50|Cuộc gọi thoại đến…
+51|Rời nhóm
+52|Liên kết tài khoản phụ huynh
+53|Liên kết phụ huynh
+54|Đăng nhập
+55|Quản lý tài khoản trẻ em
+56|Thành viên
+57|Tên
+58|Trò chuyện mới
+59|Nhóm mới
+60|Dòng mới
+61|Mật khẩu mới
+62|Biệt danh
+63|Không có mục nào phù hợp
+64|Không có
+65|Không có: ai cũng có thể trò chuyện
+66|Ghi chú cho bản thân
+67|Mở cài đặt
+68|Hoặc tham gia bằng mã
+69|Khác
+70|Số tài khoản của phụ huynh
+71|Mật khẩu tài khoản của phụ huynh
+72|Email của phụ huynh/người giám hộ
+73|Mã PIN phụ huynh
+74|Mật khẩu
+75|Những người bạn có thể biết
+76|Chính sách quyền riêng tư
+77|Khôi phục tài khoản
+78|Nhắc tôi sau
+79|Xóa mã PIN
+80|Báo cáo người dùng
+81|Yêu cầu tham gia
+82|Lưu
+83|Lưu và tiếp tục
+84|Lưu và bật
+85|Tìm tin nhắn
+86|Khóa bí mật (nhập thủ công)
+87|Gửi
+88|Gửi báo cáo
+89|Gửi tin nhắn
+90|Đặt mã PIN
+91|Đăng ký
+92|Đăng nhập bằng Google
+93|Bắt đầu trò chuyện
+94|Bắt đầu trò chuyện
+95|Chụp ảnh
+96|Điều khoản dịch vụ
+97|Số của họ
+98|Không thể hoàn tác thao tác này.
+99|Bật/tắt thanh bên
+100|Dùng thử
+101|Hủy liên kết phụ huynh
+102|Cập nhật mật khẩu
+103|Dùng phương thức khác
+104|Mã xác minh
+105|Xác minh
+106|Giọng nói
+107|Chào mừng đến với SoCloudyBro
+108|Số của bạn
+109|hoặc
+110|Phím tắt bàn phím
+111|Xóa tài khoản
+112|Chỉnh sửa
+113|Viết câu hỏi của riêng tôi…
+114|Chấp nhận
+115|Từ chối
+116|Có gì mới
+117|Tùy chỉnh giao diện
+118|Chơi trò chơi
+119|Phê duyệt tài khoản
+120|Tin nhắn
+121|Lưu trữ
+122|Tải ảnh lên
+123|Liên hệ chúng tôi
+124|Chụp và gửi
+125|Chọn ảnh
+126|Đổi mật khẩu
+127|Câu hỏi bảo mật
+128|Đăng nhập bằng passkey
+129|Cuộc trò chuyện đã khóa
+130|Xóa
+131|Thêm tài khoản
+132|Tài khoản
+133|Thêm những người của bạn
+134|Sau 12 tháng không hoạt động
+135|Sau 3 tháng không hoạt động
+136|Sau 6 tháng không hoạt động
+137|Tất cả
+138|Bất kỳ ai
+139|Giao diện
+140|Áp dụng
+141|Đã lưu trữ
+142|Đính kèm tệp
+143|Tự động
+144|Nhạc chuông cuộc gọi
+145|Cuộc gọi
+146|Thay đổi
+147|Nhật ký thay đổi
+148|Hình nền trò chuyện
+149|Trò chuyện
+150|Đăng xuất thiết bị khác
+151|Đăng xuất các thiết bị khác
+152|Mã đã được gửi đến
+153|Tin nhắn gọn
+154|Danh sách trò chuyện gọn
+155|Tài khoản đã kết nối
+156|Liên hệ
+157|Sao chép liên kết
+158|Tạo tài khoản của bạn
+159|Mã hóa giữa các thiết bị
+160|Giờ chế độ tối
+161|Thiết bị và hoạt động
+162|Thiết bị đã đăng nhập
+163|Ngắt kết nối
+164|Không làm phiền
+165|Bật
+166|Nhập mã PIN của bạn để tiếp tục
+167|Xuất
+168|Xuất dữ liệu của tôi
+169|Gia đình và kiểm soát của phụ huynh
+170|Theo hệ thống
+171|Quên mã PIN?
+172|Chuyển tiếp
+173|GIF
+174|Trạng thái trò chơi
+175|Cập nhật trò chơi
+176|Chào buổi sáng
+177|Tài khoản Google
+178|Không thể đăng nhập bằng Google
+179|Trợ giúp
+180|Đây là những gì đang diễn ra
+181|Màn hình chính
+182|Ngôn ngữ
+183|Rời đi
+184|Đang tải…
+185|Đăng xuất
+186|Đăng xuất
+187|Lịch sử đăng nhập
+188|Biến nó thành của bạn
+189|Quản lý
+190|Quản lý tài khoản đã liên kết
+191|Âm thanh tin nhắn
+192|Yêu cầu tin nhắn
+193|Tin nhắn
+194|Tin nhắn
+195|Nhạc
+196|Nơi của tôi
+197|Tiếp
+198|Chưa đặt tiểu sử
+199|Chưa lưu tài khoản nào khác.
+200|Không ai
+201|Khử tiếng ồn
+202|Chưa kết nối
+203|Chưa đặt
+204|Thông báo
+205|Tắt
+206|Trực tuyến
+207|Trạng thái trực tuyến
+208|Mở
+209|Khóa bằng mã PIN
+210|Passkey
+211|Chọn số của bạn
+212|Ghim / bỏ ghim
+213|Chơi trò chơi
+214|Màu chính
+215|Quyền riêng tư
+216|Quyền riêng tư, nói đơn giản
+217|Hồ sơ
+218|Giờ yên tĩnh
+219|Xác nhận đã đọc
+220|Được khuyên dùng
+221|Trả lời
+222|Đặt lại
+223|Xoay
+224|Xoay khóa mã hóa
+225|An toàn và dữ liệu
+226|Tài khoản đã lưu
+227|Màn hình đã ẩn
+228|Màu phụ
+229|Cảnh báo liên kết an toàn
+230|Bảo mật
+231|Nhật ký bảo mật
+232|Điểm bảo mật
+233|Xem bạn nhận được gì
+234|Xem những thay đổi gần đây
+235|Tài khoản tự hủy
+236|Gửi mã
+237|Thiết lập
+238|Thiết lập tài khoản
+239|Cài đặt
+240|Đăng nhập
+241|Đang đăng nhập
+242|Chữ đơn giản, lớn hơn
+243|Bỏ qua
+244|Âm thanh
+245|Bắt đầu trong ba bước
+246|Cử chỉ vuốt (di động)
+247|Chụp ảnh
+248|Trò chuyện với
+249|Chủ đề
+250|Màu chủ đề
+251|Thiết bị này
+252|Thiết bị tin cậy
+253|Xác thực hai yếu tố
+254|Nhập tin nhắn…
+255|Chưa đọc
+256|Cập nhật mật khẩu tài khoản của bạn
+257|Người dùng
+258|Tin nhắn xem một lần
+259|Giọng nói thành văn bản
+260|Đang chờ phụ huynh phê duyệt
+261|Chào mừng trở lại,
+262|Những gì được bảo vệ
+263|Khi nào thông báo
+264|Mình gặp nhau ở đâu?
+265|Ai có thể thêm tôi vào nhóm
+266|Ai có thể xem số của tôi
+267|Ai có thể liên hệ với bạn
+268|Đáng biết
+269|Bạn quyết định ai có thể liên hệ
+270|Những người của bạn đang chờ.
+271|Chế độ không lưu giữ
+272|ℹ Thông tin
+273|Tin nhắn tự xóa
+274|Xem trước
+275|— trực tuyến
+276|Sáng
+277|Yêu thích
+278|Thêm vào yêu thích
+279|Chọn
+280|Chặn
+281|Bật/tắt
+282|— chưa đọc
+283|Thu nhỏ
+284|Tối
+285|SoCloudyBro sử dụng
+286|Tắt tiếng
+287|GIF
+288|Ghim
+289|Thả vào để gửi
+290|Xuất cuộc trò chuyện
+291|Chỉ chặn cuộc gọi
+292|Ảnh của tôi
+293|Máy ảnh
+294|Chỉ chặn tin nhắn
+295|Xác minh bảo mật
+296|Đã mã hóa
+297|Chia sẻ màn hình
+298|Xóa liên hệ
+299|Biểu tượng cảm xúc
+300|Báo cáo
+301|Đuổi
+302|4–8 chữ số
+303|Mã 6 chữ số
+304|Thêm biệt danh…
+305|Thêm bằng số, ví dụ 4821
+306|Thêm thành viên
+307|Ít nhất 8 ký tự
+308|Đính kèm tệp (tối đa 50 MB)
+309|Khóa thiết lập trình xác thực
+310|Quay lại
+311|Quay lại trò chuyện
+312|Nhạc chuông cuộc gọi
+313|Hủy trả lời
+314|Nhấp để xem thông tin
+315|Nhấp để đổi biểu tượng nhóm
+316|Nhấp để chọn ảnh đại diện nhóm
+317|Đóng tìm kiếm
+318|Thu gọn
+319|Chủ đề màu sắc
+320|Đồng ý về cookie và lưu trữ
+321|Tạo mật khẩu
+322|Kéo để đổi kích thước
+323|Kết thúc cuộc gọi
+324|Nhập mật khẩu của bạn
+325|Chế độ tập trung: ẩn thanh bên
+326|Bảng điều khiển trang chủ
+327|Mời ai đó
+328|Chuyển đến tin nhắn mới nhất
+329|Phím tắt bàn phím (?)
+330|Pháp lý và trợ giúp
+331|Khóa cuộc trò chuyện
+332|Âm thanh tin nhắn
+333|Tin nhắn…
+334|Thêm
+335|Thêm tùy chọn tin nhắn
+336|Thêm tùy chọn
+337|Trò chuyện mới
+338|Nhóm mới
+339|Kết quả tiếp theo
+340|Thông báo cho cuộc trò chuyện này
+341|Kết quả trước
+342|Tên sản phẩm hoặc trang web
+343|Ảnh hồ sơ
+344|Kết thúc giờ yên tĩnh
+345|Ghi âm tin nhắn thoại
+346|Nhập lại mật khẩu mới
+347|Tìm GIF…
+348|Tìm trong cuộc trò chuyện
+349|Tìm trong cuộc trò chuyện này…
+350|Tìm các mục...
+351|Tự hủy
+352|Ngày và giờ gửi
+353|Mô tả ngắn
+354|Hiện mật khẩu
+355|Hành động vuốt
+356|Chuyển chế độ tối/sáng
+357|Nhập câu hỏi của riêng bạn
+358|Cuộc gọi thoại
+359|Câu trả lời của bạn
+360|Tìm cuộc trò chuyện và tin nhắn…
+361|Nhóm
+362|Cổ điển
+363|Đại dương
+364|Rừng
+365|Hoàng hôn
+366|Nửa đêm
+367|Hồng
+368|Tên người dùng
+369|Người dùng
+370|Tổng quan
+371|những người của bạn.
+372|Tin nhắn, cuộc gọi và không gian nhóm cho bạn bè, gia đình và câu lạc bộ. Miễn phí, ngay trên trình duyệt, không cần cài đặt.
+373|Dành cho người từ 13 tuổi trở lên. Người dưới 18 tuổi cần có sự đồng ý của phụ huynh hoặc người giám hộ.
+374|Cuộc gọi thoại · 02:14
+375|Kế hoạch cuối tuần
+376|4 thành viên
+377|Thứ Bảy mình vẫn đi chứ?
+378|Ừ. Mình sẽ mang theo trò chơi bàn cờ.
+379|Công viên
+380|Vậy là công viên. Hẹn gặp lúc 2 giờ.
+381|Maya đang nhập
+382|Bạn nhận được gì
+383|Trả lời, thả cảm xúc, ghim và chỉnh sửa. Tìm kiếm trong các cuộc trò chuyện, hoặc đặt tin nhắn tự biến mất.
+384|Cuộc gọi và cuộc họp
+385|Gọi thoại cho bạn bè, hoặc mở cuộc họp có video và chia sẻ màn hình rồi mời mọi người bằng liên kết.
+386|Kênh, bình chọn, sự kiện và nhắc tên dành cho bạn bè, gia đình và câu lạc bộ.
+387|Ảnh, tệp và tin nhắn thoại
+388|Gửi tệp đính kèm tối đa 50 MB. Tài khoản mới tạo có thể gửi tệp sau ngày đầu tiên.
+389|Tin nhắn từ người mới sẽ chờ bạn phê duyệt. Chặn bất kỳ ai, và với tư cách phụ huynh, quản lý tài khoản của trẻ.
+390|Sáng hoặc tối, màu sắc và hình nền trò chuyện của riêng bạn, và màn hình chính do bạn sắp xếp.
+391|Tin nhắn văn bản và GIF được mã hóa trên thiết bị của bạn khi cuộc trò chuyện đã thiết lập khóa mã hóa.
+392|Mật khẩu của bạn chỉ được lưu dưới dạng giá trị đã xáo trộn, không bao giờ ở dạng bạn đã nhập.
+393|Đăng nhập bằng passkey, thêm mã hai yếu tố và khóa cuộc trò chuyện bằng mã PIN.
+394|Không quảng cáo, và dữ liệu của bạn không bị bán.
+395|Ảnh, tệp và tin nhắn thoại không được mã hóa đầu cuối.
+396|Hồ sơ, tên và việc ai nhắn với ai không bị ẩn với dịch vụ.
+397|SoCloudyBro là một ứng dụng nhỏ mà tính bảo mật vẫn đang được cải thiện. Đừng gửi những thông tin quá nhạy cảm.
+398|Nhập tên, email, ngày sinh và mật khẩu của bạn.
+399|Chọn bất kỳ số trống nào từ 1000 đến 99999. Đó là cách bạn bè tìm thấy bạn.
+400|Chia sẻ số của bạn, thêm số của họ và bắt đầu trò chuyện.
+401|Chỉ mất vài phút và miễn phí.
+402|1000–99999 · phải là duy nhất · đây là mã định danh vĩnh viễn của bạn
+403|1000–99999. Đây là một số riêng, khác với số SoCloudyBro của bạn; các chữ số có thể giống hoặc khác.
+404|Danh sách số, mỗi dòng một số hoặc cách nhau bằng dấu phẩy
+405|Bằng việc đăng ký, bạn đồng ý với
+406|Chọn mã PIN 4 chữ số để bảo vệ tài khoản.
+407|Chọn liên hệ để thêm vào nhóm này.
+408|Chọn người để chuyển tiếp nội dung này.
+409|Tạo cuộc trò chuyện nhóm và mời các liên hệ của bạn.
+410|Tạo và quản lý hồ sơ cho trẻ dưới 8 tuổi, và đặt giới hạn cho bất kỳ ai dưới 18 tuổi đã liên kết bạn là phụ huynh.
+411|Tạo tài khoản của bạn. Chọn một số 4–5 chữ số chưa dùng (1000–99999): đó là mã định danh vĩnh viễn của bạn. Cần có email để đăng nhập và khôi phục.
+412|Nhập số của ai đó để bắt đầu cuộc trò chuyện.
+413|Nhập mã 6 chữ số từ ứng dụng để xác nhận
+414|Nhập mã 6 chữ số từ ứng dụng xác thực của bạn.
+415|Nhập mã PIN của bạn để xác nhận đó là bạn
+416|Nhập mã PIN của bạn để mở khóa cuộc trò chuyện này.
+417|Nhập số tài khoản của bạn để bắt đầu.
+418|Trong ứng dụng xác thực: Thêm tài khoản → Nhập khóa thiết lập thủ công → dán nội dung này, tên tài khoản SoCloudyBro.
+419|Đăng nhập bằng email và mật khẩu. Nếu bạn đăng ký trước khi có email, hãy dùng tùy chọn số bên dưới.
+420|Không bắt buộc. Phụ huynh đã liên kết có thể tắt từng tính năng cho tài khoản của bạn.
+421|Chọn một mẫu có sẵn hoặc tải ảnh của riêng bạn lên.
+422|Tách biệt với mật khẩu của bạn. Bạn sẽ cần nó để hủy liên kết sau này.
+423|Đăng ký trước khi có email? Đăng nhập bằng số của bạn
+424|Có người đã đăng ký bằng email của bạn làm liên hệ phụ huynh/người giám hộ.
+425|Vài tin nhắn gần nhất trong cuộc trò chuyện này sẽ được đính kèm làm bằng chứng cho người xem xét.
+426|Điều này áp dụng cho mọi cuộc trò chuyện, nhóm, cuộc họp và hồ sơ trên SoCloudyBro.
+427|Thao tác này xóa tài khoản của bạn ngay lập tức và vĩnh viễn. Hồ sơ và thông tin đăng nhập bị xóa ngay; các tin nhắn bạn đã gửi sẽ hiển thị là "Deleted User".
+428|Thông tin này xuất hiện trên hồ sơ của bạn và ai cũng có thể xem
+429|Thao tác này sẽ gửi báo cáo qua email để xem xét.
+430|Tin cậy thiết bị này trong 30 ngày: lần sau bỏ qua bước này
+431|Cập nhật tên hiển thị và tiểu sử của bạn.
+432|Dùng để xác minh bạn đủ độ tuổi tối thiểu của chúng tôi
+433|Video, giọng nói, chia sẻ màn hình và trò chuyện trong một phòng.
+434|Bạn đã học trường tiểu học nào?
+435|Bạn sinh ra ở bệnh viện nào?
+436|Bộ phim yêu thích nhất mọi thời đại của bạn là gì?
+437|Họ thời con gái của mẹ bạn là gì?
+438|Bạn đã chơi môn thể thao nào ở trường?
+439|Bạn lớn lên ở con phố nào?
+440|Hãng xe đầu tiên của bạn là gì?
+441|Người bạn thân thời thơ ấu của bạn tên gì?
+442|Thú cưng đầu tiên của bạn tên gì?
+443|Biệt danh thời thơ ấu của bạn là gì?
+444|Điểm đến nghỉ dưỡng yêu thích thời nhỏ của bạn là đâu?
+445|Họ của giáo viên bạn yêu thích là gì?
+446|Tài khoản của bạn chưa có email: hãy thêm một email ngay để đăng nhập bằng email đó.
+447|Tin nhắn của bạn sẽ được gửi vào thời điểm bạn chọn.
+448|Phụ huynh tự nhập mã này: điều đó chứng minh đúng là họ và mã không bao giờ được lưu.
+449|Danh sách các thiết bị đã dùng tài khoản của bạn. Hãy xóa những mục bạn không nhận ra.
+450|Tự động xóa tài khoản này sau một thời gian không hoạt động. Chỉ cần đăng nhập là đồng hồ được đặt lại.
+451|Tự động tắt thông báo trong khoảng thời gian này mỗi ngày
+452|Chữ lớn hơn và nút rộng rãi hơn trên toàn bộ ứng dụng. Không bắt buộc: tắt trừ khi bạn bật.
+453|Làm mờ ảnh từ người bạn không quen
+454|Bảng màu thân thiện với người mù màu
+455|Xác nhận trước khi mở liên kết bên ngoài trong tin nhắn
+456|Xác nhận email của bạn để tiếp tục
+457|Kiểm soát ai có thể thêm bạn vào nhóm hoặc máy chủ mà không hỏi trước
+458|Kiểm soát ai thấy số tài khoản của bạn trong danh sách thành viên nhóm chung
+459|Tạo hồ sơ cho trẻ dưới 8 tuổi và chọn những gì trẻ được làm
+460|Các thiết bị bỏ qua mã 2FA trong 30 ngày sau khi bạn chọn "Tin cậy thiết bị này"
+461|Không thông báo khi ai đó gửi @everyone hoặc @all trong nhóm
+462|Tải xuống tất cả cuộc trò chuyện, liên hệ và cài đặt của bạn dưới dạng tệp JSON
+463|Mã hóa và bảo vệ tài khoản
+464|Phát hiện sự cố bảo mật? Hãy báo cáo có trách nhiệm, không phải dưới dạng báo cáo lỗi công khai
+465|Thấy có gì hỏng? Hãy cho chúng tôi biết
+466|Cách hiển thị số tin chưa đọc trong tab Chưa đọc và bảng điều khiển
+467|Cho phép người khác thấy khi bạn đang hoạt động
+468|Cho phép người khác thấy khi bạn đang nhập
+469|Cho phép người khác thấy khi bạn đã đọc tin nhắn của họ
+470|Vị trí (cho thời tiết và đồng hồ)
+471|Tin nhắn và cuộc gọi từ người bạn chưa thêm sẽ chờ bạn phê duyệt
+472|Nhiều không gian màn hình hơn, ít bị trình duyệt làm phân tâm hơn
+473|Chưa đặt: đây là cách duy nhất để khôi phục tài khoản nếu bạn quên mật khẩu
+474|Không có gì để quản lý trên tài khoản này.
+475|Tắt: tin nhắn có khoảng cách thoải mái
+476|Tắt: dùng ứng dụng xác thực để thêm một bước đăng nhập
+477|Tắt: bạn sẽ nhận thông báo như bình thường
+478|Hoặc xác minh bằng Google
+479|Xóa vĩnh viễn tài khoản và dữ liệu của bạn
+480|Ảnh, GIF và video vẫn ẩn cho đến khi bạn chạm vào. Hình ảnh không được quét.
+481|Phát âm thanh cho tin nhắn mới trong cuộc trò chuyện đang mở
+482|Phát âm thanh khi ai đó ping bạn
+483|Các lần đăng nhập gần đây, thay đổi mật khẩu và sự kiện 2FA
+484|Giảm tiếng ồn nền trong cuộc gọi (áp dụng lần tham gia tiếp theo)
+485|Xóa mọi mục khỏi danh sách trừ thiết bị này
+486|Thay khóa của bạn ngay bây giờ. Tin nhắn gửi trước đó sẽ không đọc được nữa.
+487|Giới hạn cho những người dưới 18 tuổi đã liên kết bạn là phụ huynh
+488|Đổ chuông khi có cuộc gọi thoại đến
+489|Xem 5 lần đăng nhập gần nhất và thiết bị đã dùng
+490|Chia sẻ ý tưởng, đề xuất hoặc suy nghĩ chung
+491|Hiển thị những gì liên hệ đang chơi
+492|Đăng nhập trên thiết bị này không cần mật khẩu, bằng Face ID/Touch ID hoặc khóa bảo mật
+493|Đăng xuất khỏi tài khoản của bạn trên thiết bị này
+494|Dòng nhỏ hơn, không xem trước tin nhắn: hiển thị nhiều cuộc trò chuyện hơn
+495|SoCloudyBro cần xác nhận email của bạn trước khi bạn dùng tài khoản. Chúng tôi sẽ gửi mã 6 chữ số.
+496|Đổi màu trạng thái (thành công/cảnh báo/nguy hiểm) sang bộ vẫn phân biệt được với chứng mù màu đỏ-lục và xanh dương-vàng
+497|Tự động chuyển vào những giờ này mỗi ngày
+498|Cho chúng tôi biết bạn sẽ đánh giá SoCloudyBro thế nào
+499|Dùng email khác / gửi lại
+500|Video, giọng nói, chia sẻ màn hình và trò chuyện: tối đa 6 người mỗi phòng
+501|Điều được mong đợi ở đây, cách báo cáo sự cố và điều gì xảy ra tiếp theo
+502|Khóa giải mã của bạn tự động đồng bộ: chỉ cần đăng nhập trên bất kỳ thiết bị nào để đọc tin nhắn
+503|Phụ huynh hoặc người giám hộ của bạn chưa phê duyệt tài khoản này. Hãy liên hệ họ nếu bạn nghĩ đây là nhầm lẫn.
+504|để lưu phiên, tùy chọn và tin nhắn đã lưu đệm của bạn. Không có cookie theo dõi, không quảng cáo. Khi tiếp tục, bạn chấp nhận
+505|— họ sẽ thấy yêu cầu của bạn đang chờ ở đó.
+506|Trợ lý giọng nói Cloudy: hãy nói "Này Cloudy…"
+507|Tạo nhóm với liên hệ này
+508|Tải xuống đã mã hóa bằng mật khẩu bạn đặt
+509|Giữ cuộc họp tiếp tục và quay lại ứng dụng
