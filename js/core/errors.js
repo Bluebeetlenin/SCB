@@ -517,6 +517,10 @@ window.addEventListener('unhandledrejection', e => {
   e.preventDefault();
 });
 window.addEventListener('error', e => {
+  // Cross-origin scripts (extensions, third-party widgets) are reported by the
+  // browser as a bare "Script error." with no file, line or stack. There is nothing
+  // in our code to fix or self-heal, so keep it out of the error log.
+  if (!e.error && !e.filename && !e.lineno && /^Script error\.?$/.test(String(e.message||'').trim())) { console.debug('[SCB] ignored cross-origin script error'); return; }
   const err = e.error || new Error(e.message);
   _logError('SCB-SYS-07', e.message||'Script error', e.filename?e.filename+':'+e.lineno:'', 'globalError', false, err&&err.stack);
   selfHeal('SCB-SYS-07', err, { silent: false });

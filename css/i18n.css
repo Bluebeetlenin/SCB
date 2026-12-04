@@ -18,5 +18,5 @@ html:is([lang^="zh"],[lang^="ja"],[lang^="hi"],[lang^="mr"],[lang^="bn"],[lang^=
 [dir="rtl"] .modal-footer>:not(.btn):not(button):not(a){margin-right:0;margin-left:auto}
 @media (pointer:coarse){ [dir="rtl"] .modal-close{left:9px} }
 
-[dir="rtl"] .modal .admin-dash-search-wrap .admin-dash-search-input{padding:7px 34px 7px 10px}
-[dir="rtl"] .modal .admin-dash-search-wrap svg{left:auto;right:12px}
+/* The Admin dashboard is an operator tool: keep it left-to-right in every language. */
+[dir="rtl"] .admin-dash-layout{direction:ltr;text-align:left}
