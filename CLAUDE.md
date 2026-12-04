@@ -111,6 +111,22 @@ After pushing to `scb/main`:
 ## Product rules
 - **No money features, ever.** No payments, crypto, NFTs, tipping, subscriptions, premium tiers, or ads. Don't propose or build them.
 
+## Future monetization direction (post-launch only — do not build now)
+SCB's infra is free (Firebase free tier, Vercel, Cloudflare), so there is no financial pressure. This makes the donation model stronger than Signal's — no desperation, no banners, just a quiet opt-in.
+
+**Planned: voluntary donation fund**
+- "Support SCB" button in settings — fully optional, zero pressure
+- Donations go toward: developer time, security audits, community feature bounties
+- Core messaging, calls, and all features stay free for everyone forever
+- Donors get no special access — this is not a premium tier
+
+**Future premium options to evaluate when SCB is a fully built product:**
+- Cosmetic tier (~$3–5/mo): themes, animated avatars, exclusive stickers — never gates communication features
+- B2B messaging API: businesses pay per message to reach users, users receive free
+- Community subscriptions: group owners charge members, SCB takes ~10–20%
+
+Do not implement any of the above until Steve explicitly says SCB is ready.
+
 ## User preferences (Steve)
 - Push immediately after every commit — never leave things unpushed.
 - Stay in the same chat session, don't start fresh.
