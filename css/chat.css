@@ -196,7 +196,12 @@ body.device-phone .dash-widget{grid-column:auto!important;grid-row:auto!importan
    hover:hover guard in scheduleUserHoverCard()); touch devices have no
    hover state to show this with, so they keep the existing tap-to-open
    full profile modal as their only path, unchanged. */
-#user-hover-card{display:none;position:fixed;z-index:9500;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:14px;width:240px;gap:10px;align-items:flex-start}
+#user-hover-card{display:none;position:fixed;z-index:9500;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);padding:10px;width:204px;gap:8px;align-items:flex-start}
+#user-hover-card-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden}
+#user-hover-card-name{font-size:13px}
+#user-hover-card-status{font-size:10.5px}
+#user-hover-card-bio{font-size:11px;margin-top:4px;max-height:4.2em;overflow:hidden}
+#user-hover-card-msg-btn{margin-top:6px;padding:3px 10px}
 #user-hover-card.visible{display:flex}
 .msg-seen{font-size:10px;color:var(--accent)}
 .msg-row.me .msg-meta{flex-direction:row-reverse}
