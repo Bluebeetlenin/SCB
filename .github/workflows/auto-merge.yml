@@ -52,18 +52,22 @@ jobs:
           echo "Timed out waiting for Vercel."; exit 1
 
       - name: Merge (only if the head is unchanged and still not on hold)
+        id: merge
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          held=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq '[.[].name]|index("hold")')
-          [ "$held" != null ] && { echo "On hold, not merging."; exit 0; }
+          held=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq 'any(.[]; .name == "hold")')
+          echo "hold label present: $held"
+          if [ "$held" = true ]; then echo "On hold, not merging."; exit 0; fi
           gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=merge -f sha="$SHA"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
 
       # A merge made with GITHUB_TOKEN does not fire the push trigger, so
-      # start the production deploy explicitly.
+      # start the production deploy explicitly (only if we really merged).
       - name: Start Remote Deploy
+        if: steps.merge.outputs.merged == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run remote-deploy.yml --ref scb/main

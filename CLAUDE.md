@@ -14,6 +14,7 @@ git push origin scb/main
 - `scb/main` — production. Always push here.
 - `claude/file-error-check-test-41ozdr` — dev/isolated only.
 - Never force-push. Never push to any other branch without explicit permission.
+- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the CSP check and the Vercel preview are green, and starts Remote Deploy. To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
 
 ## Deploy pipeline
 Push `scb/main` → GitHub Action → `scripts/csp_check.py` (validates against `vercel.json` + live CSP, waits up to 10 min) → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner.
@@ -95,8 +96,11 @@ Before committing:
 - [ ] New banner? Use `.onclick =` not `onclick=` string
 - [ ] New Firebase listener? Add error callback as 2nd arg
 - [ ] Edited inline `<script>`? Run `update-csp-hashes.ps1`
+- [ ] Edited anything in `js/` or `css/`? Re-stamp `?v=` in the HTML (full-check fails on a stale stamp)
+- [ ] Run `node scripts/full-check.js --quick` and fix every FAIL. For a new feature or bigger change run `/scb-fullcheck` (all layers) and report what was not checked
+- [ ] Hover, modal, or layout change? Look at it in a browser on desktop and mobile, not only the tests
 
-After pushing to `scb/main`:
+After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it is marked ready; add the `hold` label to stop it):
 - [ ] GitHub Action green (≤2 min)
 - [ ] RTDB `admin_site/html` updated
 - [ ] Live app shows site-update banner

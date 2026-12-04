@@ -1,0 +1,44 @@
+---
+name: scb-fullcheck
+description: Full error check and test of SoCloudyBro. Runs every automatic check, then drives the real app in a browser on desktop and mobile, in several languages, and reports every problem. Use when asked to check, test, audit or verify the site or product, or before declaring a change done.
+---
+
+# /scb-fullcheck — check everything, leave nothing out
+
+Read-only. Never touch live Firebase data. Never flip flags, merge, or deploy. Fix what you find only if the user asked for fixes; otherwise report.
+Argument `quick` = layer 1 only, quick test set. Default = all layers.
+
+## Layer 1 — automatic (always run)
+```bash
+node scripts/full-check.js
+```
+Covers: JS syntax everywhere, every asset referenced and `?v=` stamps current, every js/css file loaded, duplicate IDs, CLAUDE.md rules (no dynamic `onclick=`, every `.on()` has an error callback, no money features), translation files valid with matching placeholders, CSP hashes, page loads with required globals, every `scripts/local-test/*.test.js`, every `worker/test/*.mjs`.
+Any FAIL: find the root cause. A flake is not a cause. Re-run once at most, and say so.
+
+## Layer 2 — the real app in a browser (default)
+Use Playwright (pre-installed, `require('playwright')`) with `scripts/local-test/serve.js` and `fake-firebase.js`. Write scripts in the scratchpad, not the repo. Collect for every step: `console.error`, `pageerror`, failed requests, CSP violations ("violates"), and any element that overflows the viewport.
+Run each pass at desktop 1280x800 and mobile 390x844 (touch):
+1. Cold load, logged out: leaves the splash, no errors.
+2. Sign up / log in / log out / wrong password / lockout banner.
+3. Every modal: `node scripts/local-test/modal-shots.js <scratch dir> both dark`, then again with `light`. Read the screenshots. Look for overlap, clipping, unreadable text, stacked dialogs.
+4. Chat: open DM, send, edit, delete, reply, react, attach, search, note-to-self, group create, member list, unread counts, message requests stay hidden until accepted.
+5. Hover a name (header, group sender, quoted name): card at the pointer, once, closes on leave. Click header name: exactly one dialog.
+6. Calls UI: start, end, call links.
+7. Settings, profile, privacy, consent, parent email, devices, passkeys, 2FA screens.
+8. Admin (owner and non-owner): every tab opens, Errors tab paints at once, section search box not overlapping.
+9. Keyboard: Tab order, focus trap and focus restore in modals, Escape closes the top modal only.
+10. Languages: English plus at least `es`, `ar` (RTL), `ur` (RTL), `zh`, `hi`. Check layout, direction, untranslated gaps, text overflow.
+11. Slow and offline: throttle network, go offline and back, check banners and no frozen state.
+
+## Layer 3 — live site (only if the user says so)
+Log in with the test account the user gave, password only via an env var, never printed or written down. Check: page leaves splash, `firebase.database().ref('.info/connected')` is true, no `violates` errors, a chat opens, Admin opens. Compare the live CSP header with `vercel.json`.
+
+## Layer 4 — read the code for what tests can't see
+Skim recent diffs (`git log -20`, `git diff origin/scb/main`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP.
+
+## Report (short, no filler)
+1. One line: PASS or N problems.
+2. A table: problem · where (file:line or screen) · how to reproduce · severity.
+3. What was NOT checked and why (offline, no test account, not asked).
+4. If fixes were requested: fix each, re-run the failing check, show it passing, then commit.
+Never say "everything works" unless every layer you ran passed. Say which layers ran.
