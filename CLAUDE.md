@@ -14,6 +14,7 @@ git push origin scb/main
 - `scb/main` — production. Always push here.
 - `claude/file-error-check-test-41ozdr` — dev/isolated only.
 - Never force-push. Never push to any other branch without explicit permission.
+- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the CSP check and the Vercel preview are green, and starts Remote Deploy. To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
 
 ## Deploy pipeline
 Push `scb/main` → GitHub Action → `scripts/csp_check.py` (validates against `vercel.json` + live CSP, waits up to 10 min) → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner.
