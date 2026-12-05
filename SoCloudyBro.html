@@ -1939,10 +1939,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="scb-u-160">Click to choose avatar</div>
       </div>
       <div class="field"><label>Display name</label><input type="text" id="setup-name" placeholder="e.g. Alex" maxlength="24"/></div>
-      <div class="field"><label>Email</label><input type="email" id="setup-email" placeholder="you@example.com"/></div>
-      <div class="field"><label>Your number</label><input type="number" id="setup-number" placeholder="e.g. 4821" min="1000" max="99999" oninput="checkNumberAvailability(this.value)"/><div class="field-hint" id="setup-number-hint">1000–99999 · must be unique · this is your permanent handle</div></div>
+      <div class="field"><label>Email</label><input type="email" id="setup-email" placeholder="you@example.com" autocomplete="email"/></div>
+      <div class="field"><label>Your number</label><input type="number" id="setup-number" autocomplete="off" inputmode="numeric" placeholder="e.g. 4821" min="1000" max="99999" oninput="checkNumberAvailability(this.value)"/><div class="field-hint" id="setup-number-hint">1000–99999 · must be unique · this is your permanent handle</div></div>
       <div class="scb-u-161" id="setup-number-suggestions"></div>
-      <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="setup-password" placeholder="Create a password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('setup-password',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
+      <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="setup-password" placeholder="Create a password" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('setup-password',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
       <div class="field"><label>Date of birth</label><input type="date" id="setup-birthdate" onchange="checkSetupAgeForParentField()"/><div class="field-hint">Used to verify you meet our minimum age requirement</div></div>
       <div class="field" id="setup-parent-email-field" style="display:none">
         <label>Parent/guardian email</label>
@@ -1972,7 +1972,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
     <div class="modal-body scb-u-153" id="login-view">
       <p class="scb-u-154">Log in with your email and password. If you signed up before email was added, use the number option below.</p>
-      <div class="field"><label id="login-identity-label">Email</label><input type="email" id="login-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()"/></div>
+      <div class="field"><label id="login-identity-label">Email</label><input type="email" id="login-email" autocomplete="username" placeholder="you@example.com" onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()"/></div>
       <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="login-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')submitLogin()"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('login-password',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
       <div class="error-text" id="login-error"></div>
       <button class="btn btn-full" id="login-btn" onclick="submitLogin()">Log In ↗</button>
@@ -2067,7 +2067,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
   <div class="modal">
     <div class="modal-header"><h2>Recover Account</h2><p id="recover-account-sub">Enter your account number to begin.</p></div>
     <div class="modal-body scb-u-29" id="recover-step-number">
-      <div class="field"><label>Account number</label><input type="number" id="recover-number-input" placeholder="e.g. 4821"/></div>
+      <div class="field"><label>Account number</label><input type="number" id="recover-number-input" autocomplete="off" inputmode="numeric" placeholder="e.g. 4821"/></div>
       <div class="error-text" id="recover-number-error"></div>
     </div>
     <div class="modal-body scb-u-178" id="recover-step-questions">
