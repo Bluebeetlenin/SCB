@@ -241,6 +241,7 @@ async function renderAdminUsersTab(){
           +(hasPermission('users_ban')&&!isAdmin&&!shadowMuted?'<select data-number="'+u.number+'" data-change="shadowMuteHours" style="width:auto;padding:5px 8px;font-size:12px" title="Shadow-mute for a fixed window, lifts automatically"><option value="">⏱️ Mute for...</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select>':'')
           +(!isAdmin&&me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" style="color:var(--accent)" data-number="'+u.number+'" data-name="'+esc(rawName)+'" data-perms="'+esc(JSON.stringify((u.adminAccess&&u.adminAccess.permissions)||[]))+'" data-roletag="'+esc((u.adminAccess&&u.adminAccess.roleTag)||'')+'" onclick="openPermissionEditor(Number(this.dataset.number),this.dataset.name,JSON.parse(this.dataset.perms),this.dataset.roletag)" title="Manage admin access">'+(u.adminAccess&&(u.adminAccess.permissions||[]).length?'🔑 Perms':'🔑 Grant')+'</button>':'')
           +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminResetAccount(Number(this.dataset.number))" title="Clear profile for a fresh start">🔄 Reset</button>':'')
+          +(me.number===ADMIN_NUMBER&&u.deleted&&!isAdmin?'<button class="btn btn-ghost btn-sm" data-act="adminReleaseNumber" data-number="'+u.number+'" title="Free this number so someone can sign up with it">🔓 Release #</button>':'')
           +(Number(u.number)!==ADMIN_NUMBER&&hasPermission('users_delete')&&(!targetHasAdminAccess||me.number===ADMIN_NUMBER)?'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+u.number+'" data-name="'+esc(rawName)+'" onclick="adminDeleteUser(Number(this.dataset.number),this.dataset.name)">🗑️ Delete</button>':'')
           +'</div></div>';
       }).join('');
@@ -334,6 +335,29 @@ async function adminDeleteUser(number,name){
     showToast('Account deleted','User #'+number+' has been permanently deleted.');
     renderAdminUsersTab();
   }catch(e){ showToast('Delete failed',scbErr('SCB-ADMIN-30','Could not delete that account.',(e&&e.message)||'')); }
+}
+// Owner only. Frees a number that a deleted account is still holding (the "deleted"
+// stub row and/or the admin_site/reserved_numbers entry). Refuses a live account.
+async function adminReleaseNumber(number){
+  number=Number(number);
+  if(me.number!==ADMIN_NUMBER){ showToast('Owner only','Only the owner can release a number.'); return; }
+  if(!number||number===ADMIN_NUMBER){ showToast('Protected','That number cannot be released.'); return; }
+  try{
+    const snap=await fbdb.ref('users/'+number).get();
+    const rec=snap.exists()?snap.val():null;
+    if(rec&&!rec.deleted){ showToast('Not released','#'+number+' belongs to a live account. Delete it first.'); return; }
+    if(!confirm('Release #'+number+'?\n\nAnyone can then sign up with this number. Old messages from #'+number+' will show next to the new owner. Only do this for a test account or a number nobody used.')) return;
+    await fbdb.ref('users/'+number).remove();
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+number).remove(); }catch(e){ console.warn('release: private node not cleared',e&&e.message); }
+    const rsnap=await fbdb.ref('admin_site/reserved_numbers').get();
+    const reserved=rsnap.exists()?(rsnap.val()||[]):[];
+    const kept=Array.isArray(reserved)?reserved.filter(n=>Number(n)!==number):[];
+    await fbdb.ref('admin_site/reserved_numbers').set(kept);
+    usersCache=usersCache.filter(u=>String(u.number)!==String(number));
+    _logAdminAction('release_number','#'+number).catch(()=>{});
+    showToast('Number released','#'+number+' can be used again.');
+    renderAdminUsersTab();
+  }catch(e){ showToast('Release failed',scbErr('SCB-ADMIN-32','Could not release that number.',(e&&e.message)||'')); }
 }
 async function adminDeleteGroup(key){
   if(!requirePermission('groups_delete')) return;
