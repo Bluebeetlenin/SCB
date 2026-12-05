@@ -534,6 +534,10 @@ function injectFeatureSettings(){
       '<div class="settings-row-main"><div class="settings-row-label">Link a parent account</div><div class="settings-row-sub" id="scb-link-parent-sub">Optional. Verifies a parent and lets them manage what your account can do.</div></div>'+
       '<div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="scb-link-parent-btn" data-i18n="open">Open</button></div>'+
     '</div>'+
+    '<div class="settings-row" id="scb-dob-row" style="display:none;flex-wrap:wrap;gap:8px">'+
+      '<div class="settings-row-main"><div class="settings-row-label">Confirm your date of birth</div><div class="settings-row-sub">Your account has none saved, so family tools are off. You can set it once and it cannot be changed after.</div></div>'+
+      '<div class="settings-row-actions" style="gap:6px;flex-wrap:wrap"><input type="date" id="scb-dob-input" aria-label="Date of birth" style="height:32px;border:1px solid var(--border);border-radius:7px;padding:0 10px;background:var(--bg);color:var(--text)"/><button class="btn btn-ghost btn-sm" id="scb-dob-btn">Save</button></div>'+
+    '</div>'+
     '<div class="settings-row" id="scb-family-none-row">'+
       '<div class="settings-row-main"><div class="settings-row-sub" id="scb-family-none-text">Nothing to manage on this account.</div></div>'+
     '</div>'+
@@ -582,6 +586,7 @@ function injectFeatureSettings(){
   document.getElementById('scb-child-accounts-row').onclick=openChildAccountsModal;
   document.getElementById('scb-linked-accounts-row').onclick=openChildAccountsModal;
   document.getElementById('scb-link-parent-row').onclick=openLinkParentModal;
+  document.getElementById('scb-dob-btn').onclick=saveMyBirthdate;
   document.getElementById('scb-large-text-toggle').onchange=function(){ toggleLargeTextMode(this.checked); };
   const npToggle=document.getElementById('scb-now-playing-toggle');
   if(npToggle){
@@ -608,6 +613,28 @@ function injectFeatureSettings(){
 
 // Which family rows make sense depends on the tier, so it's recomputed whenever
 // Settings opens rather than only once at boot.
+// One-time date of birth for accounts that have none. Locked once saved: letting it be
+// edited would let a minor pick an adult age.
+async function saveMyBirthdate(){
+  if(!me||me.birthdate) return;
+  const inp=document.getElementById('scb-dob-input');
+  const bd=inp&&inp.value;
+  const age=calcAge(bd);
+  if(!bd||age===null){ showToast('Check the date','Enter a real date of birth.'); return; }
+  if(age<MIN_SIGNUP_AGE||age>120){ showToast('Check the date','That date is outside the allowed age range.'); return; }
+  const btn=document.getElementById('scb-dob-btn'); if(btn) btn.disabled=true;
+  try{
+    me.birthdate=bd;
+    me.accountTier=deriveAccountTier(bd);
+    try{ saveStorage(); }catch(e){}
+    await registerOrUpdate();
+    showToast('Saved', age<18?'Under-18 accounts can link a parent in Family & Parental Controls.':'Family tools are now available.');
+    updateFeatureSettingsUI();
+  }catch(e){
+    me.birthdate=''; me.accountTier='';
+    showToast('Couldn\'t save',scbErr('SCB-FAM-31','Your date of birth couldn\'t be saved. Try again.',(e&&e.message)||''));
+  }finally{ if(btn) btn.disabled=false; }
+}
 function updateFeatureSettingsUI(){
   const tier=myTier();
   const acc=document.getElementById('scb-accessibility-section');
@@ -624,7 +651,10 @@ function updateFeatureSettingsUI(){
   if(sub && me) sub.textContent = me.linkedParent
     ? ('Linked to #'+me.linkedParent+'. Unlinking needs your parental PIN.')
     : 'Optional. Verifies a parent and lets them manage what your account can do.';
-  if(noneRow) noneRow.style.display=(isAdult||tier==='minor')?'none':'flex';
+  const dobRow=document.getElementById('scb-dob-row');
+  const needDob=!!me&&!me.birthdate&&!tier;
+  if(dobRow) dobRow.style.display=needDob?'flex':'none';
+  if(noneRow) noneRow.style.display=(isAdult||tier==='minor'||needDob)?'none':'flex';
   // System Status surfaces live internal infrastructure state (e.g. "Meetings
   // (LiveKit): token proxy responded with 500") that every signed-in user
   // could otherwise see — restrict it to the same admins who can see the

@@ -933,6 +933,7 @@ document.addEventListener('click', function(e){
   if(!t) return;
   const d = t.dataset;
   switch(d.act){
+    case 'adminReleaseNumber': adminReleaseNumber(Number(d.number)); break;
     case 'adminRemoveFaceData': adminRemoveFaceData(); break;
     case 'adminMoveParentEmails': adminMoveParentEmails(); break;
     case 'adminMoveDeviceHistory': adminMoveDeviceHistory(); break;

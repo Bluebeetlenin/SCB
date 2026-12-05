@@ -131,6 +131,9 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - The `button-label` duplicate ID comes from Google's sign-in widget, not our code.
 - The live database rules still let any signed-in session write any chat (`conversations` has a node-level `.write`). Fixing it needs the app to stop writing the whole `conversations` node first.
 
+- A deleted account keeps a `deleted:true` stub row and/or an `admin_site/reserved_numbers` entry, so its number stays taken on purpose. Owner-only **Release #** (admin Users tab, deleted rows) frees it; it refuses live accounts.
+- Family & Parental Controls needs a saved date of birth. Accounts without one see a one-time "Confirm your date of birth" row (locked after saving).
+
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
 2. **Silent Firebase denial** — listener fires with `null` snap. Always check `snap.exists()` + add error callback.

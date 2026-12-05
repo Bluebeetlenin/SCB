@@ -162,6 +162,7 @@ const SCB_ERROR_CODES = {
   'SCB-FAM-28': {area:'Parental controls & child accounts', meaning:'Unlink parent: parental PIN incorrect'},
   'SCB-FAM-29': {area:'Parental controls & child accounts', meaning:'Unlinking a parent threw while saving'},
   'SCB-FAM-30': {area:'Parental controls & child accounts', meaning:'Loading the managed (child) accounts list threw'},
+  'SCB-FAM-31': {area:'Parental controls & child accounts', meaning:'Save own date of birth failed'},
   'SCB-FILE-01': {area:'File upload / attachments', meaning:'File attach attempted with no conversation open'},
   'SCB-FILE-02': {area:'File upload / attachments', meaning:'Attachment rejected: larger than the 500MB cap'},
   'SCB-FILE-03': {area:'File upload / attachments', meaning:'Starting the upload to Firebase Storage threw'},
