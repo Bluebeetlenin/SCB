@@ -133,6 +133,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 - A deleted account keeps a `deleted:true` stub row and/or an `admin_site/reserved_numbers` entry, so its number stays taken on purpose. Owner-only **Release #** (admin Users tab, deleted rows) frees it; it refuses live accounts.
 - Family & Parental Controls needs a saved date of birth. Accounts without one see a one-time "Confirm your date of birth" row (locked after saving).
+- Reply quotes (`replyTo.name`, `replyTo.snippet`) are stored with `enc()` and read with `dec()` (old messages are plain and still display). The login lockout counter lives in localStorage and locks 5 minutes after 5 failures; `security-regress.test.js` covers both.
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.

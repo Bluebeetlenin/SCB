@@ -759,7 +759,10 @@ function _recordLoginFailure(identity){
     const key=_loginRateLimitKey(identity);
     const raw=localStorage.getItem(key);
     let data=raw?JSON.parse(raw):{count:0,until:0};
-    if(Date.now()>data.until){ data={count:0,until:0}; }
+    // Only start over once a lock has actually expired. `until` is 0 until the 5th
+    // failure, so testing `now>until` alone reset the count on every attempt and
+    // the lockout never triggered.
+    if(data.until&&Date.now()>data.until){ data={count:0,until:0}; }
     data.count+=1;
     if(data.count>=5) data.until=Date.now()+5*60*1000; // lock 5 min after 5 failures
     localStorage.setItem(key,JSON.stringify(data));

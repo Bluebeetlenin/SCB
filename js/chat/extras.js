@@ -299,7 +299,7 @@ function renderMessages(msgs) {
     }
     if (m.replyTo) {
       const rq = document.createElement('div'); rq.className = 'msg-reply-quote';
-      rq.innerHTML = '<b>' + esc(m.replyTo.name || '') + '</b>: ' + esc(m.replyTo.snippet || '');
+      rq.innerHTML = '<b>' + esc(dec(m.replyTo.name || '')) + '</b>: ' + esc(dec(m.replyTo.snippet || ''));
       rq.onclick = (ev) => { ev.stopPropagation(); scrollToMessage(m.replyTo.id); };
       body.appendChild(rq);
     }
@@ -534,7 +534,8 @@ async function sendMsg(gifUrl) {
       // quarantine on and this sender hasn't been approved yet.
       if (Array.isArray(c.pendingApproval) && c.pendingApproval.includes(me.number)) msg.quarantined = true;
     }
-    if (replyingTo) { msg.replyTo = replyingTo; }
+    // The quoted text and name are encrypted like other stored text; they used to be saved in plain text.
+    if (replyingTo) { msg.replyTo = { id: replyingTo.id, from: replyingTo.from, name: enc(replyingTo.name || ''), snippet: enc(replyingTo.snippet || '') }; }
     const aesKey = await getConvoAesKey(c);
     if (!aesKey && isSelfKey(key)) { input.value = _originalText; showToast('Not saved', 'This device can\'t encrypt your note.'); return; }
     if (gifUrl) {
