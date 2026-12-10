@@ -1487,6 +1487,7 @@ async function renderAdminOverviewTab(){
 // — plain user / delegated admin / owner — visible in the panel's structure
 // instead of only in which buttons happen to render inside a shared tab.
 function renderAdminOwnerToolsTab(){
+  setTimeout(()=>{ if(typeof renderAdminBansSection==='function') renderAdminBansSection(); },0);
   const body=document.getElementById('admin-dashboard-body');
   if(me.number!==ADMIN_NUMBER){ if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Owner only.</div>'; return; }
   body.innerHTML=`
@@ -1506,6 +1507,9 @@ function renderAdminOwnerToolsTab(){
       <input type="text" id="admin-new-flag-key" placeholder="new_flag_key" style="flex:1">
       <button class="btn btn-ghost btn-sm" onclick="addFeatureFlag()">+ Add</button>
     </div>
+    <h4 style="margin:0 0 6px;font-size:13px;font-weight:600">🚫 Age bans</h4>
+    <p style="font-size:11px;color:var(--muted);margin:0 0 10px">Choose how long a ban lasts. Each ban can have its own length, or lift it now.</p>
+    <div id="admin-bans-section" style="margin-bottom:18px"></div>
     <details>
       <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--danger);padding:8px 0;user-select:none">⚠️ Danger Zone — destructive database tools (click to expand)</summary>
     <div id="admin-rules-section" style="margin-top:16px;">

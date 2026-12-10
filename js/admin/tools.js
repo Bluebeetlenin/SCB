@@ -359,6 +359,78 @@ async function adminReleaseNumber(number){
     renderAdminUsersTab();
   }catch(e){ showToast('Release failed',scbErr('SCB-ADMIN-32','Could not release that number.',(e&&e.message)||'')); }
 }
+// ── Age bans: the owner chooses how long each one lasts ───────────────────────
+// Entries live at blacklist/<deviceId>. `permanent:true` never ends, `expiresAt`
+// (ms) is that ban's own end date; with neither, BLACKLIST_TTL_DAYS (Worker) applies.
+const BAN_LENGTHS=[[1,'1 day'],[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year'],[0,'Permanent']];
+function _banLenOptions(sel){ return BAN_LENGTHS.map(([d,l])=>'<option value="'+d+'"'+(String(sel)===String(d)?' selected':'')+'>'+l+'</option>').join(''); }
+function _banStatus(b){
+  if(b.permanent===true) return 'Permanent';
+  if(typeof b.expiresAt==='number'&&b.expiresAt>0) return (b.expiresAt<Date.now()?'Ended ':'Ends ')+new Date(b.expiresAt).toLocaleDateString();
+  return 'Default length';
+}
+async function renderAdminBansSection(){
+  const box=document.getElementById('admin-bans-section'); if(!box) return;
+  if(me.number!==ADMIN_NUMBER){ box.textContent=''; return; }
+  box.innerHTML='<div style="color:var(--muted);font-size:12px">Loading…</div>';
+  try{
+    const [lsnap,dsnap]=await Promise.all([fbdb.ref('blacklist').get(),fbdb.ref('admin_site/ban_settings/defaultDays').get()]);
+    const raw=lsnap.exists()?lsnap.val():{};
+    const list=(Array.isArray(raw)?raw:Object.values(raw||{})).filter(b=>b&&b.deviceId).sort((a,b)=>(b.blockedAt||0)-(a.blockedAt||0));
+    const dv=dsnap.exists()?dsnap.val():'';
+    let h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label for="admin-ban-default" style="font-size:12px">Length of new bans</label>'
+      +'<select id="admin-ban-default"><option value=""'+(dv===''?' selected':'')+'>Server default</option>'+_banLenOptions(dv)+'</select>'
+      +'<button class="btn btn-ghost btn-sm" data-act="adminBanDefault">Save</button></div>';
+    if(!list.length) h+='<div style="font-size:12px;color:var(--muted)">No active bans.</div>';
+    h+=list.map(b=>{
+      const id=esc(b.deviceId);
+      return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border2)">'
+        +'<div style="flex:1 1 160px;min-width:0"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis">'+id+'</div>'
+        +'<div style="font-size:11px;color:var(--muted)">'+esc(b.reason||'')+(b.blockedAt?' · banned '+new Date(b.blockedAt).toLocaleDateString():'')+' · '+esc(_banStatus(b))+'</div></div>'
+        +'<select data-ban-len="'+id+'" aria-label="Ban length">'+_banLenOptions(b.permanent===true?0:'')+'</select>'
+        +'<button class="btn btn-ghost btn-sm" data-act="adminBanSet" data-id="'+id+'">Set length</button>'
+        +'<button class="btn btn-danger btn-sm" data-act="adminBanLift" data-id="'+id+'">Lift ban</button></div>';
+    }).join('');
+    box.innerHTML=h;
+  }catch(e){ box.textContent='Could not load bans.'; }
+}
+function _banId(id){ return /^[A-Za-z0-9_-]{6,80}$/.test(id||'')?id:null; }
+async function adminBanSet(id){
+  id=_banId(id); if(!id||me.number!==ADMIN_NUMBER) return;
+  const sel=document.querySelector('select[data-ban-len="'+id+'"]'); if(!sel||sel.value==='') return;
+  const days=Number(sel.value);
+  try{
+    const ref=fbdb.ref('blacklist/'+id);
+    const snap=await ref.get(); if(!snap.exists()){ showToast('Not found','That ban is already gone.'); renderAdminBansSection(); return; }
+    const rec=snap.val()||{};
+    const next=Object.assign({},rec); delete next.permanent; delete next.expiresAt;
+    if(days===0) next.permanent=true; else next.expiresAt=Date.now()+days*86400000;
+    await ref.set(next);
+    _logAdminAction('ban_length',id+' → '+(days===0?'permanent':days+' days')).catch(()=>{});
+    showToast('Ban updated',days===0?'Permanent.':'Ends in '+days+' day'+(days===1?'':'s')+'.');
+    renderAdminBansSection();
+  }catch(e){ showToast('Not saved',scbErr('SCB-ADMIN-33','Could not change that ban.',(e&&e.message)||'')); }
+}
+async function adminBanLift(id){
+  id=_banId(id); if(!id||me.number!==ADMIN_NUMBER) return;
+  if(!confirm('Lift this ban? That device and its email can sign up again.')) return;
+  try{
+    await fbdb.ref('blacklist/'+id).remove();
+    _logAdminAction('ban_lift',id).catch(()=>{});
+    showToast('Ban lifted','');
+    renderAdminBansSection();
+  }catch(e){ showToast('Not lifted',scbErr('SCB-ADMIN-34','Could not lift that ban.',(e&&e.message)||'')); }
+}
+async function adminBanDefault(){
+  if(me.number!==ADMIN_NUMBER) return;
+  const sel=document.getElementById('admin-ban-default'); if(!sel) return;
+  try{
+    const ref=fbdb.ref('admin_site/ban_settings/defaultDays');
+    if(sel.value==='') await ref.remove(); else await ref.set(Number(sel.value));
+    _logAdminAction('ban_default',sel.value===''?'server default':(Number(sel.value)===0?'permanent':sel.value+' days')).catch(()=>{});
+    showToast('Saved','New bans use this length.');
+  }catch(e){ showToast('Not saved',scbErr('SCB-ADMIN-35','Could not save that setting.',(e&&e.message)||'')); }
+}
 async function adminDeleteGroup(key){
   if(!requirePermission('groups_delete')) return;
   if(!confirm('Permanently delete this group and all its messages for everyone?')) return;

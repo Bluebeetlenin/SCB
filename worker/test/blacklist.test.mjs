@@ -84,4 +84,20 @@ reset({ dev_legacy02: { deviceId: 'dev_legacy02', ip: '192.0.2.78', blockedAt: D
 r = await call('/blacklist-check', { deviceId: 'dev_x0000001', ...PX7 }, '192.0.2.78', V2); ok(r.body.blocked === false, 'a year-old IP-only entry no longer blocks other devices');
 r = await call('/blacklist-check', { deviceId: 'dev_x0000001', email: 'not-an-email', lang: 'x'.repeat(500), screen: '<script>' }, '10.0.0.5', V2); ok(r.status === 200 && r.body.blocked === false, 'junk email/lang/screen is ignored, not an error');
 r = await call('/blacklist-check', { deviceId: 'dev_x0000001', email: 'kid@example.com' }, '10.0.0.5', V2); ok(Object.keys(r.body).join() === 'blocked', 'the reply is still only yes/no');
+
+console.log('a length chosen per ban');
+const D=86400000, nowT=Date.now();
+reset({ dev_a0000001: { deviceId: 'dev_a0000001', ip: null, blockedAt: nowT - 500 * D, permanent: true }, dev_b0000001: { deviceId: 'dev_b0000001', ip: null, blockedAt: nowT - 5 * D, expiresAt: nowT - D }, dev_c0000001: { deviceId: 'dev_c0000001', ip: null, blockedAt: nowT - 500 * D, expiresAt: nowT + 5 * D } });
+r = await call('/blacklist-check', { deviceId: 'dev_a0000001' }, '10.1.1.1', { BLACKLIST_TTL_DAYS: '365' }); ok(r.body.blocked === true, 'permanent beats the global limit');
+r = await call('/blacklist-check', { deviceId: 'dev_b0000001' }, '10.1.1.1', {}); ok(r.body.blocked === false && !db.blacklist.dev_b0000001, 'a ban past its own end date lifts (even with no global limit) and is deleted');
+r = await call('/blacklist-check', { deviceId: 'dev_c0000001' }, '10.1.1.1', { BLACKLIST_TTL_DAYS: '365' }); ok(r.body.blocked === true, 'its own future end date beats an older global cutoff');
+reset(); db.admin_site = { ban_settings: { defaultDays: 30 } };
+await call('/blacklist-add', { deviceId: 'dev_new10001' }, '192.0.2.61'); let ee = db.blacklist.dev_new10001;
+ok(ee.expiresAt > nowT + 29 * D && ee.expiresAt < nowT + 31 * D && !ee.permanent, 'a new ban takes the owner\'s default length (30 days)');
+reset(); db.admin_site = { ban_settings: { defaultDays: 0 } }; await call('/blacklist-add', { deviceId: 'dev_new10002' }, '192.0.2.62');
+ok(db.blacklist.dev_new10002.permanent === true, 'default 0 means permanent');
+reset(); await call('/blacklist-add', { deviceId: 'dev_new10003' }, '192.0.2.63');
+ok(db.blacklist.dev_new10003.expiresAt === undefined && !db.blacklist.dev_new10003.permanent, 'no setting: no length of its own (as before)');
+reset(); db.admin_site = { ban_settings: { defaultDays: 'x' } }; await call('/blacklist-add', { deviceId: 'dev_new10004' }, '192.0.2.64');
+ok(db.blacklist.dev_new10004.expiresAt === undefined, 'a nonsense setting is ignored');
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

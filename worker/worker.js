@@ -241,12 +241,17 @@ async function readBlacklist(env, accessToken) {
   // Optional retention: with BLACKLIST_TTL_DAYS set, entries older than that are
   // ignored and deleted. Unset (the default) keeps entries forever, as before.
   // Older entries with no blockedAt date can't be aged and are kept.
+  // A length chosen for one ban wins over that default: `permanent: true` never
+  // expires, and `expiresAt` (ms) is that ban's own end date.
   const days = Number(env.BLACKLIST_TTL_DAYS);
-  if (!(days > 0)) return list;
-  const cutoff = Date.now() - days * 86400000;
+  const cutoff = days > 0 ? Date.now() - days * 86400000 : 0;
+  const nowR = Date.now();
   const live = [];
   for (const b of list) {
-    if (b.blockedAt && b.blockedAt < cutoff) {
+    const gone = b.permanent === true ? false
+      : (typeof b.expiresAt === 'number' && b.expiresAt > 0) ? nowR > b.expiresAt
+      : !!(cutoff && b.blockedAt && b.blockedAt < cutoff);
+    if (gone) {
       if (validDeviceId(b.deviceId)) { try { await fetch(`${dbBaseUrl(env)}/blacklist/${b.deviceId}.json?access_token=${accessToken}`, { method: 'DELETE' }); } catch (e) {} }
     } else live.push(b);
   }
@@ -313,6 +318,12 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
   const nowAdd = Date.now();
   const entry = { deviceId, ip: ip || null, reason: 'underage_signup', blockedAt: nowAdd };
+  // Length of a new ban: the owner's setting (admin_site/ban_settings/defaultDays, 0 = permanent).
+  // Unset means no length of its own, so BLACKLIST_TTL_DAYS (or never) applies as before.
+  try {
+    const sr = await fetch(`${dbBaseUrl(env)}/admin_site/ban_settings/defaultDays.json?access_token=${accessToken}`);
+    if (sr.ok) { const d = await sr.json(); if (d === 0) entry.permanent = true; else if (typeof d === 'number' && d > 0 && d <= 3650) entry.expiresAt = nowAdd + Math.round(d) * 86400000; }
+  } catch (e) {}
   if (v2On(env)) {
     entry.ipUntil = nowAdd + ipDays(env) * 86400000;
     entry.clue = await clueOf(req, body);
