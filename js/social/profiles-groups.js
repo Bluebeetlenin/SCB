@@ -496,7 +496,7 @@ function openGroupPanel() {
     // non-admin viewer doesn't get this member's bare #number at all;
     // admins still see it (moderation needs it), and you always see your own.
     const numVisible = num===me.number || isAdmin || canSeeNumber(num);
-    info.innerHTML = '<div style="font-size:13px;font-weight:500">' + esc(name) + (num === me.number ? ' <span style="color:var(--muted)">(you)</span>' : '') + '</div>' +
+    info.innerHTML = '<div style="font-size:13px;font-weight:500"' + (num && num !== me.number ? ' data-hover-user="' + esc(String(num)) + '"' : '') + '>' + esc(name) + (num === me.number ? ' <span style="color:var(--muted)">(you)</span>' : '') + '</div>' +
       '<div style="font-size:11px;color:var(--muted)">' + (numVisible?('#' + num):'') + (isAdminMember ? ' \u2022 \uD83D\uDC51 Admin' : '') + (roleObj ? ' \u2022 ' + roleObj.icon + ' ' + roleObj.name : '') + '</div>';
     row.appendChild(info);
     membersEl.appendChild(row);

@@ -70,6 +70,10 @@ select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
   #scb-cookie-banner > div button{ flex:1; min-height:40px; }
 }
 
+/* While a dialog is open the banner steps aside; on phones it used to sit on top of the
+   dialog's own buttons. It comes back when the dialog closes. */
+body:has(.overlay.visible) #scb-cookie-banner{ display:none !important; }
+
 /* Settings rows with several buttons (Theme: Light/Dark/Auto/Schedule) used to
    squeeze the label until it ran underneath the first button. Let the buttons
    wrap onto their own line when the row is too narrow. */
