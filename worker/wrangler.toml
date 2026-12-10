@@ -12,6 +12,11 @@ FIREBASE_PROJECT_ID = "socloudybro-b8606"
 # How long an underage sign-up block is kept, in days. Unset keeps it forever.
 # Pick the period with advice, then set it here and deploy.
 # BLACKLIST_TTL_DAYS = "365"
+# EXPERIMENTAL ban matching. Off unless "1". On: a ban matches by device ID or a
+# hashed email; the IP only counts for BLACKLIST_IP_DAYS (default 7) and only when
+# a coarse browser clue also matches. See worker/test/blacklist.test.mjs.
+# BLACKLIST_V2 = "1"
+# BLACKLIST_IP_DAYS = "7"
 
 # Secrets — set each with:
 #   wrangler secret put SERVICE_ACCOUNT_JSON

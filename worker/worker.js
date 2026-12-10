@@ -241,16 +241,52 @@ async function readBlacklist(env, accessToken) {
   // Optional retention: with BLACKLIST_TTL_DAYS set, entries older than that are
   // ignored and deleted. Unset (the default) keeps entries forever, as before.
   // Older entries with no blockedAt date can't be aged and are kept.
+  // A length chosen for one ban wins over that default: `permanent: true` never
+  // expires, and `expiresAt` (ms) is that ban's own end date.
   const days = Number(env.BLACKLIST_TTL_DAYS);
-  if (!(days > 0)) return list;
-  const cutoff = Date.now() - days * 86400000;
+  const cutoff = days > 0 ? Date.now() - days * 86400000 : 0;
+  const nowR = Date.now();
   const live = [];
   for (const b of list) {
-    if (b.blockedAt && b.blockedAt < cutoff) {
+    const gone = b.permanent === true ? false
+      : (typeof b.expiresAt === 'number' && b.expiresAt > 0) ? nowR > b.expiresAt
+      : !!(cutoff && b.blockedAt && b.blockedAt < cutoff);
+    if (gone) {
       if (validDeviceId(b.deviceId)) { try { await fetch(`${dbBaseUrl(env)}/blacklist/${b.deviceId}.json?access_token=${accessToken}`, { method: 'DELETE' }); } catch (e) {} }
     } else live.push(b);
   }
   return live;
+}
+// ── Blacklist v2 (experimental; off unless BLACKLIST_V2 is "1") ─────────────
+// Off: behaviour is exactly as before (device ID or IP match, no IP expiry).
+// On: a ban matches by (1) device ID, (2) a hashed email, or (3) the IP, but the
+// IP only counts for BLACKLIST_IP_DAYS (default 7) AND only when a coarse
+// browser clue also matches, so other people on the same network are let through.
+// Only hashes are stored: never the raw email, and the clue is a short hash of a
+// coarse browser summary. Both are deleted with the entry.
+const BLACKLIST_IP_DAYS_DEFAULT = 7;
+const v2On = env => env.BLACKLIST_V2 === '1';
+const ipDays = env => (Number(env.BLACKLIST_IP_DAYS) > 0 ? Number(env.BLACKLIST_IP_DAYS) : BLACKLIST_IP_DAYS_DEFAULT);
+function cleanEmail(e) { e = typeof e === 'string' ? e.trim().toLowerCase() : ''; return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null; }
+async function emailHashOf(email) { const e = cleanEmail(email); return e ? (await sha256Hex('scb-bl-email:' + e)).slice(0, 32) : null; }
+// Coarse on purpose: browser family and OS (versions stripped), language, screen size.
+async function clueOf(req, body) {
+  const ua = (req.headers.get('User-Agent') || '').replace(/[\d._]+/g, '').slice(0, 200);
+  const lang = typeof body.lang === 'string' ? body.lang.slice(0, 20) : '';
+  const scr = typeof body.screen === 'string' && /^\d{2,5}x\d{2,5}$/.test(body.screen) ? body.screen : '';
+  return (await sha256Hex('scb-bl-clue:' + ua + '|' + lang + '|' + scr)).slice(0, 16);
+}
+function entryBlocks(b, who, env, now) {
+  if (b.deviceId === who.deviceId) return true;
+  if (!v2On(env)) return !!(who.ip && b.ip === who.ip);
+  if (b.emailHash && who.emailHash && b.emailHash === who.emailHash) return true;
+  if (who.ip && b.ip === who.ip) {
+    const until = b.ipUntil || (b.blockedAt ? b.blockedAt + ipDays(env) * 86400000 : 0);
+    if (!until || now > until) return false;
+    // No clue on either side (older entry, or a browser that sent none): cannot be told apart, so the short IP ban applies.
+    return !b.clue || !who.clue || b.clue === who.clue;
+  }
+  return false;
 }
 async function handleBlacklistCheck(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
@@ -258,8 +294,10 @@ async function handleBlacklistCheck(req, env, corsHeaders) {
   if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
-  const ip = callerIp(req);
-  return jsonResp({ blocked: list.some(b => b.deviceId === deviceId || (ip && b.ip === ip)) }, 200, corsHeaders);
+  const who = { deviceId, ip: callerIp(req) };
+  if (v2On(env)) { who.emailHash = await emailHashOf(body.email); who.clue = await clueOf(req, body); }
+  const now = Date.now();
+  return jsonResp({ blocked: list.some(b => entryBlocks(b, who, env, now)) }, 200, corsHeaders);
 }
 async function handleBlacklistAdd(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
@@ -278,10 +316,23 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
     try { await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fresh ? { windowStart: rl.windowStart, count: rl.count + 1 } : { windowStart: now, count: 1 }) }); } catch (e) {}
   }
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
-  if (!list.some(b => b.deviceId === deviceId || (ip && b.ip === ip))) {
+  const nowAdd = Date.now();
+  const entry = { deviceId, ip: ip || null, reason: 'underage_signup', blockedAt: nowAdd };
+  // Length of a new ban: the owner's setting (admin_site/ban_settings/defaultDays, 0 = permanent).
+  // Unset means no length of its own, so BLACKLIST_TTL_DAYS (or never) applies as before.
+  try {
+    const sr = await fetch(`${dbBaseUrl(env)}/admin_site/ban_settings/defaultDays.json?access_token=${accessToken}`);
+    if (sr.ok) { const d = await sr.json(); if (d === 0) entry.permanent = true; else if (typeof d === 'number' && d > 0 && d <= 3650) entry.expiresAt = nowAdd + Math.round(d) * 86400000; }
+  } catch (e) {}
+  if (v2On(env)) {
+    entry.ipUntil = nowAdd + ipDays(env) * 86400000;
+    entry.clue = await clueOf(req, body);
+    const eh = await emailHashOf(body.email); if (eh) entry.emailHash = eh;
+  }
+  if (!list.some(b => b.deviceId === deviceId || (!v2On(env) && ip && b.ip === ip))) {
     const put = await fetch(`${dbBaseUrl(env)}/blacklist/${deviceId}.json?access_token=${accessToken}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ deviceId, ip: ip || null, reason: 'underage_signup', blockedAt: Date.now() })
+      body: JSON.stringify(entry)
     });
     if (!put.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders);
   }

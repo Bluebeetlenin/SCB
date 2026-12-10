@@ -69,11 +69,32 @@ applyDeviceType();
 
 // -- STATE (var so these are on window and accessible from other script blocks) --
 var me = null;
-let deviceId = localStorage.getItem('cc_device_id') || (()=>{
-  const id = 'dev_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-  localStorage.setItem('cc_device_id', id);
-  return id;
-})();
+// The device ID is kept in three places (localStorage, a cookie, IndexedDB) and
+// restored from whichever survives, so clearing one of them does not give a banned
+// device a fresh identity. It is used only to enforce age bans.
+const _DEVID_RE=/^dev_[A-Za-z0-9_-]{6,76}$/;
+function _devCookieGet(){ try{ const m=document.cookie.match(/(?:^|; )cc_device_id=([^;]+)/); return m&&_DEVID_RE.test(m[1])?m[1]:null; }catch(e){ return null; } }
+function _devCookieSet(id){ try{ document.cookie='cc_device_id='+id+'; max-age=63072000; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':''); }catch(e){} }
+function _devIdbOp(mode,fn){
+  return new Promise(res=>{
+    try{
+      const rq=indexedDB.open('scb_device',1);
+      rq.onupgradeneeded=()=>{ try{ rq.result.createObjectStore('kv'); }catch(e){} };
+      rq.onerror=()=>res(null);
+      rq.onsuccess=()=>{ try{ const tx=rq.result.transaction('kv',mode); const out=fn(tx.objectStore('kv')); tx.oncomplete=()=>{ rq.result.close(); res(out&&'result' in out?out.result:null); }; tx.onerror=tx.onabort=()=>res(null); }catch(e){ res(null); } };
+    }catch(e){ res(null); }
+  });
+}
+const _devKnown=localStorage.getItem('cc_device_id')||_devCookieGet();
+let deviceId = _devKnown || 'dev_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function _devIdSave(){ try{ localStorage.setItem('cc_device_id',deviceId); }catch(e){} _devCookieSet(deviceId); _devIdbOp('readwrite',st=>{ st.put(deviceId,'id'); }); }
+// A brand-new ID is saved only after IndexedDB has been asked: if localStorage and
+// the cookie were both wiped, IndexedDB may still hold the old ID, which wins.
+// Anything that sends the device ID awaits this first.
+const _deviceIdReady=(_devKnown?Promise.resolve(null):_devIdbOp('readonly',st=>st.get('id'))).then(v=>{
+  if(!_devKnown&&typeof v==='string'&&_DEVID_RE.test(v)) deviceId=v;
+  _devIdSave();
+}).catch(()=>{ _devIdSave(); });
 var contacts = [];
 var activeConvo = null; // {type:'dm'|'group', key, name, avatar, number?}
 let pollTimer = null, hbTimer = null;

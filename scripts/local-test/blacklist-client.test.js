@@ -21,7 +21,7 @@ const run=(reply,seed)=>p.evaluate(async([reply,seed])=>{
 console.log('checking through the Worker');
 let r=await run({status:200,body:{blocked:false}});
 ok(r.blocked===false&&r.calls.join()==='blacklist-check','asks the Worker: not blocked');
-ok(r.sentBody==='deviceId','sends only the device id (no IP)');
+ok(/^deviceId(,lang)?(,screen)?$/.test(r.sentBody)&&!/ip/i.test(r.sentBody),'sends the device id and a coarse browser clue, never the IP: '+r.sentBody);
 ok(r.dbReads===0,'does not read the blacklist from the database');
 r=await run({status:200,body:{blocked:true}});
 ok(r.blocked===true&&await p.evaluate(()=>localStorage.getItem('cc_age_blocked')==='1'),'a blocked answer blocks the device and remembers it');

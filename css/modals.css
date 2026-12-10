@@ -86,6 +86,9 @@
 }
 /* Search box with an icon inside: the generic input rule above would otherwise
    win over the box's own left padding and put the text under the icon. */
+/* A select that sits in a row of small buttons matches them, not the 44px form fields. */
+.modal select.sel-sm{min-height:0;padding:4px 10px;width:auto}
+@media (pointer:coarse){.modal select.sel-sm{min-height:36px}}
 .modal .admin-dash-search-wrap .admin-dash-search-input{min-height:38px;padding:7px 10px 7px 34px;font-size:13px}
 .modal .admin-dash-search-wrap svg{left:12px;width:14px;height:14px}
 .modal textarea{border:2px solid var(--ink);border-radius:6px;background-color:transparent;color:var(--text);font-weight:550}

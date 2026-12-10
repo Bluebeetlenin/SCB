@@ -583,8 +583,8 @@ function injectFeatureSettings(){
   document.getElementById('scb-changelog-row').onclick=openChangelog;
   document.getElementById('scb-meetings-row').onclick=openMeetingsPanel;
   document.getElementById('scb-rules-row').onclick=openRulesModal;
-  document.getElementById('scb-child-accounts-row').onclick=openChildAccountsModal;
-  document.getElementById('scb-linked-accounts-row').onclick=openChildAccountsModal;
+  document.getElementById('scb-child-accounts-row').onclick=function(){ openChildAccountsModal('child'); };
+  document.getElementById('scb-linked-accounts-row').onclick=function(){ openChildAccountsModal('linked'); };
   document.getElementById('scb-link-parent-row').onclick=openLinkParentModal;
   document.getElementById('scb-dob-btn').onclick=saveMyBirthdate;
   document.getElementById('scb-large-text-toggle').onchange=function(){ toggleLargeTextMode(this.checked); };
@@ -725,9 +725,10 @@ function injectFeatureModals(){
   '</div></div>'+
   // ---- Child accounts ------------------------------------------------------
   '<div class="overlay" id="scb-child-modal"><div class="modal" style="max-width:480px">'+
-    '<div class="modal-header"><h2 data-i18n="parent_controls">Manage Child Accounts</h2><p>Create and control profiles for children under 8, and set restrictions for any under-18 who has linked you as their parent.</p></div>'+
+    '<div class="modal-header"><h2 id="scb-child-title" data-i18n="parent_controls">Manage Child Accounts</h2><p id="scb-child-intro">Create and control profiles for children under 8.</p></div>'+
     '<div class="modal-body" style="padding-bottom:14px;max-height:56vh;overflow-y:auto">'+
       '<div id="scb-managed-list"></div>'+
+      '<div id="scb-child-add">'+
       '<h4 class="scb-subhead">Add a child profile</h4>'+
       '<div class="field"><label>Child\'s display name</label><input type="text" id="scb-child-name" maxlength="24" placeholder="e.g. Sam"/></div>'+
       '<div class="field"><label>Account number</label><input type="number" id="scb-child-number" min="1000" max="99999" placeholder="e.g. 4821"/></div>'+
@@ -735,6 +736,7 @@ function injectFeatureModals(){
       '<div class="field"><label>Date of birth</label><input type="date" id="scb-child-birthdate"/></div>'+
       '<div class="error-text" id="scb-child-error"></div>'+
       '<button class="btn btn-full" id="scb-child-create-btn">Create child profile</button>'+
+      '</div>'+
     '</div>'+
     '<div class="modal-footer"><button class="btn btn-ghost btn-full" id="scb-child-close" data-i18n="close">Close</button></div>'+
   '</div></div>'+

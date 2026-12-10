@@ -577,19 +577,25 @@ async function getDeviceIP(){
 // routes), fall back to reading the list directly, as before.
 const BLACKLIST_CHECK_ENDPOINT = MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'blacklist-check');
 const BLACKLIST_ADD_ENDPOINT = MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'blacklist-add');
-async function _blacklistViaWorker(url){
+async function _blacklistViaWorker(url,email){
   try{
+    try{ await _deviceIdReady; }catch(e){}
+    // Never the IP (the Worker reads that itself). The email is hashed by the Worker,
+    // and the language and screen size feed a coarse browser clue. All are optional.
+    const payload={deviceId};
+    const em=(email||'').trim().toLowerCase(); if(em) payload.email=em;
+    try{ payload.lang=String(navigator.language||'').slice(0,20); payload.screen=Math.round(screen.width)+'x'+Math.round(screen.height); }catch(e){}
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
     try{
-      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId}),signal:ctl.signal});
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
       if(!res.ok) return null;
       return await res.json();
     } finally { clearTimeout(t); }
   }catch(e){ return null; }
 }
-async function blockDeviceForAge(){
+async function blockDeviceForAge(email){
   localStorage.setItem('cc_age_blocked','1');
-  const viaWorker=await _blacklistViaWorker(BLACKLIST_ADD_ENDPOINT);
+  const viaWorker=await _blacklistViaWorker(BLACKLIST_ADD_ENDPOINT,email);
   if(viaWorker&&viaWorker.ok) return;
   try{
     const ip = await getDeviceIP();
@@ -607,9 +613,9 @@ async function blockDeviceForAge(){
     }
   }catch{}
 }
-async function isDeviceOrIPBlacklisted(){
+async function isDeviceOrIPBlacklisted(email){
   if(isDeviceAgeBlocked()) return true;
-  const viaWorker=await _blacklistViaWorker(BLACKLIST_CHECK_ENDPOINT);
+  const viaWorker=await _blacklistViaWorker(BLACKLIST_CHECK_ENDPOINT,email);
   if(viaWorker&&typeof viaWorker.blocked==='boolean'){
     if(viaWorker.blocked) localStorage.setItem('cc_age_blocked','1');
     return viaWorker.blocked;
@@ -721,7 +727,7 @@ async function submitSetup(){
 
   const btn=document.querySelector('#setup-modal .btn-full');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>';
   try{
-    if(await isDeviceOrIPBlacklisted()){err.textContent=scbErr('SCB-SIGNUP-11','Sign-up is not available on this device.');return;}
+    if(await isDeviceOrIPBlacklisted(email)){err.textContent=scbErr('SCB-SIGNUP-11','Sign-up is not available on this device.');return;}
     const users=await getUsers();
     if(users.find(u=>u.number===num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is taken. Try another.`);return;}
     // Block reserved/privileged numbers — ADMIN_NUMBER is always reserved,

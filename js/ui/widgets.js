@@ -933,6 +933,9 @@ document.addEventListener('click', function(e){
   if(!t) return;
   const d = t.dataset;
   switch(d.act){
+    case 'adminBanSet': adminBanSet(d.id); break;
+    case 'adminBanLift': adminBanLift(d.id); break;
+    case 'adminBanDefault': adminBanDefault(); break;
     case 'adminReleaseNumber': adminReleaseNumber(Number(d.number)); break;
     case 'adminRemoveFaceData': adminRemoveFaceData(); break;
     case 'adminMoveParentEmails': adminMoveParentEmails(); break;
