@@ -135,6 +135,8 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Family & Parental Controls needs a saved date of birth. Accounts without one see a one-time "Confirm your date of birth" row (locked after saving).
 - Reply quotes (`replyTo.name`, `replyTo.snippet`) are stored with `enc()` and read with `dec()` (old messages are plain and still display). The login lockout counter lives in localStorage and locks 5 minutes after 5 failures; `security-regress.test.js` covers both.
 
+- Ban matching v2 is EXPERIMENTAL and off: Worker env `BLACKLIST_V2="1"` turns on device ID / hashed email / short IP (+ browser clue) matching (`entryBlocks` in `worker/worker.js`). The client always sends email, language and screen size with ban checks and keeps the device ID in localStorage + cookie + IndexedDB (`_deviceIdReady` in `js/core/data.js`). Note: nothing in the app currently calls `blockDeviceForAge()` (under-13s are sent to the parent route), so bans only exist from old entries or manual adds. Enabling v2 needs Emil's "do it".
+
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
 2. **Silent Firebase denial** — listener fires with `null` snap. Always check `snap.exists()` + add error callback.
