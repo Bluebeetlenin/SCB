@@ -238,7 +238,7 @@ async function renderAdminUsersTab(){
           +(me.number===ADMIN_NUMBER?(verified?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnverify(Number(this.dataset.number))">✓ Unverify</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminVerify(Number(this.dataset.number))">☑️ Verify</button>'):'')
           +(hasPermission('users_ban')?(banned?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnban(Number(this.dataset.number))">✅ Unban</button>':'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+u.number+'" onclick="adminBan(Number(this.dataset.number))">🚫 Ban</button>'):'')
           +(hasPermission('users_ban')&&!isAdmin?(shadowMuted?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnshadowMute(Number(this.dataset.number))">🔈 Un-shadow-mute</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminShadowMute(Number(this.dataset.number))" title="Their messages will silently never deliver — no ban notice shown to them">🔇 Shadow-mute</button>'):'')
-          +(hasPermission('users_ban')&&!isAdmin&&!shadowMuted?'<select data-number="'+u.number+'" data-change="shadowMuteHours" style="width:auto;padding:5px 8px;font-size:12px" title="Shadow-mute for a fixed window, lifts automatically"><option value="">⏱️ Mute for...</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select>':'')
+          +(hasPermission('users_ban')&&!isAdmin&&!shadowMuted?'<select class="sel-sm" data-number="'+u.number+'" data-change="shadowMuteHours" style="width:auto;padding:5px 8px;font-size:12px" title="Shadow-mute for a fixed window, lifts automatically"><option value="">⏱️ Mute for...</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select>':'')
           +(!isAdmin&&me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" style="color:var(--accent)" data-number="'+u.number+'" data-name="'+esc(rawName)+'" data-perms="'+esc(JSON.stringify((u.adminAccess&&u.adminAccess.permissions)||[]))+'" data-roletag="'+esc((u.adminAccess&&u.adminAccess.roleTag)||'')+'" onclick="openPermissionEditor(Number(this.dataset.number),this.dataset.name,JSON.parse(this.dataset.perms),this.dataset.roletag)" title="Manage admin access">'+(u.adminAccess&&(u.adminAccess.permissions||[]).length?'🔑 Perms':'🔑 Grant')+'</button>':'')
           +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminResetAccount(Number(this.dataset.number))" title="Clear profile for a fresh start">🔄 Reset</button>':'')
           +(me.number===ADMIN_NUMBER&&u.deleted&&!isAdmin?'<button class="btn btn-ghost btn-sm" data-act="adminReleaseNumber" data-number="'+u.number+'" title="Free this number so someone can sign up with it">🔓 Release #</button>':'')
@@ -379,7 +379,7 @@ async function renderAdminBansSection(){
     const list=(Array.isArray(raw)?raw:Object.values(raw||{})).filter(b=>b&&b.deviceId).sort((a,b)=>(b.blockedAt||0)-(a.blockedAt||0));
     const dv=dsnap.exists()?dsnap.val():'';
     let h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label for="admin-ban-default" style="font-size:12px">Length of new bans</label>'
-      +'<select id="admin-ban-default"><option value=""'+(dv===''?' selected':'')+'>Server default</option>'+_banLenOptions(dv)+'</select>'
+      +'<select class="sel-sm" id="admin-ban-default"><option value=""'+(dv===''?' selected':'')+'>Server default</option>'+_banLenOptions(dv)+'</select>'
       +'<button class="btn btn-ghost btn-sm" data-act="adminBanDefault">Save</button></div>';
     if(!list.length) h+='<div style="font-size:12px;color:var(--muted)">No active bans.</div>';
     h+=list.map(b=>{
@@ -387,7 +387,7 @@ async function renderAdminBansSection(){
       return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border2)">'
         +'<div style="flex:1 1 160px;min-width:0"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis">'+id+'</div>'
         +'<div style="font-size:11px;color:var(--muted)">'+esc(b.reason||'')+(b.blockedAt?' · banned '+new Date(b.blockedAt).toLocaleDateString():'')+' · '+esc(_banStatus(b))+'</div></div>'
-        +'<select data-ban-len="'+id+'" aria-label="Ban length">'+_banLenOptions(b.permanent===true?0:'')+'</select>'
+        +'<select class="sel-sm" data-ban-len="'+id+'" aria-label="Ban length">'+_banLenOptions(b.permanent===true?0:'')+'</select>'
         +'<button class="btn btn-ghost btn-sm" data-act="adminBanSet" data-id="'+id+'">Set length</button>'
         +'<button class="btn btn-danger btn-sm" data-act="adminBanLift" data-id="'+id+'">Lift ban</button></div>';
     }).join('');
