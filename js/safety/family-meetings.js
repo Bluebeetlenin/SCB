@@ -372,8 +372,12 @@ function parentIsAgeVerified(){
   const age=calcAge(me&&me.birthdate);
   return age!==null && age>=18;
 }
-function openChildAccountsModal(){
+// One dialog, two entry points. 'child' = child profiles (under 8) plus the add form.
+// 'linked' = under-18s who linked you as their parent, with no add form.
+let _managedMode='child';
+function openChildAccountsModal(mode){
   if(!me) return;
+  _managedMode=mode==='linked'?'linked':'child';
   if(!parentIsAgeVerified()){
     showToast('Age verification needed',scbErr('SCB-FAM-06','Your own account needs a date of birth confirming you\'re 18 or older before you can manage a child profile.'));
     return;
@@ -383,6 +387,11 @@ function openChildAccountsModal(){
   document.getElementById('scb-child-password').value='';
   document.getElementById('scb-child-birthdate').value='';
   document.getElementById('scb-child-error').textContent='';
+  const linked=_managedMode==='linked';
+  const t=document.getElementById('scb-child-title'), intro=document.getElementById('scb-child-intro'), add=document.getElementById('scb-child-add');
+  if(t){ t.setAttribute('data-i18n',linked?'linked_accounts':'parent_controls'); t.textContent=linked?'Manage Linked Accounts':'Manage Child Accounts'; }
+  if(intro) intro.textContent=linked?'Set restrictions for the under-18s who have linked you as their parent.':'Create and control profiles for children under 8.';
+  if(add) add.style.display=linked?'none':'';
   openModal('scb-child-modal');
   renderManagedAccounts();
 }
@@ -392,8 +401,9 @@ async function renderManagedAccounts(){
   list.innerHTML='<div class="section-empty">Loading…</div>';
   try{
     const users=await getUsers();
-    const managed=users.filter(u=>u && (u.childOf===me.number || u.linkedParent===me.number));
-    if(!managed.length){ list.innerHTML='<div class="section-empty">No child or linked accounts yet.</div>'; return; }
+    const linkedView=_managedMode==='linked';
+    const managed=users.filter(u=>u && (linkedView ? u.linkedParent===me.number : u.childOf===me.number));
+    if(!managed.length){ list.innerHTML='<div class="section-empty">'+(linkedView?'No one has linked you as their parent yet.':'No child profiles yet.')+'</div>'; return; }
     list.innerHTML='';
     managed.forEach(u=>{
       const card=document.createElement('div');
