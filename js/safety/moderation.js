@@ -617,7 +617,7 @@ renderSidebar = function(){
       const avDiv=c.type==='group'
         ?'<div class="group-avatar" style="background:'+(c.isServer?'linear-gradient(135deg,#5865f2,#3ba55d)':'var(--accent)')+';color:#fff;font-size:16px;">'+(c.avatar?'<img src="'+esc(c.avatar)+'" style="width:100%;height:100%;object-fit:cover;">':(c.isServer?'🖥️':'👥'))+'</div>'
         :'<div style="position:relative"><div class="avatar" style="width:38px;height:38px;font-size:14px;background:var(--accent);color:#fff;'+(hasImg?'background:none;':'')+'">'+(hasImg?'<img src="'+esc(_liveAv0)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((c.name||'?').charAt(0).toUpperCase()))+'</div><div class="'+(online?'online-ring':'offline-ring')+'"></div></div>';
-      div.innerHTML=avDiv+'<div class="sb-item-info"><div class="sb-item-top"><span class="sb-item-name">'+esc(c.name)+'</span><span class="sb-item-time">'+esc(timeStr)+'</span></div>'
+      div.innerHTML=avDiv+'<div class="sb-item-info"><div class="sb-item-top"><span class="sb-item-name"'+(c.type!=='group'&&Number(c.number)&&!c.isSelf?' data-hover-user="'+esc(String(c.number))+'"':'')+'>'+esc(c.name)+'</span><span class="sb-item-time">'+esc(timeStr)+'</span></div>'
         +'<div class="sb-item-preview">'+esc(preview)+'</div></div>'
         +renderUnreadBadgeHtml(unread);
       list.appendChild(div);
@@ -667,7 +667,7 @@ renderSidebar = function(){
       ? '<div class="group-avatar" style="background:'+(c.isServer?'linear-gradient(135deg,#5865f2,#3ba55d)':'var(--accent)')+';color:#fff;font-size:16px;">'+(c.avatar?'<img src="'+esc(c.avatar)+'" style="width:100%;height:100%;object-fit:cover;">':(c.isServer?'🖥️':'👥'))+'</div>'
       : '<div style="position:relative"><div class="avatar" style="width:38px;height:38px;font-size:14px;background:var(--accent);color:#fff;'+(hasImg?'background:none;':'')+'">'+(hasImg?'<img src="'+esc(_liveAv)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((c.name||'?').charAt(0).toUpperCase()))+'</div><div class="'+(online?'online-ring':'offline-ring')+'"></div></div>';
     div.innerHTML = (c.isSelf?'<div class="avatar sb-self-av">📝</div>':avDiv) +
-      '<div class="sb-item-info"><div class="sb-item-top"><span class="sb-item-name">'+esc(c.name)+
+      '<div class="sb-item-info"><div class="sb-item-top"><span class="sb-item-name"'+(c.type!=='group'&&Number(c.number)&&!c.isSelf?' data-hover-user="'+esc(String(c.number))+'"':'')+'>'+esc(c.name)+
       (c.type!=='group'?verifiedBadge(c.number)+equippedBadgeHtml(c.number):'')+
       (inCall?' <span title="In a call now" style="color:var(--success)">☎</span>':'')+
       '</span><span class="sb-item-time">'+esc(timeStr)+'</span></div>'+
