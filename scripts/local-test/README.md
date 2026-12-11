@@ -21,3 +21,5 @@ Everything at once: `node scripts/full-check.js` (add `--quick` for the three ma
 
 ## Live site check (read-only, no account)
 `node scripts/local-test/live-check.js [outDir] [--url=https://...]` loads the REAL deployed site on 6 phone/tablet/desktop sizes, logged out. It checks that the live build matches this repo (`?v=` stamps), the live CSP header equals `vercel.json`, the page leaves the splash, no script errors or CSP violations, no sideways scroll, and that the sign-in card is centred with the app hidden behind it. It never writes: every non-GET request is refused and live database connections are closed. Run it after every deploy. Known warning: Firebase Auth's `apis.google.com/js/api.js` is blocked by the CSP on phones/tablets.
+
+`SCB_NUMBER=<number> SCB_PW=<password> node scripts/local-test/live-login-check.js [outDir]` signs in to the live site with a test account (iPhone 14 and laptop) and checks `.info/connected`, no CSP violations, a chat opens, Settings opens, and the Child/Linked Family dialogs differ. It sends no messages and changes no settings. Pass the password only as an inline env var; it is never printed or saved.
