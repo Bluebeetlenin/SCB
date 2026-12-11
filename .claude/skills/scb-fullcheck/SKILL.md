@@ -39,7 +39,10 @@ Run each pass at desktop 1280x800 and mobile 390x844 (touch):
 10. Languages: English plus at least `es`, `ar` (RTL), `ur` (RTL), `zh`, `hi`. Check layout, direction, untranslated gaps, text overflow.
 11. Slow and offline: throttle network, go offline and back, check banners and no frozen state.
 
-## Layer 3 — live site (only if the user says so)
+## Layer 3 — live site
+**Always run, read-only, no account needed:** `node scripts/local-test/live-check.js <scratch dir>`. It never writes (non-GET requests are refused, websockets closed). It checks the live build matches the repo, live CSP equals `vercel.json`, the splash clears, no errors or CSP violations, no sideways scroll and the sign-in card on 6 device sizes. Report its result; the known Firebase `api.js` CSP warning is expected.
+
+**Logged-in part, only if the user says so:**
 Log in with the test account the user gave, password only via an env var, never printed or written down. Check: page leaves splash, `firebase.database().ref('.info/connected')` is true, no `violates` errors, a chat opens, Admin opens. Compare the live CSP header with `vercel.json`.
 
 ## Layer 4 — read the code for what tests can't see
