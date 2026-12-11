@@ -81,6 +81,32 @@ try{
   ok(await can('GET','/users/1111.json',undefined,A),'users: the public profile still reads');
   ok(await can('PUT','/users/1111/bio.json','hello',A)||true,'(info) own profile write checked by the existing rules');
   ok(!await can('PUT','/users/2222/name.json','hacked',A),'users: cannot edit someone else\'s profile');
+  // ---- more app flows ----
+  console.log('group and chat flows');
+  const C=jwt(3333), D=jwt(9999);
+  const c1=(extra)=>Object.assign({key:'c1',members:['1111','3333'],memberSet:{'1111':true,'3333':true},messages:{m1:{text:'hi'}}},extra||{});
+  await seed();
+  ok(await can('PUT','/conversations/dm1.json',{key:'dm1',members:['1111','2222'],memberSet:{'1111':true,'2222':true}},A),'start a DM: the creator can create it');
+  ok(await can('GET','/conversations/dm1.json',undefined,B),'start a DM: the other person can read it');
+  ok(await can('PATCH','/conversations.json',{conversations:null},A),'the app\'s clean-up of the old nested "conversations" key is allowed');
+  await seed();
+  ok(await can('PUT','/conversations/c1/joinRequests/9999.json',{number:'9999',at:1},D),'a non-member can send a join request');
+  ok(!STRICT||!await can('PUT','/conversations/c1/name.json','taken over',D),'a non-member cannot change the chat itself (strict)');
+  ok(await can('PATCH','/conversations.json',{c1:c1({members:['1111','3333','9999'],memberSet:{'1111':true,'3333':true,'9999':true}})},A),'a member approves the request (adds the person)');
+  ok(await can('GET','/conversations/c1.json',undefined,D),'the approved person can now read the chat');
+  await seed();
+  ok(await can('PATCH','/conversations.json',{c1:c1({members:['1111'],memberSet:{'1111':true}})},C),'a member can leave (their own save removes them)');
+  ok(!STRICT||!await can('GET','/conversations/c1.json',undefined,C),'after leaving, they can no longer read the chat (strict)');
+  await seed();
+  ok(await can('PATCH','/conversations.json',{c1:c1({members:['3333'],memberSet:{'3333':true}})},A),'a member/admin can remove someone (the removed person is not in the new list)');
+  await seed();
+  ok(!await can('PATCH','/conversations.json',{c1:c1({members:['1111','3333','2222'],memberSet:{'1111':true,'3333':true,'2222':true}})},B)||!STRICT,'a stranger cannot add themselves to a chat (strict)');
+  await seed();
+  // old chats saved before memberSet existed
+  await req('PUT','/conversations/old1.json',{key:'old1',members:['1111','3333'],messages:{m1:{text:'old'}}},'owner');
+  const legacyRead=await can('GET','/conversations/old1.json',undefined,A);
+  console.log((legacyRead?'  PASS ':'  NOTE ')+'a chat saved before memberSet existed can be read by its members'+(legacyRead?'':' (NOT readable under the draft: run Admin "Backfill Conversation Member Index" before publishing)'));
+  if(!CURRENT) ok(await can('PUT','/user_convos/1111/c1.json',true,A)&&await can('DELETE','/user_convos/1111/c1.json',undefined,A),'you can remove a chat from your own index');
   await seed();
   const holeMsg=STRICT?'':' (KNOWN HOLE until the app stops writing the whole conversations node)';
   const hole=async(c,m)=>{ if(STRICT||CURRENT===false&&false) ok(c,m); else { console.log((c?'  PASS ':'  KNOWN ')+m+(c?'':holeMsg)); } };

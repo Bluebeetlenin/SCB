@@ -130,7 +130,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - All dynamic `onclick=` strings in `innerHTML` were removed (Nov 2026). JS-built UI uses `data-act` + the delegated click handler at the end of Block F (before `init();`), or `.onclick =` when `stopPropagation` is needed.
 - Modals: `openModal`/`closeModal` manage the z-stack, focus-in and focus-restore. A Tab trap and `a11yEnhance()` live at the end of Block F.
 - The `button-label` duplicate ID comes from Google's sign-in widget, not our code.
-- The live database rules still let any signed-in session write any chat (`conversations` has a node-level `.write`). Fixing it needs the app to stop writing the whole `conversations` node first.
+- The live database rules still let any signed-in session write any chat (`conversations` has a node-level `.write`). The app already saves chat by chat (one `update()` of changed chats); the emulator test (`rules.test.js --strict`) shows removing the node-level `.write` closes the hole. Publishing still needs the rollout order in `DATABASE_RULES_PLAN.md`, a backfill of `memberSet`, and Steve's explicit "do it".
 
 - A deleted account keeps a `deleted:true` stub row and/or an `admin_site/reserved_numbers` entry, so its number stays taken on purpose. Owner-only **Release #** (admin Users tab, deleted rows) frees it; it refuses live accounts.
 - Family & Parental Controls needs a saved date of birth. Accounts without one see a one-time "Confirm your date of birth" row (locked after saving).
