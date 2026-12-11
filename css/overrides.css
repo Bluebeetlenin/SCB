@@ -80,3 +80,19 @@ body:has(.overlay.visible) #scb-cookie-banner{ display:none !important; }
 .settings-row{ flex-wrap:wrap; }
 .settings-row-main{ flex:1 1 150px; }
 .settings-row-actions{ flex-wrap:wrap; justify-content:flex-end; }
+
+/* Sign up / log in: a centred card on its own, never a bottom sheet over the app.
+   The chat list is hidden while it is open, so nothing of the dashboard shows
+   through, even blurred. */
+body:has(#setup-modal.visible) #shell{ visibility:hidden; }
+#setup-modal{ align-items:center; justify-content:center; padding:16px; background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
+#setup-modal .modal{
+  max-width:440px; width:100%; max-height:calc(100dvh - 32px);
+  border-width:2px; border-radius:14px; box-shadow:var(--shadow-lg); animation:none;
+}
+#setup-modal .modal::before{ display:none; }
+#setup-modal .modal-header{ padding-top:20px; }
+@media (max-width:639px){
+  #setup-modal{ padding:12px; }
+  #setup-modal .modal{ max-height:calc(100dvh - 24px); }
+}
