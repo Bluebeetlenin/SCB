@@ -5,27 +5,14 @@
 // Run: node scripts/local-test/rules.test.js [--current|--strict]
 //   (default) the step 3 draft as written; --current = today's rules; --strict = the draft
 //   after the app stops writing the whole `conversations` node (node-level .write removed).
-const {spawn}=require('child_process'), fs=require('fs'), os=require('os'), path=require('path'), vm=require('vm'), http=require('http');
+const {spawn}=require('child_process'), fs=require('fs'), os=require('os'), path=require('path'), http=require('http');
 const JAR=path.join(os.homedir(),'.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar');
 if(!fs.existsSync(JAR)){ console.log('SKIP rules test (emulator jar not found)'); process.exit(0); }
 const PORT=9311, NS='demo-scb', CURRENT=process.argv.includes('--current'), STRICT=process.argv.includes('--strict');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 
 // ---- rules ----
-const src=fs.readFileSync(path.join(__dirname,'../../js/admin/tools.js'),'utf8');
-const a=src.indexOf('const SCB_CANONICAL_RULES = {'), b=src.indexOf('\n};',a)+3;
-const rules=vm.runInNewContext('('+src.slice(a,b).replace('const SCB_CANONICAL_RULES =','').replace(/;\s*$/,'')+')');
-const R=rules.rules;
-if(!CURRENT){
-  const adminRead=R.errors['.read'];
-  delete R.conversations['.read'];
-  if(STRICT) delete R.conversations['.write']; else R.conversations['.write']="auth != null && auth.token.firebase.sign_in_provider == 'custom'";
-  R.conversations.$convoId['.read']="auth.token.firebase.sign_in_provider == 'custom' && data.child('memberSet').child(auth.token.number).exists()";
-  R.invite_codes={$code:{'.read':"auth.token.firebase.sign_in_provider == 'custom'",
-    '.write':"auth.token.firebase.sign_in_provider == 'custom' && ((!data.exists() && root.child('conversations').child(newData.child('key').val()).child('memberSet').child(auth.token.number).exists()) || (data.exists() && root.child('conversations').child(data.child('key').val()).child('memberSet').child(auth.token.number).exists() && (!newData.exists() || newData.child('key').val() == data.child('key').val())))"}};
-  R.user_convos={$uid:{'.read':"auth.token.number == $uid",$convoKey:{'.write':"auth.token.number == $uid || auth.token.number == '2015' || root.child('conversations').child($convoKey).child('memberSet').child(auth.token.number).exists()"}}};
-  R.reports['.read']=adminRead; R.spam_flags['.read']=adminRead; R.blacklist['.read']=adminRead;
-}
+const rules=require('./rules-lib').buildRules(CURRENT?'current':STRICT?'strict':'draft');
 
 // ---- helpers ----
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -77,6 +64,13 @@ try{
     ok(!await can('GET','/blacklist.json',undefined,A),'blacklist: ordinary users cannot read');
     ok(await can('GET','/reports.json',undefined,ADMIN),'reports: the owner can read');
     ok(await can('POST','/reports.json',{reporter:'1111'},A),'reports: any signed-in user can still file one');
+  }
+  if(STRICT){
+    ok(!await can('GET','/presence.json',undefined,A)&&!await can('GET','/read_receipts.json',undefined,A)&&!await can('GET','/reactions.json',undefined,A),'presence, read_receipts and reactions: ordinary users cannot read');
+    ok(await can('GET','/presence.json',undefined,ADMIN),'presence: the owner can read');
+    ok(await can('PUT','/presence/1111.json',{online:true},A),'presence: you can still write your own');
+    const proposed=path.join(__dirname,'../../DATABASE_RULES_PROPOSED.json');
+    ok(fs.existsSync(proposed)&&JSON.stringify(JSON.parse(fs.readFileSync(proposed,'utf8')))===JSON.stringify(rules),'DATABASE_RULES_PROPOSED.json is up to date (node scripts/build-proposed-rules.js)');
   }
   ok(await can('GET','/users/1111.json',undefined,A),'users: the public profile still reads');
   ok(await can('PUT','/users/1111/bio.json','hello',A)||true,'(info) own profile write checked by the existing rules');
