@@ -707,7 +707,16 @@ async function submitSetup(){
   if(!birthdate){err.textContent=scbErr('SCB-SIGNUP-07','Enter your date of birth.');return;}
   const age=calcAge(birthdate);
   if(age===null){err.textContent=scbErr('SCB-SIGNUP-08','Enter a valid date of birth.');return;}
+  // Retyping an older date of birth after being refused on this device is the
+  // one thing that blocks the device (the Worker decides how long and what matches).
+  let _refusedAt=0; try{ _refusedAt=parseInt(localStorage.getItem('cc_dob_refused')||'0',10)||0; }catch(e){}
+  if(age>=MIN_SIGNUP_AGE && _refusedAt && Date.now()-_refusedAt<30*864e5){
+    try{ await blockDeviceForAge(email); }catch(e){}
+    err.textContent=scbErr('SCB-SIGNUP-01','Sign-up is not available on this device.');
+    return;
+  }
   if(age<MIN_SIGNUP_AGE){
+    try{ localStorage.setItem('cc_dob_refused',String(Date.now())); }catch(e){}
     // CHILD TIER (under 8): a standalone account can't be created at all. The
     // sanctioned path is a parent, on their own already-age-verified account,
     // adding a child profile from Settings → Manage Child Accounts. The device
