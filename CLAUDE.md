@@ -117,6 +117,7 @@ After merging to `scb/main` (a PR from a `claude/*` branch merges itself once it
 - [ ] GitHub Action green (≤2 min)
 - [ ] RTDB `admin_site/html` updated
 - [ ] Live app shows site-update banner
+- [ ] Run `node scripts/local-test/live-check.js` (read-only, logged out, no account needed) and report its result
 - [ ] Live check while logged in: `.info/connected` is `true`, no `violates` errors in the console, the changed screen works
 - [ ] Tell Steve in two lines what changed and what you could not check
 
