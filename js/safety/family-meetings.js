@@ -1225,7 +1225,7 @@ scbFeatureCSS.textContent = `
 .scb-managed-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);
   padding:6px 8px;margin:0 -8px;border-radius:var(--r-xs);cursor:pointer;transition:background .12s}
 .scb-managed-row:hover{background:var(--surface3)}
-.scb-managed-row input[type=checkbox]{width:auto;flex-shrink:0;margin:0;cursor:pointer;accent-color:var(--accent)}
+.scb-managed-row input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin:0;cursor:pointer;accent-color:var(--accent)}
 
 /* ── RULES & GUIDELINES ── */
 .scb-rules-body h4{font-size:13px;font-weight:600;color:var(--text);margin:18px 0 6px;line-height:1.4}
