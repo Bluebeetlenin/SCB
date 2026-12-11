@@ -45,7 +45,7 @@ select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
 
 /* Touch screens: bigger targets, and 16px text in fields so iOS doesn't zoom. */
 @media (pointer:coarse){
-  .sb-tab{ min-height:36px; padding:8px 12px; }
+  .sb-tab{ min-height:36px; min-width:40px; padding:8px 12px; }
   #sb-search input{ min-height:40px; font-size:16px; }
   .icon-btn{ min-width:40px; min-height:40px; }
   .btn.btn-sm{ min-height:36px; }
