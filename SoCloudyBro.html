@@ -1053,6 +1053,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <li><strong>Google Fonts, jsDelivr and cdnjs</strong> — Deliver fonts and code to your browser, and receive your IP address when they do. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
         <li><strong>Google Sign-In</strong> — Optional authentication via your Google account. Google receives your login event; we receive your Google display name and email. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy</a></li>
       </ul>
+      <p><strong>Cookie and device ID.</strong> SoCloudyBro sets one small security cookie (<code>cc_device_id</code>) and keeps the same random ID in local storage and IndexedDB. It is used only to enforce age blocks at sign-up and to protect accounts. It is not used for ads or tracking across sites. A device that is blocked for age keeps this ID, a short form of its IP address and a hash of its email, for the length of the block.</p>
       <p>We do not use any advertising networks, data brokers, or cross-site tracking services. There are no ads on SoCloudyBro.</p>
 
       <h3 class="scb-u-117">7. How Long We Keep Your Data</h3>
@@ -2618,7 +2619,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/encryption.js?v=ce982bb0e8"></script>
 <script src="/js/core/data.js?v=c8c0756a1a"></script>
 <script src="/js/auth/login.js?v=522c25a5a7"></script>
-<script src="/js/auth/account.js?v=5abf94993e"></script>
+<script src="/js/auth/account.js?v=ad99bae18b"></script>
 <script src="/js/chat/conversations.js?v=498028ec77"></script>
 <script src="/js/calls/voice.js?v=f151be5c6f"></script>
 <script src="/js/chat/message-actions.js?v=4174827b2e"></script>
@@ -2897,7 +2898,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 </div>
 <!-- ── Cookie / storage consent banner ─────────────────────────────────── -->
 <div id="scb-cookie-banner" role="dialog" aria-label="Cookie and storage consent" aria-live="polite" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:99999;background:var(--bg2,#1e1e2e);border-top:1px solid var(--border,#333);padding:14px 20px;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px;color:var(--text,#cdd6f4);box-shadow:0 -2px 12px rgba(0,0,0,.4)">
-  <span style="flex:1;min-width:220px">🍪 SoCloudyBro uses <strong>local storage</strong> to save your session, preferences, and cached messages. No tracking cookies, no ads. By continuing you accept our <button onclick="showPrivacyPolicy()" style="background:none;border:none;color:var(--accent,#89b4fa);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0">Privacy Policy</button> and <button onclick="showTermsOfService()" style="background:none;border:none;color:var(--accent,#89b4fa);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0">Terms of Service</button>.</span>
+  <span style="flex:1;min-width:220px">🍪 SoCloudyBro uses <strong>local storage</strong> to save your session, preferences, and cached messages. One small security cookie, no tracking, no ads. By continuing you accept our <button onclick="showPrivacyPolicy()" style="background:none;border:none;color:var(--accent,#89b4fa);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0">Privacy Policy</button> and <button onclick="showTermsOfService()" style="background:none;border:none;color:var(--accent,#89b4fa);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0">Terms of Service</button>.</span>
   <div style="display:flex;gap:8px;flex-shrink:0">
     <button onclick="scbAcceptCookies()" style="background:#1a6fd4;color:#fff;border:none;border-radius:6px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer">Accept</button>
     <button onclick="scbDeclineCookies()" style="background:none;border:1px solid var(--border,#555);color:var(--text,#cdd6f4);border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer">Decline</button>
