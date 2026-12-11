@@ -41,6 +41,7 @@ Run each pass at desktop 1280x800 and mobile 390x844 (touch):
 
 ## Layer 3 — live site
 **Always run, read-only, no account needed:** `node scripts/local-test/live-check.js <scratch dir>`. It never writes (non-GET requests are refused, websockets closed). It checks the live build matches the repo, live CSP equals `vercel.json`, the splash clears, no errors or CSP violations, no sideways scroll and the sign-in card on 6 device sizes. Report its result; the known Firebase `api.js` CSP warning is expected.
+If the user gave a test account: `SCB_NUMBER=… SCB_PW=… node scripts/local-test/live-login-check.js <scratch dir>` (inline env vars only).
 
 **Logged-in part, only if the user says so:**
 Log in with the test account the user gave, password only via an env var, never printed or written down. Check: page leaves splash, `firebase.database().ref('.info/connected')` is true, no `violates` errors, a chat opens, Admin opens. Compare the live CSP header with `vercel.json`.
