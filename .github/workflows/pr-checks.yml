@@ -1,0 +1,34 @@
+name: PR checks
+
+# Runs the full local check on every pull request into scb/main, from any
+# branch (claude/*, v0/*, anyone). Informational: auto-merge does not wait for
+# it, but a red result means do not merge by hand either.
+
+on:
+  pull_request:
+    branches: [scb/main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  full-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Full check
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/full-check.js

@@ -4,6 +4,9 @@ name: Auto-merge claude PRs
 # ready (not draft), has no `hold` label, passes the CSP hash check, and the
 # Vercel preview is green. Marking a PR ready is the approval.
 # Add the `hold` label to a PR to stop it merging.
+# Only claude/* branches ever auto-merge. A PR from any other branch (for
+# example v0/*) is never merged by this workflow: the owner merges it by hand
+# after review.
 
 on:
   pull_request:
