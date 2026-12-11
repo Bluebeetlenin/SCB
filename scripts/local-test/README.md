@@ -32,3 +32,6 @@ PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers npx playwright install firefox webkit
 PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers npx playwright install-deps webkit
 ```
 Then, from the repo: `PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers node scripts/local-test/engines.js <outDir>` loads the app in each engine at phone and desktop size (errors, splash, centred sign-up card, no sideways scroll). Chromium shows as skipped there because the custom path hides the pre-installed one; run the normal tests for Chromium. WebKit here is close to Safari but is not real iOS.
+
+## Database rules (emulator)
+`node scripts/local-test/rules.test.js [--current|--strict]` starts the Firebase database emulator (needs Java and `~/.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar`; skips if missing), loads `SCB_CANONICAL_RULES` from `js/admin/tools.js`, applies the step-3 draft from `PRIVATE-NOTES.md` and checks who can read and write what, using unsigned test tokens (needs `user_id`, `sub`, `uid`, `number` and `firebase.sign_in_provider`). Default = the draft as written; `--current` = today's rules; `--strict` = the draft with the node-level `conversations` `.write` removed (this closes the "any session can write any chat" hole, and the app's per-chat `update()` save still works). No real data is touched. Publishing rules is still the owner's decision.
