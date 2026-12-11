@@ -23,3 +23,12 @@ Everything at once: `node scripts/full-check.js` (add `--quick` for the three ma
 `node scripts/local-test/live-check.js [outDir] [--url=https://...]` loads the REAL deployed site on 6 phone/tablet/desktop sizes, logged out. It checks that the live build matches this repo (`?v=` stamps), the live CSP header equals `vercel.json`, the page leaves the splash, no script errors or CSP violations, no sideways scroll, and that the sign-in card is centred with the app hidden behind it. It never writes: every non-GET request is refused and live database connections are closed. Run it after every deploy. Known warning: Firebase Auth's `apis.google.com/js/api.js` is blocked by the CSP on phones/tablets.
 
 `SCB_NUMBER=<number> SCB_PW=<password> node scripts/local-test/live-login-check.js [outDir]` signs in to the live site with a test account (iPhone 14 and laptop) and checks `.info/connected`, no CSP violations, a chat opens, Settings opens, and the Child/Linked Family dialogs differ. It sends no messages and changes no settings. Pass the password only as an inline env var; it is never printed or saved.
+
+## Other browsers (Firefox, WebKit = Safari's engine)
+Not installed by default. Once per container (about 2 minutes, needs root):
+```bash
+mkdir -p /tmp/pwx && cd /tmp/pwx
+PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers npx playwright install firefox webkit
+PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers npx playwright install-deps webkit
+```
+Then, from the repo: `PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers node scripts/local-test/engines.js <outDir>` loads the app in each engine at phone and desktop size (errors, splash, centred sign-up card, no sideways scroll). Chromium shows as skipped there because the custom path hides the pre-installed one; run the normal tests for Chromium. WebKit here is close to Safari but is not real iOS.
