@@ -307,6 +307,7 @@ const SCB_ERROR_CODES = {
   'SCB-SEC-20': {area:'Security settings (PIN, 2FA, devices, deletion)', meaning:'Locked chat: PIN incorrect'},
   'SCB-SEC-21': {area:'Security settings (PIN, 2FA, devices, deletion)', meaning:'Encrypted export failed'},
   'SCB-SEC-22': {area:'Security settings (PIN, 2FA, devices, deletion)', meaning:'E2E key rotation failed'},
+  'SCB-SEC-23': {area:'Security settings (PIN, 2FA, devices, deletion)', meaning:'Backup codes could not be saved to the server'},
   'SCB-SET-01': {area:'Settings & personalisation', meaning:'Edit profile: display name left empty'},
   'SCB-SET-02': {area:'Settings & personalisation', meaning:'Weather location: nothing entered'},
   'SCB-SET-03': {area:'Settings & personalisation', meaning:'Weather location: no match returned by the geocoder'},

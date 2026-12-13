@@ -133,4 +133,33 @@ twoFa({ secQuestions: [{ hash: 'x' }, { hash: 'y' }] });
 r = await mint({ secAnswers: ['a', 'b'] });
 ok(r.status !== 403 || !r.body.need2fa, 'no 2FA demanded on the recovery path');
 
+console.log('backup codes');
+const bc = (code) => sha('scb-backup:1111:' + code);
+const withCodes = (list, extra = {}) => { twoFa(extra); db.users_private[1111] = { backupCodes: Object.fromEntries(list.map(c => [bc(c), true])) }; };
+withCodes(['ABCD2345', 'WXYZ6789']);
+r = await mint({ password: PWD, backupCode: 'ABCD-2345' });
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'verified', 'a backup code signs in (enforcement on)');
+r = await mint({ password: PWD, backupCode: 'ABCD-2345' });
+ok(r.status === 401 && r.body.need2fa, 'the same backup code never works twice');
+r = await mint({ password: PWD, backupCode: 'wxyz 6789' });
+ok(r.status === 200, 'case, spaces and dashes do not matter');
+withCodes(['ABCD2345']);
+r = await mint({ password: PWD, backupCode: 'ABCD2346' });
+ok(r.status === 401, 'a wrong backup code is refused');
+r = await mint({ password: PWD, backupCode: 'ABC' });
+ok(r.status === 401, 'a code of the wrong length is refused');
+withCodes(['ABCD2345']);
+r = await mint({ password: PWD, backupCode: 'ABCD2345' }, '0');
+ok(r.status === 200 && r.body.twoFa === 'verified', 'works with enforcement off too, and says it was checked');
+withCodes(['ABCD2345']);
+r = await mint({ password: PWD, backupCode: 'ZZZZ2345' }, '0');
+ok(r.status === 401, 'enforcement off: a wrong code is still refused when one is sent');
+reset(baseUser()); db.users_private[1111] = { backupCodes: { [bc('ABCD2345')]: true } };
+r = await mint({ password: PWD, backupCode: 'ABCD2345' }, '0');
+ok(r.status === 200 && r.body.twoFa === 'not-required', 'an account without 2FA ignores backup codes');
+withCodes(['ABCD2345']);
+const wrong = []; for (let i = 0; i < 6; i++) wrong.push((await mint({ password: PWD, backupCode: 'QQQQ2222' })).status);
+ok(wrong.slice(0, 5).every(s => s === 401) && wrong[5] === 429, 'wrong backup codes count toward the same lockout: ' + wrong.join(','));
+
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

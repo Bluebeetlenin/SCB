@@ -662,7 +662,80 @@ async function dismissFaceRemovalNotice(){
   delete u.faceMfaEnabled;
   try{ await fbdb.ref(USERS_BIN+'/'+me.number+'/faceMfaEnabled').remove(); }
   catch(e){ console.warn('Could not clear the face sign-in notice',e); }
-}function openTotpSetup(){
+}// -- BACKUP CODES (a way in if the authenticator app is lost) ------------------
+// 10 one-time codes made when 2FA is turned on (or on request). Only their
+// hashes are stored (users_private/<n>/backupCodes/<hash>:true); the Worker
+// checks a code and deletes it, so each works once. Shown once, to copy or save.
+const BACKUP_CODE_COUNT=10;
+const BACKUP_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
+var _shownBackupCodes=[];
+function generateBackupCodes(n){
+  const out=[]; n=n||BACKUP_CODE_COUNT;
+  while(out.length<n){
+    const b=new Uint8Array(8); crypto.getRandomValues(b);
+    let c=''; for(let i=0;i<8;i++) c+=BACKUP_ALPHABET[b[i]&31];
+    c=c.slice(0,4)+'-'+c.slice(4);
+    if(!out.includes(c)) out.push(c);
+  }
+  return out;
+}
+function normalizeBackupCode(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function looksLikeBackupCode(c){ return /^[A-Z2-9]{8}$/.test(normalizeBackupCode(c)) && !/^\d{6}$/.test(String(c).trim()); }
+async function hashBackupCode(number,code){ return _sha256Hex('scb-backup:'+number+':'+normalizeBackupCode(code)); }
+async function saveBackupCodes(codes){
+  const map={};
+  for(const c of codes) map[await hashBackupCode(me.number,c)]=true;
+  await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/backupCodes').set(map);
+}
+function backupCodesText(codes){
+  return 'SoCloudyBro backup codes\n'
+    +'Account: #'+(me&&me.number||'')+'\n'
+    +'Made: '+new Date().toISOString().slice(0,10)+'\n\n'
+    +'Use one of these at login if you lose your authenticator app.\n'
+    +'Each code works once. Keep this file private and somewhere safe.\n\n'
+    +codes.map((c,i)=>(i+1)+'. '+c).join('\n')+'\n';
+}
+function showBackupCodes(codes){
+  _shownBackupCodes=codes.slice();
+  const list=document.getElementById('backup-codes-list');
+  if(list){ list.textContent=''; codes.forEach(c=>{ const d=document.createElement('div'); d.className='backup-code'; d.textContent=c; list.appendChild(d); }); }
+  openModal('backup-codes-modal');
+}
+function copyBackupCodes(){
+  const text=backupCodesText(_shownBackupCodes);
+  const done=()=>showToast('Copied','Your backup codes are on the clipboard.');
+  const fallback=()=>{ const t=document.createElement('textarea'); t.value=text; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ showToast('Copy failed','Select the codes and copy them by hand.'); } t.remove(); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,fallback); else fallback();
+}
+function downloadBackupCodes(){
+  const blob=new Blob([backupCodesText(_shownBackupCodes)],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SoCloudyBro-backup-codes.txt';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function closeBackupCodes(){ _shownBackupCodes=[]; closeModal('backup-codes-modal'); const l=document.getElementById('backup-codes-list'); if(l) l.textContent=''; refreshBackupCodesCount(); }
+async function makeBackupCodes(){
+  if(!me||!me.totpEnabled) return;
+  const codes=generateBackupCodes();
+  try{ await saveBackupCodes(codes); }
+  catch(e){ showToast('Backup codes not saved',scbErr('SCB-SEC-23','Backup codes couldn\'t be saved — the server rejected the update.',(e&&e.message)||'')); return; }
+  showBackupCodes(codes);
+}
+function onNewBackupCodesClick(){
+  if(!confirm('Make new backup codes? Your old codes will stop working.')) return;
+  makeBackupCodes();
+}
+async function refreshBackupCodesCount(){
+  const row=document.getElementById('backup-codes-row'), sub=document.getElementById('backup-codes-status');
+  if(!row||!sub) return;
+  if(!(me&&me.totpEnabled)){ row.style.display='none'; return; }
+  row.style.display='';
+  try{
+    const snap=await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/backupCodes').get();
+    const n=snap.exists()?Object.keys(snap.val()||{}).length:0;
+    sub.textContent=n?(n+' unused — each works once, if you lose your authenticator app'):'None left — make new ones so you can get in if you lose your app';
+  }catch(e){ sub.textContent='One-time codes for if you lose your authenticator app'; }
+}
+function openTotpSetup(){
   _pendingTotpSecret=generateTotpSecret();
   document.getElementById('totp-secret-display').value=_pendingTotpSecret;
   document.getElementById('totp-confirm-code').value='';
@@ -697,6 +770,7 @@ async function confirmTotpSetup(){
     updateTotpStatusUI();
     closeModal('totp-setup-modal');
     showToast('2FA enabled','You will be asked for a code on future logins.');
+    makeBackupCodes();
   }catch(e){ err.textContent=scbErr('SCB-SEC-09','Two-factor authentication couldn\'t be enabled — the server rejected the update.',e.message); }
 }
 async function disableTotp(){
@@ -706,6 +780,7 @@ async function disableTotp(){
     if(u){ u.totpEnabled=false; u.totpSecret=''; }
     await saveUsers(users);
     try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/totpSecret').remove(); }catch(e){ console.warn('could not clear the private 2FA secret',e&&e.message); }
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/backupCodes').remove(); }catch(e){ console.warn('could not clear the backup codes',e&&e.message); }
     me.totpEnabled=false; saveStorage();
     updateTotpStatusUI();
     showToast('2FA disabled','');
@@ -718,6 +793,7 @@ function updateTotpStatusUI(){
   if(!sub||!btn) return;
   if(me&&me.totpEnabled){ sub.textContent='On — an authenticator app code is required at login'; btn.textContent='Disable'; if(nudge) nudge.style.display='none'; }
   else{ sub.textContent='Off — use an authenticator app for an extra login step'; btn.textContent='Enable'; if(nudge) nudge.style.display='inline-block'; }
+  refreshBackupCodesCount();
 }
 function toggleCompactSidebar(on){
   document.body.classList.toggle('sb-compact',on);
@@ -934,7 +1010,8 @@ async function submit2faCode(){
   const err=document.getElementById('login-2fa-error'); err.textContent='';
   if(!pending2fa){ err.textContent=scbErr('SCB-AUTH-20','Session expired — log in again.'); return; }
   const entered=document.getElementById('login-2fa-code').value.trim();
-  if(!/^\d{6}$/.test(entered)){ err.textContent=scbErr('SCB-AUTH-21','Enter the 6-digit code.'); return; }
+  const isBackup=!/^\d{6}$/.test(entered)&&looksLikeBackupCode(entered);
+  if(!isBackup&&!/^\d{6}$/.test(entered)){ err.textContent=scbErr('SCB-AUTH-21','Enter the 6-digit code, or a backup code.'); return; }
   // Rate-limit guessing, same as the password step above this one in the
   // login flow uses. verifyTotpCode() is a local crypto.subtle computation
   // with no network round-trip per attempt, so without this an attacker who
@@ -948,7 +1025,19 @@ async function submit2faCode(){
   const btn=document.getElementById('login-2fa-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
   try{
     let ok;
-    if(pending2fa.user.totpSecret){
+    if(isBackup){
+      // Backup codes are always checked by the Worker, which also uses it up.
+      _scbMintBackup=entered; _lastMintTwoFa=null;
+      try{
+        const proof=_loginRawPwd?{password:_loginRawPwd}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:null);
+        ok=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof)&&_lastMintTwoFa==='verified';
+        if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
+        else{
+          const cu=firebase.auth&&firebase.auth().currentUser;
+          if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
+        }
+      }finally{ _scbMintBackup=null; }
+    }else if(pending2fa.user.totpSecret){
       ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
     }else{
       // The secret is not on this device: only the Worker can check the code.
@@ -981,10 +1070,11 @@ async function submit2faCode(){
     if(trustEl&&trustEl.checked) await trustThisDevice(pending2fa.user).catch(()=>{});
     // The Worker checks the code too when it enforces 2FA, so send it along
     // with the sign-in request that finishLogin() makes.
-    _scbMintTotp=entered;
+    _scbMintTotp=isBackup?null:entered;
     try{ await finishLogin(pending2fa.user, pending2fa.pwdToStore); }
     finally{ _scbMintTotp=null; }
     pending2fa=null;
+    if(isBackup) showToast('Backup code used','It cannot be used again. Make new codes in Settings → Two-Factor Authentication.');
   }catch(e){ err.textContent=scbErr('SCB-AUTH-23','Your two-factor code couldn\'t be checked — the server request failed.',e.message); }
   finally{ btn.disabled=false; btn.textContent='Verify ↗'; }
 }

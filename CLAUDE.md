@@ -139,6 +139,8 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - The `button-label` duplicate ID comes from Google's sign-in widget, not our code.
 - The live database rules still let any signed-in session write any chat (`conversations` has a node-level `.write`). The app already saves chat by chat (one `update()` of changed chats); the emulator test (`rules.test.js --strict`) shows removing the node-level `.write` closes the hole. Publishing still needs the rollout order in `DATABASE_RULES_PLAN.md`, a backfill of `memberSet`, and Steve's explicit "do it".
 
+- 2FA backup codes: 10 single-use codes made in the browser (`js/auth/login.js`, BACKUP CODES block) when 2FA is turned on or via Settings → "New codes". Only SHA-256 hashes (`scb-backup:<number>:<CODE>`) are stored at `users_private/<n>/backupCodes/<hash>:true`; the Worker (`checkTwoFactor`) verifies and deletes one on use. The Worker must be deployed (by Steve) before backup-code login works live. Tests: `scripts/local-test/backup-codes.test.js`, `worker/test/two-factor.test.mjs`.
+
 - A deleted account keeps a `deleted:true` stub row and/or an `admin_site/reserved_numbers` entry, so its number stays taken on purpose. Owner-only **Release #** (admin Users tab, deleted rows) frees it; it refuses live accounts.
 - Family & Parental Controls needs a saved date of birth. Accounts without one see a one-time "Confirm your date of birth" row (locked after saving).
 - Reply quotes (`replyTo.name`, `replyTo.snippet`) are stored with `enc()` and read with `dec()` (old messages are plain and still display). The login lockout counter lives in localStorage and locks 5 minutes after 5 failures; `security-regress.test.js` covers both.
