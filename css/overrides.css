@@ -96,3 +96,10 @@ body:has(#setup-modal.visible) #shell{ visibility:hidden; }
   #setup-modal{ padding:12px; }
   #setup-modal .modal{ max-height:calc(100dvh - 24px); }
 }
+
+/* Backup codes dialog */
+.backup-codes-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.backup-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;letter-spacing:1px;text-align:center;padding:8px 6px;border:1px solid var(--border2);border-radius:var(--r-card);background:var(--surface2);user-select:all}
+@media (max-width:360px){.backup-codes-grid{grid-template-columns:1fr}}
+#backup-codes-modal .modal-footer{flex-wrap:wrap;gap:8px}
+#backup-codes-modal .modal-footer .btn{flex:1 1 auto;white-space:nowrap}

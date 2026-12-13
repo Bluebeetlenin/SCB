@@ -150,6 +150,8 @@ async function _prepareProof(number, proof, signal){
 }
 // Set by submit2faCode() while it finishes a login, cleared right after.
 var _scbMintTotp=null;
+// A backup code typed at the 2FA step (see submit2faCode()); sent once, then cleared.
+var _scbMintBackup=null;
 // What the Worker said about the 2FA check on the last sign-in request:
 // 'verified', 'trusted', 'not-required' or 'off' (not enforcing). null if none.
 var _lastMintTwoFa=null;
@@ -170,7 +172,7 @@ async function _tryUpgradeToCustomAuth(number, proof){
         // The 2FA code (only set for the moment right after the user typed it)
         // and this device's trusted-device token. The Worker checks both when
         // it enforces 2FA; undefined values are dropped by JSON.stringify.
-        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number)}),
+        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number)}),
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }

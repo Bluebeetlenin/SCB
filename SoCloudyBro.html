@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="/css/devices.css?v=0de70bcc73">
 <link rel="stylesheet" href="/css/theme.css?v=4139ca62de">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
-<link rel="stylesheet" href="/css/overrides.css?v=d9c703ed49">
+<link rel="stylesheet" href="/css/overrides.css?v=814a434ab2">
 </head>
 <body>
 
@@ -720,6 +720,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row scb-u-65" onclick="onToggleTotpClick()">
             <div class="settings-row-main"><div class="settings-row-label">Two-Factor Authentication <span class="scb-u-67" id="totp-nudge-badge">Recommended</span></div><div class="settings-row-sub" id="totp-status-text">Off — use an authenticator app for an extra login step</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="totp-btn-text">Enable</button></div>
+          </div>
+          <div class="settings-row" id="backup-codes-row" style="display:none">
+            <div class="settings-row-main"><div class="settings-row-label">Backup codes</div><div class="settings-row-sub" id="backup-codes-status">One-time codes for if you lose your authenticator app</div></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" data-act="backupCodesNew">Make new codes</button></div>
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Trusted Devices</div><div class="settings-row-sub">Devices that skip the 2FA code for 30 days after you check "Trust this device"</div></div>
@@ -1999,8 +2003,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </div>
 
     <div class="modal-body scb-u-172" id="login-2fa-view">
-      <p class="scb-u-154">Enter the 6-digit code from your authenticator app.</p>
-      <div class="field"><label>Verification code</label><input type="text" id="login-2fa-code" maxlength="6" inputmode="numeric" placeholder="123456" onkeydown="if(event.key==='Enter')submit2faCode()"/></div>
+      <p class="scb-u-154">Enter the 6-digit code from your authenticator app. Lost the app? Enter one of your backup codes instead.</p>
+      <div class="field"><label>Verification code or backup code</label><input type="text" id="login-2fa-code" maxlength="12" autocomplete="one-time-code" autocapitalize="characters" placeholder="123456 or ABCD-2345" onkeydown="if(event.key==='Enter')submit2faCode()"/></div>
       <label class="scb-u-173"><input class="scb-u-174" type="checkbox" id="login-2fa-trust-device"/> Trust this device for 30 days — skip this step next time</label>
       <div class="error-text" id="login-2fa-error"></div>
       <button class="btn btn-full" id="login-2fa-btn" onclick="submit2faCode()">Verify ↗</button>
@@ -2614,11 +2618,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
      (was a floating @2 tag) + SRI, same rationale as above. -->
 <script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js" integrity="sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy" crossorigin="anonymous"></script>
 <script src="/js/core/config.js?v=c3276d73e2"></script>
-<script src="/js/core/errors.js?v=c4b57ad557"></script>
+<script src="/js/core/errors.js?v=2a223faa18"></script>
 <script src="/js/core/diagnostics.js?v=f1fdec38fa"></script>
-<script src="/js/core/encryption.js?v=ce982bb0e8"></script>
+<script src="/js/core/encryption.js?v=08357d1bf5"></script>
 <script src="/js/core/data.js?v=c8c0756a1a"></script>
-<script src="/js/auth/login.js?v=522c25a5a7"></script>
+<script src="/js/auth/login.js?v=4bf7e2664b"></script>
 <script src="/js/auth/account.js?v=ad99bae18b"></script>
 <script src="/js/chat/conversations.js?v=498028ec77"></script>
 <script src="/js/calls/voice.js?v=f151be5c6f"></script>
@@ -2635,7 +2639,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/safety/family-meetings.js?v=2976df9119"></script>
 <script src="/js/ui/enhancements.js?v=14c1eab09a"></script>
 <script src="/js/auth/sign-in.js?v=6606be6206"></script>
-<script src="/js/ui/widgets.js?v=7d304146a6"></script>
+<script src="/js/ui/widgets.js?v=4398588c04"></script>
 
 
 <!-- ADMIN PANEL (only for admin #2015) -->
@@ -2648,6 +2652,21 @@ window.addEventListener('error',function _splashErrorGuard(e){
 </div>
 
 <!-- 2FA SETUP -->
+<div class="overlay" id="backup-codes-modal">
+  <div class="modal">
+    <div class="modal-header"><h2>🔑 Your backup codes</h2><p>Use one of these to sign in if you lose your authenticator app. Each works once. Save them now: you will not see them again.</p></div>
+    <div class="modal-body">
+      <div id="backup-codes-list" class="backup-codes-grid"></div>
+      <div class="field-hint">Keep them private. Anyone with a code and your password can sign in.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-act="backupCodesCopy">Copy</button>
+      <button class="btn btn-ghost" data-act="backupCodesDownload">Download .txt</button>
+      <button class="btn" data-act="backupCodesDone">I saved them</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="totp-setup-modal">
   <div class="modal scb-u-72">
     <div class="modal-header"><h2>🔐 Set Up Two-Factor Authentication</h2><p>Scan or enter this into an authenticator app (Google Authenticator, Authy, etc).</p></div>

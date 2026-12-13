@@ -933,6 +933,10 @@ document.addEventListener('click', function(e){
   if(!t) return;
   const d = t.dataset;
   switch(d.act){
+    case 'backupCodesCopy': copyBackupCodes(); break;
+    case 'backupCodesDownload': downloadBackupCodes(); break;
+    case 'backupCodesDone': closeBackupCodes(); break;
+    case 'backupCodesNew': onNewBackupCodesClick(); break;
     case 'adminBanSet': adminBanSet(d.id); break;
     case 'adminBanLift': adminBanLift(d.id); break;
     case 'adminBanDefault': adminBanDefault(); break;

@@ -205,7 +205,8 @@ async function handleMintToken(req, env, corsHeaders) {
   // The reply says whether this request was really checked (twoFa), so an app
   // that has no secret of its own can refuse a sign-in the Worker never checked.
   let twoFaState = 'off';
-  if (env.ENFORCE_2FA === '1') {
+  // A backup code is always checked when one is sent, even if enforcement is off.
+  if (env.ENFORCE_2FA === '1' || (typeof body.backupCode === 'string' && body.backupCode)) {
     const twoFa = await checkTwoFactor(user, number, body, env, accessToken);
     twoFaState = !twoFa.required ? 'not-required' : (twoFa.via === 'trusted' ? 'trusted' : 'verified');
     if (twoFa.required && !twoFa.ok) {
@@ -579,6 +580,26 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
     && !isValidSecAnswers(body.secAnswers);
   const usesGoogle = typeof body.googleCredential === 'string' && !!body.googleCredential;
   if (!user || !user.totpEnabled || !(usesPassword || usesGoogle)) return { required: false, ok: true };
+  // A backup code (made when 2FA was turned on) stands in for the authenticator
+  // app. Each one works once: it is looked up by its hash and deleted.
+  if (typeof body.backupCode === 'string' && body.backupCode) {
+    const norm = body.backupCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (norm.length !== 8) return { required: true, ok: false, wrongCode: true, via: 'backup' };
+    const hash = await sha256Hex('scb-backup:' + number + ':' + norm);
+    const codeUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/backupCodes/${hash}.json?access_token=${accessToken}`;
+    let found = false, etag = null;
+    try {
+      const r = await fetch(codeUrl, { headers: { 'X-Firebase-ETag': 'true' } });
+      if (r.ok) { found = (await r.json()) === true; etag = r.headers.get('ETag'); }
+    } catch (e) {}
+    if (!found) return { required: true, ok: false, wrongCode: true, via: 'backup' };
+    // Delete only if nobody else used it in the meantime (the ETag guards a race).
+    try {
+      const d = await fetch(codeUrl, { method: 'DELETE', headers: etag ? { 'if-match': etag } : {} });
+      if (!d.ok) return { required: true, ok: false, wrongCode: true, via: 'backup' };
+    } catch (e) { return { required: true, ok: false, wrongCode: true, via: 'backup' }; }
+    return { required: true, ok: true, via: 'backup' };
+  }
   let secret = user.totpSecret;
   if (!secret) {
     try {
