@@ -173,6 +173,8 @@ const SCB_TEST_CMDS = {
   'new-backup-codes':{ what:'Preview 10 backup codes (not saved)', run:async()=>generateBackupCodes().join('\n') },
   theme:{ what:'theme dark | light', run:async(a)=>{ if(a!=='dark'&&a!=='light') return 'Use: theme dark   or   theme light'; setTheme(a); return 'Theme set to '+a+' (this browser).'; } },
   lang:{ what:'lang <code>, for example: lang ar', run:async(a)=>{ if(!/^[a-z]{2,3}(-[A-Za-z]+)?$/.test(a||'')) return 'Use: lang es   (en, es, ar, ur, de, ru, zh, hi…)'; setLanguage(a); return 'Language set to '+a+' (this browser).'; } },
+  totp:{ what:'totp <secret>: the current 6-digit code for a test account\'s 2FA key', run:async(a)=>{ const k=String(a||'').replace(/\s/g,'').toUpperCase(); if(!/^[A-Z2-7]{16,}$/.test(k)) return 'Use: totp <the 2FA key>'; return await totpCodeAt(k,Math.floor(Date.now()/30000)); } },
+  experimental:{ what:'experimental on | off', run:async(a)=>{ if(a!=='on'&&a!=='off') return 'Use: experimental on   or   experimental off'; setExperimentalMode(a==='on'); return 'Experimental mode '+a+'.'; } },
   report:{ what:'Copy a test report (checks + checklist)', run:async()=>{ _testCopy(_testReport()); return 'Report copied.'; } },
   'reset-checklist':{ what:'Untick the checklist', run:async()=>{ _testSave({}); renderAdminTestingTab(); return 'Checklist cleared.'; } }
 };
@@ -266,5 +268,178 @@ function renderAdminTestingTab(){
     _th('p',{style:'margin:0 0 8px;font-size:12px;color:var(--muted)'},'These need a computer with the repo. A browser cannot run them. Never paste a real password into a saved file.'),
     cmds));
 
+  _renderExperimentalSection(wrap);
   body.appendChild(wrap);
+}
+
+// ── EXPERIMENTAL MODE ───────────────────────────────────────────────────────
+// A switch on THIS browser only (localStorage). It shows an orange strip so
+// nobody mistakes a test session for a normal one, and it unlocks the test
+// account maker below. It changes nothing for other people and nothing in the
+// database.
+function isExperimentalMode(){ try{ return localStorage.getItem('scb_experimental')==='1'; }catch(e){ return false; } }
+function _paintExperimentalStrip(){
+  let el=document.getElementById('scb-exp-strip');
+  if(isExperimentalMode()){
+    if(!el&&document.body){
+      el=_th('div',{id:'scb-exp-strip',role:'status'},'🧪 Experimental mode — test session on this browser only');
+      document.body.appendChild(el);
+    }
+  }else if(el) el.remove();
+}
+function setExperimentalMode(on){
+  try{ if(on) localStorage.setItem('scb_experimental','1'); else localStorage.removeItem('scb_experimental'); }catch(e){}
+  _paintExperimentalStrip();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',_paintExperimentalStrip); else _paintExperimentalStrip();
+
+// ── TEST ACCOUNTS ───────────────────────────────────────────────────────────
+// Only the owner (#ADMIN_NUMBER) can make them: the database rules let the
+// owner write any account record. The record has the same shape a real
+// sign-up or child profile writes, plus testAccount:true. The tester then logs
+// in with the number and password like anyone else (in a private window, so
+// this admin session stays signed in). Numbers 9000–9899 are kept for tests.
+const SCB_TEST_NUM_MIN=9000, SCB_TEST_NUM_MAX=9899;
+const SCB_TEST_KINDS = {
+  adult:   { label:'Adult (30)',                     age:30, needsParent:false },
+  elderly: { label:'Older adult (40)',               age:40, needsParent:false },
+  teen:    { label:'Teen (15), parent email needed', age:15, needsParent:false, parentEmail:true },
+  preteen: { label:'Child 8–12 (10), child profile', age:10, needsParent:true },
+  child:   { label:'Child under 8 (6), child profile', age:6, needsParent:true }
+};
+function _testDob(age){ const d=new Date(); d.setFullYear(d.getFullYear()-age); d.setDate(d.getDate()-2); return d.toISOString().slice(0,10); }
+function _testPassword(){
+  const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', b=new Uint8Array(12); crypto.getRandomValues(b);
+  let s=''; b.forEach(x=>{ s+=a[x%a.length]; }); return s+'-7a';
+}
+function _isTestNumber(n){ n=Number(n); return n>=SCB_TEST_NUM_MIN&&n<=SCB_TEST_NUM_MAX; }
+
+async function createTestAccount(opt){
+  if(!me||me.number!==ADMIN_NUMBER) throw new Error('Only the owner can create test accounts.');
+  if(!isExperimentalMode()) throw new Error('Turn on Experimental mode first.');
+  const kind=SCB_TEST_KINDS[opt.kind]; if(!kind) throw new Error('Pick an account type.');
+  const users=await getUsers();
+  const taken=new Set(users.map(u=>Number(u.number)));
+  let rsv=[]; try{ const r=await fbdb.ref('admin_site/reserved_numbers').get(); rsv=(r.val()||[]).map(Number); }catch(e){}
+  let num=parseInt(opt.number,10);
+  if(!num){ for(let n=SCB_TEST_NUM_MIN;n<=SCB_TEST_NUM_MAX;n++){ if(!taken.has(n)&&!rsv.includes(n)){ num=n; break; } } }
+  if(!_isTestNumber(num)) throw new Error('Test numbers are '+SCB_TEST_NUM_MIN+'–'+SCB_TEST_NUM_MAX+'.');
+  if(taken.has(num)||rsv.includes(num)) throw new Error('#'+num+' is already taken.');
+  const password=opt.password||_testPassword();
+  if(password.length<8) throw new Error('Password must be at least 8 characters.');
+  const name=(opt.name||'').trim()||('Test '+kind.label.split(' (')[0]+' '+num);
+  let parent=null;
+  if(kind.needsParent){
+    parent=parseInt(opt.parent,10)||me.number;
+    if(!users.find(u=>Number(u.number)===parent)&&parent!==me.number) throw new Error('Parent #'+parent+' does not exist.');
+  }
+  const birthdate=_testDob(kind.age);
+  const email=opt.email==='none'?'':('test'+num+'@example.invalid');
+  const rec={ number:num, name, bio:'Test account', customStatus:'', avatar:'', email, birthdate, blocked:[], lastSeen:0,
+    createdAt:Date.now(), accountTier:deriveAccountTier(birthdate), testAccount:true, testCreatedBy:me.number,
+    emailVerified:!!(email&&opt.verified) };
+  if(kind.parentEmail){ rec.parentEmail='parent'+num+'@example.invalid'; rec.parentalConsentStatus=opt.consent==='pending'?'pending':'approved'; }
+  if(kind.needsParent){ rec.childOf=parent; rec.restrictions={noDm:true,noCalls:true,noGroups:true,noVoice:true}; }
+  const priv={ pwd:await hashPasswordV3(password) };
+  const card={ number:num, name, password, email:email||'(none, the add-email screen shows at login)', birthdate, kind:kind.label };
+  if(parent) card.parent='#'+parent;
+  if(rec.parentEmail) card.parentEmail=rec.parentEmail;
+  if(opt.secq){
+    const keys=Object.keys(SECQ_LABELS).slice(0,2), ans=['blue','paris'];
+    rec.secQuestions=[{q:keys[0],hash:await hashPasswordV3(normalizeSecAnswer(ans[0]))},{q:keys[1],hash:await hashPasswordV3(normalizeSecAnswer(ans[1]))}];
+    card.securityAnswers=SECQ_LABELS[keys[0]]+' → '+ans[0]+' | '+SECQ_LABELS[keys[1]]+' → '+ans[1];
+  }
+  if(opt.twofa){
+    const secret=generateTotpSecret();
+    rec.totpEnabled=true;
+    priv.totpSecret=secret;
+    if(!isFeatureEnabled('private_secrets',false)) rec.totpSecret=secret; // same as the real setup
+    card.twoFactorKey=secret;
+    if(opt.backup){
+      const codes=generateBackupCodes(), map={};
+      for(const c of codes) map[await hashBackupCode(num,c)]=true;
+      priv.backupCodes=map; card.backupCodes=codes.join('  ');
+    }
+  }
+  const up={}; up['users/'+num]=rec; up['users_private/'+num]=priv;
+  await fbdb.ref().update(up);
+  if(typeof usersCache!=='undefined') usersCache=[]; // force a fresh read
+  return card;
+}
+async function listTestAccounts(){
+  const users=await getUsers();
+  return users.filter(u=>u&&u.testAccount===true&&_isTestNumber(u.number));
+}
+// Deletes only a record that is flagged testAccount and inside the test range.
+async function deleteTestAccount(num){
+  if(!me||me.number!==ADMIN_NUMBER) throw new Error('Only the owner can delete test accounts.');
+  num=Number(num);
+  if(!_isTestNumber(num)) throw new Error('Not a test number.');
+  const snap=await fbdb.ref('users/'+num).get(); const u=snap.val();
+  if(!u||u.testAccount!==true) throw new Error('#'+num+' is not a test account. Nothing was deleted.');
+  const up={}; up['users/'+num]=null; up['users_private/'+num]=null;
+  await fbdb.ref().update(up);
+  if(typeof usersCache!=='undefined') usersCache=[];
+}
+
+function _renderExperimentalSection(wrap){
+  const sec=_th('section',{});
+  const isOwner=me&&me.number===ADMIN_NUMBER;
+  const on=isExperimentalMode();
+  const cb=_th('input',{type:'checkbox','aria-label':'Experimental mode'}); cb.checked=on;
+  cb.onchange=()=>{ setExperimentalMode(cb.checked); renderAdminTestingTab(); };
+  sec.appendChild(_th('h3',{style:'margin:0 0 6px'},'5. Experimental mode'));
+  sec.appendChild(_th('p',{style:'margin:0 0 8px;font-size:12px;color:var(--muted)'},'A switch for this browser only. It shows an orange strip and unlocks the test account maker. It changes nothing for other people.'));
+  sec.appendChild(_th('label',{style:'display:flex;gap:8px;align-items:center'},cb,'Experimental mode on'));
+  if(!on){ wrap.appendChild(sec); return; }
+  if(!isOwner){ sec.appendChild(_th('p',{style:'font-size:12px;color:var(--muted)'},'Only the owner can create test accounts.')); wrap.appendChild(sec); return; }
+
+  sec.appendChild(_th('h3',{style:'margin:14px 0 6px'},'6. Create a test account'));
+  sec.appendChild(_th('p',{style:'margin:0 0 8px;font-size:12px;color:var(--muted)'},'Works like any other account. Log in with its number and password in a private window so this session stays signed in. Numbers '+SCB_TEST_NUM_MIN+'–'+SCB_TEST_NUM_MAX+'.'));
+  const f={};
+  const row=(label,el)=>_th('label',{style:'display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:150px;flex:1'},label,el);
+  f.kind=_th('select',{}); Object.keys(SCB_TEST_KINDS).forEach(k=>f.kind.appendChild(_th('option',{value:k},SCB_TEST_KINDS[k].label)));
+  f.name=_th('input',{type:'text',placeholder:'Auto'}); f.number=_th('input',{type:'number',placeholder:'Auto'});
+  f.password=_th('input',{type:'text',placeholder:'Auto (strong)'}); f.parent=_th('input',{type:'number',placeholder:'You (#'+me.number+')'});
+  f.email=_th('select',{}); f.email.appendChild(_th('option',{value:'yes'},'Has an email')); f.email.appendChild(_th('option',{value:'none'},'No email (old-style account)'));
+  const chk=(label,checked)=>{ const c=_th('input',{type:'checkbox'}); c.checked=!!checked; return {c,el:_th('label',{style:'display:flex;gap:6px;align-items:center;font-size:12px'},c,label)}; };
+  f.verified=chk('Email verified',true); f.twofa=chk('2FA on',false); f.backup=chk('with backup codes',true); f.secq=chk('Security questions set',false); f.pending=chk('Parent consent still pending (teen)',false);
+  const out=_th('pre',{class:'scb-test-out',style:'margin:8px 0 0;padding:10px;background:var(--surface2);border-radius:6px;font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;display:none'});
+  let lastCard='';
+  const go=_th('button',{class:'btn',type:'button'},'Create test account');
+  go.onclick=async()=>{
+    go.disabled=true; out.style.display='block'; out.textContent='Creating…';
+    try{
+      const card=await createTestAccount({kind:f.kind.value,name:f.name.value,number:f.number.value,password:f.password.value,parent:f.parent.value,
+        email:f.email.value,verified:f.verified.c.checked,twofa:f.twofa.c.checked,backup:f.backup.c.checked,secq:f.secq.c.checked,consent:f.pending.c.checked?'pending':'approved'});
+      lastCard=Object.keys(card).map(k=>k+': '+card[k]).join('\n');
+      out.textContent=lastCard+'\n\nKeep this: the password is not shown again.';
+      f.name.value=f.number.value=f.password.value='';
+      renderTestAccountList(listEl);
+    }catch(e){ out.textContent='Not created: '+e.message; }
+    finally{ go.disabled=false; }
+  };
+  const copy=_th('button',{class:'btn btn-ghost',type:'button',style:'margin-left:8px',onclick:()=>{ if(lastCard) _testCopy(lastCard); }},'Copy details');
+  sec.appendChild(_th('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px'},row('Type',f.kind),row('Name',f.name),row('Number',f.number),row('Password',f.password),row('Parent number (child types)',f.parent),row('Email',f.email)));
+  sec.appendChild(_th('div',{style:'display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px'},f.verified.el,f.twofa.el,f.backup.el,f.secq.el,f.pending.el));
+  sec.appendChild(_th('div',{},go,copy)); sec.appendChild(out);
+  sec.appendChild(_th('h3',{style:'margin:14px 0 6px'},'Your test accounts'));
+  const listEl=_th('div',{}); sec.appendChild(listEl); renderTestAccountList(listEl);
+  wrap.appendChild(sec);
+}
+async function renderTestAccountList(listEl){
+  listEl.textContent='Loading…';
+  try{
+    const list=await listTestAccounts();
+    listEl.textContent='';
+    if(!list.length){ listEl.textContent='None yet.'; return; }
+    list.sort((a,b)=>a.number-b.number).forEach(u=>{
+      const del=_th('button',{class:'btn btn-ghost',type:'button',style:'padding:4px 10px;font-size:12px',onclick:async()=>{
+        if(!confirm('Delete test account #'+u.number+' ('+u.name+')? Only this test account is removed.')) return;
+        try{ await deleteTestAccount(u.number); showToast('Deleted','Test account #'+u.number); renderTestAccountList(listEl); }
+        catch(e){ showToast('Not deleted',e.message); }
+      }},'Delete');
+      listEl.appendChild(_th('div',{class:'scb-test-row'},_th('span',{style:'flex:1;min-width:0'},'#'+u.number+' · '+u.name+' · '+(u.accountTier||'?')+(u.totpEnabled?' · 2FA':'')+(u.childOf?' · child of #'+u.childOf:'')),del));
+    });
+  }catch(e){ listEl.textContent='Could not load: '+e.message; }
 }

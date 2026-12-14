@@ -105,3 +105,4 @@ body:has(#setup-modal.visible) #shell{ visibility:hidden; }
 #backup-codes-modal .modal-footer .btn{flex:1 1 0;min-width:0;white-space:normal;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;line-height:1.2;font-size:13px}
 .scb-test-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--border2);font-size:13px}
 .scb-test-out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#scb-exp-strip{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#e8590c;color:#fff;font:600 12px/1 Inter,sans-serif;text-align:center;padding:5px 8px;pointer-events:none}
