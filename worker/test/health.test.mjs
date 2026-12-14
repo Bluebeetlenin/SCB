@@ -1,0 +1,21 @@
+// The Worker's /health route: yes/no facts only. Run: node worker/test/health.test.mjs
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url));
+const dir = mkdtempSync(join(tmpdir(), 'scb-worker-'));
+writeFileSync(join(dir, 'worker.mjs'), readFileSync(join(here, '..', 'worker.js'), 'utf8'));
+const worker = (await import(pathToFileURL(join(dir, 'worker.mjs')).href)).default;
+let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
+const get = (env) => worker.fetch(new Request('https://w.example/health'), env);
+let r = await get({ ENFORCE_2FA: '1', SERVICE_ACCOUNT_JSON: '{"private_key":"SECRETKEY"}', FIREBASE_PROJECT_ID: 'p' });
+let j = await r.json();
+ok(r.status === 200 && j.ok && typeof j.version === 'string' && j.backupCodes === true, 'answers with a version');
+ok(j.enforce2fa === true && j.blacklistV2 === false, 'reports the two flags as yes/no');
+ok(!JSON.stringify(j).includes('SECRETKEY'), 'never includes a secret');
+r = await get({}); j = await r.json();
+ok(r.status === 200 && j.serviceAccount === false && j.enforce2fa === false, 'works even when nothing is configured');
+r = await worker.fetch(new Request('https://w.example/health', { method: 'POST' }), {});
+ok(r.status !== 200, 'only GET is answered');
+console.log(failed ? 'FAILED' : 'ok'); process.exit(failed ? 1 : 0);

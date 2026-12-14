@@ -40,6 +40,9 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 // Accounts older than this keep their password on the account record.
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
+// Shown by GET /health so the Admin Testing tab can tell which Worker is live.
+const WORKER_VERSION = '2026-12-14-backup-codes';
+
 let _jwksCache = null;
 let _jwksCacheAt = 0;
 const JWKS_TTL_MS = 10 * 60 * 1000;
@@ -56,6 +59,15 @@ export default {
 
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    // Health: only yes/no facts, never a value from a secret or a variable.
+    if (new URL(req.url).pathname === '/health' && req.method === 'GET') {
+      return new Response(JSON.stringify({
+        ok: true, version: WORKER_VERSION, backupCodes: true,
+        enforce2fa: env.ENFORCE_2FA === '1', blacklistV2: env.BLACKLIST_V2 === '1',
+        serviceAccount: !!env.SERVICE_ACCOUNT_JSON, project: !!env.FIREBASE_PROJECT_ID,
+      }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     }
 
     if (!env.SERVICE_ACCOUNT_JSON) {
