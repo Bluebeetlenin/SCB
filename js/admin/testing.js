@@ -175,6 +175,8 @@ const SCB_TEST_CMDS = {
   lang:{ what:'lang <code>, for example: lang ar', run:async(a)=>{ if(!/^[a-z]{2,3}(-[A-Za-z]+)?$/.test(a||'')) return 'Use: lang es   (en, es, ar, ur, de, ru, zh, hi…)'; setLanguage(a); return 'Language set to '+a+' (this browser).'; } },
   totp:{ what:'totp <secret>: the current 6-digit code for a test account\'s 2FA key', run:async(a)=>{ const k=String(a||'').replace(/\s/g,'').toUpperCase(); if(!/^[A-Z2-7]{16,}$/.test(k)) return 'Use: totp <the 2FA key>'; return await totpCodeAt(k,Math.floor(Date.now()/30000)); } },
   experimental:{ what:'experimental on | off', run:async(a)=>{ if(a!=='on'&&a!=='off') return 'Use: experimental on   or   experimental off'; setExperimentalMode(a==='on'); return 'Experimental mode '+a+'.'; } },
+  health:{ what:'Live health: page, update banner, Worker', run:async()=>(await _fetchHealth()).map(r=>(r.pass?(r.warn?'WARN ':'PASS '):'FAIL ')+r.name+' — '+r.detail).join('\n') },
+  break:{ what:'break offline|slow|workerDown|dbDenied on|off', run:async(a)=>{ const [n,v]=String(a||'').split(' '); if(!(n in SCB_BREAK)||(v!=='on'&&v!=='off')) return 'Use: break offline on   (offline, slow, workerDown, dbDenied)'; setBreak(n,v==='on'); return n+' '+v; } },
   report:{ what:'Copy a test report (checks + checklist)', run:async()=>{ _testCopy(_testReport()); return 'Report copied.'; } },
   'reset-checklist':{ what:'Untick the checklist', run:async()=>{ _testSave({}); renderAdminTestingTab(); return 'Checklist cleared.'; } }
 };
@@ -269,6 +271,7 @@ function renderAdminTestingTab(){
     cmds));
 
   _renderExperimentalSection(wrap);
+  _renderHealthAndBreak(wrap);
   body.appendChild(wrap);
 }
 
@@ -363,6 +366,8 @@ async function createTestAccount(opt){
   }
   const up={}; up['users/'+num]=rec; up['users_private/'+num]=priv;
   await fbdb.ref().update(up);
+  // Kept on this browser only, so "Log in as" can copy it later. Test accounts only.
+  try{ const st=JSON.parse(localStorage.getItem('scb_test_pw')||'{}'); st[num]=password; localStorage.setItem('scb_test_pw',JSON.stringify(st)); }catch(e){}
   if(typeof usersCache!=='undefined') usersCache=[]; // force a fresh read
   return card;
 }
@@ -379,6 +384,7 @@ async function deleteTestAccount(num){
   if(!u||u.testAccount!==true) throw new Error('#'+num+' is not a test account. Nothing was deleted.');
   const up={}; up['users/'+num]=null; up['users_private/'+num]=null;
   await fbdb.ref().update(up);
+  try{ const st=JSON.parse(localStorage.getItem('scb_test_pw')||'{}'); delete st[num]; localStorage.setItem('scb_test_pw',JSON.stringify(st)); }catch(e){}
   if(typeof usersCache!=='undefined') usersCache=[];
 }
 
@@ -439,7 +445,131 @@ async function renderTestAccountList(listEl){
         try{ await deleteTestAccount(u.number); showToast('Deleted','Test account #'+u.number); renderTestAccountList(listEl); }
         catch(e){ showToast('Not deleted',e.message); }
       }},'Delete');
-      listEl.appendChild(_th('div',{class:'scb-test-row'},_th('span',{style:'flex:1;min-width:0'},'#'+u.number+' · '+u.name+' · '+(u.accountTier||'?')+(u.totpEnabled?' · 2FA':'')+(u.childOf?' · child of #'+u.childOf:'')),del));
+      const loginAs=_th('button',{class:'btn btn-ghost',type:'button',style:'padding:4px 10px;font-size:12px;margin-right:6px',onclick:()=>testLoginAs(u.number)},'Log in as');
+      listEl.appendChild(_th('div',{class:'scb-test-row'},_th('span',{style:'flex:1;min-width:0'},'#'+u.number+' · '+u.name+' · '+(u.accountTier||'?')+(u.totpEnabled?' · 2FA':'')+(u.childOf?' · child of #'+u.childOf:'')),loginAs,del));
     });
   }catch(e){ listEl.textContent='Could not load: '+e.message; }
+}
+
+// "Log in as": copies number and password, opens the site in a new tab. For a
+// clean second session use a private window (a browser cannot open one for you).
+function testLoginAs(num){
+  let pw=''; try{ pw=(JSON.parse(localStorage.getItem('scb_test_pw')||'{}'))[num]||''; }catch(e){}
+  if(!pw){ showToast('No saved password','This account was made on another browser. Use the card you copied then.'); return; }
+  _testCopy(num+'\n'+pw);
+  showToast('Copied #'+num,'Number, then password. Paste each in a private window.');
+  try{ window.open(location.origin+'/SoCloudyBro.html','_blank','noopener'); }catch(e){}
+}
+
+// ── LIVE HEALTH ─────────────────────────────────────────────────────────────
+// What is deployed right now, as far as this browser can see. Read-only.
+function _loadedStamps(){
+  const o={};
+  document.querySelectorAll('script[src],link[rel=stylesheet][href]').forEach(el=>{
+    const u=el.getAttribute('src')||el.getAttribute('href')||''; const m=u.match(/^\/?((?:js|css)\/[^?]+)\?v=([0-9a-f]+)/); if(m) o[m[1]]=m[2];
+  });
+  return o;
+}
+async function _fetchHealth(){
+  const out=[];
+  const add=(name,pass,detail,warn)=>out.push({name,pass,detail,warn:!!warn});
+  // 1. is this page the newest build?
+  try{
+    const mine=_loadedStamps();
+    const html=await (await fetch('/SoCloudyBro.html',{cache:'no-store'})).text();
+    const live={}; html.replace(/(?:src|href)="\/?((?:js|css)\/[^"?]+)\?v=([0-9a-f]+)"/g,(_,f,v)=>{ live[f]=v; return _; });
+    const stale=Object.keys(live).filter(f=>mine[f]&&mine[f]!==live[f]);
+    add('This page is the newest build',stale.length===0,stale.length?stale.length+' file(s) are older than what the site serves now: '+stale.slice(0,3).join(', ')+'. Refresh.':Object.keys(live).length+' files match what the site serves');
+  }catch(e){ add('This page is the newest build',false,'could not read the site: '+e.message,true); }
+  // 2. site-update banner source
+  try{
+    const snap=await firebase.database().ref('admin_site/html').get();
+    add('Deployed page in the database (site-update banner)',snap.exists(),snap.exists()?'admin_site/html is present':'admin_site/html is empty');
+  }catch(e){ add('Deployed page in the database (site-update banner)',false,'could not read: '+e.message,true); }
+  // 3. Worker
+  try{
+    const base=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
+    const r=await fetch(base+'/health',{cache:'no-store'});
+    if(r.status===404) add('Worker version',true,'Worker is up but has no /health: it is the older build. Deploy worker/worker.js.',true);
+    else{
+      const j=await r.json();
+      add('Worker version',!!j.ok,j.version+(j.backupCodes?' (has backup codes)':''));
+      add('Worker: 2FA enforced',true,j.enforce2fa?'ENFORCE_2FA is on: a 2FA account must pass the code on the server':'ENFORCE_2FA is off: the Worker does not require the code',!j.enforce2fa);
+      add('Worker: ban matching v2',true,j.blacklistV2?'BLACKLIST_V2 is on':'BLACKLIST_V2 is off');
+      add('Worker: secrets present',!!(j.serviceAccount&&j.project),(j.serviceAccount?'service account set':'service account MISSING')+', '+(j.project?'project id set':'project id MISSING'));
+    }
+  }catch(e){ add('Worker version',false,'could not reach the Worker: '+e.message); }
+  // 4. flags
+  try{ const f=(typeof _featureFlagsCache!=='undefined'&&_featureFlagsCache)||{}; add('Feature flags',true,Object.keys(f).length?Object.keys(f).map(k=>k+'='+(f[k]?'on':'off')).join(', '):'none set'); }catch(e){}
+  return out;
+}
+
+// ── BREAK IT ────────────────────────────────────────────────────────────────
+// Session-only switches (a reload clears them) to see how the app behaves when
+// things go wrong. They only change what THIS tab sees; nothing is written.
+const SCB_BREAK = { offline:false, slow:false, workerDown:false, dbDenied:false };
+let _breakInstalled=false;
+function _installBreakers(){
+  if(_breakInstalled) return; _breakInstalled=true;
+  const realFetch=window.fetch.bind(window);
+  window.fetch=async function(input,init){
+    const url=typeof input==='string'?input:(input&&input.url)||'';
+    if(SCB_BREAK.offline) throw new TypeError('Failed to fetch (simulated offline)');
+    if(SCB_BREAK.workerDown&&/workers\.dev/.test(url)) throw new TypeError('Failed to fetch (simulated Worker outage)');
+    if(SCB_BREAK.slow) await new Promise(r=>setTimeout(r,4000));
+    return realFetch(input,init);
+  };
+  try{
+    // Wrap each reference this app asks for, so writes can be refused on demand.
+    const realRef=fbdb.ref.bind(fbdb);
+    const wrap=r=>{
+      if(!r||r.__scbWrapped) return r;
+      ['set','update','remove'].forEach(m=>{
+        const real=r[m]; if(typeof real!=='function') return;
+        r[m]=function(){
+          if(SCB_BREAK.dbDenied){ const e=new Error('PERMISSION_DENIED: simulated'); e.code='PERMISSION_DENIED'; return Promise.reject(e); }
+          return real.apply(r,arguments);
+        };
+      });
+      if(typeof r.child==='function'){ const rc=r.child.bind(r); r.child=function(){ return wrap(rc.apply(null,arguments)); }; }
+      try{ r.__scbWrapped=true; }catch(e){}
+      return r;
+    };
+    fbdb.ref=function(){ return wrap(realRef.apply(null,arguments)); };
+  }catch(e){}
+}
+function setBreak(name,on){
+  if(!(name in SCB_BREAK)) throw new Error('Unknown switch: '+name);
+  if(!isExperimentalMode()) throw new Error('Turn on Experimental mode first.');
+  _installBreakers(); SCB_BREAK[name]=!!on;
+  const act=Object.keys(SCB_BREAK).filter(k=>SCB_BREAK[k]);
+  let el=document.getElementById('scb-break-strip');
+  if(act.length){
+    if(!el){ el=_th('div',{id:'scb-break-strip',role:'status'}); document.body.appendChild(el); }
+    el.textContent='⚠️ Simulating: '+act.join(', ')+' (reload to clear)';
+  }else if(el) el.remove();
+}
+function _renderHealthAndBreak(wrap){
+  const hList=_th('div',{}), hSum=_th('span',{style:'margin-left:10px;font-size:12px;color:var(--muted)'});
+  const runH=async()=>{
+    hSum.textContent='Checking…'; hList.textContent='';
+    const rows=await _fetchHealth(); let bad=0;
+    rows.forEach(r=>{ if(!r.pass) bad++; hList.appendChild(_th('div',{class:'scb-test-row'},_th('span',{},r.pass?(r.warn?'⚠️':'✅'):'❌'),_th('span',{style:'flex:1;min-width:0'},_th('strong',{},r.name),_th('div',{style:'font-size:11px;color:var(--muted);word-break:break-word'},r.detail)))); });
+    hSum.textContent=bad?bad+' problem(s)':'Looks fine';
+  };
+  wrap.appendChild(_th('section',{},
+    _th('h3',{style:'margin:0 0 6px'},'7. Live health'),
+    _th('p',{style:'margin:0 0 8px;font-size:12px;color:var(--muted)'},'What is deployed right now: this page vs the site, the update banner source, the Worker and its switches.'),
+    _th('div',{},_th('button',{class:'btn',type:'button',onclick:runH},'▶ Check live health'),hSum),hList));
+
+  const sec=_th('section',{},_th('h3',{style:'margin:0 0 6px'},'8. Break it'),
+    _th('p',{style:'margin:0 0 8px;font-size:12px;color:var(--muted)'},'See how the app behaves when things fail. Lasts until you reload this tab. Needs Experimental mode.'));
+  if(!isExperimentalMode()){ sec.appendChild(_th('p',{style:'font-size:12px;color:var(--muted)'},'Turn on Experimental mode above to use these.')); wrap.appendChild(sec); return; }
+  const defs=[['offline','Offline: every request fails'],['slow','Slow network: +4 seconds on every request'],['workerDown','Worker outage: login and 2FA server calls fail'],['dbDenied','Database says PERMISSION_DENIED on every write']];
+  defs.forEach(([k,label])=>{
+    const c=_th('input',{type:'checkbox'}); c.checked=SCB_BREAK[k];
+    c.onchange=()=>{ try{ setBreak(k,c.checked); }catch(e){ c.checked=false; showToast('Not changed',e.message); } };
+    sec.appendChild(_th('label',{style:'display:flex;gap:8px;align-items:center;margin-bottom:4px;font-size:13px'},c,label));
+  });
+  wrap.appendChild(sec);
 }

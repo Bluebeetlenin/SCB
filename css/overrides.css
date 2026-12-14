@@ -106,3 +106,4 @@ body:has(#setup-modal.visible) #shell{ visibility:hidden; }
 .scb-test-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--border2);font-size:13px}
 .scb-test-out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 #scb-exp-strip{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#e8590c;color:#fff;font:600 12px/1 Inter,sans-serif;text-align:center;padding:5px 8px;pointer-events:none}
+#scb-break-strip{position:fixed;left:0;right:0;bottom:22px;z-index:99999;background:#b02a37;color:#fff;font:600 12px/1 Inter,sans-serif;text-align:center;padding:5px 8px;pointer-events:none}
