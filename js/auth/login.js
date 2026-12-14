@@ -953,6 +953,18 @@ async function submitLogin() {
       await _logSecurityEvent('risky_login_challenge','Confirmed sign-in from '+(loginRisk.country||'an unfamiliar location')).catch(()=>{});
     }
 
+    // 2FA comes first, even when no email is on file yet: the add-email step
+    // must not let anyone past the code. submit2faCode() shows the add-email
+    // screen afterwards when pending2fa.needEmail is set.
+    if(_totpRequired(user) && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
+      pending2fa = { user, pwdToStore, needEmail: !user.email };
+      _pendingEmailSetup = null;
+      document.getElementById('login-2fa-code').value = '';
+      document.getElementById('login-2fa-error').textContent = '';
+      showAuthView('login-2fa-view');
+      return;
+    }
+
     // Accounts created before email/password login existed may have no email
     // on file — require one now so future logins work the normal way.
     if(!user.email){
@@ -963,15 +975,7 @@ async function submitLogin() {
       showAuthView('login-set-email-view');
       return;
     }
-
-    if(_totpRequired(user) && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
-      pending2fa = { user, pwdToStore };
-      document.getElementById('login-2fa-code').value = '';
-      document.getElementById('login-2fa-error').textContent = '';
-      showAuthView('login-2fa-view');
-    } else {
-      await finishLogin(user, pwdToStore);
-    }
+    await finishLogin(user, pwdToStore);
   } catch(e) {
     _loginRawPwd = null; // clear sensitive credential on any error path
     selfHeal('SCB-AUTH-15', e, { context: 'finishLogin' });
@@ -995,15 +999,12 @@ async function submitLoginSetEmail(){
     if(u){ u.email=email; await saveUsers(users); }
     const user={..._pendingEmailSetup.user, email};
     const pwdToStore=_pendingEmailSetup.pwdToStore;
+    const code=_pendingEmailSetup.code;
     _pendingEmailSetup=null;
-    if(_totpRequired(user) && !(await isThisDeviceTrusted(user))){
-      pending2fa = { user, pwdToStore };
-      document.getElementById('login-2fa-code').value = '';
-      document.getElementById('login-2fa-error').textContent = '';
-      showAuthView('login-2fa-view');
-    } else {
-      await finishLogin(user, pwdToStore);
-    }
+    // 2FA was already checked before this screen (or does not apply).
+    _scbMintTotp=code||null;
+    try{ await finishLogin(user, pwdToStore); }
+    finally{ _scbMintTotp=null; }
   }catch(e){ err.textContent=scbErr('SCB-AUTH-19','Your email address couldn\'t be saved — the server rejected the update.',e.message); }
 }
 async function submit2faCode(){
@@ -1070,6 +1071,15 @@ async function submit2faCode(){
     if(trustEl&&trustEl.checked) await trustThisDevice(pending2fa.user).catch(()=>{});
     // The Worker checks the code too when it enforces 2FA, so send it along
     // with the sign-in request that finishLogin() makes.
+    if(pending2fa.needEmail){
+      // Code accepted; now ask for the missing email, then finish.
+      _pendingEmailSetup={ user:pending2fa.user, pwdToStore:pending2fa.pwdToStore, code:isBackup?null:entered };
+      pending2fa=null;
+      document.getElementById('login-set-email-input').value='';
+      document.getElementById('login-set-email-error').textContent='';
+      showAuthView('login-set-email-view');
+      return;
+    }
     _scbMintTotp=isBackup?null:entered;
     try{ await finishLogin(pending2fa.user, pending2fa.pwdToStore); }
     finally{ _scbMintTotp=null; }
