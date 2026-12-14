@@ -536,6 +536,7 @@ async function openAdminDashboard(){
       (t==='code'&&hasPermission('code_update'))||
       (t==='errors'&&(me.number===ADMIN_NUMBER||hasAnyAdminAccess()))||
       (t==='diagnostics'&&(me.number===ADMIN_NUMBER||hasAnyAdminAccess()))||
+      (t==='testing'&&(me.number===ADMIN_NUMBER||hasAnyAdminAccess()))||
       (t==='ownertools'&&me.number===ADMIN_NUMBER);
     btn.dataset.allowed=show?'1':'0';
   });
@@ -587,7 +588,7 @@ function switchAdminTab(tab){
   // for both, so this fell through to hasPermission('errors'/'diagnostics') —
   // a permission string that can never be granted — meaning every delegated
   // admin could SEE these tabs but got "access denied" on every click.
-  const hasTabAccess=(tab==='errors'||tab==='diagnostics')?hasAnyAdminAccess():hasPermission(perm[tab]||tab);
+  const hasTabAccess=(tab==='errors'||tab==='diagnostics'||tab==='testing')?hasAnyAdminAccess():hasPermission(perm[tab]||tab);
   if(!hasTabAccess&&me&&me.number!==ADMIN_NUMBER){
     const body=document.getElementById('admin-dashboard-body');
     if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">You don\'t have permission to view this section.</div>';
@@ -603,6 +604,7 @@ function switchAdminTab(tab){
   else if(tab==='code') renderAdminCodeTab();
   else if(tab==='errors') renderAdminErrorsTab();
   else if(tab==='diagnostics') renderAdminDiagnosticsTab();
+  else if(tab==='testing'){ if(typeof renderAdminTestingTab==='function') renderAdminTestingTab(); }
   else if(tab==='ownertools') renderAdminOwnerToolsTab();
 }
 

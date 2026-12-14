@@ -143,6 +143,8 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 - Login order for accounts with 2FA and no email on file: the 2FA code comes first, then the add-email screen (`pending2fa.needEmail` → `_pendingEmailSetup.code` in `js/auth/login.js`). Test: `twofa-before-email.test.js`.
 
+- Admin → Testing tab (`js/admin/testing.js`, owner and admins): quick browser checks, a safe command box (`help`), a tester checklist saved per account in localStorage, and copyable shell commands. Read-only: it never writes live data. Add new checks to `SCB_QUICK_TESTS`, commands to `SCB_TEST_CMDS`/`SCB_TEST_COMMANDS`. Test: `admin-testing.test.js`. New static `onclick` in the HTML needs its hash in `vercel.json` (no `pwsh` here: add it by hand, verify with `python3 scripts/csp_check.py repo`).
+
 - A deleted account keeps a `deleted:true` stub row and/or an `admin_site/reserved_numbers` entry, so its number stays taken on purpose. Owner-only **Release #** (admin Users tab, deleted rows) frees it; it refuses live accounts.
 - Family & Parental Controls needs a saved date of birth. Accounts without one see a one-time "Confirm your date of birth" row (locked after saving).
 - Reply quotes (`replyTo.name`, `replyTo.snippet`) are stored with `enc()` and read with `dec()` (old messages are plain and still display). The login lockout counter lives in localStorage and locks 5 minutes after 5 failures; `security-regress.test.js` covers both.
