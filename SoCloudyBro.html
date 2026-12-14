@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="/css/devices.css?v=0de70bcc73">
 <link rel="stylesheet" href="/css/theme.css?v=4139ca62de">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
-<link rel="stylesheet" href="/css/overrides.css?v=cc2d30ad9f">
+<link rel="stylesheet" href="/css/overrides.css?v=56de8dee7c">
 </head>
 <body>
 
@@ -2632,8 +2632,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/social/profiles-groups.js?v=11ecae534d"></script>
 <script src="/js/chat/extras.js?v=d2ee1a294a"></script>
 <script src="/js/games.js?v=7a14590c15"></script>
-<script src="/js/admin/panel.js?v=8da00149e6"></script>
+<script src="/js/admin/panel.js?v=e20552fe2d"></script>
 <script src="/js/admin/tools.js?v=4321de1719"></script>
+<script src="/js/admin/testing.js?v=a049368d55"></script>
 <script src="/js/assistant.js?v=966820ba35"></script>
 <script src="/js/safety/moderation.js?v=68e50eea7b"></script>
 <script src="/js/safety/family-meetings.js?v=2976df9119"></script>
@@ -2771,6 +2772,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <span class="admin-dash-tab-group-label">Diagnostics</span>
           <button class="admin-dash-tab" id="admin-err-tab" data-tab="errors" data-keywords="errors logs crashes" onclick="switchAdminTab('errors')">⚠️ Errors</button>
           <button class="admin-dash-tab" data-tab="diagnostics" data-keywords="diagnostics health check clean firebase data" onclick="switchAdminTab('diagnostics')">🔍 Diagnostics</button>
+          <button class="admin-dash-tab" data-tab="testing" data-keywords="testing tests tester checklist commands qa" onclick="switchAdminTab('testing')">🧪 Testing</button>
           <button class="admin-dash-tab admin-dash-tab-owner" data-tab="ownertools" data-keywords="owner tools danger zone rules nuclear reset" onclick="switchAdminTab('ownertools')" title="Owner-only">👑 Owner Tools</button>
         </div>
         <div class="admin-dash-nav-empty" id="admin-dash-nav-empty" style="display:none">No matching sections</div>
