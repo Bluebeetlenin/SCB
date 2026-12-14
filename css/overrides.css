@@ -101,5 +101,5 @@ body:has(#setup-modal.visible) #shell{ visibility:hidden; }
 .backup-codes-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .backup-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;letter-spacing:1px;text-align:center;padding:8px 6px;border:1px solid var(--border2);border-radius:var(--r-card);background:var(--surface2);user-select:all}
 @media (max-width:360px){.backup-codes-grid{grid-template-columns:1fr}}
-#backup-codes-modal .modal-footer{flex-wrap:wrap;gap:8px}
-#backup-codes-modal .modal-footer .btn{flex:1 1 auto;white-space:nowrap}
+#backup-codes-modal .modal-footer{flex-wrap:wrap;gap:8px;align-items:stretch}
+#backup-codes-modal .modal-footer .btn{flex:1 1 0;min-width:0;white-space:normal;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:6px 8px;line-height:1.2;font-size:13px}
