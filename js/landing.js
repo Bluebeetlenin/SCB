@@ -22,14 +22,16 @@
   }
 
   // CTA / nav buttons — wired here so onclick= is not needed (CSP hash covers this block)
-  function lpEnterApp(){
+  function lpEnterApp(tab){
     document.getElementById('landing-page').style.display='none';
     document.getElementById('shell').style.display='';
     if(typeof openModal==='function') openModal('setup-modal');
+    if(typeof switchAuthTab==='function') switchAuthTab(tab);
   }
-  ['lp-signin-btn','lp-getstarted-btn','lp-join-btn'].forEach(function(id){
+  const lpAuthButtons={'lp-signin-btn':'login','lp-getstarted-btn':'signup','lp-join-btn':'signup'};
+  Object.keys(lpAuthButtons).forEach(function(id){
     const el=document.getElementById(id);
-    if(el) el.addEventListener('click',lpEnterApp);
+    if(el) el.addEventListener('click',function(){ lpEnterApp(lpAuthButtons[id]); });
   });
   const scrollBtn=document.getElementById('lp-scroll-btn');
   if(scrollBtn) scrollBtn.addEventListener('click',function(){
