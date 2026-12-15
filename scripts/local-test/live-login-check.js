@@ -21,7 +21,7 @@ for(const [name,opts] of [['iPhone 14',devices['iPhone 14']],['Laptop 1366x768',
   const ctx=await b.newContext({...opts}); const p=await ctx.newPage();
   const errs=[],csp=[];
   p.on('pageerror',e=>errs.push(String(e.message).slice(0,140)));
-  p.on('console',m=>{ const t=m.text(); if(/violates/i.test(t)&&!/apis\.google\.com\/js\/api\.js/.test(t)) csp.push(t.slice(0,160)); });
+  p.on('console',m=>{ const t=m.text(); if(/violates/i.test(t)&&!/\[Report Only\]/i.test(t)&&!/apis\.google\.com\/js\/api\.js/.test(t)) csp.push(t.slice(0,160)); });
   await p.addInitScript(()=>{ try{ localStorage.setItem('scb_storage_consent','1'); localStorage.setItem('scb_cookie_consent','1'); localStorage.setItem('cc_tutorial_done','1'); }catch(e){} });
   await p.goto(BASE+'/SoCloudyBro.html',{waitUntil:'load',timeout:45000});
   await p.waitForTimeout(3500);
