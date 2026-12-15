@@ -14,7 +14,7 @@ Console snippets for the live site (paste into the browser console while logged 
 
 Design tool: `node scripts/local-test/modal-shots.js <outDir> [desktop|mobile|both] [light|dark]` screenshots every modal in the app so a restyle can be compared before and after. It changes nothing.
 
-Everything at once: `node scripts/full-check.js` (add `--quick` for the three main suites). It runs every check and test above plus static rules, and exits 1 on any failure. The `/scb-fullcheck` skill adds browser passes on top. `node scripts/local-test/smoke.test.js` checks the page loads, key globals exist and nothing errors, on desktop and mobile.
+Everything at once: `node scripts/full-check.js` (add `--quick` for the three main suites). It runs every check and test above plus static rules, and exits 1 on any failure. The `/scb-checkup` skill adds browser passes on top. `node scripts/local-test/smoke.test.js` checks the page loads, key globals exist and nothing errors, on desktop and mobile.
 
 ## Device emulator
 `node scripts/local-test/screens.js [outDir] [dark|light] [filter]` loads the real app at the true size, pixel ratio, touch and user agent of 8 real phones/tablets (Playwright device list) and 3 desktop sizes. It screenshots landing, home, chat and a dialog for each, reports page errors, sideways scroll, content past the screen edge and touch targets under 32px, and writes `contact-sheet.png` (all devices at one scale, so proportions are true). Flags: `--lang=de` (any language; `ar`/`ur` are right-to-left) and `--stress` (long names, 40-member group, unbroken long words, emoji, RTL text). On touch devices it also opens the composer with an on-screen keyboard (viewport shrunk to 55%) and fails if the composer or header gets pushed off screen. Exit 1 on errors or sideways scroll.
@@ -35,3 +35,10 @@ Then, from the repo: `PLAYWRIGHT_BROWSERS_PATH=/tmp/pwx/browsers node scripts/lo
 
 ## Database rules (emulator)
 `node scripts/local-test/rules.test.js [--current|--strict]` starts the Firebase database emulator (needs Java and `~/.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar`; skips if missing), loads `SCB_CANONICAL_RULES` from `js/admin/tools.js`, applies the step-3 draft from `PRIVATE-NOTES.md` and checks who can read and write what, using unsigned test tokens (needs `user_id`, `sub`, `uid`, `number` and `firebase.sign_in_provider`). Default = the draft as written; `--current` = today's rules; `--strict` = the draft with the node-level `conversations` `.write` removed (this closes the "any session can write any chat" hole, and the app's per-chat `update()` save still works). No real data is touched. Publishing rules is still the owner's decision.
+
+## Feature tests, click sweep and LiveKit
+- `node scripts/local-test/meetings.test.js` — meetings on a stand-in LiveKit SDK: join, token request, publish, people in and out, limits, mesh fallback, full room, dropped connection, rejoin. No network.
+- `node scripts/local-test/ui-crawl.test.js [--mobile] [--verbose]` — clicks every visible control on home, a 1:1 chat, a group and inside the dialogs they open; reports errors and which control caused them.
+- `node scripts/local-test/features.test.js` and `features-logic.test.js` — call links, search, note to self, events and calendar files, games, Cloudy name matching, channels. They use `app-helper.js` (signed-in app on the fake backend).
+- `node scripts/feature-coverage.js [--gaps]` — which `js/` files have tests naming their functions.
+- `node scripts/local-test/livekit-live.js` — the REAL LiveKit service (token proxy, CSP, two fake browsers in a throwaway room). Needs network; in the Claude cloud sandbox the media part is "NOT VERIFIED" (blocked ports). The manual GitHub workflow "LiveKit check" runs it from a normal network with `LIVEKIT_STRICT=1`.

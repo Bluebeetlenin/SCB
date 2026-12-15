@@ -716,7 +716,9 @@ async function connectToLiveKitRoom(meetingId, localStream){
   const _lkRoomSize=1+(lkRoom.remoteParticipants?lkRoom.remoteParticipants.size:(lkRoom.participants?lkRoom.participants.size:0));
   if(_lkRoomSize>LIVEKIT_MAX_PARTICIPANTS){
     try{ lkRoom.disconnect(); }catch(e){}
-    throw new Error('This meeting is full ('+LIVEKIT_MAX_PARTICIPANTS+' people). Ask someone to leave, or start another room.');
+    const full=new Error('This meeting is full ('+LIVEKIT_MAX_PARTICIPANTS+' people). Ask someone to leave, or start another room.');
+    full.code='MEETING_FULL';   // connectToMeetingRoom must NOT fall back to the mesh for this one
+    throw full;
   }
   // Publish the camera/mic tracks already captured by joinMeeting(), so the
   // local preview tile and the existing mic/camera toggles (which flip
@@ -753,6 +755,9 @@ async function connectToMeetingRoom(meetingId, localStream){
         }
       }catch(e4){}
       meetingState=null;
+      // A full room is an answer, not a failure: falling back would drop the user alone
+      // into a separate mesh room with the same code, without telling them.
+      if(e && e.code==='MEETING_FULL') throw e;
     }
   }else if(LIVEKIT_URL || LIVEKIT_TOKEN_ENDPOINT){
     console.warn('[meetings] LiveKit is only partly configured (need LIVEKIT_URL, LIVEKIT_TOKEN_ENDPOINT and the SDK) — using mesh WebRTC.');
