@@ -1,9 +1,9 @@
 name: Stalled work check
 
-# Every night, asks Linear which open issues have had no activity for 7 days or
-# more, and keeps ONE GitHub issue ("Stalled work (Linear)") up to date. The
-# issue closes itself when nothing is stalled. Read-only toward Linear.
-# Needs the repo secret LINEAR_API_KEY. Without it the job explains and passes.
+# Every night, finds open GitHub issues with no activity for 7 days or more
+# (pull requests and issues labelled `hold` are skipped) and keeps ONE issue
+# titled "Stalled work" up to date. It closes itself when nothing is stalled.
+# Uses the built-in GITHUB_TOKEN: no extra secret.
 # Scheduled workflows only run from the default branch (scb/main).
 
 on:
@@ -26,15 +26,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/linear-stalled.js
+          sparse-checkout: scripts/stalled-issues.js
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Ask Linear
+      - name: Find stalled issues
         env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-        run: node scripts/linear-stalled.js 7 | tee "$RUNNER_TEMP/report.md"
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/stalled-issues.js 7 | tee "$RUNNER_TEMP/report.md"
       - name: Show in the run summary
         run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Keep one GitHub issue up to date
@@ -42,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          title="Stalled work (Linear)"
+          title="Stalled work"
           existing=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title==\"$title\")][0].number // empty")
           if head -1 "$RUNNER_TEMP/report.md" | grep -q '^Open issues with no activity'; then
             if [ -n "$existing" ]; then
@@ -55,5 +56,5 @@ jobs:
               gh issue close "$existing" --comment "Nothing is stalled any more."
             fi
           else
-            echo "No report to post (secret not set)."
+            echo "No report to post."
           fi
