@@ -1,0 +1,41 @@
+name: SCB bug
+description: Something is broken or looks wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste passwords, keys, user data or private messages here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: Steps, the screen, and the device or browser.
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      description: Add the matching label after you create the issue.
+      options:
+        - "auto-ok: copy, CSS, tests, docs"
+        - "needs-owner-ok: database rules, flags, Worker, auth, live data"
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] A test that would have caught it
+        - [ ] Fixed and `node scripts/full-check.js` passes
+    validations:
+      required: true
