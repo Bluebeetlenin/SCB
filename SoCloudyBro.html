@@ -1956,7 +1956,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </div>
       <div class="field"><label>Bio <span class="scb-u-58">(optional)</span></label><textarea id="setup-bio" placeholder="I love Roblox! 🎮" maxlength="120" rows="2"></textarea></div>
       <div class="field" id="setup-captcha-field">
-        <div id="scb-turnstile" class="cf-turnstile scb-u-81" data-sitekey="0x4AAAAAAFFStZC8pQFYnMWn" data-theme="auto" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired"></div>
+        <div id="scb-turnstile" class="cf-turnstile scb-u-81" data-sitekey="0x4AAAAAAFFStZC8pQFYnMWn" data-theme="auto" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError"></div>
       </div>
       <!-- honeypot: bots fill this, humans don't see it -->
       <input class="scb-u-162" type="text" name="website" id="hp-website" tabindex="-1" autocomplete="off" aria-hidden="true"/>
