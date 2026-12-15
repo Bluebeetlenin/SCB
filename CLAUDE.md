@@ -4,6 +4,8 @@
 
 Chat app. Markup in **`SoCloudyBro.html`**; scripts in `js/`, styles in `css/`.
 
+**Naming (Steve, Dec 15 2026):** users see **SoCloudyBro** in the app and on the website (page text, emails, the HTML file name stays). Everywhere else, call it **SCB**: pull request and issue titles, commit messages, labels, docs, workflow names, chat with Steve. Do not rename the repo, domain, Firebase project or Worker without Steve's explicit "do it". A SkyWalk rename was considered and parked (trademark and domain checks not done).
+
 ## First thing every session
 ```bash
 git push origin scb/main
