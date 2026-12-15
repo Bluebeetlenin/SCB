@@ -1,9 +1,9 @@
 ---
-name: scb-checkup
+name: gauntlet
 description: Full checkup of SoCloudyBro (SCB). Tests and error-checks everything built in the site: every automatic check, a click-through of every screen, direct tests of each feature (chats, calls, LiveKit meetings, games, Cloudy, admin and more), phone and desktop, several languages, and the live LiveKit setup. Use when asked to check, test, audit or verify the site or product, or before declaring a change done.
 ---
 
-# /scb-checkup — test and error-check everything, leave nothing out
+# /gauntlet — test and error-check everything, leave nothing out
 
 Read-only. Never touch live Firebase data. Never flip flags, merge, or deploy. Never print a token, key or password. Fix what you find only if the user asked for fixes; otherwise report.
 
