@@ -34,15 +34,21 @@ const flat = (g0, k = .5) => {
   for (let i = 0; i < pos.count; i++) { const f = new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i)), a = acc.get(key(i)).clone().normalize(); f.multiplyScalar(1 - k).addScaledVector(a, k).normalize(); nor.setXYZ(i, f.x, f.y, f.z); }
   return g1;
 };
-const lathe = (pts, seg, flatShade) => { const g0 = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg); return flatShade ? flat(g0, .2) : g0; };
+const lathe = (pts, seg, flatShade) => { const g0 = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg); return flatShade ? flat(g0, .05) : g0; };
 const geo = {
-  cube: () => new RoundedBoxGeometry(1, 1, 1, 8, .09),
+  cube: () => new RoundedBoxGeometry(1, 1, 1, 6, .045),
   torus: () => new THREE.TorusGeometry(.5, .2, 96, 200),
   // brilliant-cut crystal: table, crown, girdle, pavilion, point
   gem: () => lathe([[0, .46], [.26, .46], [.5, .34], [.62, .2], [.62, .13], [.46, -.12], [.2, -.4], [.03, -.58], [0, -.6]], 8, true),
   sphere: () => new THREE.SphereGeometry(.5, 96, 96),
   // four-sided pyramid with a bevelled base and a softened tip
   pyramid: () => { const g0 = lathe([[0, -.5], [.6, -.5], [.66, -.46], [.66, -.4], [.16, .4], [.07, .47], [0, .5]], 4, true); g0.rotateY(Math.PI / 4); return g0; },
+  // crisp cut crystals: hard facets, no softening
+  octa: () => flat(new THREE.OctahedronGeometry(.62), 0),
+  ico: () => flat(new THREE.IcosahedronGeometry(.55), 0),
+  tetra: () => flat(new THREE.TetrahedronGeometry(.68), 0),
+  tprism: () => { const g = flat(new THREE.CylinderGeometry(.5, .5, .95, 3), 0); g.rotateZ(Math.PI / 2); return g; },
+  hexbar: () => flat(new THREE.CylinderGeometry(.34, .34, .95, 6), 0),
   pill: () => new THREE.CapsuleGeometry(.22, .8, 24, 64),
 };
 for (const s of cfg.shapes) {
