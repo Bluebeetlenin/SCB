@@ -25,4 +25,7 @@ const dark = [
 // Light variants: same shapes on a pale prism backdrop (used when the page is in light mode).
 const lstops = [[0, '#eceaf5'], [.55, '#eef0f5'], [1, '#f1efea']];
 const lglows = [[.82, .15, .45, 'rgba(111,208,232,.35)'], [.55, .95, .4, 'rgba(224,122,184,.28)'], [.1, .1, .35, 'rgba(140,134,238,.35)']];
+// Small shapes are scaled up so they stay visible: [size below which a shape counts as small, scale].
+const grow = { hero: [.13, 1.7], 'hero-m': [.08, 1.7], banner: [.25, 1.45], cta: [.17, 1.6] };
+for (const c of dark) { const [lim, k] = grow[c.name]; c.shapes = c.shapes.map(s => s.s < lim ? Object.assign({}, s, { s: +(s.s * k).toFixed(3) }) : s); }
 module.exports = dark.concat(dark.map(c => Object.assign({}, c, { name: c.name + '-light', light: true, stops: lstops, glows: lglows })));
