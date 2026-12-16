@@ -176,3 +176,31 @@
   .lp-sky::before{inset:0 0 auto;height:133.4vw;background:var(--art-hero-m) top center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
   .lp-banner{height:150px}
 }
+
+/* Old SCB energy: bold Inter, accent buttons, friendly and quick to read. Overrides the v0 mono/light-weight type. */
+#landing-page{--lp-mono:'Inter',system-ui,sans-serif;--lp-accent:#5A52D5}
+[data-theme="light"] #landing-page{--lp-accent:#5A52D5}
+#landing-page .lp-brand{font-family:'Inter',system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.3px;text-transform:none}
+#landing-page .lp-btn{font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;border-radius:12px;background:var(--lp-accent);color:#fff;box-shadow:0 8px 22px -10px rgba(90,82,213,.7)}
+#landing-page .lp-btn:hover{background:#6a62e6}
+#landing-page .lp-btn.small{font-size:13px;padding:0 18px;min-height:38px;box-shadow:none}
+#landing-page .lp-btn.quiet{background:var(--lp-glass);color:var(--lp-ink);border-color:var(--lp-line2);box-shadow:none}
+#landing-page .lp-btn.quiet:hover{border-color:var(--lp-accent);background:var(--lp-glass)}
+#landing-page .lp-btn.light{background:#fff;color:#3b34b0;box-shadow:0 8px 22px -10px rgba(0,0,0,.5)}
+#landing-page .lp-btn.light:hover{background:#f1f0ff}
+.lp-hero h1{font-size:clamp(38px,5.8vw,66px);line-height:1.04;letter-spacing:-.045em;font-weight:800}
+.lp-hero-text>p{font-size:17px;font-weight:400}
+.lp-section h2,.lp-cta h2{font-weight:800;letter-spacing:-.04em;line-height:1.06}
+.lp-section h2::before{display:none}
+.lp-section{padding-top:64px;padding-bottom:8px}
+.lp-section h2{margin-bottom:26px}
+.lp-section h3{font-weight:700;letter-spacing:-.01em;font-size:18px}
+.lp-card{padding:24px;border-radius:16px}
+.lp-card svg{margin-bottom:22px}
+.lp-facts>div,.lp-steps li{padding:26px;border-radius:16px}
+.lp-steps li::before{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:15px;letter-spacing:0;margin-bottom:18px;color:var(--lp-accent)}
+.lp-chip,.lp-preview-bar small,.lp-preview-chat .them small,.lp-preview-poll em{font-family:'Inter',system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.lp-chip{font-size:12px;font-weight:600}
+.lp-preview-bar small,.lp-preview-chat .them small{font-size:11px;font-weight:600}
+.lp-preview-avatar{border-radius:50%;background:var(--lp-accent);color:#fff;font-family:'Inter',system-ui,sans-serif;font-weight:700}
+.lp-cta{margin:64px auto 48px;padding:64px 24px}
