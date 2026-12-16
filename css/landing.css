@@ -204,3 +204,31 @@
 .lp-preview-bar small,.lp-preview-chat .them small{font-size:11px;font-weight:600}
 .lp-preview-avatar{border-radius:50%;background:var(--lp-accent);color:#fff;font-family:'Inter',system-ui,sans-serif;font-weight:700}
 .lp-cta{margin:64px auto 48px;padding:64px 24px}
+
+/* Friendly cartoon touch: rounder shapes, thicker outlines, buttons with a solid bottom edge that press down. Sleek, not noisy. */
+#landing-page .lp-btn{border-radius:16px;box-shadow:0 4px 0 #3c35a6,0 12px 22px -10px rgba(90,82,213,.65);transition:transform .12s,box-shadow .12s,background .15s}
+#landing-page .lp-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #3c35a6,0 14px 24px -10px rgba(90,82,213,.7)}
+#landing-page .lp-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3c35a6}
+#landing-page .lp-btn.small{box-shadow:0 3px 0 #3c35a6}
+#landing-page .lp-btn.small:hover{box-shadow:0 5px 0 #3c35a6}
+#landing-page .lp-btn.quiet{border-width:2px;box-shadow:0 4px 0 var(--lp-line2)}
+#landing-page .lp-btn.quiet:hover{box-shadow:0 6px 0 var(--lp-line2)}
+#landing-page .lp-btn.light{box-shadow:0 4px 0 #c6c2f3,0 12px 22px -10px rgba(0,0,0,.5)}
+#landing-page .lp-btn.light:hover{box-shadow:0 6px 0 #c6c2f3,0 14px 24px -10px rgba(0,0,0,.55)}
+#landing-page .lp-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lp-card,.lp-facts>div,.lp-steps li{border:2px solid var(--lp-line2);border-radius:22px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.lp-card:hover,.lp-steps li:hover{transform:translateY(-4px);border-color:var(--lp-accent);box-shadow:0 6px 0 var(--lp-line2)}
+.lp-card svg{border-radius:16px;border:2px solid var(--lp-line2);background:color-mix(in srgb,var(--lp-accent) 14%,var(--lp-paper))}
+.lp-steps li::before{display:grid;place-items:center;width:36px;height:36px;margin-bottom:20px;border-radius:50%;background:var(--lp-accent);color:#fff;font-size:15px;box-shadow:0 3px 0 #3c35a6}
+.lp-banner{border-width:2px;border-radius:24px}
+.lp-sky,.lp-cta{border-radius:34px}
+.lp-cta{border:2px solid var(--lp-line2)}
+#landing-page .lp-nav{border-radius:22px;border-width:2px}
+.lp-preview{border-width:2px;border-radius:28px}
+.lp-preview-chat p{border-radius:20px}
+.lp-preview-chat .them{border-bottom-left-radius:6px}
+.lp-preview-chat .me{border-bottom-right-radius:6px;box-shadow:0 3px 0 #3c35a6}
+.lp-preview-poll{border-radius:20px;border-width:2px}
+.lp-preview-poll span{border-radius:12px;border-width:2px}
+.lp-preview-input{border-width:2px}
+.lp-chip{border-width:2px}
