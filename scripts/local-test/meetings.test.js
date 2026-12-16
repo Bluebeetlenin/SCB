@@ -54,6 +54,16 @@ window.LivekitClient = { Room: FakeRoom, RoomEvent: { TrackSubscribed:'ts', Trac
     ok(errs.length === 0, 'no uncaught errors' + (errs[0] ? ': ' + errs[0] : ''));
     await ctx.close(); }
 
+  console.log('phone playback');
+  { const { p, ctx } = await open();
+    await p.evaluate(() => joinMeeting('ph1')); await p.waitForTimeout(500);
+    await p.evaluate(() => __lk.rooms[0].emit('pc', { identity: '77', name: 'Sam' })); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => [...document.querySelectorAll('#scb-meeting-grid video')].every(v => v.hasAttribute('playsinline'))), 'every tile video is marked playsinline (needed on iPhones)');
+    const same = await p.evaluate(() => { const a = document.querySelector('#scb-meeting-grid .scb-meet-tile'); renderMeetingGrid(); return a === document.querySelector('#scb-meeting-grid .scb-meet-tile'); });
+    ok(same, 'redrawing the grid keeps existing tiles instead of rebuilding them');
+    ok(await p.evaluate(() => __lk.rooms[0].o.adaptiveStream === false), 'LiveKit adaptive streaming is off (tiles are not attached through the SDK)');
+    await ctx.close(); }
+
   console.log('names are text, not HTML');
   { const { p, ctx } = await open();
     await p.evaluate(() => joinMeeting('xss1')); await p.waitForTimeout(400);
