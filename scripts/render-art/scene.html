@@ -23,7 +23,7 @@ for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, e = (rnd() - .35) 
 const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 1.5;
 const cam = new THREE.PerspectiveCamera(30, W / H, .1, 100); cam.position.set(0, 0, 13);
 const Hu = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(15)), Wu = Hu * W / H;
-const mat = c0 => new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ffffff').lerp(new THREE.Color(c0 || '#d9ccff'), cfg.light ? .38 : .2), metalness: 0, roughness: .04, transmission: .98, thickness: .45, ior: 1.3, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [200, 1400], dispersion: 9, clearcoat: 0, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: cfg.light ? 3.5 : 15, specularIntensity: .9, envMapIntensity: 1.9 });
+const mat = c0 => new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ffffff').lerp(new THREE.Color(c0 || '#d9ccff'), cfg.light ? .38 : .3), metalness: 0, roughness: .04, transmission: .98, thickness: .45, ior: 1.3, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [200, 1400], dispersion: 9, clearcoat: 0, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: cfg.light ? 3.5 : 30, specularIntensity: .9, envMapIntensity: 1.9 });
 // Shapes: bevelled and cut like real glass objects, never raw primitives.
 // Faceted look with softened faces: each vertex normal is part face normal, part average of the faces meeting there,
 // so flat faces show a colour gradient instead of one dull tone.

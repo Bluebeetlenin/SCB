@@ -1,5 +1,5 @@
 // Art to render. x and y are 0..1 from the top-left; s is the shape size as a fraction of the image height.
-const stops = [[0, '#161b24'], [.55, '#1b1e36'], [1, '#2a2145']];
+const stops = [[0, '#222b3f'], [.55, '#2a2d55'], [1, '#41346a']];
 const glows = [[.82, .15, .45, 'rgba(111,208,232,.30)'], [.55, .95, .4, 'rgba(224,122,184,.20)'], [.1, .1, .35, 'rgba(90,82,213,.34)']];
 // Every image uses each shape type at most once, each at its own angle and colour, and bigger than before.
 const PAL = ['#e07ab8', '#6fd0e8', '#b48bf0', '#f0b8a0', '#8ab4ff'];
@@ -33,7 +33,7 @@ function relax(c) {
     if (z) for (const s of S) { const rx = r(s) / A, ry = r(s); if (s.x + rx > z[0] && s.x - rx < z[2] && s.y + ry > z[1] && s.y - ry < z[3]) {
       const d = [[s.x + rx - z[0], -1, 0], [z[2] - (s.x - rx), 1, 0], [s.y + ry - z[1], 0, -1], [z[3] - (s.y - ry), 0, 1]].sort((a, b) => a[0] - b[0])[0];
       s.x += d[1] * (d[0] + .005); s.y += d[2] * (d[0] + .005); moved = true; } }
-    for (const s of S) { s.x = Math.min(1.03, Math.max(-.03, s.x)); s.y = Math.min(1.03, Math.max(-.03, s.y)); }
+    for (const s of S) { const rx = r(s) / A * .85, ry = r(s) * .85; s.x = Math.min(1 - rx, Math.max(rx, s.x)); s.y = Math.min(1 - ry, Math.max(ry, s.y)); }
     if (!moved) break;
   }
   for (const s of S) { s.x = +s.x.toFixed(3); s.y = +s.y.toFixed(3); }
