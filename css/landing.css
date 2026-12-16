@@ -232,3 +232,8 @@
 .lp-preview-poll span{border-radius:12px;border-width:2px}
 .lp-preview-input{border-width:2px}
 .lp-chip{border-width:2px}
+
+/* Moving glass shapes sit between the backdrop and the text */
+.lp-banner{position:relative;overflow:hidden}
+.lp-sky .lp-art{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+@media (max-width:600px){.lp-sky .lp-art-hm{-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}}
