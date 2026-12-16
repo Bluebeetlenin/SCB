@@ -675,7 +675,7 @@ async function connectToLiveKitRoom(meetingId, localStream){
   const identity = String((me&&me.number)||'guest'+Math.floor(Math.random()*100000));
   const token = await fetchLiveKitToken(room, identity, (me&&me.name)||'Guest');
 
-  const lkRoom = new LK.Room({adaptiveStream:true, dynacast:true});
+  const lkRoom = new LK.Room({adaptiveStream:false, dynacast:true});
   meetingState = {id:meetingId, myId:identity, mode:'livekit', lkRoom, localStream,
                   screenStream:null, screenOn:false, peers:{}, refs:[], camOn:true, micOn:true};
 
@@ -937,11 +937,17 @@ async function joinMeeting(meetingId){
   try{
     let stream=null;
     try{
-      stream=await navigator.mediaDevices.getUserMedia({audio:true, video:true});
-    }catch(e){
+      // Phone-friendly camera: front camera, modest size. Plain video:true can
+      // fail or give a huge frame on some phones.
+      stream=await navigator.mediaDevices.getUserMedia({audio:true, video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}});
+    }catch(e0){
+      try{ stream=await navigator.mediaDevices.getUserMedia({audio:true, video:true}); }catch(e){ stream=null; }
+      if(!stream){
       // Fall back to audio-only rather than failing the whole join.
-      try{ stream=await navigator.mediaDevices.getUserMedia({audio:true, video:false}); }
+      try{ stream=await navigator.mediaDevices.getUserMedia({audio:true, video:false});
+        showToast('Camera is off','Your camera could not start, so you joined with sound only. Check the camera permission for this site.'); }
       catch(e2){ showToast('Can\'t join',scbErr('SCB-MEET-05','You couldn\'t join the meeting because microphone access is required and was refused.',(e2.message||'permission denied'))); return; }
+      }
     }
     try{
       document.getElementById('scb-meeting-room').classList.add('visible');
@@ -991,18 +997,43 @@ function leaveMeeting(){
 function renderMeetingGrid(){
   const grid=document.getElementById('scb-meeting-grid');
   if(!grid||!meetingState) return;
-  grid.innerHTML='';
+  // Reuse tiles whose stream has not changed: rebuilding every <video> on each
+  // event made phones drop playback and flicker.
+  const old={}; grid.querySelectorAll('.scb-meet-tile').forEach(t=>{ old[t.dataset.pid]=t; });
+  const keep=new Set();
+  const playIt=(v,tile)=>{
+    const pr=v.play&&v.play();
+    if(pr&&pr.catch) pr.catch(()=>{
+      // Phones block sound-on autoplay sometimes: show one tap target.
+      if(tile.querySelector('.scb-meet-tap')) return;
+      const t=document.createElement('button'); t.type='button'; t.className='scb-meet-tap'; t.textContent='Tap to play';
+      t.onclick=()=>{ v.muted=false; v.play().then(()=>t.remove()).catch(()=>{}); };
+      tile.appendChild(t);
+    });
+  };
   const addTile=(id, label, stream, muted)=>{
-    const tile=document.createElement('div');
-    tile.className='scb-meet-tile';
+    keep.add(id);
+    let tile=old[id];
+    if(tile && tile._stream===stream){
+      tile.querySelector('.scb-meet-name').textContent=label;
+      const v0=tile.querySelector('video'); if(v0&&v0.paused) playIt(v0,tile);
+      return;
+    }
+    if(tile) tile.remove();
+    tile=document.createElement('div');
+    tile.className='scb-meet-tile'; tile.dataset.pid=id; tile._stream=stream;
     const v=document.createElement('video');
     v.autoplay=true; v.playsInline=true; v.muted=!!muted;
+    v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
     if(stream) v.srcObject=stream;
+    // A track that arrives after the tile exists starts playing when it unmutes.
+    if(stream&&stream.getTracks) stream.getTracks().forEach(t=>{ t.onunmute=()=>{ if(v.paused) playIt(v,tile); }; });
     const cap=document.createElement('div');
     cap.className='scb-meet-name';
     cap.textContent=label;                        // textContent — participant names are user data
     tile.appendChild(v); tile.appendChild(cap);
     grid.appendChild(tile);
+    playIt(v,tile);
   };
   addTile(meetingState.myId, ((me&&me.name)||'You')+' (you)', meetingState.screenStream||meetingState.localStream, true);
   Object.keys(meetingState.peers).forEach(id=>{
@@ -1010,6 +1041,7 @@ function renderMeetingGrid(){
     const label = entry.label || (id.split('_')[0]==='anon' ? 'Guest' : ('#'+id.split('_')[0]));
     addTile(id, label, entry.stream, false);
   });
+  grid.querySelectorAll('.scb-meet-tile').forEach(t=>{ if(!keep.has(t.dataset.pid)) t.remove(); });
   const count=1+Object.keys(meetingState.peers).length;
   const c=document.getElementById('scb-meeting-count');
   if(c) c.textContent=count+' / '+effectiveMaxParticipants();
@@ -1272,6 +1304,7 @@ scbFeatureCSS.textContent = `
 .scb-meet-tile{position:relative;background:#000;border:1px solid var(--border);border-radius:var(--r);
   overflow:hidden;aspect-ratio:16/9;box-shadow:var(--shadow)}
 .scb-meet-tile video{width:100%;height:100%;object-fit:cover;display:block}
+.scb-meet-tap{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;padding:8px 16px;border:0;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
 .scb-meet-name{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:500;
   padding:3px 9px;border-radius:var(--r-pill);backdrop-filter:blur(6px)}
