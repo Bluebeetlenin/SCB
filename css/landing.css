@@ -177,15 +177,40 @@
 }
 @media (prefers-reduced-motion:reduce){.lp-clouds::after,.lp-cube{animation:none}}
 
-/* Glass cube: six CSS faces turning slowly in 3D. Decorative only. */
+/* Glass shapes: three cubes, a pyramid, a ring and an orb. CSS only, decorative.
+   Each turns in its own 3D space and bobs with the separate "translate" property.
+   They are hidden in light (--lp-pr is 0). Never put filter on a 3D shape: it flattens it. */
 .lp-clouds{perspective:900px}
-.lp-cube{position:absolute;top:8%;inset-inline-start:48%;width:128px;height:128px;transform-style:preserve-3d;opacity:var(--lp-pr);transform:rotateX(-24deg) rotateY(35deg);animation:lp-spin 26s linear infinite}
-.lp-cube i{position:absolute;inset:0;border:1px solid rgba(255,255,255,.3);background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(111,208,232,.1) 55%,rgba(140,134,238,.2));box-shadow:inset 0 0 28px rgba(180,139,240,.22)}
-.lp-cube i:nth-child(1){transform:translateZ(64px)}
-.lp-cube i:nth-child(2){transform:rotateY(90deg) translateZ(64px);background:linear-gradient(135deg,rgba(111,208,232,.22),rgba(90,82,213,.12))}
-.lp-cube i:nth-child(3){transform:rotateY(180deg) translateZ(64px);background:linear-gradient(135deg,rgba(224,122,184,.2),rgba(90,82,213,.1))}
-.lp-cube i:nth-child(4){transform:rotateY(270deg) translateZ(64px);background:linear-gradient(135deg,rgba(180,139,240,.22),rgba(59,130,196,.12))}
-.lp-cube i:nth-child(5){transform:rotateX(90deg) translateZ(64px);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(140,134,238,.12))}
-.lp-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(64px);background:linear-gradient(135deg,rgba(90,82,213,.2),rgba(0,0,0,.1))}
-@keyframes lp-spin{from{transform:rotateX(-24deg) rotateY(35deg)}to{transform:rotateX(-24deg) rotateY(395deg)}}
-@media (max-width:600px){.lp-cube{width:72px;height:72px;inset-inline-start:64%;top:4%}.lp-cube i:nth-child(1){transform:translateZ(36px)}.lp-cube i:nth-child(2){transform:rotateY(90deg) translateZ(36px)}.lp-cube i:nth-child(3){transform:rotateY(180deg) translateZ(36px)}.lp-cube i:nth-child(4){transform:rotateY(270deg) translateZ(36px)}.lp-cube i:nth-child(5){transform:rotateX(90deg) translateZ(36px)}.lp-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(36px)}}
+.lp-cube,.lp-pyr,.lp-ring,.lp-orb{position:absolute;opacity:var(--lp-pr);pointer-events:none;animation:lp-bob2 9s ease-in-out infinite alternate}
+.lp-cube{--s:128px;--r:-24deg;top:8%;inset-inline-start:48%;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(var(--r)) rotateY(35deg);animation:lp-spin 26s linear infinite,lp-bob2 9s ease-in-out infinite alternate}
+.lp-cube.c2{--s:62px;--r:30deg;top:12%;inset-inline-start:3%;animation-duration:17s,7s;animation-direction:reverse,alternate}
+.lp-cube.c3{--s:84px;--r:-40deg;top:auto;bottom:22%;inset-inline-start:auto;inset-inline-end:2%;animation-duration:21s,11s}
+.lp-cube i{position:absolute;inset:0;border:1px solid rgba(255,255,255,.32);background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(111,208,232,.1) 55%,rgba(140,134,238,.2));box-shadow:inset 0 0 28px rgba(180,139,240,.24)}
+.lp-cube i:nth-child(1){transform:translateZ(calc(var(--s)/2))}
+.lp-cube i:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--s)/2));background:linear-gradient(135deg,rgba(111,208,232,.24),rgba(90,82,213,.12))}
+.lp-cube i:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--s)/2));background:linear-gradient(135deg,rgba(224,122,184,.22),rgba(90,82,213,.1))}
+.lp-cube i:nth-child(4){transform:rotateY(270deg) translateZ(calc(var(--s)/2));background:linear-gradient(135deg,rgba(180,139,240,.24),rgba(59,130,196,.12))}
+.lp-cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2));background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(140,134,238,.12))}
+.lp-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2));background:linear-gradient(135deg,rgba(90,82,213,.22),rgba(0,0,0,.1))}
+/* Pyramid: four triangle faces around a square base */
+.lp-pyr{--s:110px;bottom:5%;inset-inline-start:36%;width:var(--s);height:calc(var(--s)*1.05);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(20deg);animation:lp-spin2 30s linear infinite,lp-bob2 10s ease-in-out infinite alternate}
+.lp-pyr i{position:absolute;left:0;bottom:0;width:var(--s);height:calc(var(--s)*1.05);transform-origin:50% 100%;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(140,134,238,.16) 60%,rgba(111,208,232,.2))}
+.lp-pyr i:nth-child(1){transform:rotateY(0) translateZ(calc(var(--s)/2)) rotateX(28deg)}
+.lp-pyr i:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--s)/2)) rotateX(28deg);background:linear-gradient(180deg,rgba(224,122,184,.3),rgba(90,82,213,.16))}
+.lp-pyr i:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--s)/2)) rotateX(28deg);background:linear-gradient(180deg,rgba(111,208,232,.32),rgba(59,130,196,.16))}
+.lp-pyr i:nth-child(4){transform:rotateY(270deg) translateZ(calc(var(--s)/2)) rotateX(28deg);background:linear-gradient(180deg,rgba(180,139,240,.32),rgba(90,82,213,.16))}
+/* Ring: a thin glowing spectrum band that tumbles */
+.lp-ring{top:0;inset-inline-end:2%;width:230px;height:230px;border-radius:50%;background:conic-gradient(#5a52d5,#3b82c4,#6fd0e8,#b48bf0,#e07ab8,#5a52d5);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));transform:rotateX(62deg) rotateZ(0);animation:lp-ring 18s linear infinite,lp-bob2 8s ease-in-out infinite alternate;box-shadow:0 0 40px rgba(111,208,232,.3)}
+/* Orb: a small lit sphere */
+.lp-orb{width:34px;height:34px;bottom:16%;inset-inline-start:46%;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#b48bf0 38%,#5a52d5 72%,#241f6b);box-shadow:0 0 26px rgba(140,134,238,.55);animation:lp-bob2 6s ease-in-out infinite alternate}
+@keyframes lp-spin{from{transform:rotateX(var(--r)) rotateY(35deg)}to{transform:rotateX(var(--r)) rotateY(395deg)}}
+@keyframes lp-spin2{from{transform:rotateX(-14deg) rotateY(20deg)}to{transform:rotateX(-14deg) rotateY(380deg)}}
+@keyframes lp-ring{from{transform:rotateX(62deg) rotateZ(0)}to{transform:rotateX(62deg) rotateZ(360deg)}}
+@keyframes lp-bob2{from{translate:0 -10px}to{translate:0 14px}}
+@media (max-width:600px){
+  .lp-cube{--s:72px;inset-inline-start:64%;top:4%}
+  .lp-cube.c2{--s:40px;top:24%;inset-inline-start:82%}
+  .lp-cube.c3,.lp-pyr,.lp-ring{display:none}
+  .lp-orb{width:22px;height:22px;bottom:30%;inset-inline-start:8%}
+}
+@media (prefers-reduced-motion:reduce){.lp-clouds::after,.lp-cube,.lp-pyr,.lp-ring,.lp-orb{animation:none}}

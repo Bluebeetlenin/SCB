@@ -1,4 +1,4 @@
-// Landing page dark prism: the glass cube has 6 faces and is 3D, shows in dark, hides in light,
+// Landing page dark prism: three glass cubes have 6 faces, the pyramid 4, and is 3D, shows in dark, hides in light,
 // the clouds keep their sizes, and nothing scrolls sideways on a phone.
 const { chromium } = require('playwright'); const fs = require('fs'); const s = require('./serve');
 let bad = 0; const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + d)); if (!ok) bad++; };
@@ -11,8 +11,8 @@ let bad = 0; const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n 
     await p.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const c = document.querySelector('.lp-cube'), l = document.getElementById('landing-page');
       const big = [...document.querySelectorAll('.lp-clouds svg')].filter(e => e.getBoundingClientRect().width > 400).length;
-      return { faces: c ? c.children.length : 0, op: c ? getComputedStyle(c).opacity : null, style: c ? getComputedStyle(c).transformStyle : null, big, sw: l.scrollWidth, cw: l.clientWidth }; });
-    t(name + ': cube has 6 faces and keeps 3D', r.faces === 6 && r.style === 'preserve-3d', JSON.stringify(r));
+      return { cubes: document.querySelectorAll('.lp-cube').length, pyr: document.querySelectorAll('.lp-pyr i').length, faces: c ? c.children.length : 0, op: c ? getComputedStyle(c).opacity : null, style: c ? getComputedStyle(c).transformStyle : null, big, sw: l.scrollWidth, cw: l.clientWidth }; });
+    t(name + ': cube has 6 faces and keeps 3D', r.faces === 6 && r.style === 'preserve-3d' && r.cubes === 3 && r.pyr === 4, JSON.stringify(r));
     t(name + ': cube ' + (scheme === 'dark' ? 'visible' : 'hidden'), scheme === 'dark' ? r.op === '1' : r.op === '0', JSON.stringify(r));
     t(name + ': no cloud blown up, no sideways scroll', r.big === 0 && r.sw <= r.cw, JSON.stringify(r));
     await ctx.close();
