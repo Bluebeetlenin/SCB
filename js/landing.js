@@ -5,6 +5,18 @@
   const nav=document.getElementById('lp-nav');
   if(!scroller||!nav) return;
 
+  // Floating glass shapes: one image per shape, so each can drift and tilt on its own (css/landing-shapes.css, made by
+  // scripts/render-art). Counts must match scripts/render-art/configs.js (a test checks this).
+  [['.lp-sky','hero',11,'hm',8],['.lp-banner','banner',11],['.lp-cta','cta',11]].forEach(function(g){
+    const host=scroller.querySelector(g[0]); if(!host) return;
+    for(let k=1;k<g.length;k+=2){
+      const layer=document.createElement('div'); layer.className='lp-art lp-art-'+g[k]; layer.setAttribute('aria-hidden','true');
+      const inner=document.createElement('div'); inner.className='lp-art-in';
+      for(let i=0;i<g[k+1];i++){ const s=document.createElement('i'); s.className='lp-s lp-s-'+g[k]+'-'+i; inner.appendChild(s); }
+      layer.appendChild(inner); host.insertBefore(layer,host.firstChild);
+    }
+  });
+
   // Sticky nav shadow on scroll
   scroller.addEventListener('scroll',()=>{
     nav.classList.toggle('lp-nav-scrolled',scroller.scrollTop>4);
