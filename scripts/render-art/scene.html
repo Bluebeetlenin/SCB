@@ -18,12 +18,12 @@ const tex = new THREE.CanvasTexture(bg); tex.colorSpace = THREE.SRGBColorSpace; 
 const env = new THREE.Scene(); env.background = new THREE.Color(0x0a0c14);
 const hues = [0x6fd0e8, 0xe07ab8, 0xb48bf0, 0xffd27a, 0x5a52d5, 0x7affc8, 0xff8a9a, 0x8ab4ff];
 const panel = (col, x, y, z, w, h, ry, rx, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); env.add(m); };
-panel(0xffffff, 0, 10, 0, 14, 14, 0, Math.PI / 2, 6);
+panel(0xffffff, 0, 10, 0, 14, 14, 0, Math.PI / 2, 3);
 for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, e = (rnd() - .35) * 1.6, d = 9 + rnd() * 3; panel(hues[i % hues.length], Math.cos(a) * d * Math.cos(e), Math.sin(e) * d, Math.sin(a) * d * Math.cos(e), 2 + rnd() * 5, 2 + rnd() * 5, a + Math.PI / 2, rnd() * .6, 3 + rnd() * 4); }
 const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 1.5;
 const cam = new THREE.PerspectiveCamera(30, W / H, .1, 100); cam.position.set(0, 0, 13);
 const Hu = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(15)), Wu = Hu * W / H;
-const mat = c0 => new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .05, transmission: .88, thickness: 1.5, ior: 1.5, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [250, 1100], dispersion: 4, clearcoat: 1, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: 6, specularIntensity: 1.4, envMapIntensity: 1.6 });
+const mat = c0 => new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ffffff').lerp(new THREE.Color(c0 || '#d9ccff'), .3), metalness: 0, roughness: .02, transmission: .9, thickness: 1.2, ior: 1.5, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [250, 1100], dispersion: 4, clearcoat: .4, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: 3, specularIntensity: 1, envMapIntensity: 1.5 });
 // Shapes: bevelled and cut like real glass objects, never raw primitives.
 // Faceted look with softened faces: each vertex normal is part face normal, part average of the faces meeting there,
 // so flat faces show a colour gradient instead of one dull tone.
