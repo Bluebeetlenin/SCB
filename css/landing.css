@@ -232,3 +232,14 @@
 .lp-preview-poll span{border-radius:12px;border-width:2px}
 .lp-preview-input{border-width:2px}
 .lp-chip{border-width:2px}
+
+/* Slow drift: the glass scene sways and turns a little, never enough to show an edge.
+   Off for people who ask for less motion. */
+@keyframes lpDriftA{0%{transform:translate3d(-1.2%,-1%,0) rotate(-.8deg) scale(1.07)}50%{transform:translate3d(1.2%,1%,0) rotate(.9deg) scale(1.1)}100%{transform:translate3d(-1.2%,-1%,0) rotate(-.8deg) scale(1.07)}}
+@keyframes lpDriftB{0%{transform:translate3d(1%,.8%,0) rotate(.7deg) scale(1.08)}50%{transform:translate3d(-1.1%,-.9%,0) rotate(-.8deg) scale(1.06)}100%{transform:translate3d(1%,.8%,0) rotate(.7deg) scale(1.08)}}
+@keyframes lpDriftBanner{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@media (prefers-reduced-motion:no-preference){
+  .lp-sky::before{animation:lpDriftA 38s ease-in-out infinite;will-change:transform}
+  .lp-cta::before{animation:lpDriftB 44s ease-in-out infinite;will-change:transform}
+  .lp-banner{background-size:116% auto;animation:lpDriftBanner 52s ease-in-out infinite}
+}

@@ -17,8 +17,17 @@ for (const f of ['hero', 'hero-m', 'banner', 'cta', 'hero-light', 'hero-m-light'
     t(name + ': ' + scheme + ' hero art shown', want.test(r.hero) && r.heroDisplay !== 'none', JSON.stringify(r));
     t(name + ': banner shown', r.banner === 'block', JSON.stringify(r));
     t(name + ': only the ' + scheme + ' images load, all 200', art.length > 0 && art.every(x => /:200$/.test(x)) && art.every(x => dark ? !/light/.test(x) : /light/.test(x)), art.join(','));
+    const an = await p.evaluate(() => [getComputedStyle(document.querySelector('.lp-sky'), '::before').animationName, getComputedStyle(document.querySelector('.lp-cta'), '::before').animationName, getComputedStyle(document.querySelector('.lp-banner')).animationName]);
+    t(name + ': the glass art drifts slowly', an.every(x => x && x !== 'none'), an.join(','));
     t(name + ': no leftover CSS shapes, no sideways scroll', r.shapes === 0 && r.sw <= r.cw, JSON.stringify(r));
     await ctx.close();
   }
+  { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }); const p = await ctx.newPage();
+    await p.addInitScript(() => { try { localStorage.setItem('scb_storage_consent', '1'); localStorage.setItem('scb_cookie_consent', '1'); } catch (e) {} });
+    await s.install(p, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/' });
+    await p.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await p.waitForTimeout(1200);
+    const an = await p.evaluate(() => [getComputedStyle(document.querySelector('.lp-sky'), '::before').animationName, getComputedStyle(document.querySelector('.lp-banner')).animationName]);
+    t('reduced motion: the art stays still', an.every(x => x === 'none'), an.join(','));
+    await ctx.close(); }
   await b.close(); process.exit(bad ? 1 : 0);
 })();
