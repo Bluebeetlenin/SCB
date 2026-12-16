@@ -1,7 +1,7 @@
 // Art to render. x and y are 0..1 from the top-left; s is the shape size as a fraction of the image height.
 const stops = [[0, '#161b24'], [.55, '#1b1e36'], [1, '#2a2145']];
 const glows = [[.82, .15, .45, 'rgba(111,208,232,.30)'], [.55, .95, .4, 'rgba(224,122,184,.20)'], [.1, .1, .35, 'rgba(90,82,213,.34)']];
-module.exports = [
+const dark = [
   { name: 'hero', w: 1680, h: 1080, stops, glows, shapes: [
     { t: 'cube', x: .50, y: .13, s: .17, r: [.6, .7, .1], c: '#e07ab8' }, { t: 'torus', x: .87, y: .12, s: .26, r: [1.0, .4, .2], c: '#6fd0e8' },
     { t: 'gem', x: .12, y: .14, s: .13, r: [.3, .5, .2], c: '#b48bf0' }, { t: 'sphere', x: .41, y: .08, s: .05, c: '#9b8cff' },
@@ -21,3 +21,8 @@ module.exports = [
     { t: 'sphere', x: .2, y: .82, s: .1, c: '#e07ab8' }, { t: 'torus', x: .9, y: .4, s: .52, r: [1.0, .4, .2], c: '#e07ab8' },
     { t: 'cube', x: .78, y: .78, s: .26, r: [.6, .7, .1], c: '#6fd0e8' }, { t: 'gem', x: .975, y: .88, s: .16, r: [.4, .2, .5], c: '#b48bf0' }, { t: 'pill', x: .04, y: .15, s: .2, r: [0, 0, .7], c: '#e07ab8' }, { t: 'sphere', x: .40, y: .92, s: .08, c: '#b48bf0' }, { t: 'sphere', x: .62, y: .13, s: .07, c: '#6fd0e8' }, { t: 'pyramid', x: .95, y: .12, s: .22, r: [.3, .6, .3], c: '#b48bf0' }, { t: 'pill', x: .6, y: .92, s: .15, r: [0, 0, -.6], c: '#6fd0e8' }, { t: 'cube', x: .02, y: .86, s: .14, r: [.4, .5, .3], c: '#b48bf0' } ] },
 ];
+
+// Light variants: same shapes on a pale prism backdrop (used when the page is in light mode).
+const lstops = [[0, '#eceaf5'], [.55, '#eef0f5'], [1, '#f1efea']];
+const lglows = [[.82, .15, .45, 'rgba(111,208,232,.35)'], [.55, .95, .4, 'rgba(224,122,184,.28)'], [.1, .1, .35, 'rgba(140,134,238,.35)']];
+module.exports = dark.concat(dark.map(c => Object.assign({}, c, { name: c.name + '-light', light: true, stops: lstops, glows: lglows })));

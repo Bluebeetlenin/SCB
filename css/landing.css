@@ -163,18 +163,16 @@
 }
 
 /* Glass art: pre-rendered 3D images (made by scripts/render-art, see images/landing).
-   Dark theme only. In light the original paper look (cloud shapes) stays, and the images are never loaded. */
-#landing-page{--lp-pr:1}
-[data-theme="light"] #landing-page{--lp-pr:0}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #landing-page{--lp-pr:0}}
-.lp-clouds svg{opacity:calc(1 - var(--lp-pr))}
-.lp-sky::before{content:"";position:absolute;inset:0;background:url(/images/landing/hero.webp) center/cover no-repeat;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);pointer-events:none}
-.lp-banner{height:210px;margin:0 0 12px;border-radius:18px;border:1px solid var(--lp-line);background:#161b24 url(/images/landing/banner.webp) center/cover no-repeat}
-.lp-cta::before{content:"";position:absolute;inset:0;background:url(/images/landing/cta.webp) center/cover no-repeat;pointer-events:none}
+   Dark and light each have their own set (*-light.webp); the cloud shapes are replaced by the art. */
+#landing-page{--art-hero:url(/images/landing/hero.webp);--art-hero-m:url(/images/landing/hero-m.webp);--art-banner:url(/images/landing/banner.webp);--art-cta:url(/images/landing/cta.webp)}
+[data-theme="light"] #landing-page{--art-hero:url(/images/landing/hero-light.webp);--art-hero-m:url(/images/landing/hero-m-light.webp);--art-banner:url(/images/landing/banner-light.webp);--art-cta:url(/images/landing/cta-light.webp)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #landing-page{--art-hero:url(/images/landing/hero-light.webp);--art-hero-m:url(/images/landing/hero-m-light.webp);--art-banner:url(/images/landing/banner-light.webp);--art-cta:url(/images/landing/cta-light.webp)}}
+.lp-clouds svg{opacity:0}
+.lp-sky::before{content:"";position:absolute;inset:0;background:var(--art-hero) center/cover no-repeat;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);pointer-events:none}
+.lp-banner{height:210px;margin:0 0 12px;border-radius:18px;border:1px solid var(--lp-line);background:var(--lp-card) var(--art-banner) center/cover no-repeat}
+.lp-cta::before{content:"";position:absolute;inset:0;background:var(--art-cta) center/cover no-repeat;pointer-events:none}
 .lp-cta > *{position:relative;z-index:1}
-[data-theme="light"] .lp-sky::before,[data-theme="light"] .lp-banner,[data-theme="light"] .lp-cta::before{display:none}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .lp-sky::before,:root:not([data-theme="dark"]) .lp-banner,:root:not([data-theme="dark"]) .lp-cta::before{display:none}}
 @media (max-width:600px){
-  .lp-sky::before{inset:0 0 auto;height:133.4vw;background:url(/images/landing/hero-m.webp) top center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
+  .lp-sky::before{inset:0 0 auto;height:133.4vw;background:var(--art-hero-m) top center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
   .lp-banner{height:150px}
 }
