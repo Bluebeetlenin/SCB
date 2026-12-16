@@ -53,10 +53,10 @@
 .lp-wave{display:none}
 .lp-clouds{position:absolute;inset:0;pointer-events:none}
 .lp-clouds svg{position:absolute;fill:var(--lp-cloud);stroke:var(--lp-cloud-edge);stroke-width:.25;filter:drop-shadow(0 18px 24px rgba(90,82,213,.16));animation:lp-drift 22s ease-in-out infinite alternate}
-.lp-clouds svg:nth-child(1){width:200px;top:16%;left:-50px}
-.lp-clouds svg:nth-child(2){width:96px;top:10%;left:44%;animation-duration:28s}
-.lp-clouds svg:nth-child(3){width:280px;bottom:-6%;left:28%;animation-duration:34s}
-.lp-clouds svg:nth-child(4){width:160px;top:52%;right:-40px;animation-duration:25s;animation-direction:alternate-reverse}
+.lp-clouds svg:nth-of-type(1){width:200px;top:16%;left:-50px}
+.lp-clouds svg:nth-of-type(2){width:96px;top:10%;left:44%;animation-duration:28s}
+.lp-clouds svg:nth-of-type(3){width:280px;bottom:-6%;left:28%;animation-duration:34s}
+.lp-clouds svg:nth-of-type(4){width:160px;top:52%;right:-40px;animation-duration:25s;animation-direction:alternate-reverse}
 
 .lp-hero,.lp-section{max-width:1120px;margin:0 auto;padding-left:24px;padding-right:24px}
 .lp-hero{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:64px 56px 96px}
@@ -146,7 +146,7 @@
   .lp-chip-call{right:0}
   .lp-chip-typing{left:0}
   .lp-grid{grid-template-columns:1fr 1fr}
-  .lp-clouds svg:nth-child(-n+2){display:none}
+  .lp-clouds svg:nth-of-type(-n+2){display:none}
   .lp-section{padding-top:80px}
 }
 @media (max-width:600px){
@@ -161,3 +161,31 @@
   .lp-cta{width:calc(100% - 20px);padding:64px 18px;margin-top:80px;border-radius:22px}
   .lp-brand{letter-spacing:.16em}
 }
+
+/* Dark prism: a soft spectrum glow and two glass facets in the dark hero.
+   CSS only. The light theme keeps the paper look (--lp-pr is 0 there). */
+#landing-page{--lp-pr:1}
+[data-theme="light"] #landing-page{--lp-pr:0}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #landing-page{--lp-pr:0}}
+.lp-sky::before{content:"";position:absolute;width:560px;height:560px;inset-inline-end:-140px;top:-120px;border-radius:50%;background:conic-gradient(from 200deg,#5a52d5,#3b82c4,#6fd0e8,#b48bf0,#e07ab8,#5a52d5);filter:blur(80px);opacity:calc(.42*var(--lp-pr));mix-blend-mode:screen;pointer-events:none}
+.lp-clouds svg{opacity:calc(1 - var(--lp-pr))}
+.lp-clouds::after{content:"";position:absolute;pointer-events:none;opacity:var(--lp-pr);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(140,134,238,.07) 42%,rgba(111,208,232,.18) 72%,rgba(255,255,255,.05));filter:drop-shadow(0 24px 40px rgba(90,82,213,.35));animation:lp-drift 26s ease-in-out infinite alternate}
+.lp-clouds::after{width:150px;height:170px;bottom:12%;inset-inline-end:6%;clip-path:polygon(50% 0,100% 84%,0 100%);animation-duration:32s;animation-direction:alternate-reverse}
+@media (max-width:600px){
+  .lp-sky::before{width:340px;height:340px;inset-inline-end:-120px;top:-80px}
+  .lp-clouds::after{width:90px;height:104px}
+}
+@media (prefers-reduced-motion:reduce){.lp-clouds::after,.lp-cube{animation:none}}
+
+/* Glass cube: six CSS faces turning slowly in 3D. Decorative only. */
+.lp-clouds{perspective:900px}
+.lp-cube{position:absolute;top:8%;inset-inline-start:48%;width:128px;height:128px;transform-style:preserve-3d;opacity:var(--lp-pr);transform:rotateX(-24deg) rotateY(35deg);animation:lp-spin 26s linear infinite}
+.lp-cube i{position:absolute;inset:0;border:1px solid rgba(255,255,255,.3);background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(111,208,232,.1) 55%,rgba(140,134,238,.2));box-shadow:inset 0 0 28px rgba(180,139,240,.22)}
+.lp-cube i:nth-child(1){transform:translateZ(64px)}
+.lp-cube i:nth-child(2){transform:rotateY(90deg) translateZ(64px);background:linear-gradient(135deg,rgba(111,208,232,.22),rgba(90,82,213,.12))}
+.lp-cube i:nth-child(3){transform:rotateY(180deg) translateZ(64px);background:linear-gradient(135deg,rgba(224,122,184,.2),rgba(90,82,213,.1))}
+.lp-cube i:nth-child(4){transform:rotateY(270deg) translateZ(64px);background:linear-gradient(135deg,rgba(180,139,240,.22),rgba(59,130,196,.12))}
+.lp-cube i:nth-child(5){transform:rotateX(90deg) translateZ(64px);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(140,134,238,.12))}
+.lp-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(64px);background:linear-gradient(135deg,rgba(90,82,213,.2),rgba(0,0,0,.1))}
+@keyframes lp-spin{from{transform:rotateX(-24deg) rotateY(35deg)}to{transform:rotateX(-24deg) rotateY(395deg)}}
+@media (max-width:600px){.lp-cube{width:72px;height:72px;inset-inline-start:64%;top:4%}.lp-cube i:nth-child(1){transform:translateZ(36px)}.lp-cube i:nth-child(2){transform:rotateY(90deg) translateZ(36px)}.lp-cube i:nth-child(3){transform:rotateY(180deg) translateZ(36px)}.lp-cube i:nth-child(4){transform:rotateY(270deg) translateZ(36px)}.lp-cube i:nth-child(5){transform:rotateX(90deg) translateZ(36px)}.lp-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(36px)}}
