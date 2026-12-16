@@ -259,3 +259,17 @@
   .lp-deco-c > :nth-child(2){--s:90px;top:6%;inset-inline-end:-20px}
   .lp-deco-c > :nth-child(5){--s:44px;top:70%;inset-inline-start:6%}
 }
+
+/* More glass in the hero frame: small shapes in the free corners and gaps, away from the text. */
+.lp-gem.h1{--s:64px;top:9%;inset-inline-start:30%}
+.lp-gem.h2{--s:48px;top:auto;bottom:4%;inset-inline-start:63%}
+.lp-torus.h3{--s:110px;top:auto;bottom:5%;inset-inline-start:6%}
+.lp-pill.h4{top:11%;inset-inline-start:15%;width:104px;height:28px}
+.lp-orb.h5{top:25%;inset-inline-start:41%;bottom:auto;width:18px;height:18px}
+.lp-orb.h6{top:auto;bottom:16%;inset-inline-start:2%;width:24px;height:24px}
+.lp-cube.h7{--s:42px;--r:22deg;top:54%;inset-inline-start:46%;animation-duration:15s,8s}
+@media (max-width:600px){
+  .lp-gem.h1{--s:36px;top:8%;inset-inline-start:40%}
+  .lp-orb.h5{top:11%;inset-inline-start:90%}
+  .lp-gem.h2,.lp-torus.h3,.lp-pill.h4,.lp-orb.h6,.lp-cube.h7{display:none}
+}
