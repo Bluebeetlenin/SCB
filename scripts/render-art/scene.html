@@ -24,13 +24,26 @@ const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(env, 0.
 const cam = new THREE.PerspectiveCamera(30, W / H, .1, 100); cam.position.set(0, 0, 13);
 const Hu = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(15)), Wu = Hu * W / H;
 const mat = c0 => new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .05, transmission: .88, thickness: 1.5, ior: 1.5, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [250, 1100], dispersion: 4, clearcoat: 1, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: 6, specularIntensity: 1.4, envMapIntensity: 1.6 });
+// Shapes: bevelled and cut like real glass objects, never raw primitives.
+// Faceted look with softened faces: each vertex normal is part face normal, part average of the faces meeting there,
+// so flat faces show a colour gradient instead of one dull tone.
+const flat = (g0, k = .5) => {
+  const g1 = g0.toNonIndexed(); g1.computeVertexNormals();
+  const pos = g1.attributes.position, nor = g1.attributes.normal, key = i => [pos.getX(i), pos.getY(i), pos.getZ(i)].map(v => v.toFixed(3)).join(','), acc = new Map();
+  for (let i = 0; i < pos.count; i++) { const kk = key(i), a = acc.get(kk) || new THREE.Vector3(); a.add(new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i))); acc.set(kk, a); }
+  for (let i = 0; i < pos.count; i++) { const f = new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i)), a = acc.get(key(i)).clone().normalize(); f.multiplyScalar(1 - k).addScaledVector(a, k).normalize(); nor.setXYZ(i, f.x, f.y, f.z); }
+  return g1;
+};
+const lathe = (pts, seg, flatShade) => { const g0 = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg); return flatShade ? flat(g0, .6) : g0; };
 const geo = {
-  cube: () => new RoundedBoxGeometry(1, 1, 1, 10, .16),
-  torus: () => new THREE.TorusGeometry(.5, .2, 72, 160),
-  gem: () => { const g2 = new THREE.OctahedronGeometry(.62, 0); g2.scale(1, 1.25, 1); return g2; },
-  sphere: () => new THREE.SphereGeometry(.5, 72, 72),
-  pyramid: () => new THREE.ConeGeometry(.62, 1, 4, 1),
-  pill: () => new THREE.CapsuleGeometry(.22, .8, 16, 48),
+  cube: () => new RoundedBoxGeometry(1, 1, 1, 14, .26),
+  torus: () => new THREE.TorusGeometry(.5, .2, 96, 200),
+  // brilliant-cut crystal: table, crown, girdle, pavilion, point
+  gem: () => lathe([[0, .46], [.26, .46], [.5, .34], [.62, .2], [.62, .13], [.46, -.12], [.2, -.4], [.03, -.58], [0, -.6]], 8, true),
+  sphere: () => new THREE.SphereGeometry(.5, 96, 96),
+  // four-sided pyramid with a bevelled base and a softened tip
+  pyramid: () => { const g0 = lathe([[0, -.5], [.6, -.5], [.66, -.46], [.66, -.4], [.16, .4], [.07, .47], [0, .5]], 4, true); g0.rotateY(Math.PI / 4); return g0; },
+  pill: () => new THREE.CapsuleGeometry(.22, .8, 24, 64),
 };
 for (const s of cfg.shapes) {
   const o = new THREE.Mesh(geo[s.t](), mat(s.c)); const size = s.s * Hu;
