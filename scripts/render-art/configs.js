@@ -15,7 +15,7 @@ const dark = [
     { t: 'gem', x: .09, y: .5, s: .36, r: [.3, .5, .2], c: '#b48bf0' }, { t: 'cube', x: .26, y: .48, s: .46, r: [.6, .7, .1], c: '#e07ab8' },
     { t: 'sphere', x: .38, y: .3, s: .2, c: '#9b8cff' }, { t: 'pyramid', x: .5, y: .56, s: .55, r: [.2, .8, .3], c: '#6fd0e8' },
     { t: 'torus', x: .7, y: .46, s: .78, r: [1.0, .4, .2], c: '#6fd0e8' }, { t: 'gem', x: .85, y: .68, s: .3, r: [.4, .2, .5], c: '#e07ab8' },
-    { t: 'pill', x: .94, y: .35, s: .3, r: [0, 0, .6], c: '#b48bf0' }, { t: 'sphere', x: .16, y: .22, s: .13, c: '#6fd0e8' }, { t: 'sphere', x: .61, y: .2, s: .1, c: '#e07ab8' }, { t: 'gem', x: .42, y: .8, s: .2, r: [.5, .3, .3], c: '#6fd0e8' }, { t: 'cube', x: .985, y: .8, s: .24, r: [.5, .4, .3], c: '#6fd0e8' }, { t: 'pill', x: .02, y: .2, s: .28, r: [0, 0, -.5], c: '#e07ab8' }, { t: 'ico', x: .33, y: .78, s: .16, r: [.3, .4, .2], c: '#6fd0e8' }, { t: 'octa', x: .79, y: .2, s: .15, r: [.4, .5, .2], c: '#b48bf0' }, { t: 'tprism', x: .56, y: .1, s: .2, r: [.4, .5, .3], c: '#e07ab8' }, { t: 'tetra', x: .72, y: .88, s: .15, r: [.5, .3, .6], c: '#6fd0e8' }, { t: 'hexbar', x: .08, y: .88, s: .18, r: [.4, .3, .6], c: '#6fd0e8' } ] },
+    { t: 'pill', x: .94, y: .35, s: .3, r: [0, 0, .6], c: '#b48bf0' }, { t: 'sphere', x: .61, y: .2, s: .1, c: '#e07ab8' }, { t: 'gem', x: .42, y: .8, s: .2, r: [.5, .3, .3], c: '#6fd0e8' }, { t: 'cube', x: .985, y: .8, s: .24, r: [.5, .4, .3], c: '#6fd0e8' }, { t: 'pill', x: .02, y: .2, s: .28, r: [0, 0, -.5], c: '#e07ab8' }, { t: 'octa', x: .79, y: .2, s: .15, r: [.4, .5, .2], c: '#b48bf0' }, { t: 'tprism', x: .56, y: .1, s: .2, r: [.4, .5, .3], c: '#e07ab8' },  ] },
   { name: 'cta', w: 2144, h: 700, stops, glows, shapes: [
     { t: 'pyramid', x: .10, y: .52, s: .42, r: [.2, .8, .3], c: '#6fd0e8' }, { t: 'gem', x: .25, y: .22, s: .2, r: [.3, .5, .2], c: '#b48bf0' },
     { t: 'sphere', x: .2, y: .82, s: .1, c: '#e07ab8' }, { t: 'torus', x: .9, y: .4, s: .52, r: [1.0, .4, .2], c: '#e07ab8' },
@@ -28,4 +28,24 @@ const lglows = [[.82, .15, .45, 'rgba(111,208,232,.35)'], [.55, .95, .4, 'rgba(2
 // Small shapes are scaled up so they stay visible: [size below which a shape counts as small, scale].
 const grow = { hero: [.13, 1.7], 'hero-m': [.08, 1.7], banner: [.25, 1.45], cta: [.17, 1.6] };
 for (const c of dark) { const [lim, k] = grow[c.name]; c.shapes = c.shapes.map(s => s.s < lim ? Object.assign({}, s, { s: +(s.s * k).toFixed(3) }) : s); }
+// Spacing: nudge shapes apart so none overlap (gap is a fraction of image height); hero also keeps clear of the text block.
+const GAP = .05, KEEP = { hero: [.04, .26, .47, .84], cta: [.2, .16, .84, .84] };
+function relax(c) {
+  const A = c.w / c.h, S = c.shapes, r = s => s.s * .6;
+  for (let it = 0; it < 120; it++) {
+    let moved = false;
+    for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
+      const a = S[i], b = S[j]; let dx = (b.x - a.x) * A, dy = b.y - a.y; const d = Math.hypot(dx, dy) || .001, need = r(a) + r(b) + GAP;
+      if (d < need) { const k = (need - d) / 2 / d; a.x -= dx * k / A; a.y -= dy * k; b.x += dx * k / A; b.y += dy * k; moved = true; }
+    }
+    const z = KEEP[c.name];
+    if (z) for (const s of S) { const rx = r(s) / A, ry = r(s); if (s.x + rx > z[0] && s.x - rx < z[2] && s.y + ry > z[1] && s.y - ry < z[3]) {
+      const d = [[s.x + rx - z[0], -1, 0], [z[2] - (s.x - rx), 1, 0], [s.y + ry - z[1], 0, -1], [z[3] - (s.y - ry), 0, 1]].sort((a, b) => a[0] - b[0])[0];
+      s.x += d[1] * (d[0] + .005); s.y += d[2] * (d[0] + .005); moved = true; } }
+    for (const s of S) { s.x = Math.min(1.03, Math.max(-.03, s.x)); s.y = Math.min(1.03, Math.max(-.03, s.y)); }
+    if (!moved) break;
+  }
+  for (const s of S) { s.x = +s.x.toFixed(3); s.y = +s.y.toFixed(3); }
+}
+for (const c of dark) { c.shapes = c.shapes.map(s => Object.assign({}, s)); relax(c); }
 module.exports = dark.concat(dark.map(c => Object.assign({}, c, { name: c.name + '-light', light: true, stops: lstops, glows: lglows })));
