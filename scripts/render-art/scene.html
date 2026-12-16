@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"http://local/three/build/three.module.js","three/addons/":"http://local/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const cfg = window.__cfg, W = cfg.w, H = cfg.h;
+let seed = cfg.seed || 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const c = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H, false);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+// Backdrop: dark prism gradient with soft colour glows (matches the page).
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H; const g = bg.getContext('2d');
+const gr = g.createLinearGradient(0, 0, W, H); for (const [p, col] of cfg.stops) gr.addColorStop(p, col); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+for (const [x, y, rad, col] of cfg.glows) { const R = rad * Math.max(W, H); const rg = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, R); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
+const tex = new THREE.CanvasTexture(bg); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+// Rainbow studio environment: many coloured light panels so flat faces pick up different hues.
+const env = new THREE.Scene(); env.background = new THREE.Color(0x0a0c14);
+const hues = [0x6fd0e8, 0xe07ab8, 0xb48bf0, 0xffd27a, 0x5a52d5, 0x7affc8, 0xff8a9a, 0x8ab4ff];
+const panel = (col, x, y, z, w, h, ry, rx, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); env.add(m); };
+panel(0xffffff, 0, 10, 0, 14, 14, 0, Math.PI / 2, 6);
+for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, e = (rnd() - .35) * 1.6, d = 9 + rnd() * 3; panel(hues[i % hues.length], Math.cos(a) * d * Math.cos(e), Math.sin(e) * d, Math.sin(a) * d * Math.cos(e), 2 + rnd() * 5, 2 + rnd() * 5, a + Math.PI / 2, rnd() * .6, 3 + rnd() * 4); }
+const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 1.5;
+const cam = new THREE.PerspectiveCamera(30, W / H, .1, 100); cam.position.set(0, 0, 13);
+const Hu = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(15)), Wu = Hu * W / H;
+const mat = c0 => new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .05, transmission: .88, thickness: 1.5, ior: 1.5, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [250, 1100], dispersion: 4, clearcoat: 1, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: 6, specularIntensity: 1.4, envMapIntensity: 1.6 });
+const geo = {
+  cube: () => new RoundedBoxGeometry(1, 1, 1, 10, .16),
+  torus: () => new THREE.TorusGeometry(.5, .2, 72, 160),
+  gem: () => { const g2 = new THREE.OctahedronGeometry(.62, 0); g2.scale(1, 1.25, 1); return g2; },
+  sphere: () => new THREE.SphereGeometry(.5, 72, 72),
+  pyramid: () => new THREE.ConeGeometry(.62, 1, 4, 1),
+  pill: () => new THREE.CapsuleGeometry(.22, .8, 16, 48),
+};
+for (const s of cfg.shapes) {
+  const o = new THREE.Mesh(geo[s.t](), mat(s.c)); const size = s.s * Hu;
+  o.scale.setScalar(size); o.position.set((s.x - .5) * Wu, (.5 - s.y) * Hu, s.z || 0);
+  const rr = s.r || [rnd() * 1.2, rnd() * 1.2, rnd() * .6]; o.rotation.set(rr[0], rr[1], rr[2]); scene.add(o);
+}
+for (const [col, I, x, y, z] of [[0xb48bf0, 170, -6, 5, 8], [0x6fd0e8, 150, 7, -4, 7], [0xe07ab8, 100, 0, 6, 6]]) { const l = new THREE.PointLight(col, I, 60); l.position.set(x, y, z); scene.add(l); }
+r.render(scene, cam); window.__done = true;
+</script>
