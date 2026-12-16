@@ -166,6 +166,12 @@ function tttWinner(board){
 async function playGameMove(msgId,cellIdx){
   const m=gameMsgOf(msgId); if(!m||!m.game||m.game.winner) return;
   const g=m.game;
+  // Firebase drops empty arrays and turns sparse ones into objects: rebuild both.
+  const _arr=(v,n)=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):Array(n||0).fill(''));
+  g.players=_arr(g.players,0);
+  const _b=Array.isArray(g.board)?g.board:Array(9).fill('');
+  if(!Array.isArray(g.board)&&g.board&&typeof g.board==='object') for(const k in g.board) _b[+k]=g.board[k];
+  g.board=_b;
   if(!Number.isInteger(cellIdx)||cellIdx<0||cellIdx>8) return;
   if(g.turn!==me.number||g.board[cellIdx]||!gameHasPlayer(g,me.number)) return;
   const mySymbol=g.players[0]===me.number?'X':'O';
