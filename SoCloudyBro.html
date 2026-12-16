@@ -879,7 +879,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <!-- PUBLIC LANDING PAGE — visible before login, satisfies Google OAuth verification -->
 <div class="scb-u-76" id="landing-page">
-<link rel="stylesheet" href="/css/landing.css?v=a87b379d4a">
+<link rel="stylesheet" href="/css/landing.css?v=eaa841c5ed">
 <link rel="stylesheet" href="/css/interact.css?v=34bb29a1e4">
 <link rel="stylesheet" href="/css/features.css?v=7765fbf659">
 <link rel="stylesheet" href="/css/modals.css?v=d906d73361">
@@ -926,7 +926,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
   </div>
 
   <section class="lp-section" id="lp-features">
-    <h2>What you get</h2>
+    <h2>What you get</h2><div class="lp-banner" aria-hidden="true"></div>
     <div class="lp-grid">
       <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3>Messages</h3><p>Reply, react, pin and edit. Search across your chats, or set messages to disappear.</p></article>
       <article class="lp-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><h3>Calls and meetings</h3><p>Voice call a friend, or open a meeting with video and screen sharing and invite people with a link.</p></article>
@@ -980,7 +980,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </nav>
   </footer>
 </div>
-<script src="/js/landing.js?v=6448e4e9fb"></script>
+<script src="/js/landing.js?v=8b62be9902"></script>
 
 <!-- PRIVACY POLICY MODAL -->
 <div class="overlay" id="privacy-modal" style="display:none">
@@ -1956,7 +1956,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </div>
       <div class="field"><label>Bio <span class="scb-u-58">(optional)</span></label><textarea id="setup-bio" placeholder="I love Roblox! 🎮" maxlength="120" rows="2"></textarea></div>
       <div class="field" id="setup-captcha-field">
-        <div id="scb-turnstile" class="cf-turnstile scb-u-81" data-sitekey="0x4AAAAAAFFStZC8pQFYnMWn" data-theme="auto" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired"></div>
+        <div id="scb-turnstile" class="cf-turnstile scb-u-81" data-sitekey="0x4AAAAAAFFStZC8pQFYnMWn" data-theme="auto" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError"></div>
       </div>
       <!-- honeypot: bots fill this, humans don't see it -->
       <input class="scb-u-162" type="text" name="website" id="hp-website" tabindex="-1" autocomplete="off" aria-hidden="true"/>
@@ -2618,7 +2618,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
      (was a floating @2 tag) + SRI, same rationale as above. -->
 <script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js" integrity="sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy" crossorigin="anonymous"></script>
 <script src="/js/core/config.js?v=c3276d73e2"></script>
-<script src="/js/core/errors.js?v=2a223faa18"></script>
+<script src="/js/core/errors.js?v=72178bcc90"></script>
 <script src="/js/core/diagnostics.js?v=f1fdec38fa"></script>
 <script src="/js/core/encryption.js?v=08357d1bf5"></script>
 <script src="/js/core/data.js?v=c8c0756a1a"></script>
@@ -2631,13 +2631,13 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/notifications.js?v=cd42316a8f"></script>
 <script src="/js/social/profiles-groups.js?v=11ecae534d"></script>
 <script src="/js/chat/extras.js?v=d2ee1a294a"></script>
-<script src="/js/games.js?v=7a14590c15"></script>
+<script src="/js/games.js?v=6ce3075c9e"></script>
 <script src="/js/admin/panel.js?v=e20552fe2d"></script>
 <script src="/js/admin/tools.js?v=4321de1719"></script>
 <script src="/js/admin/testing.js?v=ce0ad1400d"></script>
 <script src="/js/assistant.js?v=966820ba35"></script>
-<script src="/js/safety/moderation.js?v=68e50eea7b"></script>
-<script src="/js/safety/family-meetings.js?v=2976df9119"></script>
+<script src="/js/safety/moderation.js?v=0f95a3ab27"></script>
+<script src="/js/safety/family-meetings.js?v=754d680b15"></script>
 <script src="/js/ui/enhancements.js?v=14c1eab09a"></script>
 <script src="/js/auth/sign-in.js?v=6606be6206"></script>
 <script src="/js/ui/widgets.js?v=4398588c04"></script>

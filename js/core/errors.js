@@ -647,6 +647,7 @@ async function renderAdminErrorsTab(){
   _paintAdminErrors(body,isOwner,remote,remoteFailed,false);
 }
 function _paintAdminErrors(body,isOwner,remote,remoteFailed,loading){
+  const seen=new Set(_errorLog.map(e=>e.ts+'|'+e.code));
   const entries=[..._errorLog,...remote.filter(e=>!seen.has(e.ts+'|'+e.code))].map(_normalizeErrorEntry);
   const rows=_groupErrorEntries(entries);
   const count=id=>entries.filter(_ERR_FILTERS.find(f=>f.id===id).test).length;

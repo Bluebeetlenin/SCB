@@ -118,6 +118,28 @@ inline('i18n catalogues: valid JSON, placeholders match, nothing empty', () => {
   return bad;
 });
 
+// 4b. Wiring that no browser test would notice until a user hits it
+inline('Every data-act has a handler, and every dialog that is opened exists', () => {
+  const bad = [], jsFiles = walk('js', '.js');
+  const src = jsFiles.map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]).concat([['SoCloudyBro.html', html]]);
+  const widgets = fs.readFileSync(path.join(root, 'js/ui/widgets.js'), 'utf8');
+  const at = widgets.indexOf("e.target.closest('[data-act]')");
+  const cases = new Set([...widgets.slice(at).matchAll(/case\s+'([^']+)'/g)].map(m => m[1]));
+  const other = new Set();
+  for (const [, t] of src) for (const m of t.matchAll(/\[data-act=\\?["']?([\w-]+)|\.act\s*===?\s*'([\w-]+)'|dataset\.act\s*===?\s*'([\w-]+)'/g)) other.add(m[1] || m[2] || m[3]);
+  const seen = new Set();
+  for (const [f, t] of src) for (const m of t.matchAll(/data-act=\\?["']([\w-]+)\\?["']/g)) {
+    if (!seen.has(m[1]) && !cases.has(m[1]) && !other.has(m[1])) { seen.add(m[1]); bad.push('data-act="' + m[1] + '" in ' + f + ' has no handler'); }
+  }
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+  const built = id => src.some(([, t]) => new RegExp('id=\\\\?["\']' + id + '\\\\?["\']|\\.id\\s*=\\s*[\'"]' + id + '[\'"]|id:\\s*[\'"]' + id + '[\'"]').test(t));
+  const seenM = new Set();
+  for (const [f, t] of src) for (const m of t.matchAll(/(?:openModal|closeModal)\(\s*['"]([\w-]+)['"]/g)) {
+    if (!seenM.has(m[1]) && !ids.has(m[1]) && !built(m[1])) { seenM.add(m[1]); bad.push('dialog "' + m[1] + '" (' + f + ') is not in the HTML and is not built by any script'); }
+  }
+  return bad;
+});
+
 // 5. CSP, the existing validator, and every test file
 run('CSP hashes match vercel.json', 'python3', ['scripts/csp_check.py', 'repo']);
 for (const f of fs.readdirSync(path.join(root, 'scripts/local-test')).filter(f => f.endsWith('.test.js')).sort()) {

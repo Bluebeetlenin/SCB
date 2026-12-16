@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"http://local/three/build/three.module.js","three/addons/":"http://local/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const cfg = window.__cfg, W = cfg.w, H = cfg.h;
+let seed = cfg.seed || 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const c = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H, false);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = cfg.light ? 1.25 : 1.0;
+const scene = new THREE.Scene();
+// Backdrop: dark prism gradient with soft colour glows (matches the page).
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H; const g = bg.getContext('2d');
+const gr = g.createLinearGradient(0, 0, W, H); for (const [p, col] of cfg.stops) gr.addColorStop(p, col); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+for (const [x, y, rad, col] of cfg.glows) { const R = rad * Math.max(W, H); const rg = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, R); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
+const tex = new THREE.CanvasTexture(bg); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+// Rainbow studio environment: many coloured light panels so flat faces pick up different hues.
+const env = new THREE.Scene(); env.background = new THREE.Color(cfg.light ? 0x39405e : 0x2a2f5a);
+const hues = [0x6fd0e8, 0xe07ab8, 0xb48bf0, 0xffd27a, 0x5a52d5, 0x7affc8, 0xff8a9a, 0x8ab4ff];
+const panel = (col, x, y, z, w, h, ry, rx, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); env.add(m); };
+panel(0xffffff, 0, 10, 0, 14, 14, 0, Math.PI / 2, 3);
+for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, e = (rnd() - .35) * 1.6, d = 9 + rnd() * 3; panel(hues[i % hues.length], Math.cos(a) * d * Math.cos(e), Math.sin(e) * d, Math.sin(a) * d * Math.cos(e), 2 + rnd() * 5, 2 + rnd() * 5, a + Math.PI / 2, rnd() * .6, 3 + rnd() * 4); }
+const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 1.5;
+const cam = new THREE.PerspectiveCamera(30, W / H, .1, 100); cam.position.set(0, 0, 13);
+const Hu = 2 * 13 * Math.tan(THREE.MathUtils.degToRad(15)), Wu = Hu * W / H;
+const mat = c0 => new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ffffff').lerp(new THREE.Color(c0 || '#d9ccff'), cfg.light ? .38 : .2), metalness: 0, roughness: .04, transmission: .98, thickness: .45, ior: 1.3, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [200, 1400], dispersion: 9, clearcoat: 0, clearcoatRoughness: .03, attenuationColor: new THREE.Color(c0 || '#d9ccff'), attenuationDistance: cfg.light ? 3.5 : 15, specularIntensity: .9, envMapIntensity: 1.9 });
+// Shapes: bevelled and cut like real glass objects, never raw primitives.
+// Faceted look with softened faces: each vertex normal is part face normal, part average of the faces meeting there,
+// so flat faces show a colour gradient instead of one dull tone.
+const flat = (g0, k = .5) => {
+  const g1 = g0.toNonIndexed(); g1.computeVertexNormals();
+  const pos = g1.attributes.position, nor = g1.attributes.normal, key = i => [pos.getX(i), pos.getY(i), pos.getZ(i)].map(v => v.toFixed(3)).join(','), acc = new Map();
+  for (let i = 0; i < pos.count; i++) { const kk = key(i), a = acc.get(kk) || new THREE.Vector3(); a.add(new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i))); acc.set(kk, a); }
+  for (let i = 0; i < pos.count; i++) { const f = new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i)), a = acc.get(key(i)).clone().normalize(); f.multiplyScalar(1 - k).addScaledVector(a, k).normalize(); nor.setXYZ(i, f.x, f.y, f.z); }
+  return g1;
+};
+const lathe = (pts, seg, flatShade) => { const g0 = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg); return flatShade ? flat(g0, .05) : g0; };
+const geo = {
+  cube: () => new RoundedBoxGeometry(1, 1, 1, 6, .045),
+  torus: () => new THREE.TorusGeometry(.5, .2, 96, 200),
+  // brilliant-cut crystal: table, crown, girdle, pavilion, point
+  gem: () => lathe([[0, .46], [.26, .46], [.5, .34], [.62, .2], [.62, .13], [.46, -.12], [.2, -.4], [.03, -.58], [0, -.6]], 8, true),
+  sphere: () => new THREE.SphereGeometry(.5, 96, 96),
+  // four-sided pyramid with a bevelled base and a softened tip
+  pyramid: () => { const g0 = lathe([[0, -.5], [.6, -.5], [.66, -.46], [.66, -.4], [.16, .4], [.07, .47], [0, .5]], 4, true); g0.rotateY(Math.PI / 4); return g0; },
+  // crisp cut crystals: hard facets, no softening
+  octa: () => flat(new THREE.OctahedronGeometry(.62), 0),
+  ico: () => flat(new THREE.IcosahedronGeometry(.55), 0),
+  tetra: () => flat(new THREE.TetrahedronGeometry(.68), 0),
+  tprism: () => { const g = flat(new THREE.CylinderGeometry(.5, .5, .95, 3), 0); g.rotateZ(Math.PI / 2); return g; },
+  hexbar: () => flat(new THREE.CylinderGeometry(.34, .34, .95, 6), 0),
+  pill: () => new THREE.CapsuleGeometry(.22, .8, 24, 64),
+};
+for (const s of cfg.shapes) {
+  const o = new THREE.Mesh(geo[s.t](), mat(s.c)); const size = s.s * Hu;
+  o.scale.setScalar(size); o.position.set((s.x - .5) * Wu, (.5 - s.y) * Hu, s.z || 0);
+  const rr = s.r || [rnd() * 1.2, rnd() * 1.2, rnd() * .6]; o.rotation.set(rr[0], rr[1], rr[2]); scene.add(o);
+}
+for (const [col, I, x, y, z] of [[0xb48bf0, 170, -6, 5, 8], [0x6fd0e8, 150, 7, -4, 7], [0xe07ab8, 100, 0, 6, 6]]) { const l = new THREE.PointLight(col, I, 60); l.position.set(x, y, z); scene.add(l); }
+r.render(scene, cam); window.__done = true;
+</script>

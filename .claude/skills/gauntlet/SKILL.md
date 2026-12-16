@@ -1,0 +1,85 @@
+---
+name: gauntlet
+description: Full checkup of SoCloudyBro (SCB). Tests and error-checks everything built in the site: every automatic check, a click-through of every screen, direct tests of each feature (chats, calls, LiveKit meetings, games, Cloudy, admin and more), phone and desktop, several languages, and the live LiveKit setup. Use when asked to check, test, audit or verify the site or product, or before declaring a change done.
+---
+
+# /gauntlet — test and error-check everything, leave nothing out
+
+Read-only. Never touch live Firebase data. Never flip flags, merge, or deploy. Never print a token, key or password. Fix what you find only if the user asked for fixes; otherwise report.
+
+Argument: `quick` = layer 1 quick set only. `meetings` = layer 4 only. `live` = layers 4b and 6 only. Default = every layer.
+Long commands (full check ~5 min): run them in the background writing to a file in the scratchpad, and wait for them to finish. Do not start a second copy.
+
+## Layer 1 — automatic (always run)
+```bash
+node scripts/full-check.js
+```
+Covers: JS syntax everywhere; every asset referenced and `?v=` stamps current; every js/css file loaded; duplicate IDs; CLAUDE.md rules (no dynamic `onclick=`, every `.on()` has an error callback, no money features); every `data-act` has a handler and every dialog that is opened exists; translation files valid; CSP hashes; page loads with required globals; every `scripts/local-test/*.test.js` (including the click sweep, meetings, features, features-logic); every `worker/test/*.mjs`.
+Any FAIL: find the root cause. A flake is not a cause. Re-run once at most, and say so.
+A failing test can be the test's fault (fake data in the wrong shape): check the app code before calling it an app bug, and say which it was.
+
+## Layer 2 — what has no direct test
+```bash
+node scripts/feature-coverage.js --gaps
+```
+Lists every `js/` file with no test naming any of its functions. For each file listed, read it, then test its behaviour in Layer 5, or write a direct test (copy `scripts/local-test/features-logic.test.js`, shared login helper `app-helper.js`). Report the percentage and which files stay untested.
+
+## Layer 3 — click everything
+```bash
+node scripts/local-test/ui-crawl.test.js            # desktop
+node scripts/local-test/ui-crawl.test.js --mobile   # phone
+```
+Logs in on the fake backend and clicks every visible control on home, a 1:1 chat and a group, and inside every dialog they open. Reports which control caused an uncaught error, unhandled rejection or CSP violation. It skips controls that end the session or wipe data. Add `--verbose` to see each failing control.
+
+## Layer 4 — meetings and LiveKit
+Local, no network (also part of Layer 1): `node scripts/local-test/meetings.test.js` — LiveKit join, token request, publish, participants in and out, limits (40 LiveKit, 6 mesh), fallback to the mesh when the proxy or room fails, a full room is refused (never dropped into a separate mesh room), dropped connection, quick rejoin, double click, hostile names.
+### Layer 4b — the real LiveKit service (needs network)
+```bash
+node scripts/local-test/livekit-live.js
+```
+Token proxy (room-scoped, join-only, lifetime, bad names refused, CORS), live CSP and SDK pinning, then two fake browsers join one throwaway room on the real LiveKit cloud and see each other's audio and video. It uses about a minute of LiveKit time and touches no accounts or Firebase.
+In the Claude cloud sandbox the egress proxy blocks LiveKit's media ports (7881/UDP): the last part then prints WARN "NOT VERIFIED". Say so plainly; never call meetings verified end to end. To verify: run the GitHub workflow "LiveKit check" (Actions, Run workflow) or run the command on a normal machine.
+Also try (manual, two real devices): start a meeting from a group, join by code and by call link, camera/mic toggles, screen share, in-call chat, leave and rejoin, a participant dropping, the 7th person on the mesh path.
+
+## Layer 5 — the real app in a browser (default)
+Use Playwright (pre-installed) with `scripts/local-test/serve.js`, `fake-firebase.js` and `app-helper.js`. Write scripts in the scratchpad, not the repo. Collect for every step: `console.error`, `pageerror`, failed requests, CSP violations ("violates"), and any element that overflows the viewport. Run each pass at desktop 1280x800 and phone 390x844 (touch).
+Go through every feature area and look at the screen, not only at errors:
+1. **Start**: landing page, cold load, leaves the splash, no errors; Sign in vs Get started open the right tab.
+2. **Accounts**: sign up (adult, teen, child), log in, wrong password, lockout after 5, 2FA (authenticator + backup codes), email add/verify, security questions, passkeys, devices, parent email, age bans, log out.
+3. **Chats**: DM, group, channels, server; send, edit, delete, reply, react, forward, pin, copy, disappearing and self-destruct messages, attachments, GIFs, voice messages, polls, events (+ calendar file), search, note to self, drafts, unread counts, message requests stay hidden until accepted, locked chats, archive, favourites, mute.
+4. **Calls**: 1:1 voice and video, ringing, hang up, call links (`#call=CODE`), voice channels.
+5. **Meetings**: lobby, create, join by code, grid, count, chat, mute/camera, screen share, leave (see Layer 4).
+6. **Social**: profiles, hover card (once, closes on leave), bio, badges, groups (roles, invites, banners, members), friends/contacts.
+7. **Family and safety**: Family & Parental Controls, parent approval, reports, blocks, shadow mute, moderation.
+8. **Privacy**: consent, privacy policy, data export and delete, encryption key change banner.
+9. **Cloudy assistant**: open, typed and voice commands, wake word, never acts on a guessed person.
+10. **Games**: start a game in a chat, join, play to a win and a draw.
+11. **Dashboard and widgets**: every widget paints, weather, birthdays, banners dismiss.
+12. **Notifications**: toasts, sounds, push permission prompt, site-update banner.
+13. **Settings**: theme dark/light, language, wallpaper, accessibility, every settings screen opens.
+14. **Admin** (owner and non-owner): every tab opens, Errors tab paints at once, Testing tab, feedback, bans, users.
+15. **Modals**: `node scripts/local-test/modal-shots.js <scratch dir> both dark`, then `light`. Read the screenshots for overlap, clipping, unreadable text, stacked dialogs.
+16. **Keyboard**: Tab order, focus trap and restore in modals, Escape closes only the top modal.
+17. **Languages**: English plus at least `es`, `ar` (RTL), `ur` (RTL), `zh`, `hi`, `de`, `ru` (long text). Check direction, untranslated gaps, overflow.
+18. **Phones**: `node scripts/local-test/screens.js <dir> dark` and `light`, look at `contact-sheet.png`.
+19. **Slow and offline**: throttle, go offline and back, check banners and no frozen state.
+
+## Layer 6 — live site (only if the user says so)
+```bash
+node scripts/local-test/live-check.js        # logged out, read-only, no account needed
+```
+With an account the user gave (password only via an inline env var, never printed or written): `node scripts/local-test/live-login-check.js`. Check: leaves splash, `.info/connected` is true, no `violates` errors, a chat opens, Admin opens. Compare the live CSP header with `vercel.json`. Worker `GET /health` (version, no secrets).
+
+## Layer 7 — read the code for what tests can't see
+Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP, errors that are caught and swallowed so the user is never told (like a "meeting is full" falling back silently).
+
+## What can never be checked in the cloud sandbox (say so every time)
+Real phones and browsers (iOS Safari), real camera/mic and LiveKit media, push notifications, real Turnstile and Google sign-in, real email delivery, app-store behaviour, anything needing the owner's account or live data.
+
+## Report (short, no filler)
+1. One line: PASS or N problems, and which layers ran.
+2. A table: problem · where (file:line or screen) · how to reproduce · severity · app bug or test bug.
+3. Coverage: % of functions named in a test, files with none.
+4. What was NOT checked and why.
+5. If fixes were requested: fix each, re-run the failing check, show it passing, then commit.
+Never say "everything works" unless every layer you ran passed and you list what was not checked.

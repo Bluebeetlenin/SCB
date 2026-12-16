@@ -3,6 +3,13 @@
 let _turnstileToken = (location.search.indexOf('test=1')!==-1) ? 'test-bypass' : null;
 function onTurnstileSuccess(token){ _turnstileToken = token; }
 function onTurnstileExpired(){ if(location.search.indexOf('test=1')===-1) _turnstileToken = null; }
+// Turnstile throws an uncaught error unless an error-callback handles it.
+// 110200 means the current hostname is not allowed for the sitekey (e.g. previews).
+function onTurnstileError(code){
+  if(location.search.indexOf('test=1')===-1) _turnstileToken = null;
+  console.warn('[SCB] Turnstile error:', code);
+  return true;
+}
 function resetTurnstile(){
   _turnstileToken = null;
   if(window.turnstile) turnstile.reset('#scb-turnstile');
