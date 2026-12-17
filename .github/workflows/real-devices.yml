@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: 'android, ios or both'
-        default: 'both'
+        description: 'android (default), ios or both. iOS uses macOS minutes (10x).'
+        default: 'android'
 
 permissions:
   contents: read
