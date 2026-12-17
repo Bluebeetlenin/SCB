@@ -34,6 +34,20 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
         run: node scripts/local-test/cross-browser.js "$RUNNER_TEMP/cross-browser"
+      - name: Meeting video tiles play in all three
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/cross-video.js
+      - name: Languages, sideways scroll, RTL (quick set)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/lang-sweep.js --quick
+      - name: Accessibility and contrast (axe)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: |
+          npm install --no-save axe-core@4
+          AXE="$PWD/node_modules/axe-core/axe.min.js" node scripts/local-test/a11y-sweep.js --quick
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

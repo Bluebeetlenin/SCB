@@ -341,7 +341,7 @@ body>a[href*="netlify.com"],body>[class*="netlify-badge"]{
 #settings-tab-bar::-webkit-scrollbar{display:none;}
 .stab{flex:1;min-width:50px;padding:8px 3px 7px;border:none;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;line-height:1.35;white-space:nowrap;letter-spacing:0.01em;}
 .stab .stab-icon{display:block;font-size:16px;margin-bottom:1px;}
-.stab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.stab.active{color:var(--accent-bright);border-bottom-color:var(--accent);}
 .stab:hover:not(.active){color:var(--text2);background:var(--surface2);}
 /* Saved accounts */
 .saved-acct-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}

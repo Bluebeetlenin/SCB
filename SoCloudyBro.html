@@ -31,10 +31,10 @@
      than throwing. Note the "Now Playing" lookup further down does NOT depend on
      this file — it reads the Syntax database over plain REST. -->
 <script src="/js/syntax-account.js?v=d8e071e4ea"></script>
-<link rel="stylesheet" href="/css/utilities.css?v=a9980ab703">
-<link rel="stylesheet" href="/css/base.css?v=f9e25b8817">
-<link rel="stylesheet" href="/css/chat.css?v=6ced384c3b">
-<link rel="stylesheet" href="/css/controls.css?v=8f797a673a">
+<link rel="stylesheet" href="/css/utilities.css?v=ca7533c5bb">
+<link rel="stylesheet" href="/css/base.css?v=9f8f9105ee">
+<link rel="stylesheet" href="/css/chat.css?v=572c28994f">
+<link rel="stylesheet" href="/css/controls.css?v=f240e5394e">
 <link rel="stylesheet" href="/css/devices.css?v=0de70bcc73">
 <link rel="stylesheet" href="/css/theme.css?v=4139ca62de">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
@@ -404,7 +404,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <!-- Input + send row -->
           <div id="compose-input-row">
             <textarea id="msg-input" placeholder="Type a message…" rows="1" maxlength="2000" oninput="onMsgInput(this)" onkeydown="msgKeydown(event)"></textarea>
-            <button id="send-btn" onclick="sendMsg()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+            <button id="send-btn" onclick="sendMsg()" aria-label="Send message"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
           </div>
         </div>
         <div id="upload-progress-row" style="display:none">
@@ -417,7 +417,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
     <div id="settings-panel">
       <div class="scb-u-38" id="settings-header">
-        <button class="icon-btn" onclick="hideSettings()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <button class="icon-btn" onclick="hideSettings()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
         <div class="scb-u-52">Settings</div>
       </div>
       <div id="settings-tab-bar">
