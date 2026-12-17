@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,6 +50,23 @@ jobs:
         run: |
           npm install --no-save playwright axe-core@4
           AXE="$PWD/node_modules/axe-core/axe.min.js" node scripts/local-test/a11y-sweep.js --quick
+      - name: Feature walkthrough (every area, phone and desktop)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/walkthrough.test.js
+      - name: Visual diff against scb/main
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" origin/scb/main
+          node scripts/local-test/visual-diff.js "$RUNNER_TEMP/base" . "$RUNNER_TEMP/visual" --quick || true
+      - name: Upload visual diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: ${{ runner.temp }}/visual/diff-*.png
+          if-no-files-found: ignore
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

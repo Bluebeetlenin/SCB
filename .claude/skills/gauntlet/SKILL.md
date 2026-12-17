@@ -7,6 +7,8 @@ description: Full checkup of SoCloudyBro (SCB). Tests and error-checks everythin
 
 Read-only. Never touch live Firebase data. Never flip flags, merge, or deploy. Never print a token, key or password. Fix what you find only if the user asked for fixes; otherwise report.
 
+**One command runs every automatic layer:** `node scripts/gauntlet.js [--quick] [--no-live] [--no-remote]` (full-check, coverage, click sweeps, feature walkthrough, languages, axe, cross-engine video, visual diff vs `scb/main`, live site, real LiveKit and the logged-in live check on GitHub's runner). Logs go to a temp folder; it prints one table, never counts SKIP as a pass. Install first: `npm i --no-save axe-core@4`; for WebKit/Firefox set `SCB_PW_BROWSERS=<folder>`. Run it in the background and wait. Then do the manual reading below.
+
 Argument: `quick` = layer 1 quick set only. `meetings` = layer 4 only. `live` = layers 4b and 6 only. Default = every layer.
 Long commands (full check ~5 min): run them in the background writing to a file in the scratchpad, and wait for them to finish. Do not start a second copy.
 
@@ -84,8 +86,14 @@ AXE=<axe.min.js> node scripts/local-test/a11y-sweep.js [--quick]   # contrast, l
 WebKit/Firefox install: `PLAYWRIGHT_BROWSERS_PATH=<separate dir> npx playwright install webkit firefox` (never over `/opt/pw-browsers`). axe: `npm i --no-save axe-core@4`.
 The Cross-browser workflow runs cross-video, lang-sweep --quick and a11y-sweep --quick on every PR.
 
+## Layer 9 — real mobile browsers (manual workflow, costs minutes)
+`node scripts/remote-check.js real-devices.yml` runs Android Chrome (emulator with a virtual camera, checks a camera stream plays) and iOS Safari (Simulator, no camera) on GitHub's machines against `scb/main`. Private repo: macOS minutes count 10x, so run it before releases, not every time. A FAIL on the Android camera step is a real finding; the emulator is not a physical phone.
+
+## Layer 10 — visual diff
+`scripts/local-test/visual-diff.js <baseRoot> <headRoot> <out>` renders the same screens from `scb/main` and the working tree and lists CHANGED screens. Read each `diff-*.png`: a change you meant is fine, anything else is a regression. It runs on every PR in the Cross-browser workflow (artifact `visual-diff`).
+
 ## What can never be checked in the cloud (say so every time)
-Real Google sign-in, real email delivery, a logged-in live check (needs a canary account and password stored as a secret, and approval), real iOS camera hardware, a real phone, anything needing the owner's account or live data. Real LiveKit media IS covered by Layer 8 (GitHub runner), not the sandbox.
+Real Google sign-in, real email delivery, real iPhone camera hardware, a physical phone, database-rules rollout (needs the owner's "do it"). Covered automatically now: real LiveKit media and the logged-in live check (GitHub runner), Android Chrome camera (Layer 9), languages, accessibility, visual diff, every feature area (Layer 5 walkthrough).
 
 ## Report (short, no filler)
 1. One line: PASS or N problems, and which layers ran.
