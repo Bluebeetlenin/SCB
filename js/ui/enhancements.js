@@ -508,17 +508,6 @@ function injectFeatureSettings(){
         '<button class="btn btn-ghost btn-sm" id="scb-spotify-disconnect-btn" style="display:none">Disconnect</button>'+
       '</div>'+
     '</div>'+
-    '<div class="settings-row" id="scb-lastfm-row">'+
-      '<div class="settings-row-main">'+
-        '<div class="settings-row-label">Last.fm</div>'+
-        '<div class="settings-row-sub" id="scb-lastfm-sub">Not connected — enter your Last.fm username so contacts can see what you\'re listening to</div>'+
-      '</div>'+
-      '<div class="settings-row-actions" style="gap:6px;flex-wrap:wrap">'+
-        '<input id="scb-lastfm-input" placeholder="Username" style="height:32px;border:1px solid var(--border);border-radius:7px;padding:0 10px;font-size:13px;background:var(--bg);color:var(--text);width:120px">'+
-        '<button class="btn btn-ghost btn-sm" id="scb-lastfm-connect-btn">Connect</button>'+
-        '<button class="btn btn-ghost btn-sm" id="scb-lastfm-disconnect-btn" style="display:none">Disconnect</button>'+
-      '</div>'+
-    '</div>'+
   '</div>'+
   '<div class="settings-section" id="scb-family-section" data-settings-tab="profile">'+
     '<h3>Family &amp; Parental Controls</h3>'+
@@ -635,10 +624,16 @@ async function saveMyBirthdate(){
     showToast('Couldn\'t save',scbErr('SCB-FAM-31','Your date of birth couldn\'t be saved. Try again.',(e&&e.message)||''));
   }finally{ if(btn) btn.disabled=false; }
 }
+// A conditional Settings section may only show on its own tab. switchSettingsTab hides every other tab's sections and then
+// calls updateFeatureSettingsUI, so a section it forces visible here would otherwise appear on ALL tabs.
+function _onSettingsTab(el){
+  const a=document.querySelector('.stab.active');
+  return !a||!el||a.getAttribute('data-tab')===el.getAttribute('data-settings-tab');
+}
 function updateFeatureSettingsUI(){
   const tier=myTier();
   const acc=document.getElementById('scb-accessibility-section');
-  if(acc) acc.style.display=(tier==='elderly')?'block':'none';
+  if(acc) acc.style.display=(tier==='elderly'&&_onSettingsTab(acc))?'block':'none';
   const childRow=document.getElementById('scb-child-accounts-row');
   const linkedRow=document.getElementById('scb-linked-accounts-row');
   const linkRow=document.getElementById('scb-link-parent-row');
@@ -661,7 +656,7 @@ function updateFeatureSettingsUI(){
   // Admin Dashboard's own Diagnostics tab (head admin, or any delegated
   // admin with at least one granted permission).
   const statusSection=document.getElementById('scb-status-section');
-  if(statusSection) statusSection.style.display=hasAnyAdminAccess()?'':'none';
+  if(statusSection) statusSection.style.display=(hasAnyAdminAccess()&&_onSettingsTab(statusSection))?'':'none';
   const cb=document.getElementById('scb-large-text-toggle');
   if(cb) cb.checked=document.body.classList.contains('scb-large-text');
   const np=document.getElementById('scb-now-playing-toggle');

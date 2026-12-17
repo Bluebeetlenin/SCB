@@ -211,7 +211,7 @@ async function launch(){
   if(_resetApplied) step('renderMyCard (after reset)', renderMyCard);
   if(shouldShowTutorial()) step('startTutorial', startTutorial);
   step('checkStaleAnonymousSession', checkStaleAnonymousSession);
-  step('startMusicPolling', ()=>{ if(getSpotifyTokens()||getLastfmUsername()) startMusicPolling(); });
+  step('startMusicPolling', ()=>{ if(getSpotifyTokens()) startMusicPolling(); });
   // Dismiss the splash/loading screen now that the app is fully ready
   const _splash=document.getElementById('scb-splash');
   if(_splash){
