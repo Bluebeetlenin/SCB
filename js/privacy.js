@@ -190,7 +190,8 @@ document.addEventListener('keydown',function(e){
   if(ctrl&&e.key.toLowerCase()==='b'){ e.preventDefault(); toggleFocusMode(); return; }
   if(ctrl&&e.key.toLowerCase()==='k'){ e.preventDefault(); if(typeof toggleMsgSearch==='function') toggleMsgSearch(); return; }
   // Esc — close topmost modal when not searching
-  if(!inInput&&e.key==='Escape'){
+  // Escape also works while typing inside a dialog (not in the chat box or search, which handle it themselves).
+  if(e.key==='Escape'&&(!inInput||(!e.defaultPrevented&&e.target.closest&&e.target.closest('.overlay.visible')))){
     // Use the z-stack to close the topmost modal; fall back to DOM query if
     // the stack is empty (e.g. a modal opened without going through openModal).
     const id=_modalZStack.length ? _modalZStack[_modalZStack.length-1].id
