@@ -1,0 +1,43 @@
+name: Cross-browser
+
+# Loads the landing page in Chrome (Android), Safari (iPhone, WebKit) and Firefox,
+# phone and desktop, dark and light. Fails on a script or CSP error, sideways
+# scroll or a missing Sign in button, and uploads screenshots. Informational:
+# auto-merge does not wait for it. Also runs by hand (workflow_dispatch).
+
+on:
+  pull_request:
+    branches: [scb/main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-browser-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright with Chromium, WebKit and Firefox
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium webkit firefox
+      - name: Check the landing page in all three
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/cross-browser.js "$RUNNER_TEMP/cross-browser"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-browser-screenshots
+          path: ${{ runner.temp }}/cross-browser/*.png
+          if-no-files-found: ignore
