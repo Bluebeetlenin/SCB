@@ -19,8 +19,11 @@ for i in 1 2 3 4 5 6; do
   adb pull /sdcard/ui.xml "$RUNNER_TEMP/ui.xml" >/dev/null 2>&1
   for label in "Use without an account" "No thanks" "Got it" "Accept &amp; continue" "Accept and continue" "Next" "No, thanks" "Allow"; do
     B=$(grep -o "text=\"$label\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$RUNNER_TEMP/ui.xml" | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
-    if [ -n "$B" ]; then set -- $B; X=$((($1+$3)/2)); Y=$((($2+$4)/2)); echo "tapping '$label' at $X,$Y"; adb shell input tap $X $Y; sleep 2; fi
+    if [ -n "$B" ]; then set -- $B; X=$((($1+$3)/2)); Y=$((($2+$4)/2)); echo "tapping '$label' at $X,$Y"; adb shell input tap $X $Y; sleep 2; TAPPED=1; fi
   done
+  if [ -n "$TAPPED" ]; then # first-run screen cleared: Chrome forgot the page, open it again
+    adb shell "am start -a android.intent.action.VIEW -d http://localhost:8899/probe com.android.chrome"; TAPPED=""; sleep 3
+  fi
   [ -f "$OUT" ] && break
 done
 for i in $(seq 1 30); do [ -f "$OUT" ] && break; sleep 5; done
