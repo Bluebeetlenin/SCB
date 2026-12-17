@@ -268,7 +268,7 @@
 
 .pp-lang-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 14px;border-bottom:1px solid rgba(128,128,128,.2);margin-bottom:14px}
 .pp-lang-tab{background:rgba(128,128,128,.12);border:none;border-radius:999px;padding:4px 11px;font-size:.8rem;cursor:pointer;color:inherit;transition:background .15s}
-.pp-lang-tab.active{background:#5b6af5;color:#fff}
+.pp-lang-tab.active{background:var(--accent);color:#fff}
 .pp-lang-tab:hover:not(.active){background:rgba(128,128,128,.22)}
 .pp-lang-section[hidden]{display:none!important}
 

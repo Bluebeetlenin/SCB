@@ -1,7 +1,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --r-card:8px;--r:6px;--r-sm:5px;--r-xs:4px;--r-pill:999px;
-  --accent:#5A52D5;--accent2:#4C46C4;--accent-hover:#6B62E0;--accent-bright:#7B74F0;
+  --accent:#5A52D5;--accent2:#4C46C4;--accent-hover:#6B62E0;--accent-bright:#8A84F4;
   --accent-grad:linear-gradient(135deg,#4C46C4 0%,#7C5FD4 100%);
   --success:#13a10e;--danger:#d13438;--warn:#ca5010;
   /* Soft tints of the status colours, so banners/cards that need a wash of
@@ -26,6 +26,7 @@
   --shadow-lg:0 8px 32px rgba(0,0,0,0.5),0 0 1px rgba(0,0,0,0.3);
 }}
 @media(prefers-color-scheme:light){:root{
+  --accent-bright:#5A52D5;
   --bg:#eef3f9;--bg2:#ffffff;--bg3:#f0f4f8;--bg4:#e1e8f0;
   --surface:#ffffff;--surface2:#f2f6fc;--surface3:#e6edf5;
   --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
@@ -44,6 +45,7 @@
   --shadow-lg:0 8px 32px rgba(0,0,0,0.5),0 0 1px rgba(0,0,0,0.3);
 }
 [data-theme="light"]{
+  --accent-bright:#5A52D5;
   --bg:#eef3f9;--bg2:#ffffff;--bg3:#f0f4f8;--bg4:#e1e8f0;
   --surface:#ffffff;--surface2:#f2f6fc;--surface3:#e6edf5;
   --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);

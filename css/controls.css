@@ -67,7 +67,7 @@ select{cursor:pointer}
 #settings-panel.visible{display:flex}
 #settings-scroll{flex:1;overflow-y:auto;padding:24px;max-width:640px;margin:0 auto;width:100%}
 .settings-section{margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
-.settings-section h3{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted2);padding:14px 18px 8px}
+.settings-section h3{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:14px 18px 8px}
 .settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;transition:background 0.15s;gap:16px;border-top:1px solid var(--border)}
 .settings-section h3+.settings-row{border-top:none}
 .settings-row:hover{background:var(--surface2)}
@@ -87,7 +87,7 @@ select{cursor:pointer}
 .settings-profile-row{display:flex;align-items:center;gap:14px;padding:6px 16px 16px}
 .settings-profile-row .avatar{width:60px;height:60px;font-size:22px;background:linear-gradient(135deg,#0078d4,#6264a0);color:#fff;cursor:pointer;flex-shrink:0}
 #settings-name-disp{font-size:15px;font-weight:600}
-#settings-num-disp{font-size:12px;color:var(--accent)}
+#settings-num-disp{font-size:12px;color:var(--accent-bright)}
 #settings-bio-disp{font-size:12px;color:var(--muted);margin-top:2px}
 .settings-section .btn-ghost.btn-sm{margin:0 16px 16px}
 .settings-section .bg-options{margin:0 16px 16px;margin-top:0}

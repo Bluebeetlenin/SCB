@@ -73,8 +73,19 @@ With an account the user gave (password only via an inline env var, never printe
 ## Layer 7 — read the code for what tests can't see
 Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP, errors that are caught and swallowed so the user is never told (like a "meeting is full" falling back silently).
 
-## What can never be checked in the cloud sandbox (say so every time)
-Real phones and browsers (iOS Safari), real camera/mic and LiveKit media, push notifications, real Turnstile and Google sign-in, real email delivery, app-store behaviour, anything needing the owner's account or live data.
+## Layer 8 — automatic extras (no person needed)
+```bash
+node scripts/remote-check.js livekit-check.yml     # real LiveKit media on GitHub's runner
+node scripts/local-test/notifications-sw.test.js    # service worker click + sendNotif (also in Layer 1)
+PLAYWRIGHT_BROWSERS_PATH=<dir> node scripts/local-test/cross-video.js   # meeting tiles play in Chromium, WebKit, Firefox
+node scripts/local-test/lang-sweep.js [--quick]     # every language x phone/desktop x all dialogs: scroll, overflow, RTL
+AXE=<axe.min.js> node scripts/local-test/a11y-sweep.js [--quick]   # contrast, labels; baseline a11y-baseline.json
+```
+WebKit/Firefox install: `PLAYWRIGHT_BROWSERS_PATH=<separate dir> npx playwright install webkit firefox` (never over `/opt/pw-browsers`). axe: `npm i --no-save axe-core@4`.
+The Cross-browser workflow runs cross-video, lang-sweep --quick and a11y-sweep --quick on every PR.
+
+## What can never be checked in the cloud (say so every time)
+Real Google sign-in, real email delivery, a logged-in live check (needs a canary account and password stored as a secret, and approval), real iOS camera hardware, a real phone, anything needing the owner's account or live data. Real LiveKit media IS covered by Layer 8 (GitHub runner), not the sandbox.
 
 ## Report (short, no filler)
 1. One line: PASS or N problems, and which layers ran.
