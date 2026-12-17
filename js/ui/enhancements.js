@@ -407,7 +407,7 @@ function _maybeAutoShowChangelog(){
       localStorage.setItem('cc_changelog_seen',CHANGELOG_VERSION);
       return;
     }
-    openChangelog();
+    whenNoModalOpen(openChangelog);
   }catch(e){}
 }
 

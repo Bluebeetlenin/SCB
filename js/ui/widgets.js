@@ -41,18 +41,24 @@ joinVoiceChannel = function(channelId){
    ========================================================================== */
 // One-time nudge for accounts created before security questions existed — this
 // is what makes "Forgot password?" usable for them.
+var _secqPromptQueued=false;
 function promptSecurityQuestionsOnce(){
   try{
-    if(!me) return;
+    if(!me||_secqPromptQueued) return;
     if(localStorage.getItem('cc_secq_prompted_'+me.number)==='1') return;
     const u=(usersCache||[]).find(x=>x&&x.number===me.number);
     if(u && Array.isArray(u.secQuestions) && u.secQuestions.length===2) return;
-    localStorage.setItem('cc_secq_prompted_'+me.number,'1');
+    _secqPromptQueued=true;
     setTimeout(()=>{
       // Don't interrupt the welcome tutorial — new users will see this after they finish it
-      if(shouldShowTutorial && shouldShowTutorial()) return;
-      showToast('Set up account recovery','Security questions are the only way to reset your password if you forget it.');
-      if(typeof openSecurityQuestionsSetup==='function') openSecurityQuestionsSetup();
+      if(shouldShowTutorial && shouldShowTutorial()){ _secqPromptQueued=false; return; }
+      // Wait until no other dialog is open, so it never stacks on top of one.
+      whenNoModalOpen(()=>{
+        if(!me) return;
+        localStorage.setItem('cc_secq_prompted_'+me.number,'1');
+        showToast('Set up account recovery','Security questions are the only way to reset your password if you forget it.');
+        if(typeof openSecurityQuestionsSetup==='function') openSecurityQuestionsSetup();
+      });
     }, 2500);
   }catch(e){ console.warn('security question prompt failed', e); }
 }

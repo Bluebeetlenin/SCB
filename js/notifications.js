@@ -556,6 +556,17 @@ function closeModal(id){
     try{ entry.opener.focus({preventScroll:true}); }catch(e){}
   }
 }
+// Background prompts (account recovery, what's new) must never open on top of a
+// dialog the user already has open. Run fn once nothing is open; keep checking
+// every few seconds and give up after a while.
+function whenNoModalOpen(fn,opts){
+  var left=(opts&&opts.tries)||40,gap=(opts&&opts.gap)||1500;
+  (function tick(){
+    var busy=_modalZStack.length||document.querySelector('.overlay.visible');
+    if(!busy){ try{ fn(); }catch(e){ console.warn('background prompt failed',e); } return; }
+    if(--left>0) setTimeout(tick,gap);
+  })();
+}
 function renderContacts(){renderSidebar();}
 // -- IN-APP NOTIFICATIONS ------------------------------------------------------
 // Cards stack in #toast, newest at the bottom. Hovering or focusing a card
