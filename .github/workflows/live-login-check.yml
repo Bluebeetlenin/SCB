@@ -1,0 +1,42 @@
+name: Live login check
+
+# Nightly and by hand: logs in to the live site with the dedicated TEST account
+# (secrets SCB_NUMBER and SCB_PW) and checks the app loads, the database is
+# connected, and screens open. Read-only. Never runs on pull requests, so
+# the secrets are never exposed to PR code. The password is never printed.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: scb/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Log in to the live site
+        env:
+          SCB_NUMBER: ${{ secrets.SCB_NUMBER }}
+          SCB_PW: ${{ secrets.SCB_PW }}
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/live-login-check.js "$RUNNER_TEMP/live-login"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-login-screenshots
+          path: ${{ runner.temp }}/live-login/*.png
+          if-no-files-found: ignore
