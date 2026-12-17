@@ -8,7 +8,7 @@ adb reverse tcp:8899 tcp:8899 || true  # so the page is http://localhost = a sec
 adb shell pm grant com.android.chrome android.permission.CAMERA || true
 adb shell pm grant com.android.chrome android.permission.RECORD_AUDIO || true
 # skip first-run where this build honours it
-adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line" || true
+adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --use-fake-ui-for-media-stream' > /data/local/tmp/chrome-command-line" || true
 adb shell am set-debug-app --persistent com.android.chrome || true
 adb shell am force-stop com.android.chrome
 adb shell "am start -a android.intent.action.VIEW -d http://localhost:8899/probe com.android.chrome"
@@ -26,6 +26,6 @@ for i in 1 2 3 4 5 6; do
   fi
   [ -f "$OUT" ] && break
 done
-for i in $(seq 1 30); do [ -f "$OUT" ] && break; sleep 5; done
+for i in $(seq 1 40); do [ -f "$OUT" ] && break; sleep 5; done
 adb exec-out screencap -p > "$SHOT" || true
 cat "$OUT" 2>/dev/null || echo "no report"
