@@ -836,6 +836,8 @@ async function openChat(c) {
   if(c && c._isCloudy){
     activeConvo = {...CLOUDY_CONTACT};
     lastMsgHash = '';
+    // Redraw the sidebar so the highlight moves to Cloudy (this branch skips the normal open path).
+    if(typeof renderSidebar==='function') renderSidebar();
     hideAll();
     document.getElementById('chat-panel').classList.add('visible');
     if(document.body.classList.contains('device-phone')) document.body.classList.add('chat-open');

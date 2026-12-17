@@ -814,7 +814,7 @@ openContactPanel=function(){
 };
 
 /* =============================================================================
-   MUSIC NOW PLAYING — Spotify + Last.fm
+   MUSIC NOW PLAYING — Spotify
    Polls the signed-in user's current track every 30 s and writes it to
    users/<myNumber>/musicNowPlaying in Firebase so contacts can see it.
    Contacts' music status is read directly from Firebase when their panel opens.
@@ -822,7 +822,6 @@ openContactPanel=function(){
 const SPOTIFY_CLIENT_ID = 'c0528b9e158b4bfab6a1135e3ec2d0e8';
 const SPOTIFY_REDIRECT_URI = SITE_URL + '/';
 const SPOTIFY_SCOPES = 'user-read-currently-playing user-read-playback-state';
-let LASTFM_API_KEY = '3f2d804a4670e778decdc44f3c8bb43e';
 const MUSIC_NP_PATH = 'musicNowPlaying';
 const MUSIC_NP_MAX_AGE_MS = 5 * 60 * 1000;
 let _musicPollTimer = null;
@@ -841,9 +840,6 @@ async function _pkceChallenge(v){
 function getSpotifyTokens(){ try{const r=localStorage.getItem('scb_spotify_tokens');return r?JSON.parse(r):null;}catch{return null;} }
 function setSpotifyTokens(t){ try{localStorage.setItem('scb_spotify_tokens',JSON.stringify(t));}catch{} }
 function clearSpotifyTokens(){ try{localStorage.removeItem('scb_spotify_tokens');localStorage.removeItem('scb_spotify_pkce');}catch{} }
-function getLastfmUsername(){ return localStorage.getItem('scb_lastfm_username')||''; }
-function setLastfmUsername(u){ localStorage.setItem('scb_lastfm_username',u); }
-function clearLastfmUsername(){ localStorage.removeItem('scb_lastfm_username'); }
 
 async function _spotifyRefresh(refreshToken){
   const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:refreshToken,client_id:SPOTIFY_CLIENT_ID})});
@@ -898,25 +894,9 @@ async function pollSpotifyNP(){
   }catch{return null;}
 }
 
-async function pollLastfmNP(){
-  const username=getLastfmUsername(); if(!username||!LASTFM_API_KEY) return null;
-  try{
-    const res=await fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getRecentTracks&user=${encodeURIComponent(username)}&api_key=${LASTFM_API_KEY}&format=json&limit=1`);
-    if(!res.ok) return null;
-    const d=await res.json();
-    const tracks=d?.recenttracks?.track; if(!tracks) return null;
-    const t=Array.isArray(tracks)?tracks[0]:tracks;
-    if(!t?.['@attr']?.nowplaying) return null;
-    const artist=typeof t.artist==='string'?t.artist:(t.artist?.['#text']||'');
-    const albumArt=t.image?.find(i=>i.size==='medium')?.['#text']||null;
-    return {platform:'lastfm',track:t.name,artist,albumArt:albumArt||null,since:Date.now()};
-  }catch{return null;}
-}
-
 async function pollAndUpdateMusicNP(){
   if(!me) return;
   let np=await pollSpotifyNP();
-  if(!np) np=await pollLastfmNP();
   const key=np?np.track+'|'+np.artist:null;
   if(key===_lastMusicTrackKey) return; // unchanged
   _lastMusicTrackKey=key;
@@ -984,29 +964,8 @@ function renderMusicSettings(){
     spConn.onclick=connectSpotify;
     spDisc.onclick=()=>{ clearSpotifyTokens(); stopMusicPolling(); renderMusicSettings(); if(me) fbdb.ref(USERS_BIN+'/'+me.number+'/'+MUSIC_NP_PATH).remove().catch(()=>{}); };
   }
-  // Last.fm row
-  const lfmUser=getLastfmUsername();
-  const lfmInput=document.getElementById('scb-lastfm-input');
-  const lfmConn=document.getElementById('scb-lastfm-connect-btn');
-  const lfmDisc=document.getElementById('scb-lastfm-disconnect-btn');
-  const lfmSub=document.getElementById('scb-lastfm-sub');
-  if(lfmConn&&lfmDisc){
-    if(lfmUser){
-      if(lfmInput) lfmInput.style.display='none';
-      lfmConn.style.display='none'; lfmDisc.style.display='';
-      if(lfmSub) lfmSub.textContent='Connected as @'+lfmUser;
-    }else{
-      if(lfmInput) lfmInput.style.display='';
-      lfmConn.style.display=''; lfmDisc.style.display='none';
-      if(lfmSub) lfmSub.textContent='Not connected — enter your Last.fm username so contacts can see what you\'re listening to';
-    }
-    lfmConn.onclick=()=>{
-      const u=(lfmInput?.value||'').trim();
-      if(!u){ showToast('Enter your Last.fm username',''); return; }
-      setLastfmUsername(u); startMusicPolling(); renderMusicSettings();
-    };
-    lfmDisc.onclick=()=>{ clearLastfmUsername(); renderMusicSettings(); if(me) fbdb.ref(USERS_BIN+'/'+me.number+'/'+MUSIC_NP_PATH).remove().catch(()=>{}); };
-  }
+  // Last.fm was removed (Dec 2026): forget any username saved by an older version.
+  try{ localStorage.removeItem('scb_lastfm_username'); }catch{}
 }
 
 /* =============================================================================

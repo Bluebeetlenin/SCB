@@ -72,8 +72,6 @@ const SCB_CHECKS = [
   },
   { id:'cfg.spotify_id', cat:'Config', name:'Spotify Client ID present',
     run:()=>({pass:!!SPOTIFY_CLIENT_ID&&SPOTIFY_CLIENT_ID.length>10,detail:SPOTIFY_CLIENT_ID?'present':'MISSING'}) },
-  { id:'cfg.lastfm', cat:'Config', name:'Last.fm API key present',
-    run:()=>({pass:!!LASTFM_API_KEY&&LASTFM_API_KEY.length>10,detail:LASTFM_API_KEY?'present':'MISSING'}) },
   { id:'cfg.web3forms', cat:'Config', name:'Report Worker endpoint reachable',
     run:()=>({pass:!!MINT_TOKEN_ENDPOINT,detail:MINT_TOKEN_ENDPOINT?'Worker endpoint configured (key is server-side secret)':'MISSING'}) },
 

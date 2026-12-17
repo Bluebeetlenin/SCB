@@ -508,17 +508,6 @@ function injectFeatureSettings(){
         '<button class="btn btn-ghost btn-sm" id="scb-spotify-disconnect-btn" style="display:none">Disconnect</button>'+
       '</div>'+
     '</div>'+
-    '<div class="settings-row" id="scb-lastfm-row">'+
-      '<div class="settings-row-main">'+
-        '<div class="settings-row-label">Last.fm</div>'+
-        '<div class="settings-row-sub" id="scb-lastfm-sub">Not connected — enter your Last.fm username so contacts can see what you\'re listening to</div>'+
-      '</div>'+
-      '<div class="settings-row-actions" style="gap:6px;flex-wrap:wrap">'+
-        '<input id="scb-lastfm-input" placeholder="Username" style="height:32px;border:1px solid var(--border);border-radius:7px;padding:0 10px;font-size:13px;background:var(--bg);color:var(--text);width:120px">'+
-        '<button class="btn btn-ghost btn-sm" id="scb-lastfm-connect-btn">Connect</button>'+
-        '<button class="btn btn-ghost btn-sm" id="scb-lastfm-disconnect-btn" style="display:none">Disconnect</button>'+
-      '</div>'+
-    '</div>'+
   '</div>'+
   '<div class="settings-section" id="scb-family-section" data-settings-tab="profile">'+
     '<h3>Family &amp; Parental Controls</h3>'+
