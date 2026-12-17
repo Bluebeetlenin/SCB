@@ -27,12 +27,11 @@
 function isAllowedOrigin(origin) {
   if (!origin) return false;
   if (origin === 'https://socloudybro.vercel.app') return true;
-  // Vercel preview URLs: https://<anything>.vercel.app where the subdomain
-  // contains "socloudybro" (covers branch, PR, and team preview deployments).
+  // Our own Vercel previews only: socloudybro-<hash or git-branch>-syntax-group.vercel.app
   try {
     const u = new URL(origin);
-    return u.protocol === 'https:' && u.hostname.endsWith('.vercel.app') &&
-           u.hostname.includes('socloudybro');
+    return u.protocol === 'https:' && u.port === '' &&
+           /^socloudybro-[a-z0-9-]+-syntax-group\.vercel\.app$/.test(u.hostname);
   } catch { return false; }
 }
 const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
@@ -41,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-14-backup-codes';
+const WORKER_VERSION = '2026-12-17-hardening';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -733,6 +732,9 @@ async function handleReport(req, env, corsHeaders) {
 // too — it's not sensitive enough to warrant encryption, but keeping it
 // server-side prevents abuse via key scraping). Enforces rating=g always.
 async function handleGiphy(req, env, corsHeaders) {
+  if (!await takeSlot(env, 'giphy_ip', clientIp(req), 120, HOUR_MS)) {
+    return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
+  }
   if (!env.GIPHY_KEY) {
     return jsonResp({ error: 'Giphy not configured' }, 500, corsHeaders);
   }
@@ -783,12 +785,22 @@ async function handleCspReport(req, env, corsHeaders) {
   return new Response(null, { status: 204, headers: corsHeaders });
 }
 
+// Constant-time string compare: hash both sides, then XOR the digests.
+async function safeEqual(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([a, b].map(v => crypto.subtle.digest('SHA-256', enc.encode(String(v)))));
+  const xa = new Uint8Array(x), ya = new Uint8Array(y);
+  let d = 0;
+  for (let i = 0; i < xa.length; i++) d |= xa[i] ^ ya[i];
+  return d === 0;
+}
+
 // POST /claude-deploy — secure endpoint for Claude to push a live HTML update
 // directly to Firebase RTDB without a Vercel redeploy. Protected by the
 // Claude_RemoteAccessKey secret.
 async function handleClaudeDeploy(req, env, corsHeaders) {
   const key = req.headers.get('X-Claude-Key');
-  if (!key || !env.Claude_RemoteAccessKey || key !== env.Claude_RemoteAccessKey) {
+  if (!key || !env.Claude_RemoteAccessKey || !(await safeEqual(key, env.Claude_RemoteAccessKey))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
