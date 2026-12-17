@@ -46,7 +46,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
         run: |
-          npm install --no-save axe-core@4
+          npm install --no-save playwright axe-core@4
           AXE="$PWD/node_modules/axe-core/axe.min.js" node scripts/local-test/a11y-sweep.js --quick
       - name: Upload screenshots
         if: always()
