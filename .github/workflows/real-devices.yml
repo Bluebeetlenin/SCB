@@ -40,14 +40,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
-          script: |
-            node scripts/local-test/device-probe.js serve 8899 $RUNNER_TEMP/android.json &
-            sleep 2
-            adb shell pm grant com.android.chrome android.permission.CAMERA || true
-            adb shell "am start -a android.intent.action.VIEW -d http://10.0.2.2:8899/probe com.android.chrome"
-            for i in $(seq 1 40); do [ -f $RUNNER_TEMP/android.json ] && break; sleep 5; done
-            adb exec-out screencap -p > $RUNNER_TEMP/android.png || true
-            cat $RUNNER_TEMP/android.json || true
+          script: sh scripts/local-test/android-chrome-start.sh /home/runner/work/_temp/android.json /home/runner/work/_temp/android.png
       - name: Judge
         run: node scripts/local-test/device-probe.js judge "$RUNNER_TEMP/android.json" --need-camera
       - uses: actions/upload-artifact@v4
