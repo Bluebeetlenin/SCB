@@ -1163,8 +1163,9 @@ async function checkForSiteUpdate(){
       const localVer=Number(localStorage.getItem('scb_site_version')||'0');
       if(remoteVer>localVer){
         // Fetch the new HTML and cache it, then show the banner
-        fbdb.ref(ADMIN_SITE_PATH).get().then(s=>{
-          const d=s.val()||{};
+        // Read only the two fields we need (the database rules keep the rest of admin_site admin-only).
+        Promise.all([fbdb.ref(ADMIN_SITE_PATH+'/html').get(),fbdb.ref(ADMIN_SITE_PATH+'/note').get()]).then(([hs,ns])=>{
+          const d={html:hs.val(),note:ns.val()};
           if(!d.html) return;
           try{ localStorage.setItem('scb_site_version',String(remoteVer)); localStorage.setItem('scb_site_html',d.html); }catch(e){}
           showSiteUpdateBanner(remoteVer,d.note||'');

@@ -31,6 +31,14 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 
 Never turn `private_secrets` on before step 3.
 
+## Step 0: harden what needs no migration (Dec 18 2026)
+
+`DATABASE_RULES_NOW.json` = today's live rules plus the fixes that need no data move. Built by `node scripts/build-proposed-rules.js`, attacked and checked by `node scripts/local-test/rules-attack.test.js` (emulator). It closes: anonymous reads of invites, audit log, ban settings, calls, reports, spam flags, presence and feedback; forged notifications; calls written by people outside the call; whole-node wipes of calls, voice, races, meetings, feedback and errors; feedback posted as someone else or at any size; edits to feedback and error logs; unused nodes (polls, pins, reactions, invites, leaderboards, stats, read receipts, presence). The app reads only `admin_site/html` and `/note` for the update banner (js/admin/panel.js), so a visitor never needs the rest of `admin_site`.
+
+Publish order: ship the app, let every device update (older pages read the whole `admin_site` node and would miss the update banner), then publish `DATABASE_RULES_NOW.json`. Needs the owner's explicit "do it". Rollback: the previous rules (`SCB_CANONICAL_RULES` in `js/admin/tools.js`).
+
+Still open until the staged steps below: `users` is readable by every session (sign-up checks numbers and the app loads the whole table, so email and date of birth are exposed until they move to the owner-only area), `conversations` node-level read and write (needs `convo_index`, then `DATABASE_RULES_PROPOSED.json`), anonymous creation of `users` and `users_private` rows for unused numbers (sign-up bootstrap), `reserved_numbers` readable at sign-up.
+
 ## Not done
 
 Draft database rules have not been tested against the real rules engine and have not been published. Do not publish rules without testing them first.

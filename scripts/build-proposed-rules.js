@@ -1,6 +1,10 @@
-// Writes DATABASE_RULES_PROPOSED.json: the reviewed, emulator-tested rules (strict mode).
-// NOT published anywhere. Publishing needs the owner's explicit "do it" (see DATABASE_RULES_PLAN.md).
+// Writes the reviewed, emulator-tested rule files. NOT published anywhere.
+// Publishing needs the owner's explicit "do it" (see DATABASE_RULES_PLAN.md).
+//   DATABASE_RULES_NOW.json      = 'hardened': today's rules + every fix that needs no app migration (publish first)
+//   DATABASE_RULES_PROPOSED.json = 'strict': the final staged rules (needs convo_index and the private_* flags first)
 const fs=require('fs'), path=require('path');
-const rules=require('./local-test/rules-lib').buildRules('strict');
-fs.writeFileSync(path.join(__dirname,'../DATABASE_RULES_PROPOSED.json'),JSON.stringify(rules,null,2)+'\n');
-console.log('wrote DATABASE_RULES_PROPOSED.json');
+const {buildRules}=require('./local-test/rules-lib');
+for(const [mode,file] of [['hardened','DATABASE_RULES_NOW.json'],['strict','DATABASE_RULES_PROPOSED.json']]){
+  fs.writeFileSync(path.join(__dirname,'..',file),JSON.stringify(buildRules(mode),null,2)+'\n');
+  console.log('wrote '+file);
+}
