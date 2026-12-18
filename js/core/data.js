@@ -888,7 +888,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // online status" (an unrelated privacy toggle) froze the inactivity clock
   // forever, so a fully active user could eventually have their account
   // wrongly destroyed by the inactivity sweep.
-  const payload={number:me.number,name:me.name||'',bio:me.bio||'',customStatus:me.customStatus||'',avatar:me.avatar||'',email:me.email||(u&&u.email)||'',birthdate:me.birthdate||'',blocked,blockedCalls,blockedMessages,lastSeen:getPrivacyPref('showOnline',true)?Date.now():(u&&u.lastSeen)||Date.now(),lastActive:Date.now(),parentEmail:me.parentEmail||(u&&u.parentEmail)||'',parentalConsentStatus:me.parentalConsentStatus||(u&&u.parentalConsentStatus)||'',createdAt:(u&&u.createdAt)||me.createdAt||Date.now()};
+  const payload={number:me.number,name:me.name||'',bio:me.bio||'',customStatus:me.customStatus||'',avatar:me.avatar||'',blocked,blockedCalls,blockedMessages,lastSeen:getPrivacyPref('showOnline',true)?Date.now():(u&&u.lastSeen)||Date.now(),lastActive:Date.now(),parentEmail:me.parentEmail||(u&&u.parentEmail)||'',parentalConsentStatus:me.parentalConsentStatus||(u&&u.parentalConsentStatus)||'',createdAt:(u&&u.createdAt)||me.createdAt||Date.now()};
   me.blocked = blocked; me.blockedCalls = blockedCalls; me.blockedMessages = blockedMessages; // keep the in-memory copy consistent with what was actually just persisted
   if(_myPubJwk) payload.pubkey=_myPubJwk;
   // Per-account settings added by the feature pack. Each falls back to whatever
@@ -964,9 +964,11 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   {
     const priv={};
     if(u.pwd) priv.pwd = u.pwd;
-    // Step 2 of EMAIL_DOB_PLAN.md: a private copy of email and birth date. The public record still has them for now.
-    if(u.email) priv.email = u.email;
-    if(u.birthdate) priv.birthdate = u.birthdate;
+    // A private copy of email and birth date (steps 2 and 3 of EMAIL_DOB_PLAN.md).
+    // Email and birth date are no longer written to the public record (step 3 of EMAIL_DOB_PLAN.md).
+    const _em=me.email||u.email, _bd=me.birthdate||u.birthdate;
+    if(_em) priv.email = _em;
+    if(_bd) priv.birthdate = _bd;
     if(Object.keys(priv).length) fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv).catch(()=>{});
   }
   if(isNewDevice&&!sessionStorage.getItem('cc_new_device_notice_shown')){
