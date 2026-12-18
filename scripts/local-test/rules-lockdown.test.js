@@ -14,7 +14,7 @@ const can=async(m,p,b,a)=>{const r=await req(m,p,b,a);return r.status>=200&&r.st
 const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
 try{
 for(let i=0;i<40;i++){try{await req('GET','/.json',undefined,'owner');break}catch(e){await new Promise(r=>setTimeout(r,500))}}
-for(const mode of ['hardened','strict']){
+for(const mode of ['live','hardened','strict']){
   console.log(mode+' rules');
   await req('PUT','/.settings/rules.json',buildRules(mode),'owner');
   const A=jwt(1111), ANON=jwt(0,'anonymous'), OWN=jwt(2015);
@@ -36,7 +36,7 @@ for(const mode of ['hardened','strict']){
   ok(!await can('GET','/conversations/c1.json',undefined,A)&&!await can('GET','/conversations.json',undefined,A),'sealed: nobody can read chats, even a member');
   ok(!await can('PUT','/conversations/c1/messages/m3.json',{text:'x'},A)&&!await can('PUT','/users/1111/bio.json','x',A),'sealed: nobody can write');
   ok(!await can('GET','/admin_site/html.json',undefined,ANON)&&!await can('GET','/admin_site/version.json',undefined,A),'sealed: even the update banner data is closed');
-  ok(await can('GET','/users/1111.json',undefined,OWN)&&(mode==='strict'||await can('GET','/conversations.json',undefined,OWN))&&await can('PUT','/admin_site/note.json','x',OWN),'sealed: the owner still reads and writes everything');
+  ok(await can('GET','/users/1111.json',undefined,OWN)&&(mode!=='hardened'||await can('GET','/conversations.json',undefined,OWN))&&await can('PUT','/admin_site/note.json','x',OWN),'sealed: the owner still reads and writes everything');
   ok(await can('GET','/lockdown_private.json',undefined,OWN),'sealed: the owner reads the lockdown details');
   ok(!await can('PUT','/lockdown/active.json',false,A)&&!await can('PUT','/lockdown/active.json',false,ANON),'sealed: nobody else can unseal it');
   ok(await can('PUT','/lockdown/active.json',false,OWN),'sealed: the owner unseals it');

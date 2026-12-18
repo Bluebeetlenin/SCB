@@ -45,3 +45,6 @@ Draft database rules have not been tested against the real rules engine and have
 
 ## Lockdown nodes (Dec 18 2026)
 Both rule files now carry the lockdown switch: every read and write is allowed only while `lockdown/active` is not true, or for owner #2015. New nodes: `lockdown` (anyone reads, owner writes), `lockdown_private` and `security_incidents` (owner reads), `security_alert` (owner reads). Publish only with Steve's "do it", after the Worker with the lockdown routes is deployed and the R2 bucket `scb-vault` exists. Test: `node scripts/local-test/rules-lockdown.test.js`.
+
+## Update Dec 18 2026: publish THIS file
+The live rules were copied from the Firebase console (`DATABASE_RULES_LIVE_2026-12-18.json`). They differ from the repo's older "current" model, so `DATABASE_RULES_NOW.json` and `DATABASE_RULES_PROPOSED.json` must NOT be published (they would re-open the chat-write hole and loosen `users_private` creation). Publish `DATABASE_RULES_LIVE_PLUS_LOCKDOWN.json`: the live rules with only the lockdown check added to every rule and four new nodes. Rollback: paste `DATABASE_RULES_LIVE_2026-12-18.json`.
