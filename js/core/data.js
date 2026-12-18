@@ -755,6 +755,23 @@ async function logOutOtherSessions(){
     showToast('Other devices signed out','They will be logged out automatically on their next check-in.');
   }catch(e){ showToast('Error', scbErr('SCB-SEC-02','Your other devices couldn\'t be signed out — the server rejected the change.',e.message)); }
 }
+// Month and day of a birth date as "MM-DD" (no year), or '' when invalid. Public on purpose: friends see
+// "birthday today" without the year or the full date being readable by every account.
+function scbBirthMonthDay(birthdate){
+  if(!birthdate) return '';
+  const m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(birthdate)); if(!m) return '';
+  const mm=+m[1], dd=+m[2]; return (mm>=1&&mm<=12&&dd>=1&&dd<=31)?m[1]+'-'+m[2]:'';
+}
+// Fills my email and birth date from my private record when the public one no longer has them. Best effort.
+async function scbLoadPrivateProfile(){
+  try{
+    if(!me||!me.number||(me.email&&me.birthdate)) return;
+    const snap=await _withFirebaseTimeout(fbdb.ref(USERS_PRIVATE+'/'+me.number).get(),'Private profile read',8000);
+    const v=snap&&snap.val&&snap.val(); if(!v) return;
+    if(!me.email&&v.email) me.email=String(v.email);
+    if(!me.birthdate&&v.birthdate){ me.birthdate=String(v.birthdate); if(!me.accountTier&&typeof deriveAccountTier==='function') me.accountTier=deriveAccountTier(me.birthdate); }
+  }catch(e){}
+}
 async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMessagesOverride){
   if(!me||!me.number) return;
   if(_savePrefsPending){
@@ -881,6 +898,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // A child account editing cc_me in localStorage cannot lift their own restrictions or
   // upgrade their tier through a normal registerOrUpdate() call.
   payload.accountTier   = (u&&u.accountTier) || deriveAccountTier(me.birthdate||(u&&u.birthdate));
+  payload.bday          = scbBirthMonthDay(me.birthdate||(u&&u.birthdate)) || (u&&u.bday) || null; // month and day only, for friends' birthday notices
   payload.themeColors   = me.themeColors || (u&&u.themeColors) || null;
   payload.largeTextMode = (typeof me.largeTextMode==='boolean') ? me.largeTextMode : !!(u&&u.largeTextMode);
   payload.childOf       = (u&&u.childOf!==undefined&&u.childOf!==null) ? u.childOf : ((me.childOf!==undefined&&me.childOf!==null)?me.childOf:null);
@@ -946,6 +964,9 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   {
     const priv={};
     if(u.pwd) priv.pwd = u.pwd;
+    // Step 2 of EMAIL_DOB_PLAN.md: a private copy of email and birth date. The public record still has them for now.
+    if(u.email) priv.email = u.email;
+    if(u.birthdate) priv.birthdate = u.birthdate;
     if(Object.keys(priv).length) fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv).catch(()=>{});
   }
   if(isNewDevice&&!sessionStorage.getItem('cc_new_device_notice_shown')){
@@ -1411,10 +1432,10 @@ function checkBirthdaysToday(){
   const todayKey=today.toISOString().slice(0,10);
   let seen; try{ seen=JSON.parse(localStorage.getItem('cc_birthday_seen')||'{}'); }catch{ seen={}; }
   for(const u of (usersCache||[])){
-    if(!u.birthdate||u.number===me.number) continue;
+    if((!u.bday&&!u.birthdate)||u.number===me.number) continue;
     if(!(contacts||[]).some(c=>Number(c.number)===Number(u.number))) continue;
-    const b=new Date(u.birthdate);
-    if(isNaN(b)||b.getMonth()!==mm||b.getDate()!==dd) continue;
+    const md=u.bday||scbBirthMonthDay(u.birthdate); if(!md) continue;
+    if(+md.slice(0,2)-1!==mm||+md.slice(3,5)!==dd) continue;
     const seenKey=u.number+'_'+todayKey;
     if(seen[seenKey]) continue;
     seen[seenKey]=true;

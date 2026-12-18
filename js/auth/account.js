@@ -488,7 +488,7 @@ async function checkPendingChildApprovals(){
     pending.forEach(u=>{
       const row=document.createElement('div');
       row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)';
-      row.innerHTML=`<div><div style="font-weight:600">${esc(dec(u.name))}</div><div style="font-size:12px;color:var(--muted)">#${esc(String(u.number))} · born ${esc(u.birthdate||'unknown')}</div></div>`;
+      row.innerHTML=`<div><div style="font-weight:600">${esc(dec(u.name))}</div><div style="font-size:12px;color:var(--muted)">#${esc(String(u.number))} · ${esc(u.accountTier||'age group unknown')}</div></div>`;
       const btns=document.createElement('div');
       btns.style.cssText='display:flex;gap:6px;flex-shrink:0';
       const approveBtn=document.createElement('button');

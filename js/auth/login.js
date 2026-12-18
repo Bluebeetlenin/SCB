@@ -1154,6 +1154,7 @@ async function finishLogin(user, pwdToStore){
   }catch(e){}
   // A passkey assertion works once, so drop it straight away.
   _loginPasskeyProof=null;
+  if(typeof scbLoadPrivateProfile==='function') await scbLoadPrivateProfile();
   restorePin(me.number);
   saveStorage();
   // Save account to multi-account list
