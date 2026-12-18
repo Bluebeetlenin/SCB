@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-18-lockdown';
+const WORKER_VERSION = '2026-12-18-lockdown-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -138,6 +138,9 @@ export default {
       }
       if (path === '/lockdown/vault' && req.method === 'POST') {
         return await handleLockdown(req, env, corsHeaders, 'vault');
+      }
+      if (path === '/lockdown/export' && req.method === 'POST') {
+        return await handleLockdownExport(req, env, corsHeaders);
       }
       if (path === '/lockdown/release' && req.method === 'POST') {
         return await handleLockdown(req, env, corsHeaders, 'release');
@@ -1399,6 +1402,35 @@ async function handleLockdown(req, env, corsHeaders, action) {
     await putJson(env, accessToken, 'lockdown_private/vault', result.done ? 'done' : (result.error ? 'failed:' + result.error : 'partial'));
     await putJson(env, accessToken, 'lockdown_private/cursor', result.done ? null : (result.cursor || null));
     return jsonResp({ ok: true, active: true, id, vault: result.done ? 'done' : (result.error ? 'failed' : 'partial'), error: result.error || null, pieces: result.pieces || 0 }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
+}
+
+// Owner only. One page of the database per call, for the owner's own download (no R2, no card).
+// Body: {} gives the list of top-level nodes; {node, after} gives one page of that node.
+async function handleLockdownExport(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  try {
+    const b = c.body || {};
+    if (!b.node) {
+      const sr = await fetch(`${dbBaseUrl(env)}/.json?shallow=true&access_token=${accessToken}`);
+      if (!sr.ok) return jsonResp({ error: 'read-failed' }, 502, corsHeaders);
+      const nodes = Object.keys((await sr.json()) || {}).filter(n => n !== 'lockdown' && n !== 'lockdown_private').sort();
+      return jsonResp({ ok: true, nodes }, 200, corsHeaders);
+    }
+    const node = String(b.node); if (!/^[A-Za-z0-9_\-]{1,64}$/.test(node)) return jsonResp({ error: 'Bad node' }, 400, corsHeaders);
+    const after = typeof b.after === 'string' ? b.after : null;
+    let q = `orderBy=%22%24key%22&limitToFirst=${VAULT_PAGE + 1}`; if (after !== null) q += `&startAt=${encodeURIComponent(JSON.stringify(after))}`;
+    const r = await fetch(`${dbBaseUrl(env)}/${node}.json?${q}&access_token=${accessToken}`);
+    if (!r.ok) return jsonResp({ error: 'read-failed' }, 502, corsHeaders);
+    let data = await r.json();
+    if (data === null || typeof data !== 'object') {
+      const rr = await fetch(`${dbBaseUrl(env)}/${node}.json?access_token=${accessToken}`);
+      return jsonResp({ ok: true, node, data: { __value: await rr.json() }, next: null }, 200, corsHeaders);
+    }
+    const keys = Object.keys(data); const more = keys.length > VAULT_PAGE; const keep = more ? keys.slice(0, VAULT_PAGE) : keys;
+    return jsonResp({ ok: true, node, data: Object.fromEntries(keep.map(k => [k, data[k]])), next: more ? keys[VAULT_PAGE] : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
 
