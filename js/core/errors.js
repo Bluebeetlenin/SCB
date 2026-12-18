@@ -573,7 +573,7 @@ function _clearErrorLog(){
 function _updateErrBadge(){
   const count=_errorLog.length;
   const tab=document.getElementById('admin-err-tab');
-  if(tab){ tab.textContent=count>0?'⚠️ Errors ('+count+')':'⚠️ Errors'; tab.style.color=count>0?'var(--danger,#e74c3c)':''; }
+  if(tab){ tab.textContent=count>0?'Errors ('+count+')':'Errors'; tab.style.color=count>0?'var(--danger,#e74c3c)':''; }
   const badge=document.getElementById('admin-err-badge');
   if(badge){ badge.hidden=count===0; badge.textContent=count>99?'99+':String(count); }
 }

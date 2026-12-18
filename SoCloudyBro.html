@@ -242,7 +242,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
        any email/password fill-attempts before they reach the search field. -->
   <input type="text" name="fakeusername_sbsearch" tabindex="-1" aria-hidden="true" autocomplete="username" style="display:none">
   <input type="password" name="fakepassword_sbsearch" tabindex="-1" aria-hidden="true" autocomplete="current-password" style="display:none">
-  <input type="search" id="sb-search-input" placeholder="🔍  Search chats and messages…" oninput="onSearchInput(this.value)" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+  <input type="search" id="sb-search-input" placeholder="Search chats and messages…" oninput="onSearchInput(this.value)" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"/>
 </div>
 <div class="scb-u-43" id="search-results"></div>
     <div class="sb-tabs-wrap">
@@ -487,10 +487,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Theme</div><div class="settings-row-sub" id="theme-sub-text">Follows system</div></div>
             <div class="settings-row-actions">
-              <button class="btn btn-ghost btn-sm" onclick="setTheme('light')" id="theme-light-btn">☀️ Light</button>
-              <button class="btn btn-ghost btn-sm" onclick="setTheme('dark')" id="theme-dark-btn">🌙 Dark</button>
-              <button class="btn btn-ghost btn-sm" onclick="setTheme('auto')" id="theme-auto-btn">⚙️ Auto</button>
-              <button class="btn btn-ghost btn-sm" onclick="setTheme('schedule')" id="theme-schedule-btn">🕒 Schedule</button>
+              <button class="btn btn-ghost btn-sm" onclick="setTheme('light')" id="theme-light-btn">Light</button>
+              <button class="btn btn-ghost btn-sm" onclick="setTheme('dark')" id="theme-dark-btn">Dark</button>
+              <button class="btn btn-ghost btn-sm" onclick="setTheme('auto')" id="theme-auto-btn">Auto</button>
+              <button class="btn btn-ghost btn-sm" onclick="setTheme('schedule')" id="theme-schedule-btn">Schedule</button>
             </div>
           </div>
           <div class="settings-row" id="theme-schedule-row" style="display:none">
@@ -885,6 +885,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <link rel="stylesheet" href="/css/features.css?v=7765fbf659">
 <link rel="stylesheet" href="/css/modals.css?v=d906d73361">
 <link rel="stylesheet" href="/css/i18n.css?v=ccfa7ad4e1">
+<link rel="stylesheet" href="/css/polish.css?v=0f9ff11e4f">
 
   <!-- NAV -->
   <nav class="lp-nav" id="lp-nav">
@@ -2619,7 +2620,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
      (was a floating @2 tag) + SRI, same rationale as above. -->
 <script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js" integrity="sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy" crossorigin="anonymous"></script>
 <script src="/js/core/config.js?v=c3276d73e2"></script>
-<script src="/js/core/errors.js?v=72178bcc90"></script>
+<script src="/js/core/errors.js?v=82cc02f2c7"></script>
 <script src="/js/core/diagnostics.js?v=351ac0e740"></script>
 <script src="/js/core/encryption.js?v=08357d1bf5"></script>
 <script src="/js/core/data.js?v=c8c0756a1a"></script>
@@ -2633,11 +2634,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/social/profiles-groups.js?v=11ecae534d"></script>
 <script src="/js/chat/extras.js?v=38a191c609"></script>
 <script src="/js/games.js?v=6ce3075c9e"></script>
-<script src="/js/admin/panel.js?v=3452ceaf9b"></script>
+<script src="/js/admin/panel.js?v=11455ed541"></script>
 <script src="/js/admin/tools.js?v=4321de1719"></script>
 <script src="/js/admin/testing.js?v=ce0ad1400d"></script>
 <script src="/js/assistant.js?v=9b055bd01a"></script>
-<script src="/js/safety/moderation.js?v=0f95a3ab27"></script>
+<script src="/js/safety/moderation.js?v=56d3d8da2e"></script>
 <script src="/js/safety/family-meetings.js?v=dc974fdd7a"></script>
 <script src="/js/ui/enhancements.js?v=ac5f04c62a"></script>
 <script src="/js/auth/sign-in.js?v=6606be6206"></script>
@@ -2752,7 +2753,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="admin-dashboard-modal">
   <div class="modal scb-u-248">
-    <div class="modal-header scb-u-249"><h2>🛡️ Admin Dashboard</h2><p>Overview · Moderation · Feedback · Engineering</p></div>
+    <div class="modal-header scb-u-249"><h2>Admin Dashboard</h2><p>Overview · Moderation · Feedback · Engineering</p></div>
     <div class="admin-dash-layout">
       <div class="admin-dash-sidebar">
         <div class="admin-dash-search-wrap">
@@ -2760,21 +2761,21 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <input type="text" class="admin-dash-search-input" id="admin-dash-search" placeholder="Search sections..." oninput="filterAdminNav(this.value)">
         </div>
         <div id="admin-dash-nav">
-          <button class="admin-dash-tab active" data-tab="overview" data-keywords="overview home summary stats" onclick="switchAdminTab('overview')">📊 Overview</button>
+          <button class="admin-dash-tab active" data-tab="overview" data-keywords="overview home summary stats" onclick="switchAdminTab('overview')">Overview</button>
           <span class="admin-dash-tab-group-label">Moderation</span>
-          <button class="admin-dash-tab" data-tab="users" data-keywords="users accounts members ban" onclick="switchAdminTab('users')">👤 Users</button>
-          <button class="admin-dash-tab" data-tab="groups" data-keywords="groups servers conversations" onclick="switchAdminTab('groups')">👥 Groups</button>
-          <button class="admin-dash-tab" data-tab="reports" data-keywords="reports flags complaints" onclick="switchAdminTab('reports')">🚩 Reports</button>
-          <button class="admin-dash-tab" data-tab="spam" data-keywords="spam bot flags" onclick="switchAdminTab('spam')">🤖 Spam</button>
-          <button class="admin-dash-tab" data-tab="sla" data-keywords="sla moderation response time" onclick="switchAdminTab('sla')">📊 SLA</button>
+          <button class="admin-dash-tab" data-tab="users" data-keywords="users accounts members ban" onclick="switchAdminTab('users')">Users</button>
+          <button class="admin-dash-tab" data-tab="groups" data-keywords="groups servers conversations" onclick="switchAdminTab('groups')">Groups</button>
+          <button class="admin-dash-tab" data-tab="reports" data-keywords="reports flags complaints" onclick="switchAdminTab('reports')">Reports</button>
+          <button class="admin-dash-tab" data-tab="spam" data-keywords="spam bot flags" onclick="switchAdminTab('spam')">Spam</button>
+          <button class="admin-dash-tab" data-tab="sla" data-keywords="sla moderation response time" onclick="switchAdminTab('sla')">SLA</button>
           <span class="admin-dash-tab-group-label">Platform</span>
-          <button class="admin-dash-tab" data-tab="feedback" data-keywords="feedback suggestions" onclick="switchAdminTab('feedback')">💬 Feedback</button>
-          <button class="admin-dash-tab" data-tab="code" data-keywords="code deploy push engineering" onclick="switchAdminTab('code')">🚀 Code</button>
+          <button class="admin-dash-tab" data-tab="feedback" data-keywords="feedback suggestions" onclick="switchAdminTab('feedback')">Feedback</button>
+          <button class="admin-dash-tab" data-tab="code" data-keywords="code deploy push engineering" onclick="switchAdminTab('code')">Code</button>
           <span class="admin-dash-tab-group-label">Diagnostics</span>
-          <button class="admin-dash-tab" id="admin-err-tab" data-tab="errors" data-keywords="errors logs crashes" onclick="switchAdminTab('errors')">⚠️ Errors</button>
-          <button class="admin-dash-tab" data-tab="diagnostics" data-keywords="diagnostics health check clean firebase data" onclick="switchAdminTab('diagnostics')">🔍 Diagnostics</button>
-          <button class="admin-dash-tab" data-tab="testing" data-keywords="testing tests tester checklist commands qa" onclick="switchAdminTab('testing')">🧪 Testing</button>
-          <button class="admin-dash-tab admin-dash-tab-owner" data-tab="ownertools" data-keywords="owner tools danger zone rules nuclear reset" onclick="switchAdminTab('ownertools')" title="Owner-only">👑 Owner Tools</button>
+          <button class="admin-dash-tab" id="admin-err-tab" data-tab="errors" data-keywords="errors logs crashes" onclick="switchAdminTab('errors')">Errors</button>
+          <button class="admin-dash-tab" data-tab="diagnostics" data-keywords="diagnostics health check clean firebase data" onclick="switchAdminTab('diagnostics')">Diagnostics</button>
+          <button class="admin-dash-tab" data-tab="testing" data-keywords="testing tests tester checklist commands qa" onclick="switchAdminTab('testing')">Testing</button>
+          <button class="admin-dash-tab admin-dash-tab-owner" data-tab="ownertools" data-keywords="owner tools danger zone rules nuclear reset" onclick="switchAdminTab('ownertools')" title="Owner-only">Owner Tools</button>
         </div>
         <div class="admin-dash-nav-empty" id="admin-dash-nav-empty" style="display:none">No matching sections</div>
       </div>
