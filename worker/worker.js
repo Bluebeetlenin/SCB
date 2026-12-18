@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-18-migrate-1';
+const WORKER_VERSION = '2026-12-18-migrate-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -132,6 +132,12 @@ export default {
 
       if (path === '/login-lookup' && req.method === 'POST') {
         return await handleLoginLookup(req, env, corsHeaders);
+      }
+      if (path === '/admin/account-email' && req.method === 'POST') {
+        return await handleAdminAccountEmail(req, env, corsHeaders);
+      }
+      if (path === '/family/child-private' && req.method === 'POST') {
+        return await handleChildPrivate(req, env, corsHeaders);
       }
       if (path === '/migrate/email-dob' && req.method === 'POST') {
         return await handleMigrateEmailDob(req, env, corsHeaders);
@@ -1491,6 +1497,42 @@ async function handleLoginLookup(req, env, corsHeaders) {
     }
     return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
+// Owner only. Reads one account's email for the admin screen now that it is not in the public record.
+// Every lookup is written to the audit log (who looked at which account, never the email itself).
+async function handleAdminAccountEmail(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const n = Number(c.body.number);
+  if (!Number.isInteger(n) || n < 1) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  try {
+    const priv = await readJson(env, accessToken, `users_private/${n}`);
+    let email = priv && priv.email ? String(priv.email) : '';
+    if (!email) { const u = await readJson(env, accessToken, `users/${n}`); email = u && u.email ? String(u.email) : ''; }
+    const now = Date.now();
+    await putJson(env, accessToken, `admin_site/audit_log/w${now}_${Math.random().toString(36).slice(2, 8)}`, { at: now, by: Number(c.claims.number), action: 'viewed account email', target: n });
+    return jsonResp({ ok: true, email }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
+// A parent who made a child profile (users/<child>.childOf is the caller) stores the child's birth date privately.
+// The parent cannot write the child's private record, and the date must not sit in the public record.
+// Never overwrites a date that is already there.
+async function handleChildPrivate(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const child = Number(c.body.childNumber), bd = String(c.body.birthdate || '');
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bd);
+  if (!Number.isInteger(child) || child < 1 || !m || Number(m[2]) < 1 || Number(m[2]) > 12 || Number(m[3]) < 1 || Number(m[3]) > 31 || Number(m[1]) < 1900 || new Date(bd + 'T00:00:00Z') > new Date()) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  try {
+    const user = await readJson(env, accessToken, `users/${child}`);
+    if (!user || user.deleted || String(user.childOf) !== c.claims.number) return jsonResp({ error: 'Not your child profile' }, 403, corsHeaders);
+    const existing = await readJson(env, accessToken, `users_private/${child}/birthdate`);
+    if (hasVal(existing)) return jsonResp({ error: 'Already saved' }, 409, corsHeaders);
+    await putJson(env, accessToken, `users_private/${child}/birthdate`, bd);
+    await putJson(env, accessToken, `users/${child}/bday`, `${m[2]}-${m[3]}`);
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
 }
 // Owner only. Moves email and birth date out of the public `users` records (step 3 of EMAIL_DOB_PLAN.md).
 // mode: dry (counts only) | copy (fill missing private values) | strip (remove public ones, refuses unless
