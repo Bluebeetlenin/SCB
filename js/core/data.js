@@ -772,6 +772,22 @@ async function scbLoadPrivateProfile(){
     if(!me.birthdate&&v.birthdate){ me.birthdate=String(v.birthdate); if(!me.accountTier&&typeof deriveAccountTier==='function') me.accountTier=deriveAccountTier(me.birthdate); }
   }catch(e){}
 }
+// Login helper: fills a public record's email and birth date from the private record (read with the
+// signed-in session), so a record without them (after the public copy is removed) still logs in normally.
+async function scbHydrateUserPrivate(user){
+  try{
+    if(!user||!user.number||(user.email&&user.birthdate)) return user;
+    const snap=await _withFirebaseTimeout(fbdb.ref(USERS_PRIVATE+'/'+user.number).get(),'Private profile read',8000);
+    const v=snap&&snap.val&&snap.val(); if(!v) return user;
+    if(!user.email&&v.email) user.email=String(v.email);
+    if(!user.birthdate&&v.birthdate) user.birthdate=String(v.birthdate);
+  }catch(e){}
+  return user;
+}
+// Saves an email on the private record only (never the public one).
+async function scbSavePrivateEmail(number,email){
+  await fbdb.ref(USERS_PRIVATE+'/'+number+'/email').set(String(email));
+}
 async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMessagesOverride){
   if(!me||!me.number) return;
   if(_savePrefsPending){
