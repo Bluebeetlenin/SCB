@@ -177,6 +177,19 @@ const SCB_TEST_CMDS = {
   experimental:{ what:'experimental on | off', run:async(a)=>{ if(a!=='on'&&a!=='off') return 'Use: experimental on   or   experimental off'; setExperimentalMode(a==='on'); return 'Experimental mode '+a+'.'; } },
   health:{ what:'Live health: page, update banner, Worker', run:async()=>(await _fetchHealth()).map(r=>(r.pass?(r.warn?'WARN ':'PASS '):'FAIL ')+r.name+' — '+r.detail).join('\n') },
   break:{ what:'break offline|slow|workerDown|dbDenied on|off', run:async(a)=>{ const [n,v]=String(a||'').split(' '); if(!(n in SCB_BREAK)||(v!=='on'&&v!=='off')) return 'Use: break offline on   (offline, slow, workerDown, dbDenied)'; setBreak(n,v==='on'); return n+' '+v; } },
+  migrate:{ what:'migrate dry | migrate copy (owner only): email and birth date move', run:async(a)=>{
+    if(!me||me.number!==ADMIN_NUMBER) return 'Owner only.';
+    const mode=String(a||'').trim();
+    if(mode!=='dry'&&mode!=='copy') return 'Use: migrate dry   (count only)   or   migrate copy   (fills the private records, removes nothing)';
+    if(typeof _parentWorker!=='function') return 'Not available on this page.';
+    const fmt=d=>'Accounts: '+d.accounts+'\nWith email: '+d.withEmail+'\nWith birth date: '+d.withBirthdate+'\nStill to copy: '+d.missing+'\nConflicts: '+(d.conflicts||[]).length+((d.conflicts||[]).length?' (#'+d.conflicts.join(', #')+')':'')+'\nMissing month and day: '+d.noBday;
+    const dry=async()=>{ const r=await _parentWorker('migrate/email-dob',{mode:'dry'}); return (!r.ok||!r.data||r.data.ok!==true)?'Could not run: '+(r.error||('error '+r.status)):fmt(r.data); };
+    if(mode==='dry') return await dry();
+    if(!window.confirm('Copy every email and birth date to the private records now? Nothing is removed from the shared list and nothing is overwritten.')) return 'Cancelled. Nothing was changed.';
+    const r=await _parentWorker('migrate/email-dob',{mode:'copy'});
+    if(!r.ok||!r.data) return 'Copy failed: '+(r.error||('error '+r.status));
+    return 'Copy '+(r.data.ok?'done':'finished with problems')+': '+r.data.changed+' written, '+r.data.failed+' failed.\n\nAfter the copy:\n'+await dry();
+  } },
   report:{ what:'Copy a test report (checks + checklist)', run:async()=>{ _testCopy(_testReport()); return 'Report copied.'; } },
   'reset-checklist':{ what:'Untick the checklist', run:async()=>{ _testSave({}); renderAdminTestingTab(); return 'Checklist cleared.'; } }
 };
