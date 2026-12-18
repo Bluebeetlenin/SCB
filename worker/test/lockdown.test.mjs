@@ -45,7 +45,7 @@ globalThis.fetch = async (url, init = {}) => {
   throw new Error('unexpected fetch ' + url);
 };
 const vault = new Map();
-const R2 = { put: async (k, b) => { vault.set(k, String(b)); }, head: async k => vault.has(k) ? { size: Buffer.byteLength(vault.get(k)) } : null };
+const R2 = { put: async (k, b) => { vault.set(k, Buffer.from(b)); }, head: async k => vault.has(k) ? { size: Buffer.byteLength(vault.get(k)) } : null };
 const baseEnv = { SERVICE_ACCOUNT_JSON: SA, FIREBASE_PROJECT_ID: 'p' };
 async function call(path, body, env = { ...baseEnv, SCB_VAULT: R2 }, ip = '203.0.113.9') {
   const res = await worker.fetch(new Request('https://w.test' + path, { method: 'POST', headers: { 'CF-Connecting-IP': ip, Origin: 'https://socloudybro.vercel.app' }, body: JSON.stringify(body) }), env);
@@ -109,5 +109,43 @@ r = await call('/lockdown/export', {}); ok(r.status === 401, 'no sign-in, no dow
 r = await call('/lockdown/export', { idToken: token(2015) }, { ...baseEnv }); ok(r.status === 200 && r.body.nodes.includes('users') && r.body.nodes.includes('conversations'), 'the owner gets the node list with no R2 bucket set up');
 r = await call('/lockdown/export', { idToken: token(2015), node: 'conversations' }, { ...baseEnv }); ok(r.status === 200 && Object.keys(r.body.data).length === 2 && r.body.next === null, 'the owner gets a page of data');
 r = await call('/lockdown/export', { idToken: token(2015), node: '../x' }, { ...baseEnv }); ok(r.status === 400, 'a bad node name is refused');
+
+console.log('Backblaze B2 copy (encrypted)');
+{
+  const { createHmac, createDecipheriv, randomBytes } = await import('node:crypto');
+  const b2 = new Map(); const seen = [];
+  const dbFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    if (u.hostname !== 's3.eu-central-003.backblazeb2.com') return dbFetch(url, init);
+    const h = Object.fromEntries(Object.entries(init.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
+    seen.push({ method: init.method, path: u.pathname, h });
+    if (init.method === 'PUT') { b2.set(u.pathname, Buffer.from(init.body)); return new Response('', { status: 200 }); }
+    if (init.method === 'HEAD') return b2.has(u.pathname) ? new Response(null, { status: 200, headers: { 'content-length': String(b2.get(u.pathname).length) } }) : new Response(null, { status: 404 });
+    return new Response('', { status: 400 });
+  };
+  const encKey = randomBytes(32);
+  const env = { ...baseEnv, B2_KEY_ID: 'KEYID', B2_APP_KEY: 'APPSECRET', B2_BUCKET: 'scb-vault', B2_ENDPOINT: 's3.eu-central-003.backblazeb2.com', VAULT_ENC_KEY: encKey.toString('base64') };
+  reset(); r = await call('/lockdown/start', { idToken: token(2015), reason: 'b2' }, env);
+  ok(r.body.vault === 'done' && b2.size >= 3, 'the copy reaches the B2 bucket (' + b2.size + ' objects)');
+  // check the signature with an independent calculation
+  const q = seen.find(x => x.method === 'PUT'); const a = q.h.authorization;
+  const sigGiven = /Signature=([0-9a-f]+)/.exec(a)[1]; const names = /SignedHeaders=([^,]+)/.exec(a)[1].split(';');
+  const sha = x => createHash('sha256').update(x).digest('hex'); const amz = q.h['x-amz-date']; const day = amz.slice(0, 8);
+  const canon = ['PUT', q.path, '', ...names.map(n => n + ':' + (n === 'host' ? 's3.eu-central-003.backblazeb2.com' : q.h[n])), '', names.join(';'), q.h['x-amz-content-sha256']].join('\n');
+  let k = createHmac('sha256', 'AWS4APPSECRET').update(day).digest(); for (const part of ['eu-central-003', 's3', 'aws4_request']) k = createHmac('sha256', k).update(part).digest();
+  const expect = createHmac('sha256', k).update(['AWS4-HMAC-SHA256', amz, `${day}/eu-central-003/s3/aws4_request`, sha(canon)].join('\n')).digest('hex');
+  ok(sigGiven === expect, 'the request signature matches an independent calculation');
+  ok(a.includes('Credential=KEYID/'), 'the key ID is sent, the secret key is not');
+  ok(!seen.some(x => JSON.stringify(x).includes('APPSECRET')), 'the secret key never appears in a request');
+  const obj = [...b2.entries()].find(([path]) => path.includes('/users/')); const buf = obj[1];
+  ok(!buf.toString('utf8').includes('"node"'), 'stored data is not readable text');
+  const d = createDecipheriv('aes-256-gcm', encKey, buf.subarray(0, 12)); d.setAuthTag(buf.subarray(buf.length - 16));
+  const plain = Buffer.concat([d.update(buf.subarray(12, buf.length - 16)), d.final()]).toString('utf8');
+  ok(JSON.parse(plain).node === 'users', 'it decrypts with the key kept by the owner');
+  const mani = [...b2.entries()].find(([path]) => path.endsWith('manifest.json'))[1];
+  { const d2 = createDecipheriv('aes-256-gcm', encKey, mani.subarray(0, 12)); d2.setAuthTag(mani.subarray(mani.length - 16)); const mj = JSON.parse(Buffer.concat([d2.update(mani.subarray(12, mani.length - 16)), d2.final()]).toString()); ok(mj.pieces.length >= 2 && mj.pieces.every(p => b2.has('/scb-vault/' + p.key) && sha(b2.get('/scb-vault/' + p.key)) === p.sha256), 'the encrypted manifest lists every object with a matching checksum'); }
+  globalThis.fetch = dbFetch;
+}
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);
