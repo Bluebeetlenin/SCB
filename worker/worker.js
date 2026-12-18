@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-18-lockdown-3';
+const WORKER_VERSION = '2026-12-18-lookup-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -130,6 +130,9 @@ export default {
         return await handleCspReport(req, env, corsHeaders);
       }
 
+      if (path === '/login-lookup' && req.method === 'POST') {
+        return await handleLoginLookup(req, env, corsHeaders);
+      }
       if (path === '/security-incident' && req.method === 'POST') {
         return await handleSecurityIncident(req, env, corsHeaders);
       }
@@ -1465,6 +1468,27 @@ async function handleLockdown(req, env, corsHeaders, action) {
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
 
+// Finds the account number for an email, so the app no longer needs every email in the public user list.
+// Step 1 of moving email out of `users` (see EMAIL_DOB_PLAN.md). Works while the email is still in `users`
+// and after it has moved to `users_private`. Same answer shape for "no such email", and limited per IP.
+const LOGIN_LOOKUPS_PER_HOUR = 30;
+async function handleLoginLookup(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const email = String((body && body.email) || '').trim().toLowerCase();
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email)) return jsonResp({ ok: true, number: null }, 200, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'login_lookup', callerIp(req), LOGIN_LOOKUPS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  try {
+    const users = usersFromRaw(await readJson(env, accessToken, 'users'));
+    let hit = users.find(u => String(u.email || '').trim().toLowerCase() === email);
+    if (!hit) {
+      const privs = (await readJson(env, accessToken, 'users_private')) || {};
+      const n = Object.keys(privs).find(k => privs[k] && String(privs[k].email || '').trim().toLowerCase() === email);
+      if (n) hit = { number: Number(n) };
+    }
+    return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
 // Owner only. One page of the database per call, for the owner's own download (no R2, no card).
 // Body: {} gives the list of top-level nodes; {node, after} gives one page of that node.
 async function handleLockdownExport(req, env, corsHeaders) {

@@ -877,7 +877,7 @@ async function submitLogin() {
     const users = await getUsers();
     const user = loginByNumber
       ? users.find(u => u.number === parseInt(identity))
-      : users.find(u => (u.email||'').toLowerCase() === identity.toLowerCase());
+      : await scbFindUserByEmail(users, identity);
     if(!user) {
       // Same wording and same attempt counter as a wrong password, so this screen
       // cannot be used to find out which numbers or emails have an account.
@@ -992,6 +992,21 @@ async function submitLogin() {
     btn.disabled = false; btn.textContent = 'Log In ↗';
   }
 }
+// Finds an account number from an email through the Worker, so login keeps working when emails are no longer
+// in the public user list (EMAIL_DOB_PLAN.md, step 1). Returns a number, or null when unknown or on any failure.
+async function scbLookupAccountByEmail(email){
+  try{
+    const em=String(email||'').trim().toLowerCase(); if(!em) return null;
+    const r=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'login-lookup'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+    if(!r.ok) return null; const j=await r.json(); return (j&&Number.isInteger(j.number))?j.number:null;
+  }catch(e){ return null; }
+}
+async function scbFindUserByEmail(users,email){
+  const em=String(email||'').trim().toLowerCase(); if(!em) return undefined;
+  let u=users.find(x=>(x.email||'').toLowerCase()===em);
+  if(!u && em){ const n=await scbLookupAccountByEmail(em); if(n!=null) u=users.find(x=>x.number===n); }
+  return u;
+}
 let _pendingEmailSetup=null;
 async function submitLoginSetEmail(){
   const err=document.getElementById('login-set-email-error'); err.textContent='';
@@ -1000,7 +1015,8 @@ async function submitLoginSetEmail(){
   if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = scbErr('SCB-AUTH-17','Enter a valid email address.'); return; }
   try{
     const users=await getUsers();
-    if(users.find(u=>(u.email||'').toLowerCase()===email && u.number!==_pendingEmailSetup.user.number)){
+    const _dup=await scbFindUserByEmail(users,email);
+    if(_dup && _dup.number!==_pendingEmailSetup.user.number){
       err.textContent=scbErr('SCB-AUTH-18','That email is already used by another account.'); return;
     }
     const u=users.find(x=>x.number===_pendingEmailSetup.user.number);
@@ -1358,7 +1374,7 @@ async function loginWithPasskey(){
   let user;
   try{
     const users=await getUsers();
-    user=loginByNumber ? users.find(u=>u.number===parseInt(identity)) : users.find(u=>(u.email||'').toLowerCase()===identity.trim().toLowerCase());
+    user=loginByNumber ? users.find(u=>u.number===parseInt(identity)) : await scbFindUserByEmail(users,identity);
   }catch(e){
     if(err) err.textContent=scbErr('SCB-AUTH-22','Passkey sign-in failed.',e.message||'');
     return;
