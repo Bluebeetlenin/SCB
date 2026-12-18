@@ -302,8 +302,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
    ========================================================================== */
 const I18N = {
   en:{_name:'English',
-    tab_chats:'Chats', tab_groups:'Groups', tab_archived:'Archived', tab_favourites:'★ Favourites',
-    tab_calls:'📞 Calls', tab_unread:'Unread',
+    tab_chats:'Chats', tab_groups:'Groups', tab_archived:'Archived', tab_favourites:'Favourites',
+    tab_calls:'Calls', tab_unread:'Unread',
     settings:'Settings', profile:'Profile', appearance:'Appearance', messaging:'Messaging',
     notifications:'Notifications', security:'Security', account:'Account', language:'Language',
     theme_colors:'Theme Colours', primary_color:'Primary colour', secondary_color:'Secondary colour',

@@ -1302,7 +1302,7 @@ async function sendAdminWeeklyDigest(btn){
   }catch(e){
     showToast('Failed to send digest',scbErr('SCB-ADMIN-14','The weekly digest couldn\'t be sent — the email service rejected the request.',(e.message||'')));
   }finally{
-    if(btn){ btn.disabled=false; btn.textContent='📧 Send weekly digest now'; }
+    if(btn){ btn.disabled=false; btn.textContent='Send weekly digest now'; }
   }
 }
 // Best-effort auto-send: called once during admin launch (see checkAdminPanel),
@@ -1471,8 +1471,8 @@ async function renderAdminOverviewTab(){
       </div>
       ${(hasPermission('digest_send')||hasPermission('moderation_export'))?`
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${hasPermission('digest_send')?'<button class="btn btn-sm" onclick="sendAdminWeeklyDigest(this)">📧 Send weekly digest now</button>':''}
-        ${hasPermission('moderation_export')?'<button class="btn btn-ghost btn-sm" onclick="exportModerationLogCsv()">⬇ Export moderation log (CSV)</button>':''}
+        ${hasPermission('digest_send')?'<button class="btn btn-sm" onclick="sendAdminWeeklyDigest(this)">Send weekly digest now</button>':''}
+        ${hasPermission('moderation_export')?'<button class="btn btn-ghost btn-sm" onclick="exportModerationLogCsv()">Export moderation log (CSV)</button>':''}
       </div>
       ${hasPermission('digest_send')?`<div style="font-size:10px;color:var(--muted);margin-top:8px">Last digest sent: <span id="last-digest-sent-text">${localStorage.getItem('cc_last_digest_sent')?new Date(Number(localStorage.getItem('cc_last_digest_sent'))).toLocaleString():'never'}</span></div>`:''}
       `:''}
