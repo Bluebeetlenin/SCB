@@ -144,6 +144,24 @@ function scbWatchSecurityAlert(){
       const dl=document.createElement('button'); dl.type='button'; dl.className='btn btn-ghost btn-sm'; dl.style.marginLeft='8px'; dl.textContent='Download data copy'; dl.onclick=function(){ scbDownloadBackup(); }; card.appendChild(dl);
       if(_scbLocked){ const c=document.createElement('button'); c.type='button'; c.className='btn btn-ghost btn-sm'; c.style.marginLeft='8px'; c.textContent='Continue data copy'; c.onclick=async function(){ const v=await _scbLockdownCall('lockdown/vault',{}); if(typeof showToast==='function') showToast('Data copy',v.ok?('Status: '+((v.data&&v.data.vault)||'?')):(v.error||'Failed')); }; card.appendChild(c); }
       body.insertBefore(card,body.firstChild);
+      // Email and birth date move (EMAIL_DOB_PLAN.md): a read-only count. It changes nothing and shows numbers only.
+      if(!document.getElementById('scb-migrate-card')){
+        const mc=document.createElement('div'); mc.id='scb-migrate-card'; mc.className='adm-pane'; mc.style.margin='0 0 16px';
+        const mh=document.createElement('div'); mh.style.cssText='font-weight:700;margin-bottom:4px'; mh.textContent='Email and birth date check';
+        const md=document.createElement('div'); md.style.cssText='font-size:12px;color:var(--muted);margin-bottom:10px'; md.textContent='Counts how many accounts still have an email or birth date in the shared list. It changes nothing and shows numbers only.';
+        const mo=document.createElement('div'); mo.id='scb-migrate-out'; mo.style.cssText='font-size:12.5px;margin:8px 0;white-space:pre-line';
+        const mb=document.createElement('button'); mb.type='button'; mb.className='btn btn-ghost btn-sm'; mb.textContent='Run dry check';
+        mb.onclick=async function(){
+          mb.disabled=true; mo.textContent='Counting…';
+          try{
+            const r=typeof _parentWorker==='function'?await _parentWorker('migrate/email-dob',{mode:'dry'}):{ok:false,error:'Not available'};
+            if(!r.ok||!r.data||r.data.ok!==true){ mo.textContent='Could not run: '+(r.error||('error '+r.status)); }
+            else{ const d=r.data; mo.textContent='Accounts: '+d.accounts+'\nWith email: '+d.withEmail+'\nWith birth date: '+d.withBirthdate+'\nStill to copy: '+d.missing+'\nConflicts: '+(d.conflicts||[]).length+((d.conflicts||[]).length?' (#'+d.conflicts.join(', #')+')':'')+'\nMissing month and day: '+d.noBday; }
+          }catch(e){ mo.textContent='Could not run: '+((e&&e.message)||'failed'); }
+          finally{ mb.disabled=false; }
+        };
+        mc.append(mh,md,mb,mo); body.insertBefore(mc,card.nextSibling);
+      }
     }catch(e){}
     return out;
   };
