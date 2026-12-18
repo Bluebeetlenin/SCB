@@ -102,4 +102,12 @@ const inc = Object.values(db.security_incidents); ok(inc.length === 5 && inc.eve
 ok(!db.lockdown || db.lockdown.active !== true, 'an alert never locks the site by itself (the owner decides)');
 r = await call('/security-incident', { idToken: 'bad', kind: 'x' }); ok(r.status === 401, 'a report needs a real sign-in');
 
+console.log('download without R2');
+reset();
+r = await call('/lockdown/export', { idToken: token(1111) }); ok(r.status === 403, 'an ordinary account cannot download the data');
+r = await call('/lockdown/export', {}); ok(r.status === 401, 'no sign-in, no download');
+r = await call('/lockdown/export', { idToken: token(2015) }, { ...baseEnv }); ok(r.status === 200 && r.body.nodes.includes('users') && r.body.nodes.includes('conversations'), 'the owner gets the node list with no R2 bucket set up');
+r = await call('/lockdown/export', { idToken: token(2015), node: 'conversations' }, { ...baseEnv }); ok(r.status === 200 && Object.keys(r.body.data).length === 2 && r.body.next === null, 'the owner gets a page of data');
+r = await call('/lockdown/export', { idToken: token(2015), node: '../x' }, { ...baseEnv }); ok(r.status === 400, 'a bad node name is refused');
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

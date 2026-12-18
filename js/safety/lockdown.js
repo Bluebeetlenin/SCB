@@ -71,7 +71,35 @@ async function scbStartLockdown(reason){
   if(!r.ok){ if(typeof showToast==='function') showToast('Lockdown failed',(r.error||'Try again')+''); return; }
   let vault=r.data&&r.data.vault, n=0;
   while(vault==='partial'&&n++<60){ const v=await _scbLockdownCall('lockdown/vault',{}); if(!v.ok) break; vault=v.data&&v.data.vault; }
-  if(typeof showToast==='function') showToast('Locked down',vault==='done'?'The site is offline and the data is safely copied.':'The site is offline. The data copy is '+(vault||'not finished')+' (see Owner Tools).');
+  if(vault==='done'){ if(typeof showToast==='function') showToast('Locked down','The site is offline and the data is safely copied.'); return; }
+  if(typeof showToast==='function') showToast('Locked down','The site is offline. Saving a copy of the data to this device.');
+  await scbDownloadBackup();
+}
+// Downloads the whole database to the owner's own device, page by page. Needs no cloud storage and no card.
+async function scbDownloadBackup(){
+  if(!scbIsOwner()) return false;
+  const parts=['{'];
+  try{
+    const first=await _scbLockdownCall('lockdown/export',{});
+    if(!first.ok||!first.data||!Array.isArray(first.data.nodes)) throw new Error(first.error||'No node list');
+    let firstNode=true;
+    for(const node of first.data.nodes){
+      let after=null, merged={}, guard=0;
+      for(;;){
+        const r=await _scbLockdownCall('lockdown/export',after===null?{node}:{node,after});
+        if(!r.ok||!r.data||typeof r.data.data!=='object') throw new Error(r.error||('Could not read '+node));
+        Object.assign(merged,r.data.data);
+        if(r.data.next==null||++guard>5000) break; after=r.data.next;
+      }
+      parts.push((firstNode?'':',')+JSON.stringify(node)+':'+JSON.stringify(merged)); firstNode=false;
+    }
+    parts.push('}');
+    const blob=new Blob(parts,{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='scb-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+    if(typeof showToast==='function') showToast('Backup saved','The data copy is in your downloads. Keep it private.');
+    return true;
+  }catch(e){ if(typeof showToast==='function') showToast('Backup failed',(e&&e.message)||'Try again'); return false; }
 }
 async function scbReleaseLockdown(){
   if(!scbIsOwner()) return;
@@ -113,6 +141,7 @@ function scbWatchSecurityAlert(){
       const b=document.createElement('button'); b.type='button'; b.className='btn btn-danger btn-sm'; b.textContent=_scbLocked?'Bring back online':'Lock down SoCloudyBro';
       b.onclick=function(){ if(_scbLocked) scbReleaseLockdown(); else scbStartLockdown('owner'); };
       card.append(h,d,st,b);
+      const dl=document.createElement('button'); dl.type='button'; dl.className='btn btn-ghost btn-sm'; dl.style.marginLeft='8px'; dl.textContent='Download data copy'; dl.onclick=function(){ scbDownloadBackup(); }; card.appendChild(dl);
       if(_scbLocked){ const c=document.createElement('button'); c.type='button'; c.className='btn btn-ghost btn-sm'; c.style.marginLeft='8px'; c.textContent='Continue data copy'; c.onclick=async function(){ const v=await _scbLockdownCall('lockdown/vault',{}); if(typeof showToast==='function') showToast('Data copy',v.ok?('Status: '+((v.data&&v.data.vault)||'?')):(v.error||'Failed')); }; card.appendChild(c); }
       body.insertBefore(card,body.firstChild);
     }catch(e){}

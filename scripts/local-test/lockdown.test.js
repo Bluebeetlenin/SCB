@@ -49,6 +49,17 @@ console.log('security alert');
   ok(await p.evaluate(()=>!!document.getElementById('scb-alert-banner')),'the owner sees the alert banner (a choice, not an auto-lock)');
   ok(await p.evaluate(()=>!document.getElementById('scb-lockdown')),'nothing was locked automatically');
   await p.context().close(); }
+console.log('download copy');
+{ const {p}=await openApp(b);
+  await p.evaluate(()=>{ window.me.number=2015; window._parentWorker=async(r,body)=>{ if(r!=='lockdown/export') return {ok:false}; if(!body.node) return {ok:true,data:{nodes:['conversations','users']}}; if(!body.after&&body.node==='users') return {ok:true,data:{data:{1:{n:1},2:{n:2}},next:'3'}}; if(body.after==='3') return {ok:true,data:{data:{3:{n:3}},next:null}}; return {ok:true,data:{data:{c1:{k:1}},next:null}}; }; });
+  const dl=p.waitForEvent('download',{timeout:8000}).catch(()=>null);
+  await p.evaluate(()=>scbDownloadBackup()); const d=await dl;
+  ok(!!d,'a file is downloaded'); 
+  if(d){ const txt=require('fs').readFileSync(await d.path(),'utf8'); let j=null; try{j=JSON.parse(txt);}catch(e){} ok(j&&j.conversations&&j.conversations.c1&&Object.keys(j.users).length===3,'it holds every page of every node'); ok(/^scb-backup-/.test(d.suggestedFilename()),'it has a clear name'); }
+  await p.evaluate(()=>{ window.me.number=1111; window.__n=0; window._parentWorker=async()=>{window.__n++;return {ok:true,data:{nodes:[]}};}; });
+  ok(await p.evaluate(async()=>(await scbDownloadBackup())===false&&window.__n===0),'a normal user cannot download');
+  await p.context().close(); }
+
 await b.close();
 console.log(failed?`\n${failed} FAILED`:'\nall passed'); process.exit(failed?1:0);
 })();
