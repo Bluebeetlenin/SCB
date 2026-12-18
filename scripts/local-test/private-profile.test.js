@@ -11,11 +11,12 @@ const r=await p.evaluate(async()=>{
   out.md=[scbBirthMonthDay('1990-03-07'),scbBirthMonthDay('2012-12-31'),scbBirthMonthDay(''),scbBirthMonthDay('nonsense'),scbBirthMonthDay('2012-13-40')];
   // 1. save writes the private copy
   me.email='alice@example.com'; me.birthdate='1990-03-07';
+  await fbdb.ref('users/1111').remove(); usersCache=[];
   await registerOrUpdate(); await new Promise(r=>setTimeout(r,300));
   const priv=(await fbdb.ref('users_private/1111').get()).val()||{};
   out.privEmail=priv.email; out.privBirth=priv.birthdate;
   const pub=(await fbdb.ref('users/1111').get()).val()||{};
-  out.pubBday=pub.bday;
+  out.pubBday=pub.bday; out.pubEmail=pub.email; out.pubBirth=pub.birthdate;
   // 2. loading back fills a wiped session from the private copy
   me.email=''; me.birthdate=''; me.accountTier='';
   await scbLoadPrivateProfile();
@@ -37,7 +38,8 @@ const r=await p.evaluate(async()=>{
 ok(r.md[0]==='03-07'&&r.md[1]==='12-31','month and day are taken from a birth date');
 ok(r.md[2]===''&&r.md[3]===''&&r.md[4]==='','empty and invalid dates give no month-day');
 ok(r.privEmail==='alice@example.com'&&r.privBirth==='1990-03-07','saving writes email and birth date to the private record');
-ok(r.pubBday==='03-07','the public record gets a month-and-day field (the full date is still there until the migration)');
+ok(r.pubBday==='03-07','the public record gets a month-and-day field');
+ok(r.pubEmail===undefined&&r.pubBirth===undefined,'a new public record carries no email and no full birth date');
 ok(r.backEmail==='alice@example.com'&&r.backBirth==='1990-03-07','a session that lost them reads them back from the private record');
 ok(r.backTier==='elderly'||r.backTier==='adult','the age group is rebuilt from the private birth date ('+r.backTier+')');
 ok(r.shownBday===1,'a friend with only a month-day field gets a birthday notice today');

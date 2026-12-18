@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-18-lookup-1';
+const WORKER_VERSION = '2026-12-18-migrate-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -132,6 +132,9 @@ export default {
 
       if (path === '/login-lookup' && req.method === 'POST') {
         return await handleLoginLookup(req, env, corsHeaders);
+      }
+      if (path === '/migrate/email-dob' && req.method === 'POST') {
+        return await handleMigrateEmailDob(req, env, corsHeaders);
       }
       if (path === '/security-incident' && req.method === 'POST') {
         return await handleSecurityIncident(req, env, corsHeaders);
@@ -1488,6 +1491,87 @@ async function handleLoginLookup(req, env, corsHeaders) {
     }
     return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
+// Owner only. Moves email and birth date out of the public `users` records (step 3 of EMAIL_DOB_PLAN.md).
+// mode: dry (counts only) | copy (fill missing private values) | strip (remove public ones, refuses unless
+// everything is safely copied) | restore (put private values back in public: the undo).
+// Answers carry counts and account numbers only, never an email or a date.
+const MIGRATE_FIELDS = ['email', 'birthdate'];
+const hasVal = (v) => v !== undefined && v !== null && v !== '';
+function migrateScan(users, privs) {
+  const r = { accounts: users.length, withEmail: 0, withBirthdate: 0, missing: 0, conflicts: [], alreadyPrivate: 0, noBday: 0 };
+  for (const u of users) {
+    const n = u.number, pr = (privs && privs[n]) || {};
+    let miss = false, conflict = false;
+    for (const f of MIGRATE_FIELDS) {
+      if (!hasVal(u[f])) continue;
+      if (f === 'email') r.withEmail++; else r.withBirthdate++;
+      if (!hasVal(pr[f])) miss = true;
+      else if (String(pr[f]) !== String(u[f])) conflict = true;
+      else r.alreadyPrivate++;
+    }
+    if (miss) r.missing++;
+    if (conflict) r.conflicts.push(n);
+    if (hasVal(u.birthdate) && !hasVal(u.bday)) r.noBday++;
+  }
+  return r;
+}
+async function handleMigrateEmailDob(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const mode = String(c.body.mode || '');
+  if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
+  try {
+    const users = usersFromRaw(await readJson(env, accessToken, 'users'));
+    const privs = (await readJson(env, accessToken, 'users_private')) || {};
+    const now = Date.now();
+    const scan = migrateScan(users, privs);
+    const summary = { accounts: scan.accounts, withEmail: scan.withEmail, withBirthdate: scan.withBirthdate, missing: scan.missing, conflicts: scan.conflicts, noBday: scan.noBday };
+    if (mode === 'dry') {
+      await putJson(env, accessToken, 'migration/email_dob_dry', { at: now, missing: scan.missing, conflicts: scan.conflicts.length });
+      return jsonResp({ ok: true, mode, ...summary }, 200, corsHeaders);
+    }
+    let changed = 0, failed = 0;
+    if (mode === 'copy') {
+      for (const u of users) {
+        const n = u.number, pr = privs[n] || {};
+        for (const f of MIGRATE_FIELDS) {
+          if (!hasVal(u[f]) || hasVal(pr[f])) continue; // never overwrite a private value
+          try { await putJson(env, accessToken, `users_private/${n}/${f}`, u[f]); const back = await readJson(env, accessToken, `users_private/${n}/${f}`); if (String(back) === String(u[f])) changed++; else failed++; }
+          catch (e) { failed++; }
+        }
+        if (hasVal(u.birthdate) && !hasVal(u.bday)) {
+          const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(u.birthdate));
+          if (m) { try { await putJson(env, accessToken, `users/${n}/bday`, `${m[1]}-${m[2]}`); changed++; } catch (e) { failed++; } }
+        }
+      }
+      return jsonResp({ ok: failed === 0, mode, changed, failed, ...summary }, 200, corsHeaders);
+    }
+    if (mode === 'strip') {
+      if (scan.missing !== 0 || scan.conflicts.length !== 0) return jsonResp({ error: 'Not safe yet', ...summary }, 409, corsHeaders);
+      for (const u of users) {
+        const n = u.number, pr = privs[n] || {};
+        for (const f of MIGRATE_FIELDS) {
+          if (!hasVal(u[f])) continue;
+          if (String(pr[f]) !== String(u[f])) { failed++; continue; } // checked again per field
+          try { await putJson(env, accessToken, `users/${n}/${f}`, null); changed++; } catch (e) { failed++; }
+        }
+      }
+      await putJson(env, accessToken, 'migration/email_dob', { at: now, stripped: changed, failed });
+      return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
+    }
+    // restore
+    for (const u of users) {
+      const n = u.number, pr = privs[n] || {};
+      for (const f of MIGRATE_FIELDS) {
+        if (hasVal(u[f]) || !hasVal(pr[f])) continue;
+        try { await putJson(env, accessToken, `users/${n}/${f}`, pr[f]); changed++; } catch (e) { failed++; }
+      }
+    }
+    await putJson(env, accessToken, 'migration/email_dob', null);
+    return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
 // Owner only. One page of the database per call, for the owner's own download (no R2, no card).
 // Body: {} gives the list of top-level nodes; {node, after} gives one page of that node.
