@@ -878,7 +878,15 @@ async function submitLogin() {
     const user = loginByNumber
       ? users.find(u => u.number === parseInt(identity))
       : users.find(u => (u.email||'').toLowerCase() === identity.toLowerCase());
-    if(!user) { _recordLoginFailure(identity); err.textContent = scbErr('SCB-AUTH-11',loginByNumber ? `#${identity} is not registered.` : 'No account found with that email.'); return; }
+    if(!user) {
+      // Same wording and same attempt counter as a wrong password, so this screen
+      // cannot be used to find out which numbers or emails have an account.
+      const rd0=_recordLoginFailure(identity); const left0=5-rd0.count;
+      err.textContent = scbErr('SCB-AUTH-14', left0>0
+        ? `Incorrect number or password. ${left0} attempt${left0===1?'':'s'} left before temporary lockout.`
+        : 'Too many failed attempts. Try again in 5 minutes.');
+      return;
+    }
     if(user.banned) { err.textContent = scbErr('SCB-AUTH-12','This account has been suspended.'); return; }
     // performScheduledAccountDeletion() anonymizes the record in place and
     // blanks `pwd`. The legacy-account path below deliberately treats an empty
@@ -905,7 +913,7 @@ async function submitLogin() {
       const rd=_recordLoginFailure(identity);
       const remaining=5-rd.count;
       err.textContent = scbErr('SCB-AUTH-14', remaining>0
-        ? `Incorrect password. ${remaining} attempt${remaining===1?'':'s'} left before temporary lockout.`
+        ? `Incorrect number or password. ${remaining} attempt${remaining===1?'':'s'} left before temporary lockout.`
         : 'Too many failed attempts. Try again in 5 minutes.');
       return;
     }

@@ -13,6 +13,7 @@ await p.evaluate(()=>{ window.enc=s=>(!s||String(s).startsWith('v2:'))?s:'v2:'+b
 console.log('login lockout');
 await p.evaluate(async()=>{ const pwd=await hashPasswordV3('correct-horse-9'); __fake.seed({'users/1111':{number:1111,name:enc('Alice'),email:'a@x.com',pwd,birthdate:'1995-05-05'}}); usersCache=null; try{showLoginForm()}catch(e){} window.loginByNumber=false; });
 const attempt=async pw=>{ await p.evaluate(pw=>{document.getElementById('login-email').value='a@x.com';document.getElementById('login-password').value=pw},pw); await p.evaluate(()=>submitLogin()); await p.waitForTimeout(700); return p.evaluate(()=>document.getElementById('login-error').textContent); };
+const attempt2=async(id,pw)=>{ await p.evaluate(([id,pw])=>{document.getElementById('login-email').value=id;document.getElementById('login-password').value=pw},[id,pw]); await p.evaluate(()=>submitLogin()); await p.waitForTimeout(700); return p.evaluate(()=>document.getElementById('login-error').textContent); };
 let t=''; for(let i=0;i<5;i++) t=await attempt('wrong-'+i);
 ok(/(\d+) attempts? left|temporary lock|locked|too many/i.test(t),'5th wrong password: '+t.slice(0,80));
 t=await attempt('correct-horse-9');
@@ -20,6 +21,12 @@ ok(/too many|try again in/i.test(t),'even the right password is refused while lo
 ok(await p.evaluate(()=>!window.me||!me.number),'not logged in while locked');
 const raw=await p.evaluate(()=>Object.keys(localStorage).filter(k=>/rate|login|attempt/i.test(k)).map(k=>JSON.parse(localStorage.getItem(k)||'{}')));
 ok(raw.some(d=>d.count>=5&&d.until>Date.now()),'lock recorded for about 5 minutes');
+
+console.log('login does not reveal which accounts exist');
+await p.evaluate(()=>{ Object.keys(localStorage).filter(k=>/rate|login|attempt/i.test(k)).forEach(k=>localStorage.removeItem(k)); });
+const unknown=await attempt2('nobody@x.com','whatever-1'); const known=await attempt2('a@x.com','wrong-x');
+ok(!/not registered|no account/i.test(unknown),'unknown account: '+unknown.slice(0,70));
+ok(unknown.replace(/\d+ attempts?/,'N attempts')===known.replace(/\d+ attempts?/,'N attempts'),'unknown and known accounts get the same message');
 
 console.log('reply quote is not stored in plain text');
 await p.evaluate(async()=>{ localStorage.removeItem('login_rl'); Object.keys(localStorage).filter(k=>/rate|attempt/i.test(k)).forEach(k=>localStorage.removeItem(k)); await firebase.auth().signInWithCustomToken('x.'+btoa(JSON.stringify({uid:'u1111',claims:{number:'1111'}}))+'.y'); window.me={number:1111,name:'Alice',emailVerified:true,birthdate:'1995-05-05'}; window.showToast=()=>{};
