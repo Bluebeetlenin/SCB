@@ -508,7 +508,8 @@ async function submitLinkParent(){
     const parent=users.find(u=>u&&u.number===pnum);
     if(!parent){ err.textContent=scbErr('SCB-FAM-21','No account found with that number.'); return; }
     const age=calcAge(parent.birthdate);
-    if(age===null||age<18){ err.textContent=scbErr('SCB-FAM-22','That account isn\'t verified as 18 or older.'); return; }
+    const adultTier=parent.accountTier==='adult'||parent.accountTier==='elderly';
+    if(!adultTier&&(age===null||age<18)){ err.textContent=scbErr('SCB-FAM-22','That account isn\'t verified as 18 or older.'); return; }
     // The password check proves the parent is present and consenting. Newer
     // accounts have no hash on their record, so the server checks those.
     let ok;
