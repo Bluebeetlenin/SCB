@@ -7,7 +7,7 @@ description: Full checkup of SoCloudyBro (SCB). Tests and error-checks everythin
 
 Read-only. Never touch live Firebase data. Never flip flags, merge, or deploy. Never print a token, key or password. Fix what you find only if the user asked for fixes; otherwise report.
 
-**One command runs every automatic layer:** `node scripts/gauntlet.js [--quick] [--no-live] [--no-remote]` (full-check, coverage, click sweeps, feature walkthrough, languages, axe, cross-engine video, visual diff vs `scb/main`, live site, real LiveKit and the logged-in live check on GitHub's runner). Logs go to a temp folder; it prints one table, never counts SKIP as a pass. Install first: `npm i --no-save axe-core@4`; for WebKit/Firefox set `SCB_PW_BROWSERS=<folder>`. Run it in the background and wait. Then do the manual reading below.
+**One command runs every automatic layer:** `node scripts/gauntlet.js [--quick] [--no-live] [--no-remote]` (full-check, coverage, click sweeps, feature walkthrough, languages, axe, cross-engine video, visual diff vs `scb/main`, live site, live exposure check, real LiveKit and the logged-in live check on GitHub's runner). Layer 1 also runs two offline guards: `exposure.test.js` (every non-website file is in `.vercelignore`) and `secret-scan.test.js` (no keys or tokens in tracked files). Logs go to a temp folder; it prints one table, never counts SKIP as a pass. Install first: `npm i --no-save axe-core@4`; for WebKit/Firefox set `SCB_PW_BROWSERS=<folder>`. Run it in the background and wait. Then do the manual reading below.
 
 Argument: `quick` = layer 1 quick set only. `meetings` = layer 4 only. `live` = layers 4b and 6 only. Default = every layer.
 Long commands (full check ~5 min): run them in the background writing to a file in the scratchpad, and wait for them to finish. Do not start a second copy.
@@ -69,6 +69,7 @@ Go through every feature area and look at the screen, not only at errors:
 ## Layer 6 — live site (only if the user says so)
 ```bash
 node scripts/local-test/live-check.js        # logged out, read-only, no account needed
+node scripts/local-test/exposure-live.js     # GET only: internal docs, rules JSON, worker source, .git, .env must NOT be served
 ```
 With an account the user gave (password only via an inline env var, never printed or written): `node scripts/local-test/live-login-check.js`. Check: leaves splash, `.info/connected` is true, no `violates` errors, a chat opens, Admin opens. Compare the live CSP header with `vercel.json`. Worker `GET /health` (version, no secrets).
 
