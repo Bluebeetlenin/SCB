@@ -18,6 +18,7 @@ function buildRules(mode){
   if(STRICT){ R.presence['.read']=adminRead; R.read_receipts['.read']=adminRead; R.reactions['.read']=adminRead; }
 }
   if(mode==='hardened') hardenNow(R);
+  if(mode!=='current') applyLockdown(R);
   return rules;
 }
 
@@ -52,6 +53,31 @@ function hardenNow(R){
   R.spam_flags.$flagId['.write']=R.spam_flags.$flagId['.write'].replace(/^auth != null && /,CUSTOM+' && ');
   // blacklist stays create-by-anyone: a brand-new (anonymous) under-age sign-up writes its own device block (js/auth/account.js).
 }
+
+
+
+
+// Lockdown: while `lockdown/active` is true every rule refuses everyone except the owner (#2015), so a sealed site
+// cannot be read or changed by anyone else, even by a modified browser. The status record is public (the page
+// must know to sign itself out); details, incidents and the alert are owner-only. Only the owner (or the Worker) writes them.
+function applyLockdown(R){
+  const OWNER="auth != null && auth.token.number == '2015'";
+  const LOCK="(root.child('lockdown').child('active').val() != true || ("+OWNER+"))";
+  const skip=['lockdown','lockdown_private','security_alert','security_incidents'];
+  const wrap=(node)=>{
+    for(const k of Object.keys(node)){
+      const v=node[k];
+      if(k==='.read'||k==='.write'){
+        if(v===false) continue;
+        node[k]=LOCK+" && ("+(v===true?'true':v)+")";
+      } else if(v&&typeof v==='object'&&k[0]!=='.') wrap(v);
+    }
+  };
+  for(const k of Object.keys(R)){ if(skip.includes(k)||k[0]==='.') continue; if(R[k]&&typeof R[k]==='object') wrap(R[k]); }
+  for(const k of ['.read','.write']){ if(R[k]!==false&&R[k]!==undefined) R[k]=LOCK+" && ("+(R[k]===true?'true':R[k])+")"; }
+  R.lockdown={'.read':true,'.write':OWNER};
+  R.lockdown_private={'.read':OWNER,'.write':OWNER};
+  R.security_alert={'.read':OWNER,'.write':false};
+  R.security_incidents={'.read':OWNER,'.write':false,'.indexOn':['at']};
+}
 module.exports={buildRules};
-
-
