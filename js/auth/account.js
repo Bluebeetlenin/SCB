@@ -747,7 +747,7 @@ async function submitSetup(){
       const reserved=rsnap.val()||[];
       if(Array.isArray(reserved)&&reserved.includes(num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is reserved and cannot be registered.`);return;}
     }catch(e){}
-    if(users.find(u=>(u.email||'').toLowerCase()===email)){err.textContent=scbErr('SCB-SIGNUP-13','An account with that email already exists.');return;}
+    if(typeof scbFindUserByEmail==='function' ? await scbFindUserByEmail(users,email) : users.find(u=>(u.email||'').toLowerCase()===email)){err.textContent=scbErr('SCB-SIGNUP-13','An account with that email already exists.');return;}
     // Re-checked here, not just in handleGoogleCredentialResponse(), because the
     // form can sit open for a while: another device could have linked this same
     // Google account in between. Without this, two SoCloudyBro accounts could
