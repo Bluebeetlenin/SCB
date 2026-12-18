@@ -146,7 +146,13 @@ async function openUserRecordModal(number){
     let html='';
     html+='<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;margin:10px 0 14px">';
     html+='<div style="color:var(--muted)">Name</div><div>'+esc(dec(u.name)||'—')+'</div>';
-    html+='<div style="color:var(--muted)">Email</div><div>'+esc(u.email||'—')+(u.emailVerified?' ✓':'')+'</div>';
+    // The email is no longer in the public record: the owner reads it through the Worker (logged in the audit log).
+    let acctEmail=u.email||'';
+    if(!acctEmail&&me.number===ADMIN_NUMBER&&typeof _parentWorker==='function'){
+      const er=await _parentWorker('admin/account-email',{number});
+      if(er.ok&&er.data&&er.data.email) acctEmail=er.data.email;
+    }
+    html+='<div style="color:var(--muted)">Email</div><div>'+esc(acctEmail||'—')+(u.emailVerified?' ✓':'')+'</div>';
     html+='<div style="color:var(--muted)">Joined</div><div>'+fmt(u.createdAt)+'</div>';
     html+='<div style="color:var(--muted)">Status</div><div>'+(u.banned?'<span style="color:var(--danger)">Banned</span> ':'')+(u.shadowMuted?'<span style="color:var(--warn)">Shadow-muted</span> ':'')+(u.verified?'Verified ':'')+(!u.banned&&!u.shadowMuted?'Active':'')+'</div>';
     html+='<div style="color:var(--muted)">2FA</div><div>'+(u.totpEnabled?'Authenticator app':'Off')+'</div>';

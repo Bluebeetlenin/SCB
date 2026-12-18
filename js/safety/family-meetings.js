@@ -462,13 +462,19 @@ async function createChildProfile(){
     }catch(e){}
     const rec={
       number:num, name:name, bio:'', customStatus:'', avatar:'',
-      pwd:await hashPasswordV3(pwd), email:'', birthdate:bd, blocked:[], lastSeen:0,
+      pwd:await hashPasswordV3(pwd), email:'', birthdate:'', blocked:[], lastSeen:0,
       createdAt:Date.now(), accountTier:deriveAccountTier(bd), childOf:me.number,
       // Child profiles start locked down; the parent opens things up deliberately.
       restrictions:{noDm:true, noCalls:true, noGroups:true, noVoice:true}
     };
     users.push(rec);
     await saveUsers(users);
+    // The birth date goes to the child's private record through the Worker, not into the public one.
+    // If that fails, keep it on the record so nothing is lost; the owner's migration moves it later.
+    const cp=typeof _parentWorker==='function'?await _parentWorker('family/child-private',{childNumber:num,birthdate:bd}):{ok:false};
+    if(!cp.ok){
+      try{ await fbdb.ref(USERS_BIN+'/'+num+'/birthdate').set(bd); }catch(e2){ err.textContent=scbErr('SCB-FAM-16','The profile was made, but its date of birth could not be saved. Edit it and try again.',(e2.message||'failed')); }
+    }
     document.getElementById('scb-child-name').value='';
     document.getElementById('scb-child-number').value='';
     document.getElementById('scb-child-password').value='';
