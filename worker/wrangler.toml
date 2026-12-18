@@ -4,6 +4,7 @@ compatibility_date = "2024-01-01"
 
 # Plain vars (non-secret). Set these here or override with wrangler secret put.
 [vars]
+# BLACKLIST_V2 and ENFORCE_2FA are ON in the live Worker (Dec 17/18 2026). They are set here so a plain `wrangler deploy` keeps them.
 FIREBASE_PROJECT_ID = "socloudybro-b8606"
 # Lockdown copy on Backblaze B2 (non-secret; the keys are Worker secrets, see VAULT_SETUP.md)
 B2_BUCKET = "SCB-VAULT"
@@ -12,14 +13,14 @@ B2_REGION = "eu-central-003"
 # Two-factor enforcement in /mint-token. Leave unset (off) until app versions
 # that send the 2FA code are out. Then set to "1" and deploy. See
 # DATABASE_RULES_PLAN.md.
-# ENFORCE_2FA = "1"
+ENFORCE_2FA = "1"
 # How long an underage sign-up block is kept, in days. Unset keeps it forever.
 # Pick the period with advice, then set it here and deploy.
 # BLACKLIST_TTL_DAYS = "365"
 # EXPERIMENTAL ban matching. Off unless "1". On: a ban matches by device ID or a
 # hashed email; the IP only counts for BLACKLIST_IP_DAYS (default 7) and only when
 # a coarse browser clue also matches. See worker/test/blacklist.test.mjs.
-# BLACKLIST_V2 = "1"
+BLACKLIST_V2 = "1"
 # BLACKLIST_IP_DAYS = "7"
 
 # Lockdown vault (R2). Create the bucket first: wrangler r2 bucket create scb-vault
