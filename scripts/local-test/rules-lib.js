@@ -2,6 +2,10 @@
 // mode: 'hardened' (today's rules plus every fix that needs no app change), 'current' (today's canonical rules), 'draft' (step-3 draft as written), 'strict' (draft without the node-level conversations .write, plus presence/read_receipts/reactions admin-read).
 const fs=require('fs'), path=require('path'), vm=require('vm');
 function buildRules(mode){
+  if(mode==='live'){ // the rules that are published today (copied from the console Dec 18 2026) plus ONLY the lockdown switch
+    const L=JSON.parse(fs.readFileSync(path.join(__dirname,'../../DATABASE_RULES_LIVE_2026-12-18.json'),'utf8'));
+    applyLockdown(L.rules); return L;
+  }
   const src=fs.readFileSync(path.join(__dirname,'../../js/admin/tools.js'),'utf8');
   const a=src.indexOf('const SCB_CANONICAL_RULES = {'), b=src.indexOf('\n};',a)+3;
   const rules=vm.runInNewContext('('+src.slice(a,b).replace('const SCB_CANONICAL_RULES =','').replace(/;\s*$/,'')+')');
@@ -80,4 +84,4 @@ function applyLockdown(R){
   R.security_alert={'.read':OWNER,'.write':false};
   R.security_incidents={'.read':OWNER,'.write':false,'.indexOn':['at']};
 }
-module.exports={buildRules};
+module.exports={buildRules,applyLockdown};
