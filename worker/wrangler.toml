@@ -24,6 +24,11 @@ FIREBASE_PROJECT_ID = "socloudybro-b8606"
 # binding = "SCB_VAULT"
 # bucket_name = "scb-vault"
 
+# Optional Backblaze B2 lockdown copy (see VAULT_SETUP.md). Add these two under [vars] when set up:
+#   B2_BUCKET = "scb-vault"
+#   B2_ENDPOINT = "s3.<region>.backblazeb2.com"
+#   secrets: B2_KEY_ID, B2_APP_KEY, VAULT_ENC_KEY
+
 # Secrets — set each with:
 #   wrangler secret put SERVICE_ACCOUNT_JSON
 #   wrangler secret put WEB3FORMS_ACCESS_KEY

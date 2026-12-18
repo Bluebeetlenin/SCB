@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-18-lockdown-2';
+const WORKER_VERSION = '2026-12-18-lockdown-3';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1298,6 +1298,65 @@ const OWNER_NUMBER = '2015';
 const INCIDENT_WINDOW_MS = 10 * 60 * 1000;
 const INCIDENT_ALERT_THRESHOLD = 5;
 const INCIDENTS_PER_HOUR = 20;
+// -- Vault stores -----------------------------------------------------------
+// Where the lockdown copy goes. Either an R2 bucket (SCB_VAULT) or Backblaze B2 (S3 API, no
+// Cloudflare card needed). With VAULT_ENC_KEY set, every piece is encrypted (AES-GCM) before upload.
+const _hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
+async function _sha256Bytes(data) { return new Uint8Array(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? new TextEncoder().encode(data) : data)); }
+async function _hmac(key, data) {
+  const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? new TextEncoder().encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(data)));
+}
+// AWS Signature V4 for one S3 request (path-style). Returns the headers to send.
+async function s3Sign(env, method, key, payloadHash, extra) {
+  const host = env.B2_ENDPOINT, region = env.B2_REGION || (host.split('.')[1] || 'us-west-004');
+  const amz = new Date().toISOString().replace(/[:-]|\.\d{3}/g, ''), day = amz.slice(0, 8);
+  const path = '/' + env.B2_BUCKET + '/' + key.split('/').map(encodeURIComponent).join('/');
+  const hdrs = { host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amz, ...(extra || {}) };
+  const names = Object.keys(hdrs).sort();
+  const canonical = [method, path, '', ...names.map(n => n + ':' + String(hdrs[n]).trim()), '', names.join(';'), payloadHash].join('\n');
+  const scope = `${day}/${region}/s3/aws4_request`;
+  const toSign = ['AWS4-HMAC-SHA256', amz, scope, _hex(await _sha256Bytes(canonical))].join('\n');
+  let k = await _hmac('AWS4' + env.B2_APP_KEY, day); k = await _hmac(k, region); k = await _hmac(k, 's3'); k = await _hmac(k, 'aws4_request');
+  const sig = _hex(await _hmac(k, toSign));
+  return { url: `https://${host}${path}`, headers: { ...hdrs, Authorization: `AWS4-HMAC-SHA256 Credential=${env.B2_KEY_ID}/${scope}, SignedHeaders=${names.join(';')}, Signature=${sig}` } };
+}
+async function _encryptPiece(env, text) {
+  if (!env.VAULT_ENC_KEY) return new TextEncoder().encode(text);
+  const raw = Uint8Array.from(atob(env.VAULT_ENC_KEY), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+  const out = new Uint8Array(12 + ct.length); out.set(iv, 0); out.set(ct, 12); return out;
+}
+// Returns { put(key, text) -> stored size in bytes, head(key) -> {size}|null, kind } or null when none is set up.
+function vaultStore(env) {
+  if (env.B2_KEY_ID && env.B2_APP_KEY && env.B2_BUCKET && env.B2_ENDPOINT) {
+    return {
+      kind: 'b2',
+      async put(key, text) {
+        const body = await _encryptPiece(env, text), h = _hex(await _sha256Bytes(body));
+        const sg = await s3Sign(env, 'PUT', key, h, { 'content-type': 'application/octet-stream' });
+        const r = await fetch(sg.url, { method: 'PUT', headers: sg.headers, body });
+        if (!r.ok) throw new Error('b2-put-' + r.status);
+        return { size: body.length, sha256: h };
+      },
+      async head(key) {
+        const sg = await s3Sign(env, 'HEAD', key, _hex(await _sha256Bytes('')));
+        const r = await fetch(sg.url, { method: 'HEAD', headers: sg.headers });
+        return r.ok ? { size: Number(r.headers.get('content-length')) } : null;
+      }
+    };
+  }
+  if (env.SCB_VAULT) {
+    return {
+      kind: 'r2',
+      async put(key, text) { const body = await _encryptPiece(env, text); await env.SCB_VAULT.put(key, body, { httpMetadata: { contentType: 'application/octet-stream' } }); return { size: body.length, sha256: _hex(await _sha256Bytes(body)) }; },
+      head: key => env.SCB_VAULT.head(key)
+    };
+  }
+  return null;
+}
 const VAULT_PAGE = 500;
 const VAULT_REQUEST_BUDGET = 40;
 async function lockdownActive(env, accessToken) {
@@ -1334,7 +1393,8 @@ async function sha256Of(text) {
 // Stops after VAULT_REQUEST_BUDGET database reads so one call stays inside the Worker limits;
 // the owner calls /lockdown/vault again with the returned cursor until done.
 async function exportToVault(env, accessToken, id, cursor) {
-  if (!env.SCB_VAULT) return { done: false, error: 'vault-not-configured' };
+  const store = vaultStore(env);
+  if (!store) return { done: false, error: 'vault-not-configured' };
   let shallow;
   const sr = await fetch(`${dbBaseUrl(env)}/.json?shallow=true&access_token=${accessToken}`);
   if (!sr.ok) return { done: false, error: 'read-failed' };
@@ -1360,11 +1420,11 @@ async function exportToVault(env, accessToken, id, cursor) {
       const keep = more ? keys.slice(0, VAULT_PAGE) : keys;
       const body = JSON.stringify({ node, keys: keep, data: Object.fromEntries(keep.map(k => [k, data[k]])) });
       const key = `vault/${id}/${node}/${String(piece).padStart(5, '0')}.json`;
-      await env.SCB_VAULT.put(key, body, { httpMetadata: { contentType: 'application/json' } });
-      const head = await env.SCB_VAULT.head(key);
-      const size = new TextEncoder().encode(body).length;
+      const put = await store.put(key, body);
+      const head = await store.head(key);
+      const size = put.size;
       if (!head || head.size !== size) return { done: false, error: 'verify-failed:' + key, cursor: { node, after, piece, manifest }, pieces: manifest.pieces.length, bytes };
-      manifest.pieces.push({ key, node, count: keep.length, bytes: size, sha256: await sha256Of(body) });
+      manifest.pieces.push({ key, node, count: keep.length, bytes: size, sha256: put.sha256 });
       bytes += size; piece++;
       if (!more) break;
       after = keys[VAULT_PAGE];
@@ -1372,7 +1432,7 @@ async function exportToVault(env, accessToken, id, cursor) {
     after = null; piece = 0;
   }
   manifest.finishedAt = Date.now();
-  await env.SCB_VAULT.put(`vault/${id}/manifest.json`, JSON.stringify(manifest), { httpMetadata: { contentType: 'application/json' } });
+  await store.put(`vault/${id}/manifest.json`, JSON.stringify(manifest));
   return { done: true, pieces: manifest.pieces.length, bytes };
 }
 // Owner only. action: start (seal + copy), vault (carry on copying), release (bring the site back online).
