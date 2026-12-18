@@ -144,36 +144,6 @@ function scbWatchSecurityAlert(){
       const dl=document.createElement('button'); dl.type='button'; dl.className='btn btn-ghost btn-sm'; dl.style.marginLeft='8px'; dl.textContent='Download data copy'; dl.onclick=function(){ scbDownloadBackup(); }; card.appendChild(dl);
       if(_scbLocked){ const c=document.createElement('button'); c.type='button'; c.className='btn btn-ghost btn-sm'; c.style.marginLeft='8px'; c.textContent='Continue data copy'; c.onclick=async function(){ const v=await _scbLockdownCall('lockdown/vault',{}); if(typeof showToast==='function') showToast('Data copy',v.ok?('Status: '+((v.data&&v.data.vault)||'?')):(v.error||'Failed')); }; card.appendChild(c); }
       body.insertBefore(card,body.firstChild);
-      // Email and birth date move (EMAIL_DOB_PLAN.md): a read-only count. It changes nothing and shows numbers only.
-      if(!document.getElementById('scb-migrate-card')){
-        const mc=document.createElement('div'); mc.id='scb-migrate-card'; mc.className='adm-pane'; mc.style.margin='0 0 16px';
-        const mh=document.createElement('div'); mh.style.cssText='font-weight:700;margin-bottom:4px'; mh.textContent='Email and birth date check';
-        const md=document.createElement('div'); md.style.cssText='font-size:12px;color:var(--muted);margin-bottom:10px'; md.textContent='Counts how many accounts still have an email or birth date in the shared list (numbers only). Copy to private fills the private records and removes nothing.';
-        const mo=document.createElement('div'); mo.id='scb-migrate-out'; mo.style.cssText='font-size:12.5px;margin:8px 0;white-space:pre-line';
-        const mb=document.createElement('button'); mb.type='button'; mb.className='btn btn-ghost btn-sm'; mb.textContent='Run dry check';
-        const fmt=function(d){ return 'Accounts: '+d.accounts+'\nWith email: '+d.withEmail+'\nWith birth date: '+d.withBirthdate+'\nStill to copy: '+d.missing+'\nConflicts: '+(d.conflicts||[]).length+((d.conflicts||[]).length?' (#'+d.conflicts.join(', #')+')':'')+'\nMissing month and day: '+d.noBday; };
-        const call=async function(mode){ return typeof _parentWorker==='function'?await _parentWorker('migrate/email-dob',{mode:mode}):{ok:false,error:'Not available'}; };
-        const cb=document.createElement('button'); cb.type='button'; cb.className='btn btn-ghost btn-sm'; cb.style.marginLeft='8px'; cb.textContent='Copy to private';
-        const dry=async function(prefix){
-          const r=await call('dry');
-          if(!r.ok||!r.data||r.data.ok!==true) mo.textContent=(prefix||'')+'Could not run: '+(r.error||('error '+r.status));
-          else mo.textContent=(prefix||'')+fmt(r.data);
-          return r;
-        };
-        mb.onclick=async function(){ mb.disabled=true; cb.disabled=true; mo.textContent='Counting…'; try{ await dry(''); }catch(e){ mo.textContent='Could not run: '+((e&&e.message)||'failed'); } finally{ mb.disabled=false; cb.disabled=false; } };
-        // Copy only: fills the private copies, never overwrites, removes nothing from the shared list.
-        cb.onclick=async function(){
-          if(!window.confirm('Copy every email and birth date to the private records now? Nothing is removed from the shared list and nothing is overwritten.')) return;
-          mb.disabled=true; cb.disabled=true; mo.textContent='Copying…';
-          try{
-            const r=await call('copy');
-            if(!r.ok||!r.data){ mo.textContent='Copy failed: '+(r.error||('error '+r.status)); }
-            else{ const head='Copy '+(r.data.ok?'done':'finished with problems')+': '+r.data.changed+' written, '+r.data.failed+' failed.\n\nAfter the copy:\n'; await dry(head); }
-          }catch(e){ mo.textContent='Copy failed: '+((e&&e.message)||'failed'); }
-          finally{ mb.disabled=false; cb.disabled=false; }
-        };
-        mc.append(mh,md,mb,cb,mo); body.insertBefore(mc,card.nextSibling);
-      }
     }catch(e){}
     return out;
   };
