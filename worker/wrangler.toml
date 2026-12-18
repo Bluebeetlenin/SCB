@@ -5,6 +5,10 @@ compatibility_date = "2024-01-01"
 # Plain vars (non-secret). Set these here or override with wrangler secret put.
 [vars]
 FIREBASE_PROJECT_ID = "socloudybro-b8606"
+# Lockdown copy on Backblaze B2 (non-secret; the keys are Worker secrets, see VAULT_SETUP.md)
+B2_BUCKET = "SCB-VAULT"
+B2_ENDPOINT = "s3.eu-central-003.backblazeb2.com"
+B2_REGION = "eu-central-003"
 # Two-factor enforcement in /mint-token. Leave unset (off) until app versions
 # that send the 2FA code are out. Then set to "1" and deploy. See
 # DATABASE_RULES_PLAN.md.
