@@ -42,3 +42,6 @@ Still open until the staged steps below: `users` is readable by every session (s
 ## Not done
 
 Draft database rules have not been tested against the real rules engine and have not been published. Do not publish rules without testing them first.
+
+## Lockdown nodes (Dec 18 2026)
+Both rule files now carry the lockdown switch: every read and write is allowed only while `lockdown/active` is not true, or for owner #2015. New nodes: `lockdown` (anyone reads, owner writes), `lockdown_private` and `security_incidents` (owner reads), `security_alert` (owner reads). Publish only with Steve's "do it", after the Worker with the lockdown routes is deployed and the R2 bucket `scb-vault` exists. Test: `node scripts/local-test/rules-lockdown.test.js`.

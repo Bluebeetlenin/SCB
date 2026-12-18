@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-17-hardening';
+const WORKER_VERSION = '2026-12-18-lockdown';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -130,6 +130,19 @@ export default {
         return await handleCspReport(req, env, corsHeaders);
       }
 
+      if (path === '/security-incident' && req.method === 'POST') {
+        return await handleSecurityIncident(req, env, corsHeaders);
+      }
+      if (path === '/lockdown/start' && req.method === 'POST') {
+        return await handleLockdown(req, env, corsHeaders, 'start');
+      }
+      if (path === '/lockdown/vault' && req.method === 'POST') {
+        return await handleLockdown(req, env, corsHeaders, 'vault');
+      }
+      if (path === '/lockdown/release' && req.method === 'POST') {
+        return await handleLockdown(req, env, corsHeaders, 'release');
+      }
+
       if (path === '/claude-deploy' && req.method === 'POST') {
         return await handleClaudeDeploy(req, env, corsHeaders);
       }
@@ -167,6 +180,11 @@ async function handleMintToken(req, env, corsHeaders) {
   }
 
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+
+  // Lockdown: while the site is sealed, nobody but the owner gets a session.
+  if (String(number) !== OWNER_NUMBER && await lockdownActive(env, accessToken)) {
+    return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
+  }
 
   // Server-side rate limiting
   const attemptsUrl = `${dbBaseUrl(env)}/rate_limits/login_attempts/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
@@ -1264,6 +1282,124 @@ async function mintFirebaseCustomToken(serviceAccountJson, uid, customClaims) {
     claims: customClaims || {},
   };
   return signServiceAccountJwt(sa, claim);
+}
+
+// ── Security lockdown ──────────────────────────────────────────────────
+// The owner (and only the owner) can seal the whole site. Sealing is done first
+// and fast: `lockdown/active` = true makes the database rules refuse everyone
+// else (see js rules `applyLockdown`), /mint-token stops giving out sessions, and
+// every open browser signs itself out. Then a copy of the data goes to an R2
+// bucket (SCB_VAULT) with a checksum per piece. Nothing is deleted. Only the owner
+// can bring the site back (/lockdown/release, or a direct owner write).
+const OWNER_NUMBER = '2015';
+const INCIDENT_WINDOW_MS = 10 * 60 * 1000;
+const INCIDENT_ALERT_THRESHOLD = 5;
+const INCIDENTS_PER_HOUR = 20;
+const VAULT_PAGE = 500;
+const VAULT_REQUEST_BUDGET = 40;
+async function lockdownActive(env, accessToken) {
+  try { return (await readJson(env, accessToken, 'lockdown/active')) === true; } catch (e) { return false; }
+}
+async function putJson(env, accessToken, path, value) {
+  const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
+  if (!r.ok) throw new Error('write failed: ' + path);
+}
+// A signed-in account reports that the app blocked something unsafe. Only short facts are kept.
+async function handleSecurityIncident(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const number = c.claims.number;
+  if (!(await allowPerHour(env, accessToken, 'incident_by_account', 'n' + number, INCIDENTS_PER_HOUR))) return jsonResp({ ok: true, ignored: true }, 200, corsHeaders);
+  const kind = String(c.body.kind || '').replace(/[^a-z_:-]/gi, '').slice(0, 40) || 'unknown';
+  const reason = String(c.body.reason || '').replace(/[\r\n]+/g, ' ').slice(0, 120);
+  const now = Date.now();
+  try {
+    await putJson(env, accessToken, `security_incidents/${now}_${Math.random().toString(36).slice(2, 7)}`, { at: now, by: number, kind, reason });
+    let a = null; try { a = await readJson(env, accessToken, 'security_alert'); } catch (e) {}
+    const fresh = a && a.since && now - a.since < INCIDENT_WINDOW_MS;
+    const by = Object.assign({}, fresh && a.by || {}); if (Object.keys(by).length < 50) by[number] = true;
+    const count = (fresh ? a.count || 0 : 0) + 1;
+    await putJson(env, accessToken, 'security_alert', { since: fresh ? a.since : now, count, by, lastAt: now, lastKind: kind, active: count >= INCIDENT_ALERT_THRESHOLD });
+  } catch (e) { return jsonResp({ error: 'Could not record' }, 502, corsHeaders); }
+  return jsonResp({ ok: true }, 200, corsHeaders);
+}
+async function sha256Of(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// Copies the database into R2, page by page. Returns { done, cursor, pieces, bytes }.
+// Stops after VAULT_REQUEST_BUDGET database reads so one call stays inside the Worker limits;
+// the owner calls /lockdown/vault again with the returned cursor until done.
+async function exportToVault(env, accessToken, id, cursor) {
+  if (!env.SCB_VAULT) return { done: false, error: 'vault-not-configured' };
+  let shallow;
+  const sr = await fetch(`${dbBaseUrl(env)}/.json?shallow=true&access_token=${accessToken}`);
+  if (!sr.ok) return { done: false, error: 'read-failed' };
+  shallow = await sr.json();
+  const nodes = Object.keys(shallow || {}).filter(n => n !== 'lockdown' && n !== 'lockdown_private').sort();
+  let ni = cursor && cursor.node ? Math.max(0, nodes.indexOf(cursor.node)) : 0;
+  let after = cursor && cursor.after || null, piece = cursor && cursor.piece || 0, bytes = 0, reads = 0;
+  const manifest = (cursor && cursor.manifest) || { id, startedAt: Date.now(), pieces: [] };
+  for (; ni < nodes.length; ni++) {
+    const node = nodes[ni];
+    for (;;) {
+      if (reads >= VAULT_REQUEST_BUDGET) return { done: false, cursor: { node, after, piece, manifest }, pieces: manifest.pieces.length, bytes };
+      let q = `orderBy=%22%24key%22&limitToFirst=${VAULT_PAGE + 1}`; if (after !== null) q += `&startAt=${encodeURIComponent(JSON.stringify(after))}`;
+      const r = await fetch(`${dbBaseUrl(env)}/${node}.json?${q}&access_token=${accessToken}`); reads++;
+      if (!r.ok) return { done: false, error: 'read-failed:' + node, cursor: { node, after, piece, manifest }, pieces: manifest.pieces.length, bytes };
+      let data = await r.json();
+      if (data === null || typeof data !== 'object') { // a single value, not a list of children
+        const rr = await fetch(`${dbBaseUrl(env)}/${node}.json?access_token=${accessToken}`); reads++;
+        data = { __value: await rr.json() };
+      }
+      const keys = Object.keys(data);
+      const more = keys.length > VAULT_PAGE;
+      const keep = more ? keys.slice(0, VAULT_PAGE) : keys;
+      const body = JSON.stringify({ node, keys: keep, data: Object.fromEntries(keep.map(k => [k, data[k]])) });
+      const key = `vault/${id}/${node}/${String(piece).padStart(5, '0')}.json`;
+      await env.SCB_VAULT.put(key, body, { httpMetadata: { contentType: 'application/json' } });
+      const head = await env.SCB_VAULT.head(key);
+      const size = new TextEncoder().encode(body).length;
+      if (!head || head.size !== size) return { done: false, error: 'verify-failed:' + key, cursor: { node, after, piece, manifest }, pieces: manifest.pieces.length, bytes };
+      manifest.pieces.push({ key, node, count: keep.length, bytes: size, sha256: await sha256Of(body) });
+      bytes += size; piece++;
+      if (!more) break;
+      after = keys[VAULT_PAGE];
+    }
+    after = null; piece = 0;
+  }
+  manifest.finishedAt = Date.now();
+  await env.SCB_VAULT.put(`vault/${id}/manifest.json`, JSON.stringify(manifest), { httpMetadata: { contentType: 'application/json' } });
+  return { done: true, pieces: manifest.pieces.length, bytes };
+}
+// Owner only. action: start (seal + copy), vault (carry on copying), release (bring the site back online).
+async function handleLockdown(req, env, corsHeaders, action) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const now = Date.now();
+  try {
+    if (action === 'release') {
+      await putJson(env, accessToken, 'lockdown', { active: false, at: now, releasedAt: now });
+      await putJson(env, accessToken, 'security_alert', null);
+      return jsonResp({ ok: true, active: false }, 200, corsHeaders);
+    }
+    let id, cursor = null;
+    if (action === 'start') {
+      id = 'ld_' + now;
+      await putJson(env, accessToken, 'lockdown', { active: true, at: now, id, message: 'SoCloudyBro is offline while we check on a security problem. Your messages are safe.' });
+      await putJson(env, accessToken, 'lockdown_private', { id, at: now, by: c.claims.number, reason: String(c.body.reason || '').slice(0, 200), vault: 'pending' });
+    } else {
+      const st = await readJson(env, accessToken, 'lockdown'); const pr = await readJson(env, accessToken, 'lockdown_private');
+      if (!st || st.active !== true || !pr || !pr.id) return jsonResp({ error: 'Not locked down' }, 409, corsHeaders);
+      id = pr.id; cursor = pr.cursor || null;
+    }
+    let result;
+    try { result = await exportToVault(env, accessToken, id, cursor); } catch (e) { result = { done: false, error: 'vault-failed' }; }
+    await putJson(env, accessToken, 'lockdown_private/vault', result.done ? 'done' : (result.error ? 'failed:' + result.error : 'partial'));
+    await putJson(env, accessToken, 'lockdown_private/cursor', result.done ? null : (result.cursor || null));
+    return jsonResp({ ok: true, active: true, id, vault: result.done ? 'done' : (result.error ? 'failed' : 'partial'), error: result.error || null, pieces: result.pieces || 0 }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
 
 function dbBaseUrl(env) {

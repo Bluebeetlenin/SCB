@@ -18,6 +18,12 @@ FIREBASE_PROJECT_ID = "socloudybro-b8606"
 # BLACKLIST_V2 = "1"
 # BLACKLIST_IP_DAYS = "7"
 
+# Lockdown vault (R2). Create the bucket first: wrangler r2 bucket create scb-vault
+# Then remove the leading # on the next three lines and deploy. See DATABASE_RULES_PLAN.md (Lockdown).
+# [[r2_buckets]]
+# binding = "SCB_VAULT"
+# bucket_name = "scb-vault"
+
 # Secrets — set each with:
 #   wrangler secret put SERVICE_ACCOUNT_JSON
 #   wrangler secret put WEB3FORMS_ACCESS_KEY
