@@ -938,6 +938,7 @@ async function submitLogin() {
     // directly; re-running it here for password logins is a harmless no-op
     // if it already succeeded.
     const serverVerified = await _tryUpgradeToCustomAuth(user.number, {password:pwd});
+    if(typeof scbHydrateUserPrivate==='function') await scbHydrateUserPrivate(user);
     let pwdToStore = user.pwd || '';
     if(pwdToStore.indexOf('v3$')!==0){
       pwdToStore = await hashPasswordV3(pwd);
@@ -1020,7 +1021,7 @@ async function submitLoginSetEmail(){
       err.textContent=scbErr('SCB-AUTH-18','That email is already used by another account.'); return;
     }
     const u=users.find(x=>x.number===_pendingEmailSetup.user.number);
-    if(u){ u.email=email; await saveUsers(users); }
+    if(u){ await scbSavePrivateEmail(u.number,email); }
     const user={..._pendingEmailSetup.user, email};
     const pwdToStore=_pendingEmailSetup.pwdToStore;
     const code=_pendingEmailSetup.code;

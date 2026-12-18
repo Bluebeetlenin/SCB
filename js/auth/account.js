@@ -367,8 +367,8 @@ async function _markEmailVerified(verifiedEmail){
     const u=users.find(x=>x.number===me.number);
     if(u){
       u.emailVerified=true;
-      if(verifiedEmail && !u.email) u.email=verifiedEmail;
       await saveUsers(users);
+      if(verifiedEmail && !me.email){ try{ await scbSavePrivateEmail(me.number,verifiedEmail); me.email=verifiedEmail; }catch(e){} }
     }
     me.emailVerified=true; saveStorage();
     location.reload();
