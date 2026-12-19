@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-18-migrate-2';
+const WORKER_VERSION = '2026-12-19-pwd-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -141,6 +141,9 @@ export default {
       }
       if (path === '/migrate/email-dob' && req.method === 'POST') {
         return await handleMigrateEmailDob(req, env, corsHeaders);
+      }
+      if (path === '/migrate/pwd' && req.method === 'POST') {
+        return await handleMigratePwd(req, env, corsHeaders);
       }
       if (path === '/security-incident' && req.method === 'POST') {
         return await handleSecurityIncident(req, env, corsHeaders);
@@ -674,8 +677,18 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
 // accounts created since passwords stopped being copied to the account record.
 // It never overrides, and never supplies any other proof.
 async function addPrivatePassword(user, number, env, accessToken) {
-  if (!user || user.pwd || !(user.createdAt >= PRIVATE_PASSWORDS_SINCE)) return;
+  if (!user || user.pwd) return;
   try {
+    // Accounts made since passwords stopped being copied to the account record keep it only in
+    // users_private. An older account is trusted there only after the migration (owner command
+    // `migrate pwd`) has put its marker in `migration/pwd_moved`, which no client can write.
+    // Without that, a hash planted in users_private for an old number would let anyone sign in as it.
+    let allowed = user.createdAt >= PRIVATE_PASSWORDS_SINCE;
+    if (!allowed) {
+      const mr = await fetch(`${dbBaseUrl(env)}/migration/pwd_moved/${encodeURIComponent(number)}.json?access_token=${accessToken}`);
+      allowed = mr.ok && (await mr.json()) === true;
+    }
+    if (!allowed) return;
     const privUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/pwd.json?access_token=${accessToken}`;
     const privRes = await fetch(privUrl);
     if (privRes.ok) {
@@ -1612,6 +1625,90 @@ async function handleMigrateEmailDob(req, env, corsHeaders) {
       }
     }
     await putJson(env, accessToken, 'migration/email_dob', null);
+    return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
+}
+// POST /migrate/pwd {mode} - owner only. Moves password hashes off the public user list (PASSWORD_HASH_PLAN.md).
+// dry: counts only | copy: fill missing private hashes (never overwrite), then mark the verified accounts |
+// strip: refuses unless nothing is missing or different; in ONE request marks each account and removes its public
+// hash | restore: put the public hash back from the private one (the undo). Answers hold counts only, never a hash.
+async function patchRoot(env, accessToken, updates) {
+  const r = await fetch(`${dbBaseUrl(env)}/.json?access_token=${accessToken}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) });
+  if (!r.ok) throw new Error('write failed');
+}
+const isHash = (v) => typeof v === 'string' && v !== '';
+function pwdScan(users, privs, marks) {
+  const r = { accounts: users.length, withPublic: 0, withPrivate: 0, missing: 0, differing: 0, marked: 0, publicOnlyUnmarked: 0 };
+  const missing = [], differing = [];
+  for (const u of users) {
+    const n = u.number, pr = (privs && privs[n] && privs[n].pwd);
+    if (isHash(pr)) r.withPrivate++;
+    if (marks && marks[n] === true) r.marked++;
+    if (!isHash(u.pwd)) continue;
+    r.withPublic++;
+    if (!isHash(pr)) { r.missing++; missing.push(n); }
+    else if (pr !== u.pwd) { r.differing++; differing.push(n); }
+    else if (!(marks && marks[n] === true)) r.publicOnlyUnmarked++;
+  }
+  return { r, missing, differing };
+}
+async function handleMigratePwd(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const mode = String(c.body.mode || '');
+  if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
+  try {
+    const users = usersFromRaw(await readJson(env, accessToken, 'users'));
+    const privs = (await readJson(env, accessToken, 'users_private')) || {};
+    const marks = (await readJson(env, accessToken, 'migration/pwd_moved')) || {};
+    const now = Date.now();
+    const { r: summary, missing } = pwdScan(users, privs, marks);
+    if (mode === 'dry') {
+      await putJson(env, accessToken, 'migration/pwd_dry', { at: now, missing: summary.missing, differing: summary.differing });
+      return jsonResp({ ok: true, mode, ...summary }, 200, corsHeaders);
+    }
+    if (mode === 'copy') {
+      const up = {};
+      for (const u of users) { if (isHash(u.pwd) && !isHash(privs[u.number] && privs[u.number].pwd)) up[`users_private/${u.number}/pwd`] = u.pwd; }
+      let changed = 0, failed = 0;
+      if (Object.keys(up).length) { try { await patchRoot(env, accessToken, up); } catch (e) { failed = Object.keys(up).length; } }
+      // Read everything back, and mark only the accounts whose private hash now equals the public one.
+      const after = (await readJson(env, accessToken, 'users_private')) || {};
+      const mk = {};
+      for (const u of users) {
+        if (!isHash(u.pwd)) continue;
+        const pr = after[u.number] && after[u.number].pwd;
+        if (pr === u.pwd) { if (up[`users_private/${u.number}/pwd`] !== undefined) changed++; if (marks[u.number] !== true) mk[`migration/pwd_moved/${u.number}`] = true; }
+        else if (up[`users_private/${u.number}/pwd`] !== undefined) failed++;
+      }
+      if (Object.keys(mk).length) { try { await patchRoot(env, accessToken, mk); } catch (e) { failed += Object.keys(mk).length; } }
+      return jsonResp({ ok: failed === 0, mode, changed, failed, ...summary }, 200, corsHeaders);
+    }
+    if (mode === 'strip') {
+      if (summary.missing !== 0 || summary.differing !== 0) return jsonResp({ error: 'Not safe yet', ...summary }, 409, corsHeaders);
+      const up = {}; let changed = 0;
+      for (const u of users) {
+        if (!isHash(u.pwd)) continue;
+        up[`migration/pwd_moved/${u.number}`] = true; // marker first, in the same request: never neither
+        up[`users/${u.number}/pwd`] = null;
+        changed++;
+      }
+      let failed = 0;
+      if (changed) { try { await patchRoot(env, accessToken, up); } catch (e) { failed = changed; changed = 0; } }
+      await putJson(env, accessToken, 'migration/pwd', { at: now, stripped: changed, failed });
+      return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
+    }
+    // restore
+    const up = {}; let changed = 0;
+    for (const u of users) {
+      const pr = privs[u.number] && privs[u.number].pwd;
+      if (isHash(u.pwd) || !isHash(pr) || marks[u.number] !== true) continue;
+      up[`users/${u.number}/pwd`] = pr; up[`migration/pwd_moved/${u.number}`] = null; changed++;
+    }
+    let failed = 0;
+    if (changed) { try { await patchRoot(env, accessToken, up); } catch (e) { failed = changed; changed = 0; } }
+    await putJson(env, accessToken, 'migration/pwd', null);
     return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
