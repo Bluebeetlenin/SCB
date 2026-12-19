@@ -25,6 +25,7 @@ ok(r.none===true,'no private record leaves the user unchanged');
 ok(r.saved==='dan@example.com'&&r.pubEmail===null,'add-email writes the private record only');
 const src=require('fs').readFileSync(__dirname+'/../../js/auth/login.js','utf8');
 ok(/_tryUpgradeToCustomAuth\(user\.number, \{password:pwd\}\);\s*\n\s*if\(typeof scbHydrateUserPrivate/.test(src),'password login hydrates right after the token upgrade, before the email and 2FA checks');
+ok(/if\(pending2fa\.needEmail\)\{[^}]*scbHydrateUserPrivate\(pending2fa\.user\)[\s\S]{0,120}needEmail=false/.test(src),'after a 2FA code is accepted the private email is read again before the add-email screen');
 ok(!/u\.email=email;\s*await saveUsers/.test(src),'submitLoginSetEmail no longer writes the public email');
 ok(errs.length===0,'no script errors'+(errs.length?': '+errs[0]:''));
 await b.close(); console.log(failed?`\n${failed} FAILED`:'\nall passed'); process.exit(failed?1:0);
