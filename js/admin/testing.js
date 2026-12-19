@@ -177,14 +177,22 @@ const SCB_TEST_CMDS = {
   experimental:{ what:'experimental on | off', run:async(a)=>{ if(a!=='on'&&a!=='off') return 'Use: experimental on   or   experimental off'; setExperimentalMode(a==='on'); return 'Experimental mode '+a+'.'; } },
   health:{ what:'Live health: page, update banner, Worker', run:async()=>(await _fetchHealth()).map(r=>(r.pass?(r.warn?'WARN ':'PASS '):'FAIL ')+r.name+' — '+r.detail).join('\n') },
   break:{ what:'break offline|slow|workerDown|dbDenied on|off', run:async(a)=>{ const [n,v]=String(a||'').split(' '); if(!(n in SCB_BREAK)||(v!=='on'&&v!=='off')) return 'Use: break offline on   (offline, slow, workerDown, dbDenied)'; setBreak(n,v==='on'); return n+' '+v; } },
-  migrate:{ what:'migrate dry | migrate copy (owner only): email and birth date move', run:async(a)=>{
+  migrate:{ what:'migrate dry | copy | strip | restore (owner only): email and birth date move', run:async(a)=>{
     if(!me||me.number!==ADMIN_NUMBER) return 'Owner only.';
     const mode=String(a||'').trim();
-    if(mode!=='dry'&&mode!=='copy') return 'Use: migrate dry   (count only)   or   migrate copy   (fills the private records, removes nothing)';
+    if(!['dry','copy','strip','restore'].includes(mode)) return 'Use: migrate dry (count only), migrate copy (fills the private records), migrate strip (removes email and birth date from the shared list), migrate restore (puts them back)';
     if(typeof _parentWorker!=='function') return 'Not available on this page.';
     const fmt=d=>'Accounts: '+d.accounts+'\nWith email: '+d.withEmail+'\nWith birth date: '+d.withBirthdate+'\nStill to copy: '+d.missing+'\nConflicts: '+(d.conflicts||[]).length+((d.conflicts||[]).length?' (#'+d.conflicts.join(', #')+')':'')+'\nMissing month and day: '+d.noBday;
     const dry=async()=>{ const r=await _parentWorker('migrate/email-dob',{mode:'dry'}); return (!r.ok||!r.data||r.data.ok!==true)?'Could not run: '+(r.error||('error '+r.status)):fmt(r.data); };
     if(mode==='dry') return await dry();
+    if(mode==='strip'||mode==='restore'){
+      const ask=mode==='strip'?'Remove every email and birth date from the shared user list now? The private copies stay. "migrate restore" puts them back.':'Put every email and birth date back into the shared user list from the private records?';
+      if(!window.confirm(ask)) return 'Cancelled. Nothing was changed.';
+      const x=await _parentWorker('migrate/email-dob',{mode});
+      if(x.status===409) return 'Not safe yet: '+(x.data&&x.data.missing!==undefined?x.data.missing+' still to copy, '+((x.data.conflicts||[]).length)+' conflicts. ':'')+'Nothing was changed. Run: migrate copy';
+      if(!x.ok||!x.data) return mode+' failed: '+(x.error||('error '+x.status));
+      return (mode==='strip'?'Strip':'Restore')+' '+(x.data.ok?'done':'finished with problems')+': '+x.data.changed+' changed, '+x.data.failed+' failed. If any failed, run it again.\n\nAfter:\n'+await dry();
+    }
     if(!window.confirm('Copy every email and birth date to the private records now? Nothing is removed from the shared list and nothing is overwritten.')) return 'Cancelled. Nothing was changed.';
     const r=await _parentWorker('migrate/email-dob',{mode:'copy'});
     if(!r.ok||!r.data) return 'Copy failed: '+(r.error||('error '+r.status));
