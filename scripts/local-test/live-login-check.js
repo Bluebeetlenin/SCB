@@ -41,6 +41,9 @@ for(const [name,opts] of [['iPhone 14',devices['iPhone 14']],['Laptop 1366x768',
   }
   if(state==='needs2fa'){ warn('this account has two-factor sign-in on, so the check stopped at the code screen'); await ctx.close(); continue; }
   ok(state==='in','signs in'+(state!=='in'?' ('+state+')':''));
+  if(state!=='in'){ // facts only, no page text: which login step is showing
+    const d=await p.evaluate(()=>({views:[...document.querySelectorAll('[id$="-view"]')].filter(e=>e.offsetParent!==null||getComputedStyle(e).display!=='none').map(e=>e.id).slice(0,8), btn:(document.getElementById('login-btn')||{}).textContent, auth:(typeof firebase!=='undefined'&&firebase.auth().currentUser)?{anon:firebase.auth().currentUser.isAnonymous}:null}));
+    console.log('  info visible steps: '+JSON.stringify(d)); }
   if(state!=='in'){ await ctx.close(); continue; }
   await p.waitForTimeout(3000);
   const r=await p.evaluate(async()=>{
