@@ -1467,10 +1467,22 @@ async function submitChangePassword(){
     // genuinely has no password yet (e.g. Google-only sign-in) has nothing
     // to verify `cur` against, and is setting its first password rather
     // than changing one, so skip the current-password check for it only.
-    const ok=!me.pwd || await verifyPassword(cur,me.pwd);
+    // With no hash on this device (Google or passkey sign-in, or a record whose public hash was
+    // removed) the server checks the current password. An empty hash never skips the check.
+    let ok;
+    if(me.pwd){ ok=await verifyPassword(cur,me.pwd); }
+    else{
+      const chk=await checkPasswordWithServer(me.number,cur);
+      if(chk==='unavailable'){ err.textContent='Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'; return; }
+      if(chk==='locked'){ err.textContent='Too many failed attempts. Try again in 5 minutes.'; return; }
+      ok=chk==='ok';
+    }
     if(!ok){ err.textContent='Current password is incorrect.'; return; }
     const hashed=await hashPasswordV3(nw);
-    await fbdb.ref('users/'+me.number).update({pwd:hashed});
+    // Replace the public hash only where one still exists (the server prefers it); never add one.
+    let _pubHas=false;
+    try{ _pubHas=(await fbdb.ref('users/'+me.number+'/pwd').get()).exists(); }catch(e){}
+    if(_pubHas) await fbdb.ref('users/'+me.number).update({pwd:hashed});
     // Await the USERS_PRIVATE write — the Worker reads this node to verify the
     // password on login. Fire-and-forget here creates a race: a login attempt
     // on another device immediately after a password change would hit the old
