@@ -32,3 +32,43 @@ Not a problem (checked): `invite_codes` and `user_convos` are only used behind t
 
 ## After this, in the Strix notes
 Remove "public password hashes" from the known list.
+
+---
+
+# Step 2 in detail: the Worker (planned Dec 19 2026, nothing built)
+
+## What the code does today (checked in `worker/worker.js`)
+- `addPrivatePassword` (called from `/mint-token` ~227 and `/hash-params` ~707) reads `users_private/<n>/pwd` only when the public record has no `pwd` AND the account was created since `PRIVATE_PASSWORDS_SINCE` (Oct 12 2026). The public hash always wins.
+- Nothing else in the Worker reads a password hash (the migrate code reads whole records but never returns a hash).
+
+## Why the date gate exists (the one real risk)
+The rules let any signed-in session CREATE `users_private/<n>/pwd` when that node does not exist yet (sign-up bootstrap). If the Worker trusted a private hash for an old account that has none, an attacker could plant a hash of their own password for a victim's number and sign in as them. So: **never trust a private hash that was not put there by the migration.**
+
+## Design
+1. **Marker the clients cannot write.** The migration writes `migration/pwd_moved/<n>: true` (the `migration` node has no client rule, so the catch-all denies clients). `addPrivatePassword` also reads the private hash for an account when its marker is set, in addition to the existing newer-than-Oct-12 case. Public hash still wins while it exists.
+2. **New route `POST /migrate/pwd`** (owner only, same guard as `/migrate/email-dob`), modes:
+   - `dry`: counts only. Accounts, with a public hash, with a private hash, missing a private copy, differing (both present and not equal), already marked. Never returns a hash.
+   - `copy`: for each account with a public hash and no private hash, write the private copy and read it back; never overwrites. Sets the marker only after the read-back matches.
+   - `strip`: refuses with 409 unless missing = 0 and differing = 0. Then ONE multi-path update that, per account, sets the marker and removes the public `pwd` (marker first in the same request, so there is no moment with neither).
+   - `restore`: puts the public hash back from the private copy where it is missing. The undo.
+3. **Batching.** All writes in `copy`/`strip`/`restore` go out as a single multi-path `PATCH` to the database root, so the subrequest count stays constant as accounts grow (the free plan allows 50 per call; the email strip already needed a re-run at 13 accounts). Reads: `users` and `users_private` once each.
+4. **Version** `WORKER_VERSION = '2026-12-19-pwd-1'`. Rollback = `2026-12-18-migrate-2`.
+5. **Command box:** `migrate pwd dry|copy|strip|restore` (owner only, confirm on strip and restore), same style as `migrate`, in `js/admin/testing.js`. Output shows counts only.
+
+## Tests to write first
+- `worker/test/migrate-pwd.test.mjs`: owner only; dry counts; copy never overwrites; marker only after read-back; strip refuses on missing or differing; strip is one request; restore undoes it; no answer contains a hash.
+- Worker login test: with the marker set and no public hash, the private hash verifies; WITHOUT the marker and an old account, a planted private hash is NOT trusted (the attack above); a new-account private hash still works.
+- `migrate-command.test.js`: the new subcommands, confirms, owner only.
+
+## Order of work and approvals
+1. Build and test (no live change; PR merges itself; the Worker file in the repo changes but is not deployed).
+2. **"do it" #1:** deploy the Worker (Cloudflare API: fetch live script, apply hunks, check SHA-256 equals `worker/worker.js`, keep secrets). Behaviour is unchanged until a marker exists, so this is safe on its own.
+3. Owner runs `migrate pwd dry`, then **"do it" #2:** `migrate pwd copy` (after a data copy is saved), then `dry` again (expect 0 missing, 0 differing).
+4. Live login checks on a normal account, the 2FA account (#2015), a passkey account and the test account.
+5. **"do it" #3:** `migrate pwd strip`; repeat the live login checks; `live-pii-check.js` extended to count readable `pwd` fields (expect 0).
+6. Repeat the strip after about 1 hour and 1 day (old cached pages can write the hash back; step 1 stops the app doing it, but old tabs may).
+7. Rules step (needs "do it" and a console paste): refuse client writes of `pwd` on `users/<n>`.
+
+## Not covered by this step
+- Someone who already copied the hashes can still crack them offline: the strip stops further exposure, it does not undo it. Anyone with a weak password should change it. Say so in the owner notes.
+- The sign-up bootstrap rule (create `users_private/<n>/pwd` when absent) stays; the marker is what keeps it from being abused.
