@@ -1097,6 +1097,14 @@ async function submit2faCode(){
     // The Worker checks the code too when it enforces 2FA, so send it along
     // with the sign-in request that finishLogin() makes.
     if(pending2fa.needEmail){
+      // The first sign-in had no code, so the private email could not be read then.
+      // The code is accepted and this device now holds the account session: read it again.
+      if(typeof scbHydrateUserPrivate==='function'){
+        await scbHydrateUserPrivate(pending2fa.user);
+        if(pending2fa.user.email) pending2fa.needEmail=false;
+      }
+    }
+    if(pending2fa.needEmail){
       // Code accepted; now ask for the missing email, then finish.
       _pendingEmailSetup={ user:pending2fa.user, pwdToStore:pending2fa.pwdToStore, code:isBackup?null:entered };
       pending2fa=null;
