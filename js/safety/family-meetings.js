@@ -460,9 +460,13 @@ async function createChildProfile(){
       const reserved=rsnap.val()||[];
       if(Array.isArray(reserved)&&reserved.includes(num)){ err.textContent=scbErr('SCB-FAM-15','#'+num+' is reserved and cannot be used.'); return; }
     }catch(e){}
+    // The password hash goes to the owner-only record (the server reads it there), never to the public list.
+    const childHash=await hashPasswordV3(pwd);
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+num+'/pwd').set(childHash); }
+    catch(e0){ err.textContent=scbErr('SCB-FAM-16','That child profile couldn\'t be created — the password could not be saved.',(e0.message||'failed')); return; }
     const rec={
       number:num, name:name, bio:'', customStatus:'', avatar:'',
-      pwd:await hashPasswordV3(pwd), email:'', birthdate:'', blocked:[], lastSeen:0,
+      email:'', birthdate:'', blocked:[], lastSeen:0,
       createdAt:Date.now(), accountTier:deriveAccountTier(bd), childOf:me.number,
       // Child profiles start locked down; the parent opens things up deliberately.
       restrictions:{noDm:true, noCalls:true, noGroups:true, noVoice:true}
