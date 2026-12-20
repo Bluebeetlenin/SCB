@@ -149,6 +149,17 @@ async function launch(){
     await performScheduledAccountDeletion();
     return;
   }
+  // A saved login with no account record on the server (deleted, or a sign-up that never finished)
+  // can browse but never gets a Worker session, so every send stays "queued". Sign it out with a
+  // message. This runs here, not in registerOrUpdate(), because sign-up creates the record through
+  // registerOrUpdate() and must never be signed out for not having one yet.
+  try{
+    const _us=await getUsers();
+    if(await scbAccountMissing(me.number,_us)){
+      forceLocalLogout('We could not find your account. Please sign in again, or create a new account.');
+      return;
+    }
+  }catch(e){ console.error('launch() step failed: account check', e); }
   // And the same idea again for an admin "Reset Account": adopt the reset from
   // the authoritative record BEFORE registerOrUpdate() below gets a chance to
   // write this device's stale cached profile back over it. Guarded so a failure
