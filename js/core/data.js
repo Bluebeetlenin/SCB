@@ -828,13 +828,6 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
         return;
       }
     }catch(e){ console.error('Reserved-number check failed',e); }
-    // No record and not reserved: the account is gone (or sign-up never finished) but this
-    // device still holds a saved login. It can browse, yet the Worker cannot sign it in, so chat
-    // writes are refused and messages sit in "queued" forever. Sign out with a clear message.
-    if(await scbAccountMissing(me.number,users)){
-      forceLocalLogout('We could not find your account. Please sign in again, or create a new account.');
-      return;
-    }
   }
   await ensureE2EKeypair();
   // Profile fields stored as plaintext — name/bio/customStatus are public by design
