@@ -1,14 +1,15 @@
 // Live PII probe. Signs in as a TEST account (never a real one) and reads the public `users` list the way any
 // signed-in session can. Fails if other accounts' email or birth date are readable there. Prints COUNTS only, never a value.
-//   SCB_NUMBER=9003 SCB_PW='...' node scripts/local-test/live-pii-check.js [--url=https://...]
+//   SCB_NUMBER=9003 SCB_PW='...' node scripts/local-test/live-pii-check.js [--url=https://...] [--strict-pwd]
 // The password is read from the environment only. It is never printed, never saved, and no screenshot
-// is taken while it is on screen. Use test accounts only. Exit 1 on any failure.
+// is taken while it is on screen. --strict-pwd fails if any other account still has a readable password hash (use it after the pwd strip). Use test accounts only. Exit 1 on any failure.
 const {chromium,devices}=require('playwright'); const fs=require('fs'); const path=require('path');
 const args=process.argv.slice(2);
 const urlArg=args.find(a=>a.startsWith('--url='));
 const BASE=(urlArg?urlArg.slice(6):'https://socloudybro.vercel.app').replace(/\/$/,'');
 const out=args.find(a=>!a.startsWith('--'))||fs.mkdtempSync(path.join(require('os').tmpdir(),'scb-livelogin-'));
 fs.mkdirSync(out,{recursive:true});
+const STRICT_PWD=args.includes('--strict-pwd');
 const NUM=process.env.SCB_NUMBER, PW=process.env.SCB_PW;
 if(!NUM||!PW){ console.error('Set SCB_NUMBER and SCB_PW in the environment.'); process.exit(2); }
 let failed=0, warned=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;}; const warn=m=>{console.log('  WARN '+m); warned++;};
@@ -46,14 +47,16 @@ for(const [name,opts] of [['iPhone 14',devices['iPhone 14']],['Laptop 1366x768',
   await p.waitForTimeout(2500);
   const r=await p.evaluate(async()=>{
     const snap=await firebase.database().ref('users').get(); const v=snap.val()||{}; const list=Array.isArray(v)?v:Object.values(v);
-    let others=0,withEmail=0,withBirth=0,withBday=0;
-    for(const u of list){ if(!u||u.number==null||u.number===me.number) continue; others++; if(u.email) withEmail++; if(u.birthdate) withBirth++; if(u.bday) withBday++; }
-    return {others,withEmail,withBirth,withBday};
+    let others=0,withEmail=0,withBirth=0,withBday=0,withPwd=0;
+    for(const u of list){ if(!u||u.number==null||u.number===me.number) continue; others++; if(u.email) withEmail++; if(u.birthdate) withBirth++; if(u.bday) withBday++; if(u.pwd) withPwd++; }
+    return {others,withEmail,withBirth,withBday,withPwd};
   });
-  console.log('  info other accounts seen: '+r.others+', with public email: '+r.withEmail+', with public birth date: '+r.withBirth+', with month-day: '+r.withBday);
+  console.log('  info other accounts seen: '+r.others+', with public email: '+r.withEmail+', with public birth date: '+r.withBirth+', with month-day: '+r.withBday+', with a readable password hash: '+r.withPwd);
   ok(r.others>0,'the user list was readable (so the counts mean something)');
   ok(r.withEmail===0,'no other account has a readable email');
   ok(r.withBirth===0,'no other account has a readable birth date');
+  if(STRICT_PWD) ok(r.withPwd===0,'no other account has a readable password hash');
+  else if(r.withPwd>0) warn(r.withPwd+' other account(s) still have a readable password hash (run with --strict-pwd after "migrate pwd strip")');
   ok(errs.length===0,'no script errors'+(errs[0]?': '+errs[0]:''));
   await ctx.close();
 }
