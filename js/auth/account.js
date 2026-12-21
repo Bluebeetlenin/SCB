@@ -776,18 +776,22 @@ async function submitSetup(){
       me.parentalConsentStatus='pending';
     }
     saveStorage();
-    // Bootstrap the account record with just the fields the Worker needs to
-    // verify identity (number + pwd hash). This write goes out on the anonymous
-    // session; the Firebase rule allows anonymous creation of a record that
-    // doesn't yet exist (!data.exists()). We write only the minimum here so the
-    // Worker can verify the password server-side on the very next call.
-    await fbdb.ref(USERS_BIN+'/'+num).set({number:num, createdAt:me.createdAt});
-    // Mirror pwd to the private node BEFORE calling the Worker — the Worker reads
-    // users_private/<num>/pwd to verify the password server-side. This must be
-    // awaited; a fire-and-forget write creates a race where the Worker finds no
-    // hash yet, _tryUpgradeToCustomAuth returns false, and registerOrUpdate() then
-    // runs anonymously against an already-existing record → PERMISSION_DENIED.
-    await fbdb.ref(USERS_PRIVATE+'/'+num+'/pwd').set(me.pwd);
+    // Bootstrap the account record (number + createdAt) and its private pwd
+    // hash through the Worker's own admin access, not a direct anonymous
+    // write. The old direct write relied on a database rule exception with
+    // no identity or recency check, so anyone could squat any free number
+    // ahead of its real owner at any time (found Dec 21 2026). The Worker
+    // claims the number atomically (ETag compare-and-swap), so a second
+    // signup racing for the same number loses cleanly instead of either
+    // side silently overwriting the other.
+    const bootstrap = await _signupBootstrap(num, me.pwd);
+    if(!bootstrap.ok){
+      err.textContent = bootstrap.taken
+        ? scbErr('SCB-SIGNUP-12', `#${num} is taken. Try another.`)
+        : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created — the server rejected the sign-up.');
+      return;
+    }
+    me.createdAt = bootstrap.createdAt;
     // Now upgrade to a custom auth token — the record exists, so the Worker can
     // verify the password (or Google credential) server-side. Every subsequent
     // write in registerOrUpdate() and launch() runs on the real custom session,

@@ -129,6 +129,14 @@ const VERIFY_OTP_ENDPOINT = 'https://socloudybro-firebase-rules.steveemil7.worke
 // The Worker independently re-verifies it server-side; the client's say-so
 // alone is never enough.
 const HASH_PARAMS_ENDPOINT = MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'hash-params');
+// Creates a brand-new account's bootstrap record (users/<n> + its private
+// password hash) through the Worker instead of writing them directly from
+// this still-anonymous session. The old direct write relied on a database
+// rule exception with no identity or recency check, so anyone could squat
+// any free number ahead of its real owner at any time (found Dec 21 2026).
+// The Worker does the create atomically (ETag compare-and-swap) with its
+// own admin access, so the client never needs that rule exception.
+const SIGNUP_BOOTSTRAP_ENDPOINT = MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'signup/bootstrap');
 // A password or security answer saved in the current format is stretched on
 // this device, so the server is sent the result and not what was typed. Returns
 // {proof}, or {status} when the server wouldn't say how it is saved.
@@ -157,6 +165,29 @@ var _scbMintBackup=null;
 var _lastMintTwoFa=null;
 function _scbTrustedDeviceToken(number){
   try{ return localStorage.getItem('cc_trusted_device_'+number)||undefined; }catch(e){ return undefined; }
+}
+// Called once, by signUp(), before the custom-token upgrade. Returns
+// {ok:true, createdAt} on success, or {ok:false, taken:true} when the
+// number was already claimed (by a real signup or, before this existed, a
+// squatter) — the caller should send the person back to pick a different
+// number rather than retry. Any other failure returns {ok:false}.
+async function _signupBootstrap(number, pwdHash){
+  if(!number || !pwdHash || !SIGNUP_BOOTSTRAP_ENDPOINT) return {ok:false};
+  const ctl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 20000) : null;
+  try{
+    const res = await fetch(SIGNUP_BOOTSTRAP_ENDPOINT, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({number, pwdHash}),
+      ...(ctl?{signal:ctl.signal}:{}),
+    });
+    const data = await res.json().catch(()=>null);
+    if(res.ok && data && data.ok) return {ok:true, createdAt:data.createdAt};
+    return {ok:false, taken: res.status===409};
+  }catch(e){
+    console.warn('[auth] signup bootstrap failed:', e.message);
+    return {ok:false};
+  }finally{ if(timer) clearTimeout(timer); }
 }
 async function _tryUpgradeToCustomAuth(number, proof){
   if(!number || !proof || !(proof.password||proof.googleCredential||proof.passkeyAssertion||proof.secAnswers) || !MINT_TOKEN_ENDPOINT) return false;

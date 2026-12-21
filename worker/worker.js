@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-19-pwd-1';
+const WORKER_VERSION = '2026-12-21-signup-bootstrap-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -86,6 +86,9 @@ export default {
     try {
       if (path === '/mint-token' && req.method === 'POST') {
         return await handleMintToken(req, env, corsHeaders);
+      }
+      if (path === '/signup/bootstrap' && req.method === 'POST') {
+        return await handleSignupBootstrap(req, env, corsHeaders);
       }
       if (path === '/hash-params' && req.method === 'POST') {
         return await handleHashParams(req, env, corsHeaders);
@@ -698,6 +701,60 @@ async function addPrivatePassword(user, number, env, accessToken) {
   } catch (e) {
     // No password to check against: the sign-in is refused.
   }
+}
+
+// POST /signup/bootstrap {number, pwdHash} — creates a brand-new account's
+// bootstrap record (users/<n> + its private password hash) with the Worker's
+// own admin access, so the still-anonymous client never needs to write them
+// directly. The old direct client write relied on a database rule exception
+// with no identity or recency check (`!data.exists()`), so anyone could
+// squat any free number ahead of its real owner, at any time, with no race
+// needed at all (found Dec 21 2026). The ETag on the users/<n> read makes
+// the create atomic — if another request claims the number first, this one
+// gets 409 instead of silently overwriting it.
+async function handleSignupBootstrap(req, env, corsHeaders) {
+  let body;
+  try { body = await req.json(); } catch (e) {
+    return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders);
+  }
+  const number = body && body.number;
+  const pwdHash = body && body.pwdHash;
+  if (!number || typeof pwdHash !== 'string' || !pwdHash) {
+    return jsonResp({ error: 'Missing number and pwdHash' }, 400, corsHeaders);
+  }
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (await lockdownActive(env, accessToken)) {
+    return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
+  }
+  const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
+  const read = await fetch(userUrl, { headers: { 'X-Firebase-ETag': 'true' } });
+  if (!read.ok) return jsonResp({ error: 'Could not check that number' }, 502, corsHeaders);
+  const existing = await read.json();
+  const etag = read.headers.get('ETag');
+  if (existing || !etag) {
+    return jsonResp({ error: 'That number is already in use.' }, 409, corsHeaders);
+  }
+  const createdAt = Date.now();
+  const write = await fetch(userUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'if-match': etag },
+    body: JSON.stringify({ number: String(number), createdAt })
+  });
+  if (!write.ok) {
+    // 412: someone else claimed the number between our read and this write.
+    return jsonResp({ error: 'That number is already in use.' }, write.status === 412 ? 409 : 502, corsHeaders);
+  }
+  const pwdUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/pwd.json?access_token=${accessToken}`;
+  const pwdWrite = await fetch(pwdUrl, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pwdHash)
+  });
+  if (!pwdWrite.ok) {
+    // Roll back the claim rather than leave a number permanently stuck
+    // half-created with no password anyone can ever sign in with.
+    await fetch(userUrl, { method: 'DELETE' }).catch(()=>{});
+    return jsonResp({ error: 'Could not finish sign-up. Please try again.' }, 502, corsHeaders);
+  }
+  return jsonResp({ ok: true, createdAt }, 200, corsHeaders);
 }
 
 // POST /hash-params {number} — the salt and iteration count the device needs to
