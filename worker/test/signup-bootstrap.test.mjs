@@ -45,7 +45,7 @@ let r;
 reset();
 r = await call({ number: 9500, pwdHash: 'hash1' });
 ok(r.status === 200 && r.body.ok === true && typeof r.body.createdAt === 'number', 'creates a brand-new number');
-ok(db.users[9500] && db.users[9500].number === '9500' && db.users[9500].createdAt === r.body.createdAt, 'users/<n> holds the number and createdAt');
+ok(db.users[9500] && db.users[9500].number === 9500 && db.users[9500].createdAt === r.body.createdAt, 'users/<n> holds the number and createdAt');
 ok(db.users_private[9500].pwd === 'hash1', 'users_private/<n>/pwd holds the hash, not the public record');
 
 r = await call({ number: 9500, pwdHash: 'hash2' });
@@ -73,4 +73,10 @@ r = await call({ number: 9504, pwdHash: 'hash1' });
 ok(r.status === 503 && r.body.lockdown === true, 'refused while lockdown is active');
 ok(!db.users[9504], 'nothing was created during lockdown');
 
+reset(); db.admin_site = { reserved_numbers: [9600] };
+r = await call({ number: 9600, pwdHash: 'h' });
+ok(r.status === 409 && !db.users[9600], 'a reserved number is refused');
+for (const n of [2015, 999, '12ab', 123456]) { r = await call({ number: n, pwdHash: 'h' }); ok(r.status === 409, 'refuses number ' + n); }
+reset(); for (let i = 0; i < 11; i++) r = await call({ number: 9700 + i, pwdHash: 'h' });
+ok(r.status === 429 && !db.users[9710], 'the 11th sign-up from one address in an hour is refused');
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

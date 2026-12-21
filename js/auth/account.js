@@ -785,13 +785,18 @@ async function submitSetup(){
     // signup racing for the same number loses cleanly instead of either
     // side silently overwriting the other.
     const bootstrap = await _signupBootstrap(num, me.pwd);
-    if(!bootstrap.ok){
+    if(bootstrap.missing){
+      // The live Worker doesn't have the route yet: write as before, so sign-up
+      // keeps working. Remove once the Worker is deployed.
+      await fbdb.ref(USERS_BIN+'/'+num).set({number:num, createdAt:me.createdAt});
+      await fbdb.ref(USERS_PRIVATE+'/'+num+'/pwd').set(me.pwd);
+    } else if(!bootstrap.ok){
       err.textContent = bootstrap.taken
         ? scbErr('SCB-SIGNUP-12', `#${num} is taken. Try another.`)
         : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created — the server rejected the sign-up.');
       return;
     }
-    me.createdAt = bootstrap.createdAt;
+    if(bootstrap.ok) me.createdAt = bootstrap.createdAt;
     // Now upgrade to a custom auth token — the record exists, so the Worker can
     // verify the password (or Google credential) server-side. Every subsequent
     // write in registerOrUpdate() and launch() runs on the real custom session,

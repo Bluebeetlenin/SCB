@@ -722,9 +722,20 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   if (!number || typeof pwdHash !== 'string' || !pwdHash) {
     return jsonResp({ error: 'Missing number and pwdHash' }, 400, corsHeaders);
   }
+  if (!/^\d{4,5}$/.test(String(number)) || Number(number) < 1000 || String(number) === OWNER_NUMBER) {
+    return jsonResp({ error: 'That number is not available.' }, 409, corsHeaders);
+  }
+  // Without a limit, one address could claim free numbers in bulk.
+  if (!await takeSlot(env, 'signup_ip', clientIp(req), 10, HOUR_MS)) {
+    return jsonResp({ error: 'Too many sign-ups. Try again later.' }, 429, corsHeaders);
+  }
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   if (await lockdownActive(env, accessToken)) {
     return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
+  }
+  const reserved = await readJson(env, accessToken, 'admin_site/reserved_numbers');
+  if (Object.values(reserved || {}).map(Number).includes(Number(number))) {
+    return jsonResp({ error: 'That number is reserved.' }, 409, corsHeaders);
   }
   const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   const read = await fetch(userUrl, { headers: { 'X-Firebase-ETag': 'true' } });
@@ -738,7 +749,7 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   const write = await fetch(userUrl, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', 'if-match': etag },
-    body: JSON.stringify({ number: String(number), createdAt })
+    body: JSON.stringify({ number: Number(number), createdAt })
   });
   if (!write.ok) {
     // 412: someone else claimed the number between our read and this write.

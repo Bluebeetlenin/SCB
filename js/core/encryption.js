@@ -167,7 +167,8 @@ function _scbTrustedDeviceToken(number){
   try{ return localStorage.getItem('cc_trusted_device_'+number)||undefined; }catch(e){ return undefined; }
 }
 // Called once, by signUp(), before the custom-token upgrade. Returns
-// {ok:true, createdAt} on success, or {ok:false, taken:true} when the
+// {ok:true, createdAt} on success, {ok:false, missing:true} when the live
+// Worker doesn't have the route yet, or {ok:false, taken:true} when the
 // number was already claimed (by a real signup or, before this existed, a
 // squatter) — the caller should send the person back to pick a different
 // number rather than retry. Any other failure returns {ok:false}.
@@ -183,7 +184,7 @@ async function _signupBootstrap(number, pwdHash){
     });
     const data = await res.json().catch(()=>null);
     if(res.ok && data && data.ok) return {ok:true, createdAt:data.createdAt};
-    return {ok:false, taken: res.status===409};
+    return {ok:false, taken: res.status===409, missing: res.status===404};
   }catch(e){
     console.warn('[auth] signup bootstrap failed:', e.message);
     return {ok:false};
