@@ -374,12 +374,13 @@ async function createTestAccount(opt){
   }
   const birthdate=_testDob(kind.age);
   const email=opt.email==='none'?'':('test'+num+'@example.invalid');
-  const rec={ number:num, name, bio:'Test account', customStatus:'', avatar:'', email, birthdate, blocked:[], lastSeen:0,
+  const rec={ number:num, name, bio:'Test account', customStatus:'', avatar:'', blocked:[], lastSeen:0,
     createdAt:Date.now(), accountTier:deriveAccountTier(birthdate), testAccount:true, testCreatedBy:me.number,
     emailVerified:!!(email&&opt.verified) };
   if(kind.parentEmail){ rec.parentEmail='parent'+num+'@example.invalid'; rec.parentalConsentStatus=opt.consent==='pending'?'pending':'approved'; }
   if(kind.needsParent){ rec.childOf=parent; rec.restrictions={noDm:true,noCalls:true,noGroups:true,noVoice:true}; }
-  const priv={ pwd:await hashPasswordV3(password) };
+  const priv={ pwd:await hashPasswordV3(password), birthdate };
+  if(email) priv.email=email;
   const card={ number:num, name, password, email:email||'(none, the add-email screen shows at login)', birthdate, kind:kind.label };
   if(parent) card.parent='#'+parent;
   if(rec.parentEmail) card.parentEmail=rec.parentEmail;

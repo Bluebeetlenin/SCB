@@ -451,11 +451,22 @@ function _shouldSplitOwn(x){ return _privateDevicesOn()&&_ownPrivateLoaded&&x&&N
 // Writes the own account record. The private part goes first: if that is refused,
 // the whole record is written as before, so nothing is ever dropped.
 async function _persistOwnRecord(u){
-  if(!_shouldSplitOwn(u)) return fbdb.ref(USERS_BIN+'/'+me.number).set(u);
+  const before=(_usersCacheSnapshot||[]).find(x=>x&&Number(x.number)===Number(me.number));
+  if(!_shouldSplitOwn(u)) return fbdb.ref(USERS_BIN+'/'+me.number).set(_keepPublicPii(u,before));
   const {pub,priv}=_splitOwnRecord(u);
   try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); }
-  catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); return fbdb.ref(USERS_BIN+'/'+me.number).set(u); }
-  return fbdb.ref(USERS_BIN+'/'+me.number).set(pub);
+  catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); return fbdb.ref(USERS_BIN+'/'+me.number).set(_keepPublicPii(u,before)); }
+  return fbdb.ref(USERS_BIN+'/'+me.number).set(_keepPublicPii(pub,before));
+}
+// Email and birth date belong in the private record only. A save never adds or changes them on the
+// shared record (signing in copies them onto the in-memory account, so a plain save could leak them).
+function _keepPublicPii(rec,before){
+  const out=Object.assign({},rec);
+  for(const f of ['email','birthdate']){
+    if(!out[f]||(before&&before[f]===out[f])) continue;
+    if(before&&before[f]!==undefined) out[f]=before[f]; else delete out[f];
+  }
+  return out;
 }
 // -- USERS ---------------------------------------------------------------------
 async function getUsers(){
@@ -505,9 +516,9 @@ async function saveUsers(u){
       if(_shouldSplitOwn(x)){
         // Own record: private part first, then the shared part without it.
         const {pub,priv}=_splitOwnRecord(x);
-        try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); updates[USERS_BIN+'/'+x.number]=pub; }
-        catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); updates[USERS_BIN+'/'+x.number]=x; }
-      }else updates[USERS_BIN+'/'+x.number]=x;
+        try{ await fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv); updates[USERS_BIN+'/'+x.number]=_keepPublicPii(pub,before); }
+        catch(e){ console.warn('Private sign-in history write refused, saving the whole record:',e&&e.message); updates[USERS_BIN+'/'+x.number]=_keepPublicPii(x,before); }
+      }else updates[USERS_BIN+'/'+x.number]=_keepPublicPii(x,before);
     }
   }
   for(const before of prevByNum.values()){
@@ -515,7 +526,8 @@ async function saveUsers(u){
   }
   if(!Object.keys(updates).length) return;
   await fbdb.ref().update(updates);
-  _usersCacheSnapshot=JSON.parse(JSON.stringify(usersCache));
+  // The snapshot mirrors what is on the shared record, not the in-memory extras.
+  _usersCacheSnapshot=JSON.parse(JSON.stringify(usersCache.map(x=>x&&_keepPublicPii(x,prevByNum.get(x.number)))));
 }
 async function getReports(){
   const d=await getBin('reports');

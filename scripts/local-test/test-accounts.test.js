@@ -22,7 +22,7 @@ console.log('adult with everything');
 const a=await mk({kind:'adult',twofa:true,backup:true,secq:true,verified:true,email:'yes'});
 ok(!a.error&&a.number===9000&&/^[^\s]{15}$/.test(a.password),'adult #9000 with an auto password ('+(a.error||'')+')');
 const rec=await p.evaluate(()=>__fake.get('/users/9000')), pr=await p.evaluate(()=>__fake.get('/users_private/9000'));
-ok(rec.testAccount===true&&rec.accountTier==='adult'&&rec.email==='test9000@example.invalid'&&rec.emailVerified===true,'record is flagged, adult tier, has a verified email');
+ok(rec.testAccount===true&&rec.accountTier==='adult'&&!rec.email&&!rec.birthdate&&(await p.evaluate(()=>__fake.get('/users_private/9000'))).email==='test9000@example.invalid'&&rec.emailVerified===true,'record is flagged, adult tier, has a verified email');
 ok(rec.totpEnabled===true&&pr.totpSecret===a.twoFactorKey,'2FA is on and the secret is in the private node');
 ok(Object.keys(pr.backupCodes||{}).length===10,'10 backup code hashes stored');
 ok(Array.isArray(rec.secQuestions)&&rec.secQuestions.length===2,'two security questions saved');
@@ -36,7 +36,7 @@ const tr=await p.evaluate(()=>__fake.get('/users/9001'));
 ok(tr&&tr.accountTier==='minor'&&tr.parentEmail&&tr.parentalConsentStatus==='pending','teen: minor tier, parent email, consent pending');
 const c=await mk({kind:'child',email:'none'});
 const cr=await p.evaluate(()=>__fake.get('/users/9002'));
-ok(cr.accountTier==='child'&&cr.childOf===2015&&cr.restrictions&&cr.restrictions.noDm===true&&cr.email==='','child under 8: child tier, child of the owner, locked down, no email');
+ok(cr.accountTier==='child'&&cr.childOf===2015&&cr.restrictions&&cr.restrictions.noDm===true&&!cr.email,'child under 8: child tier, child of the owner, locked down, no email');
 const e=await mk({kind:'elderly'}); ok((await p.evaluate(()=>__fake.get('/users/9003'))).accountTier==='elderly','older adult tier');
 
 console.log('guards');
