@@ -11,7 +11,7 @@
 // against this exact rule text with fake data, no live data touched.
 //
 // The fix requires the admin branch to leave adminAccess and pwd exactly as they
-// were. Delegated admins keep every legitimate use of this branch (the single
+// were (and stops anyone but the owner changing values inside adminAccess). Delegated admins keep every legitimate use of this branch (the single
 // whole-table saveUsers() write used to ban/unban users, clear 2FA, remove face
 // data, etc. — see the SCB_CANONICAL_RULES comment in js/admin/tools.js) because
 // none of those flows touch adminAccess or pwd on another account; only the
@@ -31,7 +31,21 @@ const uidWrite=base.rules.users.$uid['.write'];
 const adminCheck="(root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))";
 const count=uidWrite.split(adminCheck).length-1;
 if(count!==1) throw new Error('expected exactly one admin-check clause in users/$uid.write, found '+count+' — base rules changed shape, update this script');
-const scoped="("+adminCheck+" && newData.child('adminAccess').val() == data.child('adminAccess').val() && newData.child('pwd').val() == data.child('pwd').val())";
-base.rules.users.$uid['.write']=uidWrite.replace(adminCheck,scoped);
+// Rules cannot compare two objects (val() of a node with children never matches), and
+// adminAccess is an object. So: the write rule checks it is not added, removed or made
+// permanent, and the .validate rules below check that no value inside it changes.
+const had="data.child('adminAccess').exists()", has="newData.child('adminAccess').exists()";
+const keepsExpiry="(!data.child('adminAccess').child('expiresAt').exists() || newData.child('adminAccess').child('expiresAt').exists() || !"+has+")";
+const selfOld="newData.child('adminAccess').val() == data.child('adminAccess').val()";
+if(uidWrite.split(selfOld).length!==2) throw new Error('self branch changed shape, update this script');
+const self="("+had+" || !"+has+") && "+keepsExpiry; // giving up your own access is fine
+const scoped="("+adminCheck+" && "+has+" == "+had+" && "+keepsExpiry+" && newData.child('pwd').val() == data.child('pwd').val())";
+base.rules.users.$uid['.write']=uidWrite.replace(selfOld,self).replace(adminCheck,scoped);
+const owner="auth.token.number == '2015'";
+base.rules.users.$uid.adminAccess={
+  '.validate':owner+" || (newData.hasChildren() && data.hasChildren()) || newData.val() == data.val()",
+  '$field':{'.validate':owner+" || (newData.hasChildren() && data.hasChildren()) || newData.val() == data.val()",
+    '$item':{'.validate':owner+" || newData.val() == data.val()"}}
+};
 fs.writeFileSync(path.join(root,'DATABASE_RULES_CANDIDATE_ADMIN.json'),JSON.stringify(base,null,2)+'\n');
 console.log('wrote DATABASE_RULES_CANDIDATE_ADMIN.json');

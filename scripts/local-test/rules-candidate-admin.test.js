@@ -46,6 +46,23 @@ for(const [label,rules] of [['candidate',cand],['published',pub]]){
   ok(await can('PUT','/users/7777/adminAccess.json',{level:'owner'},OWN),'the owner can still grant admin access to anyone');
   ok(await can('PUT','/users/2015/pwd.json','v3$ownerself',OWN),'the owner can still change their own password hash');
 }
+console.log('a delegated admin with the real adminAccess shape (object with a list)');
+await req('PUT','/.settings/rules.json',cand,'owner');
+const access={permissions:['ban'],roleTag:'mod',expiresAt:9999999999999};
+const reset=async()=>{ await seed(); await req('PUT','/users/7777.json',{number:7777,name:'Mod',adminAccess:access},'owner'); };
+const writes=async(m,p,b,want,label)=>{ await reset(); ok((await can(m,p,b,MOD))===want,label); };
+await writes('PUT','/users/7777/lastSeen.json',1,true,'can update their own lastSeen');
+await writes('PATCH','/.json',{'users/7777':{number:7777,name:'New',adminAccess:access}},true,'can save their own whole record');
+await writes('PATCH','/.json',{'users/7777':{number:7777,name:'Deleted',deleted:true}},true,'can delete their own account (giving up admin access)');
+await writes('PUT','/users/1111/banned.json',true,true,'can still ban a user');
+await writes('PUT','/users/7777/adminAccess/permissions.json',['ban','all'],false,'cannot add a permission');
+await writes('PUT','/users/7777/adminAccess/permissions/0.json','all',false,'cannot change a permission');
+await writes('PUT','/users/7777/adminAccess/roleTag.json','Owner',false,'cannot change the role tag');
+await writes('PUT','/users/7777/adminAccess/expiresAt.json',99999999999999,false,'cannot extend the expiry');
+await writes('DELETE','/users/7777/adminAccess/expiresAt.json',undefined,false,'cannot remove the expiry');
+await writes('PATCH','/users/7777.json',{adminAccess:{permissions:['ban','all'],roleTag:'mod',expiresAt:9999999999999}},false,'cannot replace it with a bigger one');
+await writes('PUT','/users/7777/adminAccess.json',true,false,'cannot replace it with a plain value');
+await writes('PUT','/users/1111/adminAccess.json',access,false,'cannot make someone else an admin');
 }finally{ emu.kill(); }
 console.log(failed?'\n'+failed+' FAILED':'\nall passed'); process.exit(failed?1:0);
 })();

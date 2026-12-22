@@ -12,12 +12,21 @@
         "online"
       ],
       "$uid": {
-        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && ((!data.exists() && !newData.child('adminAccess').exists()) || data.val() == newData.val() || (auth.token.number == $uid && newData.child('adminAccess').val() == data.child('adminAccess').val()) || auth.token.number == '2015' || ((root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now)) && newData.child('adminAccess').val() == data.child('adminAccess').val() && newData.child('pwd').val() == data.child('pwd').val())))",
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && ((!data.exists() && !newData.child('adminAccess').exists()) || data.val() == newData.val() || (auth.token.number == $uid && (data.child('adminAccess').exists() || !newData.child('adminAccess').exists()) && (!data.child('adminAccess').child('expiresAt').exists() || newData.child('adminAccess').child('expiresAt').exists() || !newData.child('adminAccess').exists())) || auth.token.number == '2015' || ((root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now)) && newData.child('adminAccess').exists() == data.child('adminAccess').exists() && (!data.child('adminAccess').child('expiresAt').exists() || newData.child('adminAccess').child('expiresAt').exists() || !newData.child('adminAccess').exists()) && newData.child('pwd').val() == data.child('pwd').val())))",
         "parentalConsentStatus": {
           ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.email != null && auth.token.email != '' && auth.token.email == data.parent().child('parentEmail').val() && (newData.val() == 'approved' || newData.val() == 'denied'))"
         },
         "parentNumber": {
           ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.email != null && auth.token.email != '' && auth.token.email == data.parent().child('parentEmail').val() && (newData.val() + '') == auth.token.number)"
+        },
+        "adminAccess": {
+          ".validate": "auth.token.number == '2015' || (newData.hasChildren() && data.hasChildren()) || newData.val() == data.val()",
+          "$field": {
+            ".validate": "auth.token.number == '2015' || (newData.hasChildren() && data.hasChildren()) || newData.val() == data.val()",
+            "$item": {
+              ".validate": "auth.token.number == '2015' || newData.val() == data.val()"
+            }
+          }
         }
       }
     },
