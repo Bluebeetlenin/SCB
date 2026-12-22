@@ -16,14 +16,14 @@ git push origin scb/main
 - `scb/main` — production. Always push here.
 - `claude/file-error-check-test-41ozdr` — dev/isolated only.
 - Never force-push. Never push to any other branch without explicit permission.
-- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the CSP check and the Vercel preview are green, and starts Remote Deploy. To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
+- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the full check, the CSP check and the Vercel preview are green, and starts Remote Deploy (about 15 minutes after the push). To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
 
 ## GitHub is the hub (Claude for fullstack, v0 for UI design)
 - Everything arrives as a pull request into `scb/main`. Nobody pushes to `scb/main` directly.
 - Claude works on `claude/*` branches. Those PRs merge themselves once ready and green (see above).
 - v0 works on `v0/*` branches. **Those never auto-merge** (`auto-merge.yml` only handles `claude/*`). Label them `hold`, port the design into the plain-HTML app (no React, `data-act` handlers, CSP rules), add tests, and let the owner merge by hand after reading the Vercel preview.
 - `V0_DESIGN_BRIEF.md` is what v0 is told: our colours, the hard rules, and the PR flow.
-- `.github/workflows/pr-checks.yml` runs `node scripts/full-check.js` on every PR from any branch. It is informational; a red result means do not merge.
+- `.github/workflows/pr-checks.yml` runs `node scripts/full-check.js` on every PR from any branch. Auto-merge waits for it to pass (Dec 22 2026, owner's choice, after a PR merged while its full check was failing): `auto-merge.yml` runs when "PR checks" finishes and asks `scripts/auto-merge-gate.js` (test `auto-merge-gate.test.js`). If the check fails, fix it or re-run the failed job; a later pass merges by itself. A red result means do not merge by hand either. Cross-browser is not part of the gate.
 
 ## Deploy pipeline
 Push `scb/main` → GitHub Action → `scripts/csp_check.py` (validates against `vercel.json` + live CSP, waits up to 10 min) → gzip HTML → Cloudflare Worker → Firebase RTDB `admin_site/html`. App auto-updates via site-update banner.

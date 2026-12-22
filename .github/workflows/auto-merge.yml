@@ -1,49 +1,75 @@
 name: Auto-merge claude PRs
 
 # A PR from a claude/* branch in THIS repo merges itself once it is marked
-# ready (not draft), has no `hold` label, passes the CSP hash check, and the
-# Vercel preview is green. Marking a PR ready is the approval.
+# ready (not draft), has no `hold` label, the full check ("PR checks") has
+# passed on its current commit, the CSP hash check passes and the Vercel
+# preview is green. Marking a PR ready is the approval.
 # Add the `hold` label to a PR to stop it merging.
 # Only claude/* branches ever auto-merge. A PR from any other branch (for
 # example v0/*) is never merged by this workflow: the owner merges it by hand
 # after review.
+#
+# It does not sit and wait for the full check: it runs when that check finishes
+# (workflow_run), and again when a PR is marked ready or `hold` is removed.
+# If the full check fails and a re-run passes, the merge follows by itself.
 
 on:
+  workflow_run:
+    workflows: ['PR checks']
+    types: [completed]
+    branches: ['claude/**']
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+    types: [ready_for_review, unlabeled]
 
 permissions:
   contents: write
   pull-requests: write
   statuses: read
+  checks: read
   actions: write
 
+# Never cancel a run part way: it could merge and then not start the deploy.
 concurrency:
-  group: auto-merge-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: auto-merge-${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
+  cancel-in-progress: false
 
 jobs:
   merge:
     if: >-
-      github.event.pull_request.draft == false &&
-      startsWith(github.event.pull_request.head.ref, 'claude/') &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.base.ref == 'scb/main' &&
-      !contains(github.event.pull_request.labels.*.name, 'hold')
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'pull_request' &&
+       startsWith(github.event.pull_request.head.ref, 'claude/') &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.base.ref == 'scb/main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - name: May this merge now?
+        id: gate
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=scb/main&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq '.[0] // {}' > "$RUNNER_TEMP/pr.json"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=full-check&per_page=100" --jq .check_runs > "$RUNNER_TEMP/runs.json"
+          node scripts/auto-merge-gate.js "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/runs.json" "$SHA" >> "$GITHUB_OUTPUT"
+          echo "pr=$(jq -r '.number // empty' "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
 
       - name: CSP hashes must match vercel.json
+        if: steps.gate.outputs.go == 'true'
         run: python3 scripts/csp_check.py repo
 
       - name: Wait for the Vercel preview to be green
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
+        if: steps.gate.outputs.go == 'true'
         run: |
           for i in $(seq 1 60); do
             state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq .state)
@@ -56,10 +82,9 @@ jobs:
 
       - name: Merge (only if the head is unchanged and still not on hold)
         id: merge
+        if: steps.gate.outputs.go == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ steps.gate.outputs.pr }}
         run: |
           held=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq 'any(.[]; .name == "hold")')
           echo "hold label present: $held"
@@ -71,6 +96,4 @@ jobs:
       # start the production deploy explicitly (only if we really merged).
       - name: Start Remote Deploy
         if: steps.merge.outputs.merged == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: gh workflow run remote-deploy.yml --ref scb/main

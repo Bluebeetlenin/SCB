@@ -1,8 +1,8 @@
 name: PR checks
 
 # Runs the full local check on every pull request into scb/main, from any
-# branch (claude/*, v0/*, anyone). Informational: auto-merge does not wait for
-# it, but a red result means do not merge by hand either.
+# branch (claude/*, v0/*, anyone). Auto-merge only merges once this has passed
+# (see auto-merge.yml), and a red result means do not merge by hand either.
 
 on:
   pull_request:
