@@ -1132,7 +1132,7 @@ function renderReactions(reactions,msg,body){
     chip.className='reaction-chip'+(users.includes(me.number)?' mine':'');
     const names=users.map(n=>{const u=lookupUser(n)||{};return dec(u.name)||'#'+n;}).join(', ');
     chip.title=names;
-    chip.innerHTML=`${emoji} <span class="rc-count">${users.length}</span>`;
+    chip.innerHTML=`${esc(emoji)} <span class="rc-count">${users.length}</span>`;
     chip.onclick=()=>addReaction(msg,emoji);
     bar.appendChild(chip);
   });
