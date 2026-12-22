@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-21-signup-bootstrap-1';
+const WORKER_VERSION = '2026-12-22-2fa-recovery-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -621,15 +621,15 @@ async function totpMatchStep(secretB32, code) {
   return matched;
 }
 async function verifyTotpCode(secretB32, code) { return (await totpMatchStep(secretB32, code)) !== null; }
-// Mirrors what the app does today: password and Google sign-ins need a code on
-// a device that is not trusted. Passkeys and security answers do not.
+// Password, Google and security-question-recovery sign-ins all need a code on a
+// device that is not trusted - a passkey is already a hardware-backed second
+// factor, so it alone is exempt. (Fixed Dec 22 2026: security-question recovery
+// used to be exempt too, so anyone who knew or guessed the two answers could mint
+// a full session on an account that had 2FA turned on, with no code at all.)
 // Returns {required, ok, wrongCode}.
 async function checkTwoFactor(user, number, body, env, accessToken) {
-  const usesPassword = !(typeof body.googleCredential === 'string' && body.googleCredential)
-    && !(body.passkeyAssertion && typeof body.passkeyAssertion === 'object')
-    && !isValidSecAnswers(body.secAnswers);
-  const usesGoogle = typeof body.googleCredential === 'string' && !!body.googleCredential;
-  if (!user || !user.totpEnabled || !(usesPassword || usesGoogle)) return { required: false, ok: true };
+  const usesPasskey = body.passkeyAssertion && typeof body.passkeyAssertion === 'object';
+  if (!user || !user.totpEnabled || usesPasskey) return { required: false, ok: true };
   // A backup code (made when 2FA was turned on) stands in for the authenticator
   // app. Each one works once: it is looked up by its hash and deleted.
   if (typeof body.backupCode === 'string' && body.backupCode) {
