@@ -8,7 +8,7 @@ const PUBLIC_ROOT = new Set(['SoCloudyBro.html', 'sw.js', 'THIRD_PARTY_NOTICES.m
 const PUBLIC_DIRS = new Set(['js', 'css', 'i18n', 'images', '.well-known']);
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
 const ignore = fs.readFileSync(path.join(root, '.vercelignore'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
-const tracked = execSync('git ls-files', { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+const tracked = execSync('git ls-files --cached --others --exclude-standard', { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
 const tops = [...new Set(tracked.map(f => f.split('/')[0]))];
 const internal = tops.filter(t => !PUBLIC_ROOT.has(t) && !PUBLIC_DIRS.has(t));
 console.log('internal files and folders that must not be served: ' + internal.join(', '));
