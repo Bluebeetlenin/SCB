@@ -2082,6 +2082,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="field"><label id="recover-q2-label"></label><input type="text" id="recover-a2-input" placeholder="Your answer"/></div>
       <div class="error-text" id="recover-answers-error"></div>
     </div>
+    <div class="modal-body scb-u-178" id="recover-step-2fa">
+      <div class="field"><label>Two-factor code</label><input type="text" id="recover-2fa-code-input" autocomplete="off" inputmode="numeric" placeholder="6-digit code, or a backup code"/></div>
+      <div class="error-text" id="recover-2fa-error"></div>
+    </div>
     <div class="modal-body scb-u-178" id="recover-step-newpass">
       <div class="field"><label>New password</label><div class="pwd-field-wrap"><input type="password" id="recover-newpass-input" placeholder="At least 8 characters"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('recover-newpass-input',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
       <div class="error-text" id="recover-newpass-error"></div>
@@ -2624,7 +2628,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/diagnostics.js?v=351ac0e740"></script>
 <script src="/js/core/encryption.js?v=bf1fa5d67d"></script>
 <script src="/js/core/data.js?v=3013722982"></script>
-<script src="/js/auth/login.js?v=5e85003685"></script>
+<script src="/js/auth/login.js?v=10ba3a7bfc"></script>
 <script src="/js/auth/account.js?v=1490ec76d7"></script>
 <script src="/js/chat/conversations.js?v=498028ec77"></script>
 <script src="/js/calls/voice.js?v=f151be5c6f"></script>

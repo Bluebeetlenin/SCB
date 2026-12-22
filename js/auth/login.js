@@ -527,6 +527,7 @@ function openRecoverAccount(){
   document.getElementById('recover-number-error').textContent='';
   document.getElementById('recover-step-number').style.display='block';
   document.getElementById('recover-step-questions').style.display='none';
+  document.getElementById('recover-step-2fa').style.display='none';
   document.getElementById('recover-step-newpass').style.display='none';
   document.getElementById('recover-step-btn').textContent='Continue';
   document.getElementById('recover-account-sub').textContent='Enter your account number to begin.';
@@ -544,7 +545,7 @@ async function recoverSubmitStep(){
       const u=users.find(x=>x.number===num);
       if(!u){ err.textContent=scbErr('SCB-RECOV-05','No account found with that number.'); return; }
       if(!Array.isArray(u.secQuestions)||u.secQuestions.length!==2){ err.textContent=scbErr('SCB-RECOV-06','This account has no security questions set up — recovery isn\'t available.'); return; }
-      _recoverState={number:num,secQuestions:u.secQuestions};
+      _recoverState={number:num,secQuestions:u.secQuestions,totpEnabled:u.totpEnabled,totpSecret:u.totpSecret,trustedDevices:u.trustedDevices};
       document.getElementById('recover-q1-label').textContent=SECQ_LABELS[u.secQuestions[0].q]||u.secQuestions[0].q;
       document.getElementById('recover-q2-label').textContent=SECQ_LABELS[u.secQuestions[1].q]||u.secQuestions[1].q;
       document.getElementById('recover-a1-input').value='';
@@ -555,6 +556,40 @@ async function recoverSubmitStep(){
       document.getElementById('recover-account-sub').textContent='Answer both questions correctly to continue.';
       document.getElementById('recover-step-btn').textContent='Verify';
     }catch(e){ err.textContent=scbErr('SCB-RECOV-07','That account number couldn\'t be looked up — the server request failed.',e.message); }
+  }else if(_recoverState.needCode&&!_recoverState.verified){
+    // Step 2b: two-factor code. Only reached when this account has 2FA on - the
+    // two security answers alone are no longer enough to mint a session for it
+    // (fixed Dec 22 2026: the Worker used to skip the 2FA check entirely for
+    // this recovery path, so anyone who knew or guessed the two answers could
+    // get in with no code at all, same as if 2FA were off).
+    const err=document.getElementById('recover-2fa-error'); err.textContent='';
+    const recoverKey='recover_'+_recoverState.number;
+    const rl=_checkLoginRateLimit(recoverKey);
+    if(rl&&rl.until>Date.now()){
+      err.textContent=scbErr('SCB-RECOV-13','Too many incorrect attempts. Try again in '+Math.ceil((rl.until-Date.now())/60000)+' minute(s).');
+      return;
+    }
+    const entered=document.getElementById('recover-2fa-code-input').value.trim();
+    const isBackup=!/^\d{6}$/.test(entered)&&looksLikeBackupCode(entered);
+    if(!isBackup&&!/^\d{6}$/.test(entered)){ err.textContent=scbErr('SCB-RECOV-14','Enter the 6-digit code, or a backup code.'); return; }
+    try{
+      if(isBackup) _scbMintBackup=entered; else _scbMintTotp=entered;
+      let ok;
+      try{
+        ok=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:_recoverState.answers})
+          && (_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
+      }finally{ _scbMintTotp=null; _scbMintBackup=null; }
+      if(!ok){ _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-15','Incorrect code.'); return; }
+      _clearLoginRateLimit(recoverKey);
+      _recoverState.verified=true;
+      document.getElementById('recover-step-2fa').style.display='none';
+      document.getElementById('recover-step-newpass').style.display='block';
+      document.getElementById('recover-newpass-input').value='';
+      document.getElementById('recover-newpass-error').textContent='';
+      document.getElementById('recover-account-sub').textContent='Choose a new password.';
+      document.getElementById('recover-step-btn').textContent='Reset Password';
+      if(isBackup) showToast('Backup code used','It cannot be used again. Make new codes in Settings → Two-Factor Authentication.');
+    }catch(e){ err.textContent=scbErr('SCB-RECOV-16','Your code couldn\'t be checked — the server request failed.',e.message); }
   }else if(!_recoverState.verified){
     // Step 2: verify both answers
     const err=document.getElementById('recover-answers-error'); err.textContent='';
@@ -579,6 +614,23 @@ async function recoverSubmitStep(){
       // session that doesn't match the target account, and the users/$uid
       // rule would reject it — account recovery would locally say "verified"
       // and then fail to actually reset anything.
+      // An account with 2FA on also needs that code - same requirement the
+      // Worker enforces, decided here first so "wrong answers" and "need a
+      // code" never get confused with each other (both would otherwise come
+      // back from the Worker as the same plain failure).
+      const need2fa=_totpRequired({totpEnabled:_recoverState.totpEnabled,totpSecret:_recoverState.totpSecret})
+        &&!(await isThisDeviceTrusted({number:_recoverState.number,trustedDevices:_recoverState.trustedDevices}));
+      if(need2fa){
+        _recoverState.needCode=true;
+        _recoverState.answers=[a1,a2];
+        document.getElementById('recover-step-questions').style.display='none';
+        document.getElementById('recover-step-2fa').style.display='block';
+        document.getElementById('recover-2fa-code-input').value='';
+        document.getElementById('recover-2fa-error').textContent='';
+        document.getElementById('recover-account-sub').textContent='Enter your two-factor code to continue.';
+        document.getElementById('recover-step-btn').textContent='Verify Code';
+        return;
+      }
       const upgraded=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:[a1,a2]});
       if(!upgraded){ _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-12','Your answers couldn\'t be verified by the server. Check your connection and try again.'); return; }
       _clearLoginRateLimit(recoverKey);

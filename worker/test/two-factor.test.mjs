@@ -1,5 +1,5 @@
 // Tests the Worker's 2FA check against a fake database. Run: node worker/test/two-factor.test.mjs
-import { generateKeyPairSync, createHmac, createHash } from 'node:crypto';
+import { generateKeyPairSync, createHmac, createHash, createSign } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -22,24 +22,37 @@ const now = () => Math.floor(Date.now()/1000/30);
 const sha = s => createHash('sha256').update(s).digest('hex');
 
 const PWD = 'a'.repeat(64);
-let db;
-function reset(user){ db = { users: { 1111: user }, users_private: {}, rate_limits: {} }; }
+let db, etags;
+function reset(user){ db = { users: { 1111: user }, users_private: {}, rate_limits: {} }; etags = new Map(); }
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url);
-  const json = (b, status = 200) => new Response(JSON.stringify(b), { status });
+  const json = (b, status = 200, headers = {}) => new Response(JSON.stringify(b), { status, headers });
   if (u.hostname === 'oauth2.googleapis.com') return json({ access_token: 'tok' });
   if (u.hostname.endsWith('firebasedatabase.app')) {
     const parts = decodeURIComponent(u.pathname).replace(/\.json$/, '').split('/').filter(Boolean);
     const method = init.method || 'GET';
     let parent = db, i = 0;
     for (; i < parts.length - 1; i++) { if (parent[parts[i]] == null) parent[parts[i]] = {}; parent = parent[parts[i]]; }
-    const last = parts[parts.length - 1];
-    if (method === 'GET') return json(parent[last] ?? null);
-    if (method === 'PUT') { parent[last] = JSON.parse(init.body); return json(parent[last]); }
+    const last = parts[parts.length - 1]; const path = parts.join('/');
+    if (method === 'GET') return json(parent[last] ?? null, 200, { ETag: 'e' + (etags.get(path) || 0) });
+    if (method === 'PUT') { parent[last] = JSON.parse(init.body); etags.set(path, (etags.get(path) || 0) + 1); return json(parent[last]); }
     if (method === 'DELETE') { delete parent[last]; return json(null); }
   }
   throw new Error('unexpected fetch ' + url);
 };
+// Passkey assertion (same recipe as worker/test/passkeys.test.mjs), used only to prove a
+// passkey login stays exempt from 2FA even with totpEnabled - everything else needs a code.
+const SITE = 'socloudybro.vercel.app', ORIGIN = 'https://' + SITE;
+const pkKey = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const spki = k => k.publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+const pkEntry = { id: 'cred-A', publicKeySpki: spki(pkKey), name: 'Phone', createdAt: 1 };
+async function passkeyAssertion() {
+  const ch = await (await worker.fetch(new Request('https://w.test/passkey-challenge'), { SERVICE_ACCOUNT_JSON: SA, FIREBASE_PROJECT_ID: 'p' })).json();
+  const clientData = Buffer.from(JSON.stringify({ type: 'webauthn.get', challenge: ch.challenge, origin: ORIGIN }));
+  const authData = Buffer.concat([createHash('sha256').update(Buffer.from(SITE)).digest(), Buffer.from([0x05]), Buffer.alloc(4)]);
+  const signature = createSign('SHA256').update(Buffer.concat([authData, createHash('sha256').update(clientData).digest()])).sign(pkKey.privateKey);
+  return { credentialId: 'cred-A', clientDataJSON: clientData.toString('base64'), authenticatorData: authData.toString('base64'), signature: signature.toString('base64'), challengeToken: ch.challengeToken };
+}
 
 const baseUser = (extra = {}) => ({ number: 1111, email: 'a@x.com', pwd: 'v3$x$y$' + sha(PWD), ...extra });
 async function mint(body, enforce = '1') {
@@ -128,10 +141,27 @@ ok(r.status === 403, 'still enforced when the secret is only in users_private');
 r = await mint({ password: PWD, totpCode: totp(now()) });
 ok(r.status === 200, 'and accepts the right code');
 
-console.log('passkey / security answers are not affected (same as the app today)');
-twoFa({ secQuestions: [{ hash: 'x' }, { hash: 'y' }] });
+console.log('security-question recovery needs a code too (fixed Dec 22 2026)');
+// Legacy "salt$hash" format verifyPasswordHash() accepts directly from plain answer text.
+const secHash = a => 's$' + sha('s:' + a);
+const secQs = () => ([{ hash: secHash('a') }, { hash: secHash('b') }]);
+twoFa({ secQuestions: secQs() });
 r = await mint({ secAnswers: ['a', 'b'] });
-ok(r.status !== 403 || !r.body.need2fa, 'no 2FA demanded on the recovery path');
+ok(r.status === 403 && r.body.need2fa && !r.body.token, 'the two answers alone are refused when 2FA is enforced - this used to sign in with no code at all');
+twoFa({ secQuestions: secQs() });
+r = await mint({ secAnswers: ['a', 'b'], totpCode: totp(now()) });
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'verified', 'the answers plus the right code sign in');
+twoFa({ secQuestions: secQs() });
+r = await mint({ secAnswers: ['a', 'b'], totpCode: '000000' });
+ok(r.status === 401 && r.body.need2fa, 'the answers plus a wrong code are refused');
+twoFa({ secQuestions: secQs() });
+r = await mint({ secAnswers: ['wrong', 'wrong'], totpCode: totp(now()) });
+ok(r.status === 401 && !r.body.need2fa, 'wrong answers are still just "invalid credentials", even with a right code');
+
+console.log('a passkey is still exempt (it is already a hardware-backed second factor)');
+twoFa({ passkeys: [pkEntry] });
+r = await mint({ passkeyAssertion: await passkeyAssertion() });
+ok(r.status === 200 && r.body.token && r.body.twoFa === 'not-required', 'a passkey alone signs in, even with 2FA turned on and enforced');
 
 console.log('backup codes');
 const bc = (code) => sha('scb-backup:1111:' + code);
