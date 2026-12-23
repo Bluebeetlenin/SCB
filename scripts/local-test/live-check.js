@@ -13,6 +13,7 @@ const BASE=(urlArg?urlArg.slice(6):'https://socloudybro.vercel.app').replace(/\/
 const out=args.find(a=>!a.startsWith('--'))||fs.mkdtempSync(path.join(require('os').tmpdir(),'scb-live-'));
 fs.mkdirSync(out,{recursive:true});
 let failed=0, warned=0; const warn=m=>{ console.log('  WARN '+m); warned++; };
+const refused=new Set(); // files the host's bot protection refused to this test browser
 const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const root=path.join(__dirname,'..','..');
 
@@ -24,7 +25,8 @@ console.log('Live check · '+BASE+'\n');
 console.log('the deployed build');
 let live; try{ live=await get(BASE+'/SoCloudyBro.html'); }catch(e){ ok(false,'the site could not be reached: '+e.message); process.exit(1); }
 ok(live.status===200,'the page answers 200 (got '+live.status+')');
-const repoHtml=fs.readFileSync(path.join(root,'SoCloudyBro.html'),'utf8');
+// Production is scb/main, not whatever branch this runs from.
+let repoHtml; try{ repoHtml=require('child_process').execFileSync('git',['show','origin/scb/main:SoCloudyBro.html'],{cwd:root,encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','ignore']}); }catch(e){ repoHtml=fs.readFileSync(path.join(root,'SoCloudyBro.html'),'utf8'); }
 const ls=stamps(live.body), rs=stamps(repoHtml);
 const stale=Object.keys(rs).filter(k=>ls[k]!==rs[k]);
 ok(Object.keys(ls).length>20&&stale.length===0,'live asset versions match this repo ('+Object.keys(rs).length+' files'+(stale.length?'; different: '+stale.slice(0,4).join(', '):'')+')');
@@ -41,6 +43,7 @@ for(const [name,opts] of cases){
   const ctx=await b.newContext({...opts}); const p=await ctx.newPage();
   const errs=[],csp=[],blocked=[];
   p.on('pageerror',e=>errs.push(String(e.message).slice(0,140)));
+  p.on('response',r=>{ if(r.headers()['x-vercel-mitigated']) refused.add(r.url().replace(BASE,'').split('?')[0]); });
   p.on('console',m=>{ const t=m.text(); if(/violates/i.test(t)) csp.push(t.slice(0,160)); });
   await p.addInitScript(()=>{ try{ localStorage.setItem('scb_storage_consent','1'); localStorage.setItem('scb_cookie_consent','1'); localStorage.setItem('cc_tutorial_done','1'); }catch(e){} });
   // Read-only: refuse anything that could write, and close live database connections.
@@ -84,6 +87,8 @@ for(const [name,opts] of cases){
 }
 await b.close();
 console.log('\nScreenshots in '+out);
+// A page missing its own files cannot be judged. Exit 3 = not verified: never a pass, not a broken site either.
+if(failed&&refused.size){ console.log(`\nNOT VERIFIED: bot protection refused ${refused.size} file(s) (${[...refused].slice(0,3).join(', ')}). Use the logged-in live check on GitHub.`); process.exit(3); }
 console.log((failed?`\n${failed} FAILED`:'\nall passed')+(warned?`, ${warned} warning${warned===1?'':'s'}`:''));
 process.exit(failed?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

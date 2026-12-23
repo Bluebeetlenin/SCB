@@ -7,7 +7,7 @@ exports.openApp = async function (browser, { viewport = { width: 1280, height: 8
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { const t = m.text(); if (/unhandled rejection|violates/i.test(t)) errs.push(t.slice(0, 200)); });
   p.on('dialog', d => d.dismiss().catch(() => {}));
-  await p.addInitScript(() => { try { localStorage.setItem('scb_storage_consent', '1'); localStorage.setItem('scb_cookie_consent', '1'); localStorage.setItem('cc_tutorial_done', '1'); } catch (e) {} });
+  await p.addInitScript(() => { try { localStorage.setItem('scb_storage_consent', '1'); localStorage.setItem('scb_cookie_consent', '1'); localStorage.setItem('cc_tutorial_done', '1'); localStorage.setItem('cc_secq_prompted_1111', '1'); } catch (e) {} });
   await s.install(p, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/' });
   await p.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await p.waitForTimeout(1800);
   const now = Date.now();
