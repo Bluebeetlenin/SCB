@@ -650,22 +650,24 @@ async function recoverSubmitStep(){
     try{
       const users=await getUsers();
       const u=users.find(x=>x.number===_recoverState.number);
+      let newHash='';
       if(u){
-        u.pwd=await hashPasswordV3(newPwd);
+        newHash=await hashPasswordV3(newPwd);
         // An admin reset can ask for a new password (adminResetAccount's second
         // checkbox). Setting one is what satisfies that, whichever route they
         // took to get here, so clear the flag in the same write.
         u.mustChangePassword=false;
+        // The owner-only copy goes first and a failure is shown: for most accounts it is the only one.
+        await fbdb.ref(USERS_PRIVATE+'/'+u.number+'/pwd').set(newHash);
+        // Replace the shared hash only where one still exists (the server prefers it); never add one.
+        if(u.pwd) u.pwd=newHash;
       }
       await saveUsers(users);
-      // Mirror new pwd to users_private immediately so the Worker sees the
-      // updated hash on the next login attempt without waiting for registerOrUpdate.
-      try{ if(u&&u.pwd) await fbdb.ref(USERS_PRIVATE+'/'+u.number+'/pwd').set(u.pwd); }catch(e){}
       // If this was the signed-in account choosing its own new password, keep
       // the local copy in step so registerOrUpdate() doesn't push the old hash
       // back and so the prompt doesn't reappear on the next launch.
       if(u&&me&&me.number===u.number){
-        me.pwd=u.pwd;
+        me.pwd=newHash;
         me.mustChangePassword=false;
         try{ saveStorage(); }catch(e){}
         // Re-sync E2E key under the new password so other devices can restore it
@@ -1545,12 +1547,9 @@ async function submitChangePassword(){
     // Replace the public hash only where one still exists (the server prefers it); never add one.
     let _pubHas=false;
     try{ _pubHas=(await fbdb.ref('users/'+me.number+'/pwd').get()).exists(); }catch(e){}
+    // The owner-only copy goes first and a failure is shown: for most accounts it is the only one.
+    await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/pwd').set(hashed);
     if(_pubHas) await fbdb.ref('users/'+me.number).update({pwd:hashed});
-    // Await the USERS_PRIVATE write — the Worker reads this node to verify the
-    // password on login. Fire-and-forget here creates a race: a login attempt
-    // on another device immediately after a password change would hit the old
-    // hash and fail even with the correct new password.
-    await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/pwd').set(hashed).catch(()=>{});
     me.pwd=hashed; saveStorage();
     closeModal('change-password-modal');
     showToast('Password updated','Your new password is active.');
