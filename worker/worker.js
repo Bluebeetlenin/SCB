@@ -146,77 +146,8 @@ export default {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
-  },
-
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(syncGameNews(env));
   }
 };
-
-// ---------------------------------------------------------------------------
-// Daily cron: fetch Steam news for every game in game_index/ and cache it
-// in game_news/ so the client never has to call Steam directly.
-//
-// Firebase layout written by this job:
-//   game_news/{steamAppId}/items     — array of up to 5 news posts
-//   game_news/{steamAppId}/fetchedAt — Unix ms timestamp
-//
-// The client writes game_index/{steamAppId} = true when a user adds a game.
-// ---------------------------------------------------------------------------
-async function syncGameNews(env) {
-  try {
-    const token = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
-    const base  = dbBaseUrl(env);
-    const auth  = `?auth=${token}`;
-
-    // 1. Read the flat index of all tracked Steam AppIDs
-    const idxRes = await fetch(`${base}/game_index.json${auth}`);
-    const index  = await idxRes.json(); // { "570": true, "1245620": true, ... }
-    if (!index || typeof index !== 'object') {
-      console.log('syncGameNews: game_index is empty, nothing to sync');
-      return;
-    }
-    const appIds = Object.keys(index);
-    console.log(`syncGameNews: syncing ${appIds.length} games`);
-
-    // 2. Fetch Steam news for each AppID (rate-limit: one at a time is fine,
-    //    Steam News API is unauthenticated and generous)
-    for (const appId of appIds) {
-      try {
-        const steamUrl = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/`
-                       + `?appid=${appId}&count=5&format=json`;
-        const newsRes  = await fetch(steamUrl);
-        if (!newsRes.ok) {
-          console.warn(`syncGameNews: Steam returned ${newsRes.status} for appId ${appId}`);
-          continue;
-        }
-        const newsData = await newsRes.json();
-        const items    = (newsData?.appnews?.newsitems || []).map(n => ({
-          gid:       n.gid,
-          title:     n.title,
-          url:       n.url,
-          date:      n.date,       // Unix timestamp
-          author:    n.author || '',
-          feedlabel: n.feedlabel || '',
-          // strip HTML tags from contents for a plain-text preview (max 300 chars)
-          preview:   (n.contents || '').replace(/<[^>]+>/g, '').slice(0, 300).trim(),
-        }));
-
-        const payload = JSON.stringify({ items, fetchedAt: Date.now() });
-        await fetch(`${base}/game_news/${appId}.json${auth}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-        });
-      } catch (err) {
-        console.error(`syncGameNews: error for appId ${appId}:`, err.message);
-      }
-    }
-    console.log('syncGameNews: done');
-  } catch (err) {
-    console.error('syncGameNews: fatal error:', err.message);
-  }
-}
 
 async function handleMintToken(req, env, corsHeaders) {
   let body;
