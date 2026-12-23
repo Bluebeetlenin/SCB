@@ -74,7 +74,7 @@ node scripts/local-test/exposure-live.js     # GET only: internal docs, rules JS
 With an account the user gave (password only via an inline env var, never printed or written): `node scripts/local-test/live-login-check.js`. Check: leaves splash, `.info/connected` is true, no `violates` errors, a chat opens, Admin opens. Compare the live CSP header with `vercel.json`. Worker `GET /health` (version, no secrets).
 
 ## Layer 7 — read the code for what tests can't see
-Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP, errors that are caught and swallowed so the user is never told (like a "meeting is full" falling back silently).
+Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP, errors that are caught and swallowed so the user is never told (like a "meeting is full" falling back silently). Also: every saved or cached result (what identifies it, can two things share it, can it go out of date) and every repeating timer or service call (does it need to run that often, or with the tab hidden).
 
 ## Layer 8 — automatic extras (no person needed)
 ```bash
