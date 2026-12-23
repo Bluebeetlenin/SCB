@@ -36,10 +36,14 @@ async function signIn() {
     await p.fill('#login-email', String(num)); await p.fill('#login-password', pw); await p.click('#login-btn');
     step = 'wait for the session';
     // Polled by hand: waitForFunction needs eval, which the site's CSP blocks.
-    for (let i = 0; i < 45 && !(await p.evaluate(n => !!firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num)); i++) await p.waitForTimeout(1000);
-    if (!(await p.evaluate(n => !!firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num))) throw new Error('no session');
+    let got = null;
+    for (let i = 0; i < 45 && !got; i++) {
+      await p.waitForTimeout(1000);
+      got = await p.evaluate(() => { const u = firebase.auth().currentUser; return (typeof me !== 'undefined' && me && me.number && u && !u.isAnonymous) ? String(me.number) : null; });
+    }
+    if (!got) throw new Error('no session');
     step = 'read the sign-in';
-    auth = { Authorization: 'Bearer ' + await p.evaluate(() => firebase.auth().currentUser.getIdToken()) }; who = String(num);
+    auth = { Authorization: 'Bearer ' + await p.evaluate(() => firebase.auth().currentUser.getIdToken()) }; who = got;
   } finally { await b.close(); }
 }
 
