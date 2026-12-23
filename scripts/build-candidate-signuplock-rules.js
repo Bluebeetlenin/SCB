@@ -1,4 +1,4 @@
-// Builds DATABASE_RULES_CANDIDATE_SIGNUPLOCK.json: DATABASE_RULES_CANDIDATE_NOEMAIL.json without the
+// Builds DATABASE_RULES_CANDIDATE_SIGNUPLOCK.json: DATABASE_RULES_CANDIDATE_PARENT.json without the
 // two old sign-up exceptions. Sign-up goes through the Worker (POST /signup/bootstrap), so no app
 // session needs to create a record for a number that is not its own. The one other creator is a
 // parent making a child profile: a real (not anonymous) session, record first with childOf = the
@@ -7,7 +7,7 @@
 // Run: node scripts/build-candidate-signuplock-rules.js
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
-const base=JSON.parse(fs.readFileSync(path.join(root,'DATABASE_RULES_CANDIDATE_NOEMAIL.json'),'utf8'));
+const base=JSON.parse(fs.readFileSync(path.join(root,'DATABASE_RULES_CANDIDATE_PARENT.json'),'utf8'));
 function swap(node,from,to){
   if(node['.write'].split(from).length!==2) throw new Error('rule changed, update this script: '+from);
   node['.write']=node['.write'].replace(from,()=>to);

@@ -33,6 +33,12 @@
         },
         "birthdate": {
           ".validate": "newData.val() == '' || newData.val() == data.val()"
+        },
+        "restrictions": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && ((root.child('users').child($uid).child('childOf').isNumber() && root.child('users').child($uid).child('childOf').val() + '' == auth.token.number) || (root.child('users').child($uid).child('linkedParent').isNumber() && root.child('users').child($uid).child('linkedParent').val() + '' == auth.token.number)))",
+          "$flag": {
+            ".validate": "newData.isBoolean()"
+          }
         }
       }
     },

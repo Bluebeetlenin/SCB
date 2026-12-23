@@ -1,0 +1,282 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null)",
+      ".indexOn": [
+        "number",
+        "linkedSoCloudyBro",
+        "lastSeen",
+        "createdAt",
+        "online"
+      ],
+      "$uid": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && ((!data.exists() && !newData.child('adminAccess').exists()) || data.val() == newData.val() || (auth.token.number == $uid && (data.child('adminAccess').exists() || !newData.child('adminAccess').exists()) && (!data.child('adminAccess').child('expiresAt').exists() || newData.child('adminAccess').child('expiresAt').exists() || !newData.child('adminAccess').exists())) || auth.token.number == '2015' || ((root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now)) && newData.child('adminAccess').exists() == data.child('adminAccess').exists() && (!data.child('adminAccess').child('expiresAt').exists() || newData.child('adminAccess').child('expiresAt').exists() || !newData.child('adminAccess').exists()) && newData.child('pwd').val() == data.child('pwd').val())))",
+        "parentalConsentStatus": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.email != null && auth.token.email != '' && auth.token.email == data.parent().child('parentEmail').val() && (newData.val() == 'approved' || newData.val() == 'denied'))"
+        },
+        "parentNumber": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.email != null && auth.token.email != '' && auth.token.email == data.parent().child('parentEmail').val() && (newData.val() + '') == auth.token.number)"
+        },
+        "adminAccess": {
+          ".validate": "auth.token.number == '2015' || (newData.hasChildren() && data.hasChildren()) || newData.val() == data.val()",
+          "$field": {
+            ".validate": "auth.token.number == '2015' || (newData.hasChildren() && data.hasChildren()) || newData.val() == data.val()",
+            "$item": {
+              ".validate": "auth.token.number == '2015' || newData.val() == data.val()"
+            }
+          }
+        },
+        "email": {
+          ".validate": "newData.val() == '' || newData.val() == data.val()"
+        },
+        "birthdate": {
+          ".validate": "newData.val() == '' || newData.val() == data.val()"
+        },
+        "restrictions": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && ((root.child('users').child($uid).child('childOf').isNumber() && root.child('users').child($uid).child('childOf').val() + '' == auth.token.number) || (root.child('users').child($uid).child('linkedParent').isNumber() && root.child('users').child($uid).child('linkedParent').val() + '' == auth.token.number)))",
+          "$flag": {
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
+    },
+    "users_private": {
+      "$uid": {
+        ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth.token.number == $uid)",
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == $uid || auth.token.number == '2015' || (!data.exists() && newData.child('pwd').isString() && !newData.child('faceDescriptor').exists() && !newData.child('backupPinHash').exists() && !root.child('users').child($uid).child('pwd').exists() && root.child('users').child($uid).child('createdAt').val() > now - 86400000)))"
+      }
+    },
+    "conversations": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$convoId": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && ((!data.exists() && (!newData.exists() || newData.child('memberSet').child(auth.token.number).exists())) || (data.exists() && (!data.child('memberSet').exists() || data.child('memberSet').child(auth.token.number).exists())) || auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+        "joinRequests": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+        },
+        "messages": {
+          ".indexOn": [
+            "time",
+            "sender",
+            "type"
+          ]
+        },
+        ".indexOn": [
+          "updatedAt",
+          "createdAt"
+        ]
+      }
+    },
+    "updates": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+      ".indexOn": [
+        "at",
+        "author"
+      ]
+    },
+    "reports": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+      ".indexOn": [
+        "at",
+        "reporter",
+        "number",
+        "resolved"
+      ],
+      "$reportId": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (data.val() == newData.val() || !data.exists() || auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))"
+      }
+    },
+    "calls": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".indexOn": [
+        "at",
+        "caller",
+        "callee",
+        "status"
+      ]
+    },
+    "voice": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+    },
+    "races": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+    },
+    "syntax_meetings": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+    },
+    "feedback": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+    },
+    "admin_site": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null)",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+      "self_destructed_log": {
+        ".indexOn": [
+          "destroyedAt"
+        ]
+      },
+      "audit_log": {
+        ".indexOn": [
+          "at",
+          "author",
+          "action"
+        ]
+      }
+    },
+    "blacklist": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+      "$entryId": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (!data.exists() || auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))"
+      }
+    },
+    "spam_flags": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+      ".indexOn": [
+        "at",
+        "reporter",
+        "number"
+      ],
+      "$flagId": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (!data.exists() || auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))"
+      }
+    },
+    "errors": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == '2015' || (root.child('users').child(auth.token.number).child('adminAccess').exists() && (!root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').exists() || root.child('users').child(auth.token.number).child('adminAccess').child('expiresAt').val() > now))))",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      ".indexOn": [
+        "ts"
+      ]
+    },
+    "presence": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$uid": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == $uid || auth.token.number == '2015'))",
+        ".indexOn": [
+          "lastSeen",
+          "online"
+        ]
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth.token.number == $uid)",
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+        ".indexOn": [
+          "ts",
+          "type"
+        ]
+      }
+    },
+    "reactions": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null)",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$convoId": {
+        "$messageId": {
+          ".indexOn": [
+            "at"
+          ]
+        }
+      }
+    },
+    "read_receipts": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$convoId": {
+        "$uid": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.number == $uid)"
+        }
+      }
+    },
+    "pin_messages": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null)",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$convoId": {
+        ".indexOn": [
+          "pinnedAt",
+          "pinnedBy"
+        ]
+      }
+    },
+    "polls": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null)",
+      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$convoId": {
+        ".indexOn": [
+          "createdAt",
+          "createdBy"
+        ]
+      }
+    },
+    "user_stats": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$uid": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && (auth.token.number == $uid || auth.token.number == '2015'))",
+        ".indexOn": [
+          "messageCount",
+          "joinedAt",
+          "streak"
+        ]
+      }
+    },
+    "blocked": {
+      "$uid": {
+        ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth.token.number == $uid)",
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.number == $uid)",
+        ".indexOn": [
+          "blockedAt"
+        ]
+      }
+    },
+    "invites": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$code": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+        ".indexOn": [
+          "convoId",
+          "createdBy",
+          "expiresAt"
+        ]
+      }
+    },
+    "leaderboards": {
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+      "$game": {
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+        ".indexOn": [
+          "score",
+          "time",
+          "number"
+        ]
+      }
+    },
+    "$other": {
+      ".read": false,
+      ".write": false
+    },
+    "lockdown": {
+      ".read": true,
+      ".write": "auth != null && auth.token.number == '2015'"
+    },
+    "lockdown_private": {
+      ".read": "auth != null && auth.token.number == '2015'",
+      ".write": "auth != null && auth.token.number == '2015'"
+    },
+    "security_alert": {
+      ".read": "auth != null && auth.token.number == '2015'",
+      ".write": false
+    },
+    "security_incidents": {
+      ".read": "auth != null && auth.token.number == '2015'",
+      ".write": false,
+      ".indexOn": [
+        "at"
+      ]
+    }
+  }
+}
