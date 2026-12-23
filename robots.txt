@@ -1,0 +1,13 @@
+# Bots that collect text to train AI models: please stay out.
+# Search engines, AI search and pages fetched for a person are welcome.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Meta-ExternalAgent
+User-agent: Bytespider
+Disallow: /
+
+User-agent: *
+Allow: /
