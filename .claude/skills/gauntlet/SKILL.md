@@ -76,6 +76,20 @@ With an account the user gave (password only via an inline env var, never printe
 ## Layer 7 — read the code for what tests can't see
 Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP, errors that are caught and swallowed so the user is never told (like a "meeting is full" falling back silently). Also: every saved or cached result (what identifies it, can two things share it, can it go out of date) and every repeating timer or service call (does it need to run that often, or with the tab hidden).
 
+### Questions for the read (things that "work" but are wrong)
+`guards.test.js` (Layer 1) catches new timers, calls without a time limit, listeners left on, flags never removed and a missing What's New line. It cannot judge these; ask them of every changed feature and say which you checked:
+1. **Undo:** every block, ban, lock, limit or "don't show again": can it be lifted, and does the device notice?
+2. **Saved results:** what identifies it, can two things share it, can it go out of date?
+3. **Repeats:** how often, with the tab hidden, offline, and on a second tab or device?
+4. **Halfway:** if step 2 of 3 fails (sign-up, delete, payment-free transfer of data), what is left and can the person retry?
+5. **Twice:** double tap, back button, reload in the middle.
+6. **Old data:** accounts and records made before this change, with fields missing.
+7. **Time:** another time zone, midnight, a birthday, a wrong phone clock.
+8. **Full or refused:** storage full, private window, permission denied, quota or rate limit reached.
+9. **Message truth:** does the error say what actually happened and what to do next?
+10. **Both sides:** is a button hidden only, or does the server refuse it too?
+11. **Docs:** do CLAUDE.md, the privacy page and help text still match?
+
 ## Layer 8 — automatic extras (no person needed)
 ```bash
 node scripts/remote-check.js livekit-check.yml     # real LiveKit media on GitHub's runner
