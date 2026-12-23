@@ -34,6 +34,14 @@ for(const n of ['PARENT','SIGNUPLOCK','PWDLOCK']){
   await is('PUT','/users/3333/restrictions/noDm.json',false,OWN,true,'the owner still can');
   await is('PATCH','/users/3333.json',{name:'Kid2'},CHILD,true,'the child can still save their own account');
   await is('PATCH','/users/2222.json',{name:'B'},OTHER,true,'an account with no parent saves as before');
+  await is('PUT','/users/3333/restrictions/noDm.json',false,CHILD,false,'a child profile cannot turn its own restriction off');
+  await is('DELETE','/users/3333/restrictions.json',undefined,CHILD,false,'or delete its restrictions');
+  await is('DELETE','/users/3333/childOf.json',undefined,CHILD,false,'or remove its parent');
+  await is('PUT','/users/3333/linkedParent.json',2222,CHILD,false,'or link another account to get the switches');
+  await is('PUT','/users/3333.json',{number:3333,name:'Kid'},CHILD,false,'or drop them in a whole save');
+  await is('PUT','/users/3333.json',{number:3333,childOf:1111,name:'New',restrictions:{noDm:true,noCalls:true}},CHILD,true,'a whole save that keeps them works');
+  await is('PUT','/users/3333.json',{number:3333,childOf:1111,deleted:true,restrictions:{noDm:true,noCalls:true}},CHILD,true,'so does deleting its account');
+  await is('DELETE','/users/4444/linkedParent.json',undefined,jwt(4444),true,'a linked account can still unlink');
 }
 await req('PUT','/.settings/rules.json',load('NOEMAIL'),'owner');
 await is('PUT','/users/3333/restrictions/noDm.json',false,PARENT,false,'without the new rule the parent is refused (the bug)');

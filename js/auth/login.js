@@ -1637,7 +1637,9 @@ async function performScheduledAccountDeletion(){
       // deleted account must not keep claiming a Google `sub`, or "Sign in with
       // Google" would keep matching it (the deleted check would then refuse the
       // login instead of letting that Google account start a fresh account).
-      googleSub:null,googleEmail:'',linkedSyntaxAccount:null,linkedSyntaxAccountName:''
+      googleSub:null,googleEmail:'',linkedSyntaxAccount:null,linkedSyntaxAccountName:'',
+      // A child profile's parent link and restrictions stay: the database refuses a child removing them.
+      ...(users[idx].childOf?{childOf:users[idx].childOf,restrictions:users[idx].restrictions||null,linkedParent:users[idx].linkedParent||null}:{})
     };
     await saveUsers(users);
     // The record above doesn't cover the private node: message key copies, the
