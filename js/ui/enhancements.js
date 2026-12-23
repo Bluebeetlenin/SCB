@@ -379,6 +379,7 @@ const CHANGELOG=[
     'File safety results now always match the exact file',
     'Music status updates less often while the app is in the background',
     'When a sign-up block is removed, your phone now notices',
+    'A sign-up block that did not reach our server is now sent again, so it can be lifted',
   ]},
   {version:'2026.10.1',items:[
     'Jump-to-bottom button in chat — appears when you scroll up, one click back to the latest message',
