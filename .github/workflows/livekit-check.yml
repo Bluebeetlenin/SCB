@@ -36,6 +36,7 @@ jobs:
           LIVEKIT_STRICT: '1'
           SCB_NUMBER: ${{ secrets.SCB_NUMBER }}
           SCB_PW: ${{ secrets.SCB_PW }}
+        shell: bash   # pipefail: a failed check must fail the job, not be hidden by tee
         run: node scripts/local-test/livekit-live.js | tee "$RUNNER_TEMP/livekit.txt"
       - name: Show in the run summary
         if: always()

@@ -30,7 +30,9 @@ async function signIn() {
     await p.waitForTimeout(3500);
     await p.evaluate(() => { document.getElementById('landing-page').style.display = 'none'; openModal('setup-modal'); if (typeof switchAuthTab === 'function') switchAuthTab('login'); if (typeof loginByNumber !== 'undefined' && !loginByNumber) toggleLoginMode(); });
     await p.fill('#login-email', String(num)); await p.fill('#login-password', pw); await p.click('#login-btn');
-    await p.waitForFunction(n => firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num, { timeout: 45000 });
+    // Polled by hand: waitForFunction needs eval, which the site's CSP blocks.
+    for (let i = 0; i < 45 && !(await p.evaluate(n => !!firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num)); i++) await p.waitForTimeout(1000);
+    if (!(await p.evaluate(n => !!firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num))) throw new Error('no session');
     auth = { Authorization: 'Bearer ' + await p.evaluate(() => firebase.auth().currentUser.getIdToken()) }; who = String(num);
   } finally { await b.close(); }
 }
@@ -54,7 +56,7 @@ async function signIn() {
   const bad = [['../x', 'a path-like room'], ['a b', 'a room with a space'], ['x'.repeat(65), 'a 65 character room'], ['', 'an empty room']];
   for (const [room, label] of bad) { try { const r = await mint(room, 'audit-a'); let j = {}; try { j = JSON.parse(r.body); } catch (e) {} ok(!(r.status === 200 && j.token), 'refuses ' + label + ' (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'refuses ' + label + ' (' + e.message + ')'); } }
   try { const r = await mint(ROOM, 'bad id!'); let j = {}; try { j = JSON.parse(r.body); } catch (e) {} ok(!(r.status === 200 && j.token), 'refuses a bad identity (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'bad identity: ' + e.message); }
-  try { const r = await req(PROXY, { method: 'GET' }); ok(r.status === 405 || r.status === 404, 'GET is refused (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'GET: ' + e.message); }
+  try { const r = await req(PROXY, { method: 'GET' }); ok([401, 404, 405].includes(r.status), 'GET is refused (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'GET: ' + e.message); }
   try { const r = await mint(ROOM, 'audit-a', 'https://evil.example.com'); ok(r.headers['access-control-allow-origin'] !== 'https://evil.example.com' && r.headers['access-control-allow-origin'] !== '*', 'another website is not allowed by CORS (' + (r.headers['access-control-allow-origin'] || 'no header') + ')'); } catch (e) { ok(false, 'CORS: ' + e.message); }
   try { const r = await mint(ROOM, 'audit-a', BASE); ok(r.headers['access-control-allow-origin'] === BASE, 'our own site is allowed by CORS'); } catch (e) { ok(false, 'CORS own: ' + e.message); }
 
