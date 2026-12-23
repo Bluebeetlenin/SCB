@@ -422,8 +422,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </div>
       <div id="settings-tab-bar">
         <button class="stab active" data-tab="profile" onclick="switchSettingsTab('profile')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account</button>
+        <button class="stab" data-tab="connections" onclick="switchSettingsTab('connections')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Connections</button>
         <button class="stab" data-tab="looks" onclick="switchSettingsTab('looks')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/></svg>Appearance</button>
-        <button class="stab" data-tab="chats" onclick="switchSettingsTab('chats')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chats</button>
+        <button class="stab" data-tab="chats" onclick="switchSettingsTab('chats')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chats &amp; calls</button>
         <button class="stab" data-tab="notifications" onclick="switchSettingsTab('notifications')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</button>
         <button class="stab" data-tab="privacy" onclick="switchSettingsTab('privacy')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Privacy</button>
         <button class="stab" data-tab="security" onclick="switchSettingsTab('security')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Security</button>
@@ -476,6 +477,17 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row scb-u-65" onclick="logOut()">
             <div class="settings-row-main"><div class="settings-row-label">Log Out</div><div class="settings-row-sub">Sign out of your account on this device</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Log Out</button></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Self-Destruct Account</div><div class="settings-row-sub">Automatically delete this account after a period of inactivity. Logging in at all resets the clock.</div></div>
+            <div class="settings-row-actions">
+              <select id="self-destruct-select" onchange="saveSelfDestructMonths(this.value)">
+                <option value="0">Off</option>
+                <option value="3">After 3 months inactive</option>
+                <option value="6">After 6 months inactive</option>
+                <option value="12">After 12 months inactive</option>
+              </select>
+            </div>
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label scb-u-47">Delete Account</div><div class="settings-row-sub" id="delete-account-sub">Permanently remove your account and data</div></div>
@@ -761,7 +773,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
         </div>
         <div class="settings-section" data-settings-tab="security">
-          <h3>Encryption and account protection</h3>
+          <h3>Encryption</h3>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Cross-Device Encryption</div><div class="settings-row-sub">Your decryption key syncs automatically — just log in on any device to read your messages</div></div>
             <div class="settings-row-actions"><span class="scb-u-68">Auto ✓</span></div>
@@ -769,17 +781,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <div class="settings-row scb-u-65" onclick="rotateE2EKeys()">
             <div class="settings-row-main"><div class="settings-row-label">Rotate Encryption Keys</div><div class="settings-row-sub">Replaces your keys now. Messages sent before will no longer be readable.</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Rotate</button></div>
-          </div>
-          <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Self-Destruct Account</div><div class="settings-row-sub">Automatically delete this account after a period of inactivity. Logging in at all resets the clock.</div></div>
-            <div class="settings-row-actions">
-              <select id="self-destruct-select" onchange="saveSelfDestructMonths(this.value)">
-                <option value="0">Off</option>
-                <option value="3">After 3 months inactive</option>
-                <option value="6">After 6 months inactive</option>
-                <option value="12">After 12 months inactive</option>
-              </select>
-            </div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="more">
@@ -2644,7 +2645,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/assistant.js?v=9b055bd01a"></script>
 <script src="/js/safety/moderation.js?v=13be554e1e"></script>
 <script src="/js/safety/family-meetings.js?v=30240a3f5c"></script>
-<script src="/js/ui/enhancements.js?v=ac5f04c62a"></script>
+<script src="/js/ui/enhancements.js?v=117439a791"></script>
 <script src="/js/auth/sign-in.js?v=6606be6206"></script>
 <script src="/js/ui/widgets.js?v=28358b0f63"></script>
 

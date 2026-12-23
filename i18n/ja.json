@@ -508,5 +508,8 @@
  "Cloudy voice assistant — say \"Hey Cloudy…\"": "Cloudy 音声アシスタント：「ヘイ Cloudy…」と話しかけてください",
  "Create group with this contact": "この連絡先とグループを作成",
  "Download encrypted with a password you set": "設定したパスワードで暗号化してダウンロード",
- "Keep the meeting running and go back to the app": "ミーティングを続けたままアプリに戻ります"
+ "Keep the meeting running and go back to the app": "ミーティングを続けたままアプリに戻ります",
+ "Connections": "連携",
+ "Chats & calls": "チャットと通話",
+ "Encryption": "暗号化"
 }

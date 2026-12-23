@@ -466,7 +466,7 @@ function injectFeatureSettings(){
   // attach a Google account or a Syntax Account afterwards. Both rows are
   // rendered by renderConnectedAccounts(), which runs every time Settings opens
   // so the state is never stale.
-  '<div class="settings-section" id="scb-connected-accounts-section" data-settings-tab="profile">'+
+  '<div class="settings-section" id="scb-connected-accounts-section" data-settings-tab="connections">'+
     '<h3>Connected Accounts</h3>'+
     '<div class="settings-row" id="scb-google-link-row">'+
       '<div class="settings-row-main">'+
@@ -496,7 +496,7 @@ function injectFeatureSettings(){
       '<div class="settings-row-main"><div class="settings-row-sub" id="scb-connected-note" style="max-width:none"></div></div>'+
     '</div>'+
   '</div>'+
-  '<div class="settings-section" id="scb-music-section" data-settings-tab="profile">'+
+  '<div class="settings-section" id="scb-music-section" data-settings-tab="connections">'+
     '<h3>Music</h3>'+
     '<div class="settings-row" id="scb-spotify-row">'+
       '<div class="settings-row-main">'+

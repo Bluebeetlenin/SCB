@@ -12,6 +12,9 @@ let bad = 0; const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n 
     t(tab + ': System Status ' + (tab === 'more' ? 'shows' : 'is hidden'), v.st === (tab === 'more'), JSON.stringify(v));
     t(tab + ': Accessibility ' + (tab === 'looks' ? 'shows' : 'is hidden'), v.ac === (tab === 'looks'), JSON.stringify(v));
   }
+  const at = await p.evaluate(() => { const tabOf = id => document.getElementById(id).closest('[data-settings-tab]').dataset.settingsTab;
+    return [tabOf('scb-google-link-row'), tabOf('scb-spotify-row'), tabOf('self-destruct-select'), tabOf('delete-account-sub'), tabOf('noise-suppress-toggle')].join(); });
+  t('linked accounts, self-destruct and call settings sit in the right tabs', at === 'connections,connections,profile,profile,chats', at);
   t('no script errors', errs.length === 0, errs[0]);
   await ctx.close(); await b.close(); console.log(bad + ' FAIL'); process.exit(bad ? 1 : 0);
 })();
