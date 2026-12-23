@@ -15,10 +15,29 @@ const LK_URL = (src.match(/const LIVEKIT_URL\s*=\s*'([^']+)'/) || [])[1], PROXY 
 let failed = 0, warned = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; }; const warn = m => { console.log('  WARN ' + m); warned++; };
 function req(url, { method = 'GET', headers = {}, body } = {}) { return new Promise((res, rej) => { const r = https.request(url, { method, headers: { ...headers, ...(body ? { 'Content-Type': 'application/json' } : {}) }, timeout: 20000, maxHeaderSize: 131072 }, x => { let d = ''; x.on('data', c => d += c); x.on('end', () => res({ status: x.statusCode, headers: x.headers, body: d })); }); r.on('error', rej); r.on('timeout', () => r.destroy(new Error('timeout'))); if (body) r.write(JSON.stringify(body)); r.end(); }); }
 const claims = t => { const p = t.split('.')[1]; return JSON.parse(Buffer.from(p, 'base64url').toString()); };
-const mint = (room, identity, origin = BASE) => req(PROXY, { method: 'POST', headers: { Origin: origin }, body: { room, identity, name: 'Audit' } });
+// When the proxy requires sign-in, the test account (SCB_NUMBER / SCB_PW) signs in on the live site.
+// Identities are then that number with a suffix. Neither the password nor the token is printed.
+let auth = {}, who = '';
+const id = n => (who ? who + '-' : '') + n;
+const mint = (room, identity, origin = BASE) => req(PROXY, { method: 'POST', headers: { Origin: origin, ...auth }, body: { room, identity: /^audit-/.test(identity) ? id(identity) : identity, name: 'Audit' } });
+async function signIn() {
+  const { SCB_NUMBER: num, SCB_PW: pw } = process.env; if (!num || !pw) return;
+  const b = await chromium.launch();
+  try {
+    const p = await (await b.newContext()).newPage();
+    await p.addInitScript(() => { try { localStorage.setItem('scb_storage_consent', '1'); localStorage.setItem('scb_cookie_consent', '1'); localStorage.setItem('cc_tutorial_done', '1'); } catch (e) {} });
+    await p.goto(BASE + '/SoCloudyBro.html', { waitUntil: 'load', timeout: 45000 });
+    await p.waitForTimeout(3500);
+    await p.evaluate(() => { document.getElementById('landing-page').style.display = 'none'; openModal('setup-modal'); if (typeof switchAuthTab === 'function') switchAuthTab('login'); if (typeof loginByNumber !== 'undefined' && !loginByNumber) toggleLoginMode(); });
+    await p.fill('#login-email', String(num)); await p.fill('#login-password', pw); await p.click('#login-btn');
+    await p.waitForFunction(n => firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num, { timeout: 45000 });
+    auth = { Authorization: 'Bearer ' + await p.evaluate(() => firebase.auth().currentUser.getIdToken()) }; who = String(num);
+  } finally { await b.close(); }
+}
 
 (async () => {
   console.log('LiveKit live check\n');
+  try { await signIn(); } catch (e) { warn('could not sign in with the test account'); }
   ok(!!LK_URL && !!PROXY, 'the app names a LiveKit address and a token proxy');
   const ROOM = 'scb-audit-' + Math.random().toString(36).slice(2, 10);
 
@@ -27,7 +46,7 @@ const mint = (room, identity, origin = BASE) => req(PROXY, { method: 'POST', hea
   try { const r = await mint(ROOM, 'audit-a'); const j = JSON.parse(r.body); ok(r.status === 200 && j.status === 'ok' && !!j.token, 'a valid request gets a token'); t1 = j.token; } catch (e) { ok(false, 'the token proxy could not be reached: ' + e.message); }
   if (t1) {
     const c = claims(t1), v = c.video || {}; const life = c.exp - (c.nbf || c.iat || 0);
-    ok(v.room === ROOM && c.sub === 'audit-a', 'the token is for that room and that person only');
+    ok(v.room === ROOM && c.sub === id('audit-a'), 'the token is for that room and that person only');
     ok(v.roomJoin === true && !v.roomAdmin && !v.roomCreate && !v.roomList && !v.roomRecord && !v.ingressAdmin, 'it can join but not administer, create, list or record');
     ok(life > 60 && life <= 86400, 'it expires within a day (lives ' + Math.round(life / 3600 * 10) / 10 + ' hours)');
     if (life > 12 * 3600) warn('tokens live longer than 12 hours');
@@ -76,7 +95,7 @@ const mint = (room, identity, origin = BASE) => req(PROXY, { method: 'POST', hea
       await A.p.waitForFunction(() => window.__got && window.__got.audio >= 1 && window.__got.video >= 1, null, { timeout: 25000 });
       await B.p.waitForFunction(() => window.__got && window.__got.audio >= 1 && window.__got.video >= 1, null, { timeout: 25000 });
       ok(true, 'each person receives the other\'s audio and video');
-      ok((await A.p.evaluate(() => window.__got.joined)).includes('audit-b'), 'the first person was told the second joined');
+      ok((await A.p.evaluate(() => window.__got.joined)).includes(id('audit-b')), 'the first person was told the second joined');
     } catch (e) { ok(false, 'both people connected, but audio and video did not reach the other person within 25 seconds'); }
     if (joined) try { await B.p.evaluate(() => window.__room.disconnect()); await A.p.waitForFunction(() => window.__room.remoteParticipants.size === 0, null, { timeout: 15000 }); ok(true, 'when one person leaves, the other sees them go'); } catch (e) { ok(false, 'a leaver was not noticed'); }
     try { await A.p.evaluate(() => window.__room.disconnect()); } catch (e) {}

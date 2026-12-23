@@ -588,6 +588,7 @@ async function _blacklistViaWorker(url,email){
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
+      if(res.status===429) return {limited:true};
       if(!res.ok) return null;
       return await res.json();
     } finally { clearTimeout(t); }
@@ -616,6 +617,8 @@ async function blockDeviceForAge(email){
 async function isDeviceOrIPBlacklisted(email){
   if(isDeviceAgeBlocked()) return true;
   const viaWorker=await _blacklistViaWorker(BLACKLIST_CHECK_ENDPOINT,email);
+  // Refused for asking too often: that is not a "no". Stop this attempt, but don't remember it as a ban.
+  if(viaWorker&&viaWorker.limited) return 'limited';
   if(viaWorker&&typeof viaWorker.blocked==='boolean'){
     if(viaWorker.blocked) localStorage.setItem('cc_age_blocked','1');
     return viaWorker.blocked;
@@ -736,7 +739,8 @@ async function submitSetup(){
 
   const btn=document.querySelector('#setup-modal .btn-full');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>';
   try{
-    if(await isDeviceOrIPBlacklisted(email)){err.textContent=scbErr('SCB-SIGNUP-11','Sign-up is not available on this device.');return;}
+    const banned=await isDeviceOrIPBlacklisted(email);
+    if(banned){err.textContent=scbErr('SCB-SIGNUP-11',banned==='limited'?'Too many attempts. Try again later.':'Sign-up is not available on this device.');return;}
     const users=await getUsers();
     if(users.find(u=>u.number===num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is taken. Try another.`);return;}
     // Block reserved/privileged numbers — ADMIN_NUMBER is always reserved,

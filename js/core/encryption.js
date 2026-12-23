@@ -17,6 +17,18 @@
 // While unset, scanFileForThreats() returns {status:'unconfigured'} and the
 // download UI honestly says scanning isn't configured rather than claiming a
 // file is clean.
+// Calls to the meeting and scan Workers carry the signed-in session. A Worker that
+// does not accept it yet makes the browser refuse the request, so it is retried bare.
+async function scbProxyFetch(url, init){
+  init=init||{};
+  let token=null;
+  try{ const u=firebase.auth().currentUser; if(u) token=await u.getIdToken(); }catch(e){}
+  if(token){
+    try{ return await fetch(url, Object.assign({}, init, {headers:Object.assign({}, init.headers, {Authorization:'Bearer '+token})})); }
+    catch(e){ if(init.signal&&init.signal.aborted) throw e; }
+  }
+  return fetch(url, init);
+}
 const VIRUS_SCAN_API_ENDPOINT = 'https://socloudybro-vt-proxy.steveemil7.workers.dev';
 
 // MEETINGS.

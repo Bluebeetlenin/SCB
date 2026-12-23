@@ -968,7 +968,7 @@ async function scanFileForThreats(fileBlobOrUrl){
     const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 20000) : null;
     let res;
     try{
-      res = await fetch(VIRUS_SCAN_API_ENDPOINT, ctl ? {method:'POST', body, signal:ctl.signal} : {method:'POST', body});
+      res = await scbProxyFetch(VIRUS_SCAN_API_ENDPOINT, ctl ? {method:'POST', body, signal:ctl.signal} : {method:'POST', body});
     } finally {
       if(timer) clearTimeout(timer);
     }
@@ -1010,7 +1010,7 @@ async function _pollScanVerdict(analysisId){
       const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 8000) : null;
       let res;
       try{
-        res = await fetch(VIRUS_SCAN_API_ENDPOINT+'?id='+encodeURIComponent(analysisId), ctl?{signal:ctl.signal}:{});
+        res = await scbProxyFetch(VIRUS_SCAN_API_ENDPOINT+'?id='+encodeURIComponent(analysisId), ctl?{signal:ctl.signal}:{});
       } finally { if(timer) clearTimeout(timer); }
       if(!res.ok) return null; // proxy doesn't support polling yet (404) or errored — don't guess
       const data=await res.json().catch(()=>null);
