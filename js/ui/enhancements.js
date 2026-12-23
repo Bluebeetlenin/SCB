@@ -373,6 +373,7 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.23';
 const CHANGELOG=[
   {version:'2026.12.23',items:[
+    'Repeating a GIF search is now instant',
     'Account recovery now asks for your 2-step code if you have 2-step sign-in on',
     'Parents can now change their child\'s restrictions',
     'Settings is tidier, with a new Connections tab',

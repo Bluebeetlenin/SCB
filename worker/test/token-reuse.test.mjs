@@ -1,0 +1,23 @@
+// The Google access token is reused until it is nearly out of date. Run: node worker/test/token-reuse.test.mjs
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { generateKeyPairSync } from 'node:crypto';
+const here = dirname(fileURLToPath(import.meta.url));
+const dir = mkdtempSync(join(tmpdir(), 'scb-worker-'));
+writeFileSync(join(dir, 'worker.mjs'), readFileSync(join(here, '..', 'worker.js'), 'utf8') + '\nexport { getAccessToken };\n');
+const { getAccessToken } = await import(pathToFileURL(join(dir, 'worker.mjs')).href);
+const sa = email => JSON.stringify({ client_email: email, private_key: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+let asked = 0, broken = false;
+globalThis.fetch = async () => new Response(JSON.stringify(broken ? { error: 'no' } : { access_token: 't' + (++asked) }));
+let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
+const a = sa('a@x'), realNow = Date.now;
+ok(await getAccessToken(a) === 't1' && await getAccessToken(a) === 't1' && asked === 1, 'a second request reuses the token');
+Date.now = () => realNow() + 56 * 60 * 1000;
+ok(await getAccessToken(a) === 't2', 'a new one is fetched before the old one runs out');
+ok(await getAccessToken(sa('b@x')) === 't3', 'a different service account gets its own');
+broken = true; const c = sa('c@x');
+await getAccessToken(c).then(() => ok(false, 'a refused exchange throws'), () => ok(true, 'a refused exchange throws'));
+broken = false; ok(await getAccessToken(c) === 't4', 'a failure is not remembered');
+console.log(failed ? 'FAILED' : 'ok'); process.exit(failed ? 1 : 0);

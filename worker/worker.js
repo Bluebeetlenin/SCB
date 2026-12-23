@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-23-rate-limits-1';
+const WORKER_VERSION = '2026-12-23-token-reuse-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1374,7 +1374,13 @@ function b64DecodeToBuffer(str) {
   return bytes.buffer;
 }
 
+// Google's access token lasts an hour, so keep it instead of asking for a new one
+// on every request. Kept per running copy of the Worker, and dropped five minutes
+// early. Only the finished string is kept: a Worker may not share a pending request
+// between visitors.
+let cachedToken = null;
 async function getAccessToken(serviceAccountJson) {
+  if (cachedToken && cachedToken.key === serviceAccountJson && Date.now() < cachedToken.until) return cachedToken.token;
   const sa = parseServiceAccount(serviceAccountJson);
   const now = Math.floor(Date.now() / 1000);
   const claim = {
@@ -1394,6 +1400,7 @@ async function getAccessToken(serviceAccountJson) {
   if (!data.access_token) {
     throw new Error('Token exchange failed: ' + JSON.stringify(data));
   }
+  cachedToken = { key: serviceAccountJson, token: data.access_token, until: Date.now() + 55 * 60 * 1000 };
   return data.access_token;
 }
 
