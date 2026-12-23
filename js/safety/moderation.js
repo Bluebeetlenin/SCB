@@ -151,7 +151,7 @@ sendMsg = async function(gifUrl){
 
 // ---- Admin Spam tab ---------------------------------------------------------
 async function renderAdminSpamTab(){
-  if(!hasPermission('users_view')){ const b=document.getElementById('admin-dashboard-body'); if(b) b.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Access denied.</div>'; return; }
+  if(!canSeeAdminTab('spam')){ const b=document.getElementById('admin-dashboard-body'); if(b) b.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Access denied.</div>'; return; }
   const body = document.getElementById('admin-dashboard-body');
   if(!body) return;
   body.innerHTML = '<div style="padding:8px 0;color:var(--muted);font-size:13px">Loading spam reports…</div>';
@@ -228,7 +228,7 @@ function _fmtDuration(ms){
   return (h/24).toFixed(1)+'d';
 }
 async function renderAdminModerationSlaTab(){
-  if(!hasPermission('reports_view')){ const b=document.getElementById('admin-dashboard-body'); if(b) b.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Access denied.</div>'; return; }
+  if(!canSeeAdminTab('sla')){ const b=document.getElementById('admin-dashboard-body'); if(b) b.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Access denied.</div>'; return; }
   const body=document.getElementById('admin-dashboard-body');
   body.innerHTML='<div style="padding:10px;color:var(--muted)">Loading moderation SLA stats…</div>';
   try{
