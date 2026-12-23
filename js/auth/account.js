@@ -566,10 +566,11 @@ function isDeviceAgeBlocked(){
 }
 // The block is also remembered on the phone, so removing or expiring the ban on the
 // server has to clear it here. Only a clear "not blocked" lifts it: no answer, or a
-// ban this phone could not send to the server, keeps it.
+// ban this phone could not send to the server, keeps it. Such a ban is sent again, so
+// that it exists where the owner can see and lift it.
 async function _stillAgeBlocked(email){
   if(!isDeviceAgeBlocked()) return false;
-  if(localStorage.getItem('cc_ban_unsent')==='1') return true;
+  if(localStorage.getItem('cc_ban_unsent')==='1'){ await blockDeviceForAge(email); return true; }
   const r=await _blacklistViaWorker(BLACKLIST_CHECK_ENDPOINT,email);
   if(!r||r.blocked!==false) return true;
   localStorage.removeItem('cc_age_blocked');
@@ -625,6 +626,7 @@ async function blockDeviceForAge(email){
       // without granting the ability to rewrite or remove existing ones.
       await fbdb.ref('blacklist/'+deviceId).set({deviceId, ip: ip||null, reason:'underage_signup', blockedAt: Date.now()});
     }
+    localStorage.removeItem('cc_ban_unsent');
   }catch{}
 }
 async function isDeviceOrIPBlacklisted(email){

@@ -373,33 +373,40 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.23';
 const CHANGELOG=[
   {version:'2026.12.23',items:[
-    'Repeating a GIF search is now instant',
-    'Account recovery now asks for your 2-step code if you have 2-step sign-in on',
-    'Parents can now change their child\'s restrictions',
-    'Settings is tidier, with a new Connections tab',
-    'File safety results now always match the exact file',
-    'Music status updates less often while the app is in the background',
-    'When a sign-up block is removed, your phone now notices',
+    {icon:'chat',error:'Repeating a GIF search loaded it again',fix:'It now shows instantly'},
+    {icon:'lock',error:'Account recovery was missing a safety step',fix:'It now asks for your 2-step code'},
+    {icon:'phone',error:'A phone could stay blocked from sign-up after the block was removed',fix:'The phone now checks again'},
+    {icon:'file',error:'A file could show another file\'s safety result',fix:'Each result now matches its exact file'},
+    {icon:'family',error:'Parents could not change their child\'s restrictions',fix:'Now they can'},
+    {icon:'sliders',error:'Settings was hard to scan, and Game Updates was split up',fix:'A new Connections tab, and one list of updates'},
   ]},
   {version:'2026.10.1',items:[
-    'Jump-to-bottom button in chat — appears when you scroll up, one click back to the latest message',
-    'Group join/leave updates now show in the chat itself, collapsing into one summary when there are several in a row',
-    'Fixed the admin shield icon disappearing for delegated admins a second after it showed up',
-    'Cross-device message decryption now works for accounts that sign in with Google only, not just password logins',
-    'Reorganized Settings, the sidebar, the dashboard, and the admin panel for clarity',
-    'Removed the unfinished Stickers tab',
+    {icon:'chat',error:'Getting back to the newest message and following group changes took effort',fix:'A jump-to-bottom button, and joins and leaves show in the chat'},
+    {icon:'lock',error:'Google-only accounts could not read messages on a second device',fix:'They can now'},
+    {icon:'sliders',error:'Menus felt cluttered',fix:'Settings, sidebar and dashboard reorganised'},
   ]},
 ];
+// Small drawings that match each change. Fixed strings, never user text.
+const CHANGELOG_ICONS={
+  lock:'<rect x="9" y="18" width="22" height="16" rx="3"/><path d="M14 18v-5a6 6 0 0 1 12 0v5M20 24v4"/>',
+  phone:'<rect x="11" y="5" width="18" height="30" rx="4"/><path d="M15 20l4 4 7-8"/>',
+  file:'<path d="M11 6h12l6 6v22H11zM23 6v6h6"/><path d="M15 23l4 4 6-7"/>',
+  family:'<circle cx="14" cy="12" r="5"/><circle cx="28" cy="19" r="4"/><path d="M6 33c0-7 4-11 8-11s8 4 8 11M22 33c0-5 3-7 6-7s6 2 6 7"/>',
+  sliders:'<path d="M7 11h26M7 20h26M7 29h26"/><circle cx="15" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="18" cy="29" r="3"/>',
+  chat:'<path d="M7 9h26v18H18l-8 6v-6H7z"/><path d="M20 13v9M16 19l4 4 4-4"/>'
+};
 function renderChangelog(){
   const body=document.getElementById('changelog-body');
   if(!body) return;
-  body.innerHTML=CHANGELOG.map(entry=>
-    '<div style="margin-bottom:16px">'+
-      '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px">'+esc(entry.version)+'</div>'+
-      '<ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text);line-height:1.6">'+
-        entry.items.map(i=>'<li>'+esc(i)+'</li>').join('')+
-      '</ul>'+
-    '</div>'
+  // One list. Each date opens and closes on its own; the newest starts open.
+  body.innerHTML=CHANGELOG.map((entry,n)=>
+    '<details class="cl-date"'+(n?'':' open')+'><summary>'+esc(entry.version)+'</summary>'+
+      entry.items.map(i=>
+        '<div class="cl-item">'+
+          '<svg class="cl-icon" viewBox="0 0 40 40" aria-hidden="true">'+(CHANGELOG_ICONS[i.icon]||'')+'</svg>'+
+          '<div><p><b>Error:</b> <span>'+esc(i.error)+'</span></p><p><b>Fix:</b> <span>'+esc(i.fix)+'</span></p></div>'+
+        '</div>').join('')+
+    '</details>'
   ).join('');
 }
 function openChangelog(){

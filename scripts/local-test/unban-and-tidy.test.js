@@ -15,8 +15,25 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
   for (const [a, label] of [[{ blocked: true }, 'still banned'], [null, 'no answer'], [{ limited: true }, 'refused for asking too often']]) {
     r = await run(a); ok(r.blocked === true && r.flag === '1', label + ': stays blocked');
   }
-  r = await run({ blocked: false }, true);
-  ok(r.blocked === true, 'a ban that never reached the server stays');
+  // A ban that never reached the server: it stays, is sent again, and can then be lifted.
+  const u = await p.evaluate(async () => {
+    localStorage.setItem('cc_age_blocked', '1'); localStorage.setItem('cc_ban_unsent', '1');
+    let reach = false, sent = 0;
+    window._blacklistViaWorker = _blacklistViaWorker = async url => url === BLACKLIST_ADD_ENDPOINT ? (sent++, reach ? { ok: true } : null) : { blocked: false };
+    const realRef = fbdb.ref.bind(fbdb); fbdb.ref = () => { throw new Error('offline'); };
+    const out = { offline: await _stillAgeBlocked('a@x.com'), kept: localStorage.getItem('cc_ban_unsent') };
+    reach = true; out.online = await _stillAgeBlocked('a@x.com'); out.left = localStorage.getItem('cc_ban_unsent');
+    out.lifted = await _stillAgeBlocked('a@x.com'); out.sent = sent;
+    fbdb.ref = realRef;
+    // The direct database write counts as delivered too.
+    window._blacklistViaWorker = _blacklistViaWorker = async () => null; window.getDeviceIP = getDeviceIP = async () => null;
+    await blockDeviceForAge('a@x.com'); out.direct = localStorage.getItem('cc_ban_unsent');
+    return out;
+  });
+  ok(u.offline === true && u.kept === '1', 'a ban that cannot be sent stays, and is remembered as unsent');
+  ok(u.online === true && !u.left && u.sent === 2, 'it is sent again once the server answers');
+  ok(u.lifted === false, 'after the owner removes it, the phone is unblocked');
+  ok(!u.direct, 'a ban written straight to the database is not treated as unsent');
   const t = await p.evaluate(async () => {
     const out = document.createElement('pre');
     me.number = 1111; await _runTestCommand('tidy', out); const other = out.textContent;
