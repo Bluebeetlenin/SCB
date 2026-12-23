@@ -1054,11 +1054,22 @@ function _scanNoteText(r){
 // there was no re-check mechanism at all. Leaving them uncached means the
 // next time this bubble renders, it tries again instead of staying stuck.
 const _SCB_SCAN_FINAL_STATES = new Set(['malicious','suspicious','clean','unconfigured']);
-function scanFileForThreatsCached(target, cacheKey){
-  const k = cacheKey || (typeof target==='string' ? target : '');
+// Identified by the whole contents (or the whole link), never by name, size or a
+// shortened start: two different files must not share a result.
+async function _scanKey(target){
+  try{
+    const bytes = typeof target==='string' ? new TextEncoder().encode(target) : await target.arrayBuffer();
+    const d = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(d), b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){ return ''; }
+}
+// Results saved under the old keys could belong to a different file.
+try{ Object.keys(localStorage).filter(k=>k.startsWith('cc_scan_')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+async function scanFileForThreatsCached(target){
+  const k = await _scanKey(target);
   if(!k) return scanFileForThreats(target);
   // Check persistent localStorage cache first — never re-scan a file already checked this session or prior
-  const lsKey = 'cc_scan_' + k.slice(0,120);
+  const lsKey = 'cc_scan2_' + k;
   try{
     const saved = localStorage.getItem(lsKey);
     if(saved){ const r=JSON.parse(saved); _scbScanCache[k]=Promise.resolve(r); return _scbScanCache[k]; }
@@ -1097,15 +1108,8 @@ renderFileBubble = function(bubble, fileData){
     }
     const target=(fileData&&(fileData.url||fileData.blob))||null;
     if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan — only download files from people you trust.'); return; }
-    const cacheKey=(fileData&&(fileData.url||((fileData.name||'')+':'+(fileData.size||0))))||'';
-    // Check in-memory cache synchronously — if resolved, show result immediately (no ⏳ flash)
-    const lsKey = 'cc_scan_' + cacheKey.slice(0,120);
-    try{
-      const saved = localStorage.getItem(lsKey);
-      if(saved){ note.textContent=_scanNoteText(JSON.parse(saved)); return; }
-    }catch(e){}
     note.textContent='⏳ Scanning for threats…';
-    scanFileForThreatsCached(target, cacheKey)
+    scanFileForThreatsCached(target)
       .then(r=>{ note.textContent=_scanNoteText(r); })
       .catch(()=>{ note.textContent=scbErr('SCB-SCAN-06','⚠️ Scan unavailable — only download files from people you trust.'); });
   }catch(e){ console.warn('file scan notice failed', e); }
