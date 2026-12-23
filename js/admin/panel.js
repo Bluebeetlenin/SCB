@@ -1581,14 +1581,7 @@ function renderAdminOwnerToolsTab(){
       <p style="margin:0 0 10px;font-size:12px;color:#888;">Remove corrupted/orphaned data left by old bugs: pending message flags, cross-account messages, double-encrypted profiles.</p>
       <button onclick="adminCleanFirebase()" style="width:100%;padding:10px;background:#e67e22;border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;font-size:14px;">🧹 Clean Firebase Data</button>
       <button onclick="adminDiagnoseFirebase()" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">🔍 Diagnose Only (no changes)</button>
-      <button data-act="adminRemoveFaceData" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">🧹 Remove old face sign-in data</button>
-      <button data-act="adminMoveParentEmails" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">🔒 Move parent emails to the private area</button>
-      <button data-act="adminMoveDeviceHistory" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">🔒 Move device lists to the private area</button>
-      <button data-act="adminMovePasskeys" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">🔒 Move passkeys to the private area</button>
-      <button onclick="adminBackfillMemberSets()" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">🔑 Backfill Conversation Member Index</button>
-      <p style="margin:6px 0 0;font-size:11px;color:#666;">One-time, safe to re-run: adds a lookup index (memberSet) to every conversation so Firebase rules can enforce "only members can write here" — needed before that rule can actually be turned on. Purely additive; never touches messages or removes anything.</p>
-      <button onclick="adminMigrateReportsAndBlacklist()" style="width:100%;margin-top:8px;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">📦 Migrate Reports &amp; Blacklist Storage</button>
-      <p style="margin:6px 0 0;font-size:11px;color:#666;">Run this ONCE before pushing the tightened reports/blacklist Firebase rules — converts both from a single array blob to per-entry storage. Safe to re-run (no-op once migrated). Skipping this before the rule update would block ordinary users from filing new reports until it's run.</p>
+      <p style="margin:10px 0 0;font-size:11px;color:#888;">One-off data moves are commands now: Testing tab, type <b>tidy</b>.</p>
     </div>
     <div style="margin-top:16px;padding:14px;border:2px solid var(--danger);border-radius:var(--r-sm);background:rgba(220,50,50,0.07)">
       <h4 style="margin:0 0 6px;color:var(--danger);font-size:13px">☢️ Nuclear Reset — Danger Zone</h4>

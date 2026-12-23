@@ -370,8 +370,16 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.10.1';
+const CHANGELOG_VERSION='2026.12.23';
 const CHANGELOG=[
+  {version:'2026.12.23',items:[
+    'Account recovery now asks for your 2-step code if you have 2-step sign-in on',
+    'Parents can now change their child\'s restrictions',
+    'Settings is tidier, with a new Connections tab',
+    'File safety results now always match the exact file',
+    'Music status updates less often while the app is in the background',
+    'When a sign-up block is removed, your phone now notices',
+  ]},
   {version:'2026.10.1',items:[
     'Jump-to-bottom button in chat — appears when you scroll up, one click back to the latest message',
     'Group join/leave updates now show in the chat itself, collapsing into one summary when there are several in a row',

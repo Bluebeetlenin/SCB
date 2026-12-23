@@ -947,10 +947,6 @@ document.addEventListener('click', function(e){
     case 'adminBanLift': adminBanLift(d.id); break;
     case 'adminBanDefault': adminBanDefault(); break;
     case 'adminReleaseNumber': adminReleaseNumber(Number(d.number)); break;
-    case 'adminRemoveFaceData': adminRemoveFaceData(); break;
-    case 'adminMoveParentEmails': adminMoveParentEmails(); break;
-    case 'adminMoveDeviceHistory': adminMoveDeviceHistory(); break;
-    case 'adminMovePasskeys': adminMovePasskeys(); break;
     case 'bizView': openBizViewModal(lookupUser(Number(d.number))); break;
     case 'dismissGroupDesc': dismissGroupDescBanner(d.key); break;
     case 'removeMember': removeMember(t.closest('.chip').dataset.num); break;
