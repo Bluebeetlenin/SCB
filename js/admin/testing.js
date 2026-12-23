@@ -260,6 +260,23 @@ const SCB_TEST_CMDS = {
     if(!r.ok||!r.data) return 'Copy failed: '+(r.error||('error '+r.status));
     return 'Copy '+(r.data.ok?'done':'finished with problems')+': '+r.data.changed+' written, '+r.data.failed+' failed.\n\nAfter the copy:\n'+await dry();
   } },
+  tidy:{ what:'tidy <job> (owner only): one-off data moves. Type tidy for the list', run:async(a)=>{
+    if(!me||me.number!==ADMIN_NUMBER) return 'Owner only.';
+    const jobs={
+      'face-data':['remove old face sign-in data', adminRemoveFaceData],
+      'parent-emails':['move parent emails to the private area', adminMoveParentEmails],
+      'device-lists':['move device lists to the private area', adminMoveDeviceHistory],
+      passkeys:['move passkeys to the private area', adminMovePasskeys],
+      'member-index':['add the member index to every conversation', adminBackfillMemberSets, true],
+      'report-storage':['store reports and bans one entry each', adminMigrateReportsAndBlacklist, true]
+    };
+    const j=jobs[String(a||'').trim()];
+    if(!j) return 'Use: tidy <job>\n'+Object.keys(jobs).map(k=>k.padEnd(16)+jobs[k][0]).join('\n');
+    // The others ask before changing anything; these two do not, so ask here.
+    if(j[2]&&!window.confirm('Now '+j[0]+'?')) return 'Cancelled. Nothing was changed.';
+    await j[1]();
+    return 'Finished: '+j[0]+'. The message on screen says what happened.';
+  } },
   report:{ what:'Copy a test report (checks + checklist)', run:async()=>{ _testCopy(_testReport()); return 'Report copied.'; } },
   'reset-checklist':{ what:'Untick the checklist', run:async()=>{ _testSave({}); renderAdminTestingTab(); return 'Checklist cleared.'; } }
 };

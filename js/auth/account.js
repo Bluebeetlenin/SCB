@@ -564,6 +564,18 @@ function calcAge(birthdateStr){
 function isDeviceAgeBlocked(){
   return localStorage.getItem('cc_age_blocked')==='1';
 }
+// The block is also remembered on the phone, so removing or expiring the ban on the
+// server has to clear it here. Only a clear "not blocked" lifts it: no answer, or a
+// ban this phone could not send to the server, keeps it.
+async function _stillAgeBlocked(email){
+  if(!isDeviceAgeBlocked()) return false;
+  if(localStorage.getItem('cc_ban_unsent')==='1') return true;
+  const r=await _blacklistViaWorker(BLACKLIST_CHECK_ENDPOINT,email);
+  if(!r||r.blocked!==false) return true;
+  localStorage.removeItem('cc_age_blocked');
+  localStorage.removeItem('cc_dob_refused');
+  return false;
+}
 async function getDeviceIP(){
   try{
     const r = await fetch('https://api.ipify.org?format=json');
@@ -596,8 +608,9 @@ async function _blacklistViaWorker(url,email){
 }
 async function blockDeviceForAge(email){
   localStorage.setItem('cc_age_blocked','1');
+  localStorage.setItem('cc_ban_unsent','1');
   const viaWorker=await _blacklistViaWorker(BLACKLIST_ADD_ENDPOINT,email);
-  if(viaWorker&&viaWorker.ok) return;
+  if(viaWorker&&viaWorker.ok){ localStorage.removeItem('cc_ban_unsent'); return; }
   try{
     const ip = await getDeviceIP();
     // Blacklist lives at its own top-level path — NOT nested in users — so reading
@@ -700,7 +713,7 @@ async function submitSetup(){
   // Honeypot: bots fill this hidden field, humans don't
   const hp=document.getElementById('hp-website');
   if(hp&&hp.value){return;} // silently fail for bots
-  if(isDeviceAgeBlocked()){err.textContent=scbErr('SCB-SIGNUP-01','Sign-up is not available on this device.');return;}
+  if(await _stillAgeBlocked(email)){err.textContent=scbErr('SCB-SIGNUP-01','Sign-up is not available on this device.');return;}
   if(!name){err.textContent=scbErr('SCB-SIGNUP-02','Enter a name.');return;}
   if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent=scbErr('SCB-SIGNUP-03','Enter a valid email address.');return;}
   if(!num||num<1000||num>99999){err.textContent=scbErr('SCB-SIGNUP-04','Number must be 1000–99999.');return;}
