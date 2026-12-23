@@ -32,7 +32,7 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
   ok(await p.evaluate(() => !document.querySelector('input[data-perm=users_delete]').checked), 'a role button replaces the ticked boxes');
   await p.click('#perm-editor-body button:has-text("Save Access")'); await p.waitForTimeout(600);
   const saved = await p.evaluate(async () => (await fbdb.ref('users/2222/adminAccess').get()).val());
-  ok(saved && saved.v === 2 && saved.roleTag === 'Tester' && saved.permissions.length === await p.evaluate(() => 4 + SCB_TEST_CHECKLIST.length), 'Save stores the role with every test area');
+  ok(saved && saved.v === 2 && saved.can && saved.can.testing_view === true && Object.keys(saved.can).length === saved.permissions.length && saved.roleTag === 'Tester' && saved.permissions.length === await p.evaluate(() => 4 + SCB_TEST_CHECKLIST.length), 'Save stores the role with every test area');
   await p.evaluate(() => openPermissionEditor(2222, 'Bob', [], ''));
   const ticked = () => p.evaluate(() => [...document.querySelectorAll('[data-permgroup]')].find(g => /Test areas/.test(g.textContent)).querySelectorAll('input:checked').length);
   await p.click('[data-allgroup][aria-label*="Test areas"]');

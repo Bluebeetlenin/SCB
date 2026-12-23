@@ -4,7 +4,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=re
 const JAR=path.join(os.homedir(),'.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar'),PORT=9328,NS='demo-locks';
 if(!fs.existsSync(JAR)){ console.log('SKIP candidate lock rules test (emulator jar not found)'); process.exit(0); }
 const load=n=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../DATABASE_RULES_CANDIDATE_'+n+'.json'),'utf8'));
-const parent=load('PARENT'), signup=load('SIGNUPLOCK'), pwdlock=load('PWDLOCK');
+const parent=load('ROLES'), signup=load('SIGNUPLOCK'), pwdlock=load('PWDLOCK');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt=(num,prov)=>b64({alg:'none',typ:'JWT'})+'.'+b64({iat:1,exp:9999999999,user_id:'u'+num,sub:'u'+num,uid:'u'+num,number:String(num),firebase:{sign_in_provider:prov||'custom',identities:{}}})+'.';

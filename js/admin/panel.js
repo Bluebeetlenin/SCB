@@ -977,7 +977,9 @@ async function savePermissions(userNum){
     // Tester" might only need to see things, not act on them), so it's
     // preserved even when `checked` is empty rather than only writing
     // adminAccess when permissions exist.
-    await fbdb.ref('users/'+uid+'/adminAccess').set((checked.length||roleTag)?{permissions:checked,roleTag:roleTag||null,expiresAt,v:2}:null);
+    await fbdb.ref('users/'+uid+'/adminAccess').set((checked.length||roleTag)?{permissions:checked,roleTag:roleTag||null,expiresAt,v:2,
+      // The database rules read this map (they cannot search a list).
+      can:checked.length?Object.fromEntries(checked.map(p=>[p,true])):null}:null);
     _logAdminAction('set_permissions','#'+userNum+': '+(checked.length?checked.join(', '):'(none)')+(roleTag?' · tag: '+roleTag:'')+(expiresAt?' · expires '+new Date(expiresAt).toLocaleDateString():'')).catch(()=>{});
     closeModal('perm-editor-modal');
     showToast('Saved','Admin access updated for user #'+userNum+'.');
