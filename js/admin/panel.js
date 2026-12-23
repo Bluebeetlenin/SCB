@@ -515,6 +515,23 @@ function adminMessage(num){
 
 // -- ADMIN DASHBOARD ---------------------------------------------------------
 let adminDashTab='overview';
+function canSeeAdminTab(t){
+  if(!me) return false;
+  if(me.number===ADMIN_NUMBER) return true;
+  if(!hasAnyAdminAccess()) return false;
+  const need={overview:['overview'],users:['users_view','users_ban'],groups:['groups_view'],reports:['reports_view'],
+    spam:['spam_view'],sla:['sla_view'],feedback:['feedback_view'],code:['code_update'],
+    errors:['errors_view'],diagnostics:['diagnostics_view'],testing:['testing_view']}[t];
+  if(!need) return false;
+  // Access saved before these three had their own permission keeps them.
+  if(!(me.adminAccess&&me.adminAccess.v>=2)){
+    if(t==='errors'||t==='diagnostics'||t==='testing') return true;
+    if(t==='spam') return hasPermission('users_view');
+    if(t==='sla') return hasPermission('reports_view');
+  }
+  if(t==='testing'&&(me.adminAccess.permissions||[]).some(p=>p.startsWith('test_'))) return true;
+  return need.some(p=>hasPermission(p));
+}
 async function openAdminDashboard(){
   if(!hasAnyAdminAccess()){showToast('Access denied',scbErr('SCB-ADMIN-13','You do not have admin panel access.'));return;}
   openModal('admin-dashboard-modal');
@@ -525,19 +542,7 @@ async function openAdminDashboard(){
   // two together.
   document.querySelectorAll('.admin-dash-tab').forEach(btn=>{
     const t=btn.dataset.tab;
-    const show=me.number===ADMIN_NUMBER||
-      (t==='overview'&&hasPermission('overview'))||
-      (t==='users'&&(hasPermission('users_view')||hasPermission('users_ban')))||
-      (t==='groups'&&hasPermission('groups_view'))||
-      (t==='reports'&&hasPermission('reports_view'))||
-      (t==='spam'&&hasPermission('users_view'))||
-      (t==='sla'&&hasPermission('reports_view'))||
-      (t==='feedback'&&hasPermission('feedback_view'))||
-      (t==='code'&&hasPermission('code_update'))||
-      (t==='errors'&&(me.number===ADMIN_NUMBER||hasAnyAdminAccess()))||
-      (t==='diagnostics'&&(me.number===ADMIN_NUMBER||hasAnyAdminAccess()))||
-      (t==='testing'&&(me.number===ADMIN_NUMBER||hasAnyAdminAccess()))||
-      (t==='ownertools'&&me.number===ADMIN_NUMBER);
+    const show=canSeeAdminTab(t);
     btn.dataset.allowed=show?'1':'0';
   });
   _updateErrBadge();
@@ -581,14 +586,7 @@ function filterAdminNav(query){
 function switchAdminTab(tab){
   adminDashTab=tab;
   document.querySelectorAll('.admin-dash-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  const perm={overview:'overview',users:'users_view',groups:'groups_view',reports:'reports_view',spam:'users_view',sla:'reports_view',feedback:'feedback_view',code:'code_update'};
-  // errors/diagnostics have no delegable permission of their own — this must
-  // match openAdminDashboard()'s own check for whether to show these two tab
-  // buttons at all (hasAnyAdminAccess()). It didn't: perm[tab] was undefined
-  // for both, so this fell through to hasPermission('errors'/'diagnostics') —
-  // a permission string that can never be granted — meaning every delegated
-  // admin could SEE these tabs but got "access denied" on every click.
-  const hasTabAccess=(tab==='errors'||tab==='diagnostics'||tab==='testing')?hasAnyAdminAccess():hasPermission(perm[tab]||tab);
+  const hasTabAccess=canSeeAdminTab(tab);
   if(!hasTabAccess&&me&&me.number!==ADMIN_NUMBER){
     const body=document.getElementById('admin-dashboard-body');
     if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">You don\'t have permission to view this section.</div>';
@@ -694,33 +692,54 @@ const ADMIN_PERMS=[
   {group:'Dashboard',perms:[
     {id:'overview',label:'View Dashboard Overview'},
   ]},
-  {group:'Users',perms:[
+  {group:'People',perms:[
     {id:'users_view',label:'View Users'},
     {id:'users_ban',label:'Ban / Unban Users'},
-    {id:'users_delete',label:'Permanently Delete User Accounts'},
     {id:'badges_grant',label:'Grant / Revoke Individual Badges'},
-  ]},
-  {group:'Groups',perms:[
     {id:'groups_view',label:'View Groups'},
-    {id:'groups_delete',label:'Delete Groups'},
   ]},
-  {group:'Reports & Spam',perms:[
+  {group:'Moderation',perms:[
     {id:'reports_view',label:'View User Reports'},
     {id:'reports_resolve',label:'Resolve Reports'},
+    {id:'spam_view',label:'View Spam Flags'},
     {id:'spam_resolve',label:'Dismiss Spam Flags'},
+    {id:'sla_view',label:'View Response Times (SLA)'},
+    {id:'moderation_export',label:'Export Moderation Logs'},
   ]},
   {group:'Feedback',perms:[
     {id:'feedback_view',label:'View Feedback & Bug Reports'},
     {id:'feedback_manage',label:'Reply To / Resolve Feedback'},
-  ]},
-  {group:'Platform',perms:[
-    {id:'code_update',label:'Push Live Code Updates'},
-    {id:'moderation_export',label:'Export Moderation Logs'},
     {id:'digest_send',label:'Send Weekly Admin Digest'},
+  ]},
+  {group:'Testing tools',perms:[
+    {id:'testing_view',label:'Use the Testing Tab'},
+    {id:'errors_view',label:'View Errors'},
+    {id:'diagnostics_view',label:'Run Diagnostics'},
+  ]},
+  {group:'⚠️ Careful: hard to undo',perms:[
+    {id:'users_delete',label:'Permanently Delete User Accounts'},
+    {id:'groups_delete',label:'Delete Groups'},
+    {id:'code_update',label:'Push Live Code Updates (changes the app for everyone)'},
   ]},
 ];
 // Flat list kept for any older code still expecting the original shape.
 const FEEDBACK_PERMS=ADMIN_PERMS.reduce((a,g)=>a.concat(g.perms),[]);
+// What the editor shows: the list above plus one permission per tester checklist area.
+function adminPermGroups(){
+  const areas=typeof SCB_TEST_CHECKLIST!=='undefined'?SCB_TEST_CHECKLIST:[];
+  const out=ADMIN_PERMS.slice();
+  out.splice(out.length-1,0,{group:'Test areas (checklist)',perms:areas.map(g=>({id:'test_'+g.area,label:'Test: '+g.group}))});
+  return out;
+}
+
+// One-click starting points in the permission editor. None of them includes
+// deleting accounts or pushing code: tick those by hand.
+const ADMIN_ROLES=[
+  {id:'tester',label:'Tester',perms:['testing_view','errors_view','diagnostics_view','feedback_view'],allAreas:true},
+  {id:'coder',label:'Coder',perms:['testing_view','errors_view','diagnostics_view','feedback_view','feedback_manage'],allAreas:true},
+  {id:'moderator',label:'Moderator',perms:['overview','users_view','users_ban','groups_view','reports_view','reports_resolve','spam_view','spam_resolve','sla_view']},
+  {id:'support',label:'Support',perms:['users_view','feedback_view','feedback_manage']},
+];
 
 function openFeedbackModal(type){
   _feedbackType=type;
@@ -867,6 +886,9 @@ function replyToFeedback(id,name){
 
 // ── PERMISSION EDITOR (in admin Users tab) ───────────────────────────────────
 function openPermissionEditor(userNum,userName,currentPerms,currentRoleTag){
+  // The Users row carries the current expiry, so saving does not silently make it permanent.
+  const row=document.querySelector('button[data-expires][data-number="'+Number(userNum)+'"]');
+  const currentExpiry=row?Number(row.dataset.expires):0;
   const permsArr=Array.isArray(currentPerms)?currentPerms:[];
   const roleTagField=`
     <div style="margin-bottom:14px">
@@ -876,24 +898,31 @@ function openPermissionEditor(userNum,userName,currentPerms,currentRoleTag){
     <div style="margin-bottom:14px">
       <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;margin-bottom:4px">Access expires</label>
       <select id="perm-expires">
+        ${currentExpiry>Date.now()?`<option value="keep" data-at="${Number(currentExpiry)}">Keep: ${esc(new Date(Number(currentExpiry)).toLocaleDateString())}</option>`:''}
         <option value="">Never (standing access)</option>
         <option value="7">In 7 days</option>
         <option value="30">In 30 days</option>
         <option value="90">In 90 days</option>
       </select>
     </div>`;
-  const rows=ADMIN_PERMS.map(g=>`
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 4px">${esc(g.group)}</div>
+  const rows=adminPermGroups().map(g=>`
+    <div data-permgroup>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px">
+      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">${esc(g.group)}</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-allgroup aria-label="Tick or clear all in ${esc(g.group)}">All</button>
+    </div>
     ${g.perms.map(p=>`
     <label style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer">
       <input type="checkbox" data-perm="${p.id}" ${permsArr.includes(p.id)?'checked':''} style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)"/>
-      <span style="font-size:13px">${p.label}</span>
-    </label>`).join('')}`).join('');
+      <span style="font-size:13px">${esc(p.label)}</span>
+    </label>`).join('')}</div>`).join('');
   const html=`
     <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
       Granting admin panel access to <b style="color:var(--text)">${esc(userName)}</b> (#${userNum}). Full admin (you) always has all permissions. This is the complete list of permissions that can be delegated.
     </div>
     <div style="font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:10px">⚠️ Nuclear Reset, the Firebase Rules Manager, and Data Cleanup can never be granted — those stay restricted to the primary admin account no matter what's checked below.</div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px">Quick role</div>
+    <div id="perm-roles" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${ADMIN_ROLES.map(r=>`<button type="button" class="btn btn-ghost btn-sm" data-role="${r.id}">${r.label}</button>`).join('')}</div>
     ${roleTagField}
     ${rows}
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
@@ -909,7 +938,26 @@ function openPermissionEditor(userNum,userName,currentPerms,currentRoleTag){
     document.body.appendChild(m);
   }
   document.getElementById('perm-editor-body').innerHTML=html;
+  document.querySelectorAll('#perm-roles [data-role]').forEach(b=>{
+    b.onclick=()=>applyAdminRole(b.dataset.role);
+  });
+  document.querySelectorAll('#perm-editor-body [data-allgroup]').forEach(b=>{
+    b.onclick=()=>{
+      const boxes=[...b.closest('[data-permgroup]').querySelectorAll('input[data-perm]')];
+      const on=boxes.some(i=>!i.checked);
+      boxes.forEach(i=>{i.checked=on;});
+    };
+  });
   openModal('perm-editor-modal');
+}
+
+// Ticks exactly the role's boxes. Nothing is saved until Save Access.
+function applyAdminRole(id){
+  const role=ADMIN_ROLES.find(r=>r.id===id);
+  if(!role) return;
+  document.querySelectorAll('#perm-editor-body input[data-perm]').forEach(i=>{i.checked=role.perms.includes(i.dataset.perm)||(!!role.allAreas&&i.dataset.perm.startsWith('test_'));});
+  const tag=document.getElementById('perm-role-tag');
+  if(tag&&(!tag.value.trim()||ADMIN_ROLES.some(r=>r.label===tag.value.trim()))) tag.value=role.label;
 }
 
 async function savePermissions(userNum){
@@ -918,8 +966,9 @@ async function savePermissions(userNum){
   const roleTagEl=document.getElementById('perm-role-tag');
   const roleTag=(roleTagEl?roleTagEl.value:'').trim().slice(0,60);
   const expiresEl=document.getElementById('perm-expires');
-  const expiresDays=expiresEl&&expiresEl.value?Number(expiresEl.value):null;
-  const expiresAt=expiresDays?Date.now()+expiresDays*86400000:null;
+  const choice=expiresEl?expiresEl.value:'';
+  const expiresAt=choice==='keep'?Number(expiresEl.selectedOptions[0].dataset.at)
+    :choice?Date.now()+Number(choice)*86400000:null;
   try{
     const usersSnap=await fbdb.ref('users').orderByChild('number').equalTo(userNum).get();
     let uid=null;usersSnap.forEach(c=>{uid=c.key;});
@@ -928,7 +977,9 @@ async function savePermissions(userNum){
     // Tester" might only need to see things, not act on them), so it's
     // preserved even when `checked` is empty rather than only writing
     // adminAccess when permissions exist.
-    await fbdb.ref('users/'+uid+'/adminAccess').set((checked.length||roleTag)?{permissions:checked,roleTag:roleTag||null,expiresAt}:null);
+    await fbdb.ref('users/'+uid+'/adminAccess').set((checked.length||roleTag)?{permissions:checked,roleTag:roleTag||null,expiresAt,v:2,
+      // The database rules read this map (they cannot search a list).
+      can:checked.length?Object.fromEntries(checked.map(p=>[p,true])):null}:null);
     _logAdminAction('set_permissions','#'+userNum+': '+(checked.length?checked.join(', '):'(none)')+(roleTag?' · tag: '+roleTag:'')+(expiresAt?' · expires '+new Date(expiresAt).toLocaleDateString():'')).catch(()=>{});
     closeModal('perm-editor-modal');
     showToast('Saved','Admin access updated for user #'+userNum+'.');

@@ -6,14 +6,14 @@
 // touches this browser (localStorage, theme, language). Built with DOM calls,
 // never innerHTML with user text, so the CSP stays happy.
 const SCB_TEST_CHECKLIST = [
-  { group:'Sign up and log in', items:[
+  { area:'accounts', group:'Sign up and log in', items:[
     'Create an account (phone width and desktop)',
     'Log out, then log in again',
     'Wrong password shows an error and counts attempts',
     'Forgot password: security questions screen opens',
     'Passkey sign-in works (real device only)'
   ]},
-  { group:'Two-factor and backup codes', items:[
+  { area:'twofa', group:'Two-factor and backup codes', items:[
     'Turn on 2FA: QR code and key show, code confirms',
     '10 backup codes show once: Copy works',
     '10 backup codes show once: Download .txt gives SoCloudyBro-backup-codes.txt',
@@ -23,7 +23,7 @@ const SCB_TEST_CHECKLIST = [
     'Settings → New codes replaces the old ones; count shows "10 unused"',
     'Turn 2FA off: backup codes are gone'
   ]},
-  { group:'Chat', items:[
+  { area:'chat', group:'Chat', items:[
     'Open a DM, send, edit, delete',
     'Reply to a message, react, attach a file',
     'Search, note to self',
@@ -31,24 +31,64 @@ const SCB_TEST_CHECKLIST = [
     'Message request stays hidden until accepted',
     'Unread counts go up and clear'
   ]},
-  { group:'Calls', items:[
+  { area:'calls', group:'Calls', items:[
     'Start and end a voice call (real devices)',
     'Call link opens and joins'
   ]},
-  { group:'Settings and safety', items:[
+  { area:'safety', group:'Settings and safety', items:[
     'Settings opens as one panel, every tab opens',
     'Privacy and consent screens open',
     'Parental controls need a saved date of birth',
     'Under-age date of birth is refused'
   ]},
-  { group:'Look and feel', items:[
+  { area:'look', group:'Look and feel', items:[
     'Phone 390px wide: no overlap, no sideways scroll',
     'Light and dark theme both readable',
     'Arabic or Urdu flips right to left',
     'German or Russian text fits the buttons',
     'Escape closes only the top dialog; Tab stays inside it'
   ]},
-  { group:'Admin', items:[
+  { area:'groups', group:'Groups and servers', items:[
+    'Create a group and a server',
+    'Invite, change a role, remove someone',
+    'Channels open and messages arrive',
+    'Delete or leave a group'
+  ]},
+  { area:'meetings', group:'Meetings', items:[
+    'Create a meeting and join by code (two devices)',
+    'Camera, microphone and screen share toggle',
+    'In-meeting chat works',
+    'Leave and rejoin'
+  ]},
+  { area:'social', group:'Profiles and friends', items:[
+    'Edit name, bio and status',
+    'Profile card opens once and closes',
+    'Badges show next to names',
+    'Block and unblock someone'
+  ]},
+  { area:'family', group:'Family and parents', items:[
+    'Create a child profile',
+    'Parent switches stay on after a reload',
+    'Child cannot change their own switches',
+    'Parent approval screen opens'
+  ]},
+  { area:'games', group:'Games', items:[
+    'Start a game in a chat',
+    'Second player joins',
+    'Play to a win and to a draw'
+  ]},
+  { area:'cloudy', group:'Cloudy assistant', items:[
+    'Open Cloudy and type a command',
+    'Voice command works (real device)',
+    'Cloudy asks before acting on an unclear name'
+  ]},
+  { area:'home', group:'Home and notifications', items:[
+    'Every home widget shows',
+    'Banners dismiss',
+    'Toasts and sounds arrive',
+    'Site update banner appears after a release'
+  ]},
+  { area:'admin', group:'Admin', items:[
     'Every admin tab opens',
     'Errors tab paints at once',
     'Diagnostics run clean'
@@ -70,6 +110,13 @@ const SCB_TEST_COMMANDS = [
   { cmd:"SCB_NUMBER=2701 SCB_PW='<password>' node scripts/local-test/live-login-check.js /tmp/live", what:'Live site, logged in with a test account (type the password yourself)' },
   { cmd:'python3 scripts/csp_check.py repo', what:'Every inline script hash is in vercel.json' }
 ];
+
+// A tester given particular areas sees only those. No area ticked means all of them.
+function _myTestGroups(){
+  const perms=(me&&me.number!==ADMIN_NUMBER&&me.adminAccess&&me.adminAccess.permissions)||[];
+  const mine=SCB_TEST_CHECKLIST.filter(g=>perms.includes('test_'+g.area));
+  return mine.length?mine:SCB_TEST_CHECKLIST;
+}
 
 const SCB_TEST_KEY = ()=>'scb_testing_'+(me&&me.number||'anon');
 function _testState(){ try{ return JSON.parse(localStorage.getItem(SCB_TEST_KEY())||'{}')||{}; }catch(e){ return {}; } }
@@ -268,10 +315,11 @@ function renderAdminTestingTab(){
 
   // 3. checklist
   const prog=_th('span',{style:'font-size:12px;color:var(--muted);margin-left:8px'});
-  const total=SCB_TEST_CHECKLIST.reduce((n,g)=>n+g.items.length,0);
-  const updProg=()=>{ const s=_testState(); const v=Object.values(s); prog.textContent=v.filter(x=>x==='pass').length+' passed, '+v.filter(x=>x==='fail').length+' failed, of '+total; };
+  const groups=_myTestGroups();
+  const total=groups.reduce((n,g)=>n+g.items.length,0);
+  const updProg=()=>{ const s=_testState(); const v=Object.keys(s).filter(k=>groups.some(g=>k.startsWith(g.group+'|'))).map(k=>s[k]); prog.textContent=v.filter(x=>x==='pass').length+' passed, '+v.filter(x=>x==='fail').length+' failed, of '+total; };
   const checklist=_th('div',{});
-  SCB_TEST_CHECKLIST.forEach(g=>{
+  groups.forEach(g=>{
     const box=_th('div',{style:'margin-bottom:12px'},_th('div',{style:'font-weight:700;margin-bottom:4px'},g.group));
     g.items.forEach((it,i)=>{
       const key=g.group+'|'+i;
