@@ -125,3 +125,4 @@
 #dashboard-grid #dash-clock-time{font-size:clamp(24px,2.3vw,36px)!important;white-space:nowrap}
 /* Empty-card text at full strength: faded, it is too faint to read on white */
 #dashboard-grid .dash-empty-art span{opacity:1}
+[data-theme="light"] #dashboard-grid .dash-online-pill{color:#12703d}
