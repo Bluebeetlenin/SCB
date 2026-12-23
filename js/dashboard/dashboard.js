@@ -1022,7 +1022,7 @@ async function loadUpdates(){
 }
 function renderUpdates(){
   const feed=document.getElementById('updates-feed');feed.innerHTML='';
-  const items=updatesFilter==='all'?updatesCache:(updatesCache||[]).filter(u=>u.channel===updatesFilter);
+  const items=updatesCache;
   if(!items||!items.length){feed.innerHTML='<div class="section-empty">No updates yet.</div>';return;}
   items.forEach((u,i)=>{
     const card=document.createElement('div');card.className='update-card';
@@ -1036,8 +1036,7 @@ function renderUpdates(){
   });
 }
 function tryFeatureUpdate(i){
-  const items=updatesFilter==='all'?updatesCache:(updatesCache||[]).filter(u=>u.channel===updatesFilter);
-  const post=items&&items[i];
+  const post=updatesCache&&updatesCache[i];
   if(!post) return;
   if(post.tryTarget==='chat'){
     openTryItChatPicker();
@@ -1072,10 +1071,5 @@ function openTryItChatPicker(){
     });
   }
   openModal('tryit-chat-modal');
-}
-function filterUpdates(ch,btn){
-  updatesFilter=ch;
-  document.querySelectorAll('.update-ch-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');renderUpdates();
 }
 

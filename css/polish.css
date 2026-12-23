@@ -98,3 +98,11 @@
 .scb-lockdown-box .scb-lockdown-small{font-size:13px;color:var(--muted,#8a93a0)}
 .scb-lockdown-owner{margin-top:22px;background:transparent;border:1px solid var(--border2,var(--border));color:var(--muted);border-radius:10px;padding:8px 14px;font-size:12px;cursor:pointer}
 .scb-lockdown-owner:hover{color:var(--text);background:var(--surface2)}
+
+/* What's New: one list, each date opens and closes */
+.cl-date{border:1px solid var(--border2);border-radius:var(--r-card);margin-bottom:10px;background:var(--surface2)}
+.cl-date summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:13px;color:var(--text)}
+.cl-item{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--border2)}
+.cl-icon{width:40px;height:40px;flex:none;fill:none;stroke:var(--accent-bright);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cl-item p{margin:0 0 4px;font-size:13px;line-height:1.5;color:var(--text)}
+.cl-item b{color:var(--muted);margin-inline-end:4px}
