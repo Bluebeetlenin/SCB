@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-22-2fa-recovery-1';
+const WORKER_VERSION = '2026-12-23-rate-limits-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -207,6 +207,15 @@ async function handleMintToken(req, env, corsHeaders) {
     return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
   }
 
+  // Per visitor: the lockout below is per account, so it cannot stop one visitor
+  // trying a password on many accounts. A slot is taken before the check (atomic,
+  // so parallel requests cannot slip past) and handed back when the proof is right,
+  // so only failures add up.
+  const ip = clientIp(req);
+  if (!await takeSlot(env, 'mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS)) {
+    return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
+  }
+
   // Server-side rate limiting
   const attemptsUrl = `${dbBaseUrl(env)}/rate_limits/login_attempts/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   let attempts = null;
@@ -239,6 +248,8 @@ async function handleMintToken(req, env, corsHeaders) {
     await recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken);
     return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders);
   }
+
+  await giveSlotBack(env, 'mint_fail_ip', ip);
 
   // "Just check": the app asks whether a password is right (re-checks before
   // sensitive actions) and does not want a session. Nothing is issued, so no
@@ -282,6 +293,8 @@ async function handleMintToken(req, env, corsHeaders) {
 // about the caller's own device ID and own IP (from Cloudflare's header, never
 // from the request body), so nobody can use them to look up anyone else.
 const BLACKLIST_ADD_PER_HOUR = 5;
+const BLACKLIST_CHECKS_PER_HOUR = 120;
+const MINT_FAILS_PER_IP = 30;
 function callerIp(req) { return req.headers.get('CF-Connecting-IP') || null; }
 function validDeviceId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{6,80}$/.test(id); }
 async function readBlacklist(env, accessToken) {
@@ -344,6 +357,9 @@ async function handleBlacklistCheck(req, env, corsHeaders) {
   const deviceId = body && body.deviceId;
   if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  // Each check reads the whole ban list, so one visitor gets a limited number.
+  // This limiter lets the check through if it cannot keep count.
+  if (!(await allowPerHour(env, accessToken, 'blacklist_check', callerIp(req), BLACKLIST_CHECKS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
   const who = { deviceId, ip: callerIp(req) };
   if (v2On(env)) { who.emailHash = await emailHashOf(body.email); who.clue = await clueOf(req, body); }
@@ -1112,6 +1128,22 @@ async function hmacHex(env, label, value) {
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const buf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// Returns a slot taken by takeSlot. If this fails the slot just stays used.
+async function giveSlotBack(env, bucket, id) {
+  try {
+    const token = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+    const url = `${dbBaseUrl(env)}/rate_limits/${bucket}/${await hmacHex(env, 'scb-rate-v1', id)}.json?access_token=${token}`;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const read = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+      if (!read.ok) return;
+      const etag = read.headers.get('ETag');
+      const slot = await read.json();
+      if (!etag || !slot || !(slot.count > 0)) return;
+      const write = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'if-match': etag }, body: JSON.stringify({ start: slot.start, count: slot.count - 1 }) });
+      if (write.status !== 412) return;
+    }
+  } catch (e) {}
 }
 function otpCodeMac(env, email, exp, code) {
   return hmacHex(env, 'scb-otp-code-v1', JSON.stringify([email, exp, code]));
