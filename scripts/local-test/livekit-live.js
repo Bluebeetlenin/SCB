@@ -17,27 +17,39 @@ function req(url, { method = 'GET', headers = {}, body } = {}) { return new Prom
 const claims = t => { const p = t.split('.')[1]; return JSON.parse(Buffer.from(p, 'base64url').toString()); };
 // When the proxy requires sign-in, the test account (SCB_NUMBER / SCB_PW) signs in on the live site.
 // Identities are then that number with a suffix. Neither the password nor the token is printed.
-let auth = {}, who = '';
+let auth = {}, who = '', step = '';   // step names only: error text could echo the password
 const id = n => (who ? who + '-' : '') + n;
 const mint = (room, identity, origin = BASE) => req(PROXY, { method: 'POST', headers: { Origin: origin, ...auth }, body: { room, identity: /^audit-/.test(identity) ? id(identity) : identity, name: 'Audit' } });
 async function signIn() {
   const { SCB_NUMBER: num, SCB_PW: pw } = process.env; if (!num || !pw) return;
+  step = 'start the browser';
   const b = await chromium.launch();
   try {
     const p = await (await b.newContext()).newPage();
     await p.addInitScript(() => { try { localStorage.setItem('scb_storage_consent', '1'); localStorage.setItem('scb_cookie_consent', '1'); localStorage.setItem('cc_tutorial_done', '1'); } catch (e) {} });
+    step = 'open the site';
     await p.goto(BASE + '/SoCloudyBro.html', { waitUntil: 'load', timeout: 45000 });
     await p.waitForTimeout(3500);
+    step = 'open the sign-in box';
     await p.evaluate(() => { document.getElementById('landing-page').style.display = 'none'; openModal('setup-modal'); if (typeof switchAuthTab === 'function') switchAuthTab('login'); if (typeof loginByNumber !== 'undefined' && !loginByNumber) toggleLoginMode(); });
+    step = 'enter the account';
     await p.fill('#login-email', String(num)); await p.fill('#login-password', pw); await p.click('#login-btn');
-    await p.waitForFunction(n => firebase.auth().currentUser && firebase.auth().currentUser.uid === 'u' + n, num, { timeout: 45000 });
-    auth = { Authorization: 'Bearer ' + await p.evaluate(() => firebase.auth().currentUser.getIdToken()) }; who = String(num);
+    step = 'wait for the session';
+    // Polled by hand: waitForFunction needs eval, which the site's CSP blocks.
+    let got = null;
+    for (let i = 0; i < 45 && !got; i++) {
+      await p.waitForTimeout(1000);
+      got = await p.evaluate(() => { const u = firebase.auth().currentUser; return (typeof me !== 'undefined' && me && me.number && u && !u.isAnonymous) ? String(me.number) : null; });
+    }
+    if (!got) throw new Error('no session');
+    step = 'read the sign-in';
+    auth = { Authorization: 'Bearer ' + await p.evaluate(() => firebase.auth().currentUser.getIdToken()) }; who = got;
   } finally { await b.close(); }
 }
 
 (async () => {
   console.log('LiveKit live check\n');
-  try { await signIn(); } catch (e) { warn('could not sign in with the test account'); }
+  try { await signIn(); } catch (e) { warn('could not sign in with the test account (stopped at: ' + step + ')'); }
   ok(!!LK_URL && !!PROXY, 'the app names a LiveKit address and a token proxy');
   const ROOM = 'scb-audit-' + Math.random().toString(36).slice(2, 10);
 
@@ -54,7 +66,7 @@ async function signIn() {
   const bad = [['../x', 'a path-like room'], ['a b', 'a room with a space'], ['x'.repeat(65), 'a 65 character room'], ['', 'an empty room']];
   for (const [room, label] of bad) { try { const r = await mint(room, 'audit-a'); let j = {}; try { j = JSON.parse(r.body); } catch (e) {} ok(!(r.status === 200 && j.token), 'refuses ' + label + ' (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'refuses ' + label + ' (' + e.message + ')'); } }
   try { const r = await mint(ROOM, 'bad id!'); let j = {}; try { j = JSON.parse(r.body); } catch (e) {} ok(!(r.status === 200 && j.token), 'refuses a bad identity (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'bad identity: ' + e.message); }
-  try { const r = await req(PROXY, { method: 'GET' }); ok(r.status === 405 || r.status === 404, 'GET is refused (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'GET: ' + e.message); }
+  try { const r = await req(PROXY, { method: 'GET' }); ok([401, 404, 405].includes(r.status), 'GET is refused (HTTP ' + r.status + ')'); } catch (e) { ok(false, 'GET: ' + e.message); }
   try { const r = await mint(ROOM, 'audit-a', 'https://evil.example.com'); ok(r.headers['access-control-allow-origin'] !== 'https://evil.example.com' && r.headers['access-control-allow-origin'] !== '*', 'another website is not allowed by CORS (' + (r.headers['access-control-allow-origin'] || 'no header') + ')'); } catch (e) { ok(false, 'CORS: ' + e.message); }
   try { const r = await mint(ROOM, 'audit-a', BASE); ok(r.headers['access-control-allow-origin'] === BASE, 'our own site is allowed by CORS'); } catch (e) { ok(false, 'CORS own: ' + e.message); }
 
