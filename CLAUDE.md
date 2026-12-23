@@ -118,7 +118,7 @@ Before committing:
 - [ ] New visible text? Keep it short and plain English (the site translates it). Check it still fits in a long language (de, ru) and flips right in RTL (ar, ur)
 - [ ] New modal? Open it with `openModal`/`closeModal` so focus trap, Escape and focus restore work. Only one dialog may open per action
 - [ ] Looks right at 390px wide and at desktop, in dark and light, with no overlap or sideways scroll
-- [ ] **Changelog, every time:** any change a user can notice gets a line in `CHANGELOG` in `js/ui/enhancements.js` (the in-app "What's New"), in the same pull request. New day: add an entry and set `CHANGELOG_VERSION` to it. Plain words, no security details, no admin-only work
+- [ ] **Changelog, every time:** any change a user can notice gets a line in `CHANGELOG` in `js/ui/enhancements.js` (the in-app "What's New"), in the same pull request. New day: add an entry and set `CHANGELOG_VERSION` to it. Plain words, no security details, no admin-only work. Each line is `{icon, error, fix}` (icons in `CHANGELOG_ICONS`): the gist only, a few per date
 - [ ] New logic? Add a test in `scripts/local-test/` (copy `devices.test.js`). Fixing a bug? Add the test that would have caught it
 - [ ] Nothing leftover: no `console.log` debugging, no secrets or passwords, no commented-out code, no unrelated edits in the diff
 - [ ] Touches money, rules, flags or live data? Stop. No money features. Database rules, flag flips and data changes need Steve's explicit "do it"
