@@ -76,6 +76,29 @@ With an account the user gave (password only via an inline env var, never printe
 ## Layer 7 — read the code for what tests can't see
 Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names used before definition, new `.on()` without error callback, `innerHTML` with unescaped user text, secrets in the repo, new network hosts missing from the CSP, errors that are caught and swallowed so the user is never told (like a "meeting is full" falling back silently). Also: every saved or cached result (what identifies it, can two things share it, can it go out of date) and every repeating timer or service call (does it need to run that often, or with the tab hidden).
 
+### Questions for the read (things that "work" but are wrong)
+`guards.test.js` (Layer 1) catches new timers, calls without a time limit, listeners left on, flags never removed and a missing What's New line. It cannot judge these; ask them of every changed feature and say which you checked:
+1. **Undo:** every block, ban, lock, limit or "don't show again": can it be lifted, and does the device notice?
+2. **Saved results:** what identifies it, can two things share it, can it go out of date?
+3. **Repeats:** how often, with the tab hidden, offline, and on a second tab or device?
+4. **Halfway:** if step 2 of 3 fails (sign-up, delete, payment-free transfer of data), what is left and can the person retry?
+5. **Twice:** double tap, back button, reload in the middle.
+6. **Old data:** accounts and records made before this change, with fields missing.
+7. **Time:** another time zone, midnight, a birthday, a wrong phone clock.
+8. **Full or refused:** storage full, private window, permission denied, quota or rate limit reached.
+9. **Message truth:** does the error say what actually happened and what to do next?
+10. **Both sides:** is a button hidden only, or does the server refuse it too?
+11. **Docs:** do CLAUDE.md, the privacy page and help text still match?
+
+## Layer 7b — question it (required, every run)
+Passing conditions and thresholds is not the answer. For every feature changed (and every feature in scope on a full run), stop and reason as a sceptical user, then write it down:
+1. **What is this for?** One sentence, in the person's words. Does it actually do that, or only something that looks like it?
+2. **What am I assuming?** Name the assumptions ("a name identifies a file", "the phone and the server agree"). Try to break each one.
+3. **Who does this hurt when it is wrong?** An innocent person blocked, a shared phone or network, a slow connection, a child, a new or very old account.
+4. **What did I not look at, and why?** Say it instead of letting PASS imply it.
+5. **Would I defend this to the owner?** If you hesitate, say what bothers you, even when every test passes.
+Then add your own questions for this feature; the lists here are a start, not the limit. Show evidence for each answer (a test run, a file and line, a screenshot). No evidence means "not checked", never "fine". A doubt goes in the report as a doubt, with what would settle it.
+
 ## Layer 8 — automatic extras (no person needed)
 ```bash
 node scripts/remote-check.js livekit-check.yml     # real LiveKit media on GitHub's runner
@@ -102,4 +125,5 @@ Real Google sign-in, real email delivery, real iPhone camera hardware, a physica
 3. Coverage: % of functions named in a test, files with none.
 4. What was NOT checked and why.
 5. If fixes were requested: fix each, re-run the failing check, show it passing, then commit.
+6. **My doubts** (from Layer 7b): what bothers me, what I assumed, what would settle it. "None" needs a reason.
 Never say "everything works" unless every layer you ran passed and you list what was not checked.
