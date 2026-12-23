@@ -121,3 +121,5 @@
 #dashboard-grid .dash-avatar{width:28px;height:28px;font-size:12px}
 #welcome-banner{border:1px solid var(--border2);border-radius:18px}
 .welcome-chip{border-radius:999px}
+/* The time stays on one line in a narrow card */
+#dashboard-grid #dash-clock-time{font-size:clamp(24px,2.3vw,36px)!important;white-space:nowrap}
