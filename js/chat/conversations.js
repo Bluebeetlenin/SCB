@@ -914,14 +914,27 @@ function gifImgFail(img,url){
   const safeUrl=esc(normalizeGifUrl(url));
   wrap.innerHTML='<a href="'+safeUrl+'" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 22px;color:var(--muted);font-size:11px;text-decoration:none;border:1px dashed var(--border2);border-radius:10px"><span style="font-size:20px">🖼️</span>GIF unavailable — open ↗</a>';
 }
+// The same GIF search again within 10 minutes is answered from memory (up to 20
+// searches, gone on reload). Only good answers are kept.
+const _gifCache=new Map();
+async function _fetchGifs(query){
+  const hit=_gifCache.get(query);
+  if(hit&&Date.now()-hit.at<600000) return hit.data;
+  const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
+  const r=await fetch(`${workerBase}/giphy?${query}&limit=12&rating=g`);
+  const d=await r.json();
+  if(!r.ok||(d.meta&&d.meta.status&&d.meta.status>=400)) return {failed:(d.meta&&d.meta.msg)||''};
+  _gifCache.delete(query);
+  if(_gifCache.size>=20) _gifCache.delete(_gifCache.keys().next().value);
+  _gifCache.set(query,{at:Date.now(),data:d});
+  return d;
+}
 async function loadTrendingGifs(){
   const grid=document.getElementById('gif-grid');
   grid.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px">Loading…</div>';
   try{
-    const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
-    const r=await fetch(`${workerBase}/giphy?endpoint=trending&limit=12&rating=g`);
-    const d=await r.json();
-    if(!r.ok||(d.meta&&d.meta.status&&d.meta.status>=400)) return gifLoadFailed(d.meta&&d.meta.msg);
+    const d=await _fetchGifs('endpoint=trending');
+    if(d.failed!==undefined) return gifLoadFailed(d.failed);
     renderGifs(d.data);
   }catch(e){ gifLoadFailed('network error'); }
 }
@@ -939,10 +952,8 @@ function searchGifs(q){
     if(!q){loadTrendingGifs();return;}
     grid.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px">Searching…</div>';
     try{
-      const workerBase=MINT_TOKEN_ENDPOINT.replace(/\/mint-token$/,'');
-      const r=await fetch(`${workerBase}/giphy?endpoint=search&q=${encodeURIComponent(q)}&limit=12&rating=g`);
-      const d=await r.json();
-      if(!r.ok||(d.meta&&d.meta.status&&d.meta.status>=400)) return gifLoadFailed(d.meta&&d.meta.msg);
+      const d=await _fetchGifs('endpoint=search&q='+encodeURIComponent(q));
+      if(d.failed!==undefined) return gifLoadFailed(d.failed);
       renderGifs(d.data);
     }catch(e){ gifLoadFailed('network error'); }
   },400);
