@@ -116,7 +116,6 @@ let quietHours = (()=>{ try{ return JSON.parse(localStorage.getItem('cc_quiet_ho
 let currentTab = 'chats';
 let ctxMsg = null;
 let updatesCache = null;
-let updatesFilter = 'all';
 let searchQ = '';
 let gifDebounce = null;
 
@@ -143,7 +142,6 @@ function resetLocalSessionState(){
   acceptedRequests = {};
   removedContacts = {};
   updatesCache = null;
-  updatesFilter = 'all';
   searchQ = '';
   currentTab = 'chats';
   ctxMsg = null;
@@ -1460,11 +1458,7 @@ function postBirthdayToChannel(u){
   if(updatesCache){ updatesCache.push(post); updatesCache.sort((a,b)=>b.time-a.time); }
   dismissBirthdayBanner();
   showUpdates();
-  setTimeout(()=>{
-    const btn=Array.from(document.querySelectorAll('.update-ch-btn')).find(b=>b.textContent.includes('SoCloudyBro'));
-    if(btn) filterUpdates('SoCloudyBro',btn);
-    else renderUpdates();
-  },150);
+  setTimeout(renderUpdates,150);
   showToast('Posted to SoCloudyBro',`A birthday shoutout for ${name} is now live in the channel.`);
 }
 function checkBirthdaysToday(){
