@@ -1025,7 +1025,7 @@ async function _pollScanVerdict(analysisId){
   }
   return null; // gave up within the window — caller shows "submitted", not a false "clean"
 }
-// Results are cached per file for the lifetime of the page. renderMessages()
+// Scans in progress or unfinished, per file. renderMessages()
 // redraws the whole thread whenever any message changes, so without this every
 // file attachment in an open conversation was re-submitted on every redraw --
 // which blows through a 4-requests-per-minute quota almost immediately.
@@ -1046,30 +1046,48 @@ function _scanNoteText(r){
   return scbErr('SCB-SCAN-05','Scan unavailable — only download files from people you trust.',(r.message||'error'));
 }
 
-// Only these are actually stable/final — safe to persist across reloads
-// forever. 'submitted'/'rate_limited'/'error' are NOT final: with polling
+// Only these are real outcomes, safe to keep for a while. 'submitted'/'rate_limited'/'error' are NOT final: with polling
 // now in place (see _pollScanVerdict), caching one of those permanently
 // used to mean a file's note stayed stuck on "Submitted for scanning"
 // forever even if the real verdict would later have been malicious —
 // there was no re-check mechanism at all. Leaving them uncached means the
 // next time this bubble renders, it tries again instead of staying stuck.
 const _SCB_SCAN_FINAL_STATES = new Set(['malicious','suspicious','clean','unconfigured']);
-function scanFileForThreatsCached(target, cacheKey){
-  const k = cacheKey || (typeof target==='string' ? target : '');
-  if(!k) return scanFileForThreats(target);
-  // Check persistent localStorage cache first — never re-scan a file already checked this session or prior
-  const lsKey = 'cc_scan_' + k.slice(0,120);
+// Saved results last 7 days: a scanner can flag tomorrow what it passes today.
+const SCAN_KEEP_MS = 7*24*60*60*1000;
+// Identified by the whole contents (or the whole link), never by name, size or a
+// shortened start: two different files must not share a result.
+async function _scanKey(target){
   try{
-    const saved = localStorage.getItem(lsKey);
-    if(saved){ const r=JSON.parse(saved); _scbScanCache[k]=Promise.resolve(r); return _scbScanCache[k]; }
+    const bytes = typeof target==='string' ? new TextEncoder().encode(target) : await target.arrayBuffer();
+    const d = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(d), b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){ return ''; }
+}
+function _savedScan(key){
+  try{
+    const s = JSON.parse(localStorage.getItem('cc_scan2_'+key));
+    if(s && s.r && Date.now()-s.at < SCAN_KEEP_MS) return s.r;
+    localStorage.removeItem('cc_scan2_'+key);
   }catch(e){}
+  return null;
+}
+async function scanFileForThreatsCached(target){
+  const k = await _scanKey(target);
+  if(!k) return scanFileForThreats(target);
+  const saved = _savedScan(k);
+  if(saved) return saved;
+  // In memory only while a scan is running, so one file is not submitted twice.
   if(!_scbScanCache[k]){
     _scbScanCache[k] = scanFileForThreats(target)
-      .then(r=>{ try{ if(r&&_SCB_SCAN_FINAL_STATES.has(r.status)) localStorage.setItem(lsKey, JSON.stringify(r)); }catch(e){} return r; })
-      .catch(e=>({status:'error', message:(e&&e.message)||'Scan request failed'}));
+      .then(r=>{ try{ if(r&&_SCB_SCAN_FINAL_STATES.has(r.status)) localStorage.setItem('cc_scan2_'+k, JSON.stringify({r, at:Date.now()})); }catch(e){} return r; })
+      .catch(e=>({status:'error', message:(e&&e.message)||'Scan request failed'}))
+      .then(r=>{ if(r&&_SCB_SCAN_FINAL_STATES.has(r.status)) delete _scbScanCache[k]; return r; });
   }
   return _scbScanCache[k];
 }
+// Results saved the old way never expired and could be shared by different files.
+try{ Object.keys(localStorage).filter(k=>k.startsWith('cc_scan_')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
 
 // Every non-image/audio file bubble shows a scan notice once; result is cached in
 // localStorage so re-opening the chat never re-scans.
@@ -1097,15 +1115,8 @@ renderFileBubble = function(bubble, fileData){
     }
     const target=(fileData&&(fileData.url||fileData.blob))||null;
     if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan — only download files from people you trust.'); return; }
-    const cacheKey=(fileData&&(fileData.url||((fileData.name||'')+':'+(fileData.size||0))))||'';
-    // Check in-memory cache synchronously — if resolved, show result immediately (no ⏳ flash)
-    const lsKey = 'cc_scan_' + cacheKey.slice(0,120);
-    try{
-      const saved = localStorage.getItem(lsKey);
-      if(saved){ note.textContent=_scanNoteText(JSON.parse(saved)); return; }
-    }catch(e){}
     note.textContent='⏳ Scanning for threats…';
-    scanFileForThreatsCached(target, cacheKey)
+    scanFileForThreatsCached(target)
       .then(r=>{ note.textContent=_scanNoteText(r); })
       .catch(()=>{ note.textContent=scbErr('SCB-SCAN-06','⚠️ Scan unavailable — only download files from people you trust.'); });
   }catch(e){ console.warn('file scan notice failed', e); }
