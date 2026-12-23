@@ -909,7 +909,10 @@ async function pollAndUpdateMusicNP(){
 function startMusicPolling(){
   stopMusicPolling();
   pollAndUpdateMusicNP();
-  _musicPollTimer=setInterval(pollAndUpdateMusicNP,30000);
+  // With the tab hidden, ask every 2 minutes instead of every 30 seconds. Not
+  // never: music often plays while the tab is in the background.
+  let ticks=0;
+  _musicPollTimer=setInterval(()=>{ if(document.hidden && ++ticks%4) return; pollAndUpdateMusicNP(); },30000);
 }
 function stopMusicPolling(){ clearInterval(_musicPollTimer); _musicPollTimer=null; }
 
