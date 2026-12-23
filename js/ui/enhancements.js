@@ -377,7 +377,7 @@ const CHANGELOG=[
     {icon:'phone',error:'A phone could stay blocked from sign-up after the block was removed',fix:'The phone now checks again'},
     {icon:'file',error:'A file could show another file\'s safety result',fix:'Each result now matches its exact file'},
     {icon:'family',error:'Parents could not change their child\'s restrictions',fix:'Now they can'},
-    {icon:'sliders',error:'Settings was hard to scan',fix:'Tidied, with a new Connections tab'},
+    {icon:'sliders',error:'Settings was hard to scan, and Game Updates was split up',fix:'A new Connections tab, and one list of updates'},
   ]},
   {version:'2026.10.1',items:[
     {icon:'chat',error:'Getting back to the newest message and following group changes took effort',fix:'A jump-to-bottom button, and joins and leaves show in the chat'},
