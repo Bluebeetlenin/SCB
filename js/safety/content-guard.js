@@ -107,8 +107,8 @@ function scbReportIncident(kind,reason,id){
     _parentWorker('security-incident',{kind:String(kind).slice(0,40),reason:String(reason||'').slice(0,120)}).catch(()=>{});
   }catch(e){}
 }
-function _scbBlockedToast(what,res){
-  try{ if(typeof showToast==='function') showToast('Blocked','That '+what+' was not sent because '+(res.reason||'it looks unsafe')+'.'); }catch(e){}
+function _scbBlockedToast(what,res,done){
+  try{ if(typeof showToast==='function') showToast('Blocked','That '+what+' was not '+(done||'sent')+' because '+(res.reason||'it looks unsafe')+'.'); }catch(e){}
 }
 // -- wrappers ---------------------------------------------------------------
 (function(){
@@ -122,6 +122,16 @@ function _scbBlockedToast(what,res){
       return _orig.apply(this,arguments);
     };
   }
+  // Edits change what others see, so they pass the same check as new messages.
+  const guardFields=(ids,what,kind,run)=>function(){
+    for(const id of ids){
+      const el=document.getElementById(id); const r=scbScanText((el&&el.value)||'');
+      if(!r.ok){ _scbBlockedToast(what,r,'saved'); scbReportIncident(kind+':'+r.code,r.reason); return; }
+    }
+    return run.apply(this,arguments);
+  };
+  if(typeof saveEditMsg==='function') saveEditMsg=guardFields(['msg-input'],'edit','edit',saveEditMsg);
+  if(typeof saveProfile==='function') saveProfile=guardFields(['edit-name','edit-bio','edit-status'],'profile','profile',saveProfile);
   if(typeof uploadAndSendFile==='function'){
     const _origUp=uploadAndSendFile;
     uploadAndSendFile=function(file){

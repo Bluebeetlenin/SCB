@@ -4,7 +4,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=re
 const JAR=path.join(os.homedir(),'.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar'),PORT=9328,NS='demo-locks';
 if(!fs.existsSync(JAR)){ console.log('SKIP candidate lock rules test (emulator jar not found)'); process.exit(0); }
 const load=n=>JSON.parse(fs.readFileSync(path.join(__dirname,'../../DATABASE_RULES_CANDIDATE_'+n+'.json'),'utf8'));
-const noemail=load('NOEMAIL'), signup=load('SIGNUPLOCK'), pwdlock=load('PWDLOCK');
+const parent=load('PARENT'), signup=load('SIGNUPLOCK'), pwdlock=load('PWDLOCK');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt=(num,prov)=>b64({alg:'none',typ:'JWT'})+'.'+b64({iat:1,exp:9999999999,user_id:'u'+num,sub:'u'+num,uid:'u'+num,number:String(num),firebase:{sign_in_provider:prov||'custom',identities:{}}})+'.';
@@ -13,7 +13,7 @@ const can=async(m,p,b,a)=>{const r=await req(m,p,b,a);return r.status>=200&&r.st
 // Only the intended rules differ, so everything the earlier rule tests prove still holds.
 const flat=(o,p='',out={})=>{ for(const [k,v] of Object.entries(o)){ if(v&&typeof v==='object') flat(v,p+'/'+k,out); else out[p+'/'+k]=v; } return out; };
 const changed=(a,b)=>{ const x=flat(a),y=flat(b); return [...new Set([...Object.keys(x),...Object.keys(y)])].filter(k=>x[k]!==y[k]).sort().join(' '); };
-ok(changed(noemail,signup)==='/rules/users/$uid/.write /rules/users_private/$uid/.write','sign-up lock changes only the two account write rules');
+ok(changed(parent,signup)==='/rules/users/$uid/.write /rules/users_private/$uid/.write','sign-up lock changes only the two account write rules');
 ok(changed(signup,pwdlock)==='/rules/users/$uid/pwd/.validate','password lock adds only the pwd check');
 (async()=>{
 const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});

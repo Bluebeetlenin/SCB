@@ -304,6 +304,11 @@ async function adminDeleteUser(number,name){
   if(!confirm('Permanently delete account for '+name+' (#'+number+')?\n\nThis removes their account from Firebase entirely — not a ban. If they\'re still signed in on a device, they\'ll be signed out the next time it checks in.\n\nThis cannot be undone.')) return;
   try{
     await fbdb.ref('users/'+number).remove();
+    // The private record (password hash, email, birth date, message keys) goes too. Only the owner
+    // may remove it; anyone else is told it is still there.
+    let privateLeft=false;
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+number).remove(); }
+    catch(e){ privateLeft=true; console.warn('delete: private record not removed',e&&e.message); }
     // Reserve the number the same way Nuclear Reset does, for the same reason:
     // registerOrUpdate() treats "no server record" as possibly-just-wiped and
     // checks this list before deciding whether to recreate the account. Without
@@ -338,7 +343,9 @@ async function adminDeleteUser(number,name){
     // Remove from local users cache
     usersCache=usersCache.filter(u=>String(u.number)!==String(number));
     _logAdminAction('delete_user','#'+number+' ('+(name||'?')+')').catch(()=>{});
-    showToast('Account deleted','User #'+number+' has been permanently deleted.');
+    showToast('Account deleted', privateLeft
+      ? '#'+number+' is deleted, but its private details remain. The owner can clear them with Release #.'
+      : 'User #'+number+' has been permanently deleted.');
     renderAdminUsersTab();
   }catch(e){ showToast('Delete failed',scbErr('SCB-ADMIN-30','Could not delete that account.',(e&&e.message)||'')); }
 }

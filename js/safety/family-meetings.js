@@ -416,7 +416,11 @@ async function renderManagedAccounts(){
       });
       card.innerHTML=html;
       card.querySelectorAll('input[type=checkbox]').forEach(cb=>{
-        cb.onchange=()=>setRestrictionFlag(parseInt(cb.getAttribute('data-num'),10), cb.getAttribute('data-flag'), cb.checked);
+        cb.onchange=async()=>{
+          const want=cb.checked;
+          // A save that fails must not leave the box showing something that isn't true.
+          if(!await setRestrictionFlag(parseInt(cb.getAttribute('data-num'),10), cb.getAttribute('data-flag'), want)) cb.checked=!want;
+        };
       });
       list.appendChild(card);
     });
@@ -425,17 +429,17 @@ async function renderManagedAccounts(){
   }
 }
 async function setRestrictionFlag(number, flag, value){
-  if(!me) return;
+  if(!me) return false;
   try{
     const users=await getUsers();
     const u=users.find(x=>x&&x.number===number);
-    if(!u){ showToast('Not found',scbErr('SCB-FAM-07','That account no longer exists.')); return; }
-    if(u.childOf!==me.number && u.linkedParent!==me.number){ showToast('Not allowed',scbErr('SCB-FAM-08','You don\'t manage that account.')); return; }
-    u.restrictions=Object.assign({}, u.restrictions||{});
-    u.restrictions[flag]=!!value;
-    await saveUsers(users);
+    if(!u){ showToast('Not found',scbErr('SCB-FAM-07','That account no longer exists.')); return false; }
+    if(u.childOf!==me.number && u.linkedParent!==me.number){ showToast('Not allowed',scbErr('SCB-FAM-08','You don\'t manage that account.')); return false; }
+    // Write just this switch: a parent may not save the child's whole record.
+    await fbdb.ref(USERS_BIN+'/'+number+'/restrictions/'+flag).set(!!value);
     showToast('Saved', (value?'Restriction on':'Restriction off')+' for #'+number);
-  }catch(e){ showToast('Couldn\'t save', scbErr('SCB-FAM-09','That restriction couldn\'t be saved — the server rejected the write.',(e.message||'error'))); }
+    return true;
+  }catch(e){ showToast('Couldn\'t save', scbErr('SCB-FAM-09','That restriction couldn\'t be saved — the server rejected the write.',(e.message||'error'))); return false; }
 }
 let _scbChildNoPwd=null;
 async function createChildProfile(){
