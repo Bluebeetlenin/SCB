@@ -16,5 +16,9 @@ ADMIN_NUMBER = "2015"
 #   wrangler secret put EMAILJS_PRIVATE_KEY
 #   wrangler secret put CLAUDE_DEPLOY_KEY   ← random key for /claude-deploy endpoint
 #
+# Cron trigger: sync Steam news for all followed games daily at 06:00 UTC
+[triggers]
+crons = ["0 6 * * *"]
+
 # To deploy:
 #   cd worker && wrangler deploy
