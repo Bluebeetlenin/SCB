@@ -123,3 +123,5 @@
 .welcome-chip{border-radius:999px}
 /* The time stays on one line in a narrow card */
 #dashboard-grid #dash-clock-time{font-size:clamp(24px,2.3vw,36px)!important;white-space:nowrap}
+/* Empty-card text at full strength: faded, it is too faint to read on white */
+#dashboard-grid .dash-empty-art span{opacity:1}

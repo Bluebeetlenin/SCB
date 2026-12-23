@@ -374,6 +374,7 @@ const CHANGELOG_VERSION='2026.12.23';
 const CHANGELOG=[
   {version:'2026.12.23',items:[
     {icon:'sliders',error:'Home cards looked heavy and were hard to read in light mode',fix:'Calmer, flatter cards'},
+    {icon:'chat',error:'Repeating a GIF search loaded it again',fix:'It now shows instantly'},
     {icon:'lock',error:'Account recovery was missing a safety step',fix:'It now asks for your 2-step code'},
     {icon:'phone',error:'A phone could stay blocked from sign-up after the block was removed',fix:'The phone now checks again'},
     {icon:'file',error:'A file could show another file\'s safety result',fix:'Each result now matches its exact file'},
