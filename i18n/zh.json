@@ -508,5 +508,8 @@
  "Cloudy voice assistant — say \"Hey Cloudy…\"": "Cloudy 语音助手：说“嘿，Cloudy…”",
  "Create group with this contact": "与此联系人创建群组",
  "Download encrypted with a password you set": "使用你设置的密码加密下载",
- "Keep the meeting running and go back to the app": "保持会议继续并返回应用"
+ "Keep the meeting running and go back to the app": "保持会议继续并返回应用",
+ "Connections": "关联账户",
+ "Chats & calls": "聊天与通话",
+ "Encryption": "加密"
 }
