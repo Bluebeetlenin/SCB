@@ -3,8 +3,8 @@ name: LiveKit check
 # Manual only. Runs the real LiveKit check from a normal network (the Claude cloud sandbox blocks
 # LiveKit's media ports). Two fake browsers join ONE throwaway room "scb-audit-<random>" on the real
 # LiveKit cloud and must see each other's audio and video; the token proxy, CORS and the live CSP are
-# checked too. Uses about a minute of LiveKit time. Touches no accounts and no Firebase data.
-# No secret is used or printed. Scheduled and manual runs only start from the default branch (scb/main).
+# checked too. Uses about a minute of LiveKit time. Signs in as the live-check test account
+# (secrets SCB_NUMBER, SCB_PW), because the token proxy needs a sign-in. Nothing is printed. Scheduled and manual runs only start from the default branch (scb/main).
 
 on:
   workflow_dispatch:
@@ -34,6 +34,8 @@ jobs:
       - name: Run the LiveKit check
         env:
           LIVEKIT_STRICT: '1'
+          SCB_NUMBER: ${{ secrets.SCB_NUMBER }}
+          SCB_PW: ${{ secrets.SCB_PW }}
         run: node scripts/local-test/livekit-live.js | tee "$RUNNER_TEMP/livekit.txt"
       - name: Show in the run summary
         if: always()

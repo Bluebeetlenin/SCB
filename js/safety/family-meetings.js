@@ -118,7 +118,7 @@ async function checkMeetingsLiveKit(){
   if(!getLiveKitSdk()) return {state:'yellow', msg:'The livekit-client script never loaded — meetings will silently fall back to the mesh'};
   const t0=Date.now();
   try{
-    const res=await fetch(LIVEKIT_TOKEN_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:'scb-diagnostics-check',identity:'diagnostics',name:'Diagnostics'})});
+    const res=await scbProxyFetch(LIVEKIT_TOKEN_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:'scb-diagnostics-check',identity:String((typeof me!=='undefined'&&me&&me.number)||'diagnostics'),name:'Diagnostics'})});
     const ms=Date.now()-t0;
     if(!res.ok) return {state:'red', msg:'Token proxy responded with '+res.status+' — meetings will fall back to the mesh'};
     let data={}; try{ data=await res.json(); }catch(e){}
@@ -665,7 +665,7 @@ function attachMeetingChatFeed(meetingId){
 
 // ---- LiveKit (SFU) path ------------------------------------------------------
 async function fetchLiveKitToken(room, identity, name){
-  const res = await fetch(LIVEKIT_TOKEN_ENDPOINT, {
+  const res = await scbProxyFetch(LIVEKIT_TOKEN_ENDPOINT, {
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({room, identity, name})
