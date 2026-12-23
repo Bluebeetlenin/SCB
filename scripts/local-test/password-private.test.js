@@ -40,6 +40,40 @@ const r3=await p2.evaluate(async()=>{
   out.privReplaced=(await fbdb.ref('users_private/'+me.number+'/pwd').get()).val();
   return out;
 });
+const r4=await p2.evaluate(async()=>{
+  const out={}; me.birthdate='1980-01-01'; me.accountTier='adult'; window.parentIsAgeVerified=()=>true;
+  window._parentWorker=async()=>({ok:true,status:200,data:{ok:true}});
+  const fill=()=>{ for(const [id,v] of [['scb-child-name','Kid'],['scb-child-number','5202'],['scb-child-password','longenough1'],['scb-child-birthdate','2015-06-09']]) document.getElementById(id).value=v; };
+  const real=fbdb.ref.bind(fbdb); let fail=true; out.recordFirst=[];
+  fbdb.ref=path=>{ const rf=real(path); if(String(path)==='users_private/5202/pwd'){ const set=rf.set.bind(rf); rf.set=async v=>{ out.recordFirst.push((await real('users/5202').get()).exists()); if(fail) throw new Error('offline'); return set(v); }; } return rf; };
+  fill(); await createChildProfile(); out.err=document.getElementById('scb-child-error').textContent;
+  out.afterFail=(await real('users_private/5202/pwd').get()).val();
+  fail=false; fill(); await createChildProfile(); out.err2=document.getElementById('scb-child-error').textContent;
+  out.afterRetry=(await real('users_private/5202/pwd').get()).val();
+  fill(); await createChildProfile(); out.err3=document.getElementById('scb-child-error').textContent;
+  fbdb.ref=real; return out;
+});
+// password recovery and change password, when the owner-only copy cannot be saved
+const r5=await p2.evaluate(async()=>{
+  const out={}; window._warnIfBreachedPassword=async()=>true; window.hashPasswordV3=async p=>'v3$1$'+p;
+  const real=fbdb.ref.bind(fbdb); let fail=false;
+  fbdb.ref=path=>{ const rf=real(path); if(rf&&/^users_private\/\d+\/pwd$/.test(String(path))){ const set=rf.set.bind(rf); rf.set=async v=>{ if(fail) throw new Error('offline'); return set(v); }; } return rf; };
+  const recover=async pw=>{ openRecoverAccount(); _recoverState={number:2222,verified:true}; document.getElementById('recover-newpass-input').value=pw; await recoverSubmitStep(); return document.getElementById('recover-newpass-error').textContent; };
+  out.recErr=await recover('brandnewpass1');
+  out.recPriv=(await real('users_private/2222/pwd').get()).val(); out.recPub=(await real('users/2222/pwd').get()).val();
+  fail=true; out.recFailErr=await recover('brandnewpass2'); fail=false;
+  window.checkPasswordWithServer=async()=>'ok'; me.pwd=''; fail=true;
+  for(const [id,v] of [['chpwd-current','oldpassword1'],['chpwd-new','newpassword99'],['chpwd-confirm','newpassword99']]) document.getElementById(id).value=v;
+  await submitChangePassword(); out.chErr=document.getElementById('chpwd-error').textContent; out.meAfter=me.pwd;
+  fbdb.ref=real; return out;
+});
+ok(r4.recordFirst[0]===true,'the child record is saved before its password, as the database rules require');
+ok(/try again|retry/i.test(r4.err)&&!r4.afterFail,'a password that does not save is reported');
+ok(!r4.err2&&typeof r4.afterRetry==='string','pressing Create again finishes the same profile');
+ok(/taken/i.test(r4.err3),'a finished profile number is then taken');
+ok(!r5.recErr&&r5.recPriv==='v3$1$brandnewpass1'&&!r5.recPub,'recovery saves the owner-only copy and adds no shared hash');
+ok(!!r5.recFailErr,'recovery says so when the new password could not be saved');
+ok(!!r5.chErr&&r5.meAfter==='','change password says so too, and keeps nothing');
 ok(r.pubChild.number===5201&&r.pubChild.pwd===undefined,'a new child profile has no password hash on the public record');
 ok(typeof r.privHash==='string'&&r.privHash.indexOf('v3$')===0,'its hash is in the owner-only record');
 ok(/incorrect/i.test(r.errWrong)&&!r.privAfterWrong,'with no local hash, a wrong current password is refused and nothing is written');

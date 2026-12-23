@@ -437,6 +437,7 @@ async function setRestrictionFlag(number, flag, value){
     showToast('Saved', (value?'Restriction on':'Restriction off')+' for #'+number);
   }catch(e){ showToast('Couldn\'t save', scbErr('SCB-FAM-09','That restriction couldn\'t be saved — the server rejected the write.',(e.message||'error'))); }
 }
+let _scbChildNoPwd=null;
 async function createChildProfile(){
   const err=document.getElementById('scb-child-error'); err.textContent='';
   if(!me || !parentIsAgeVerified()){ err.textContent=scbErr('SCB-FAM-10','Your own account must be age-verified as 18+.'); return; }
@@ -452,7 +453,9 @@ async function createChildProfile(){
   if(btn) btn.disabled=true;
   try{
     const users=await getUsers();
-    if(users.find(u=>u&&u.number===num)){ err.textContent=scbErr('SCB-FAM-15','#'+num+' is already taken.'); return; }
+    // A number this form made a moment ago, whose password did not save, can be finished by trying again.
+    const half=_scbChildNoPwd===num && users.some(u=>u&&u.number===num&&u.childOf===me.number);
+    if(!half && users.find(u=>u&&u.number===num)){ err.textContent=scbErr('SCB-FAM-15','#'+num+' is already taken.'); return; }
     // Block reserved/privileged numbers from being claimed via child profile creation
     if(num===ADMIN_NUMBER){ err.textContent=scbErr('SCB-FAM-15','#'+num+' is reserved and cannot be used.'); return; }
     try{
@@ -460,10 +463,7 @@ async function createChildProfile(){
       const reserved=rsnap.val()||[];
       if(Array.isArray(reserved)&&reserved.includes(num)){ err.textContent=scbErr('SCB-FAM-15','#'+num+' is reserved and cannot be used.'); return; }
     }catch(e){}
-    // The password hash goes to the owner-only record (the server reads it there), never to the public list.
     const childHash=await hashPasswordV3(pwd);
-    try{ await fbdb.ref(USERS_PRIVATE+'/'+num+'/pwd').set(childHash); }
-    catch(e0){ err.textContent=scbErr('SCB-FAM-16','That child profile couldn\'t be created — the password could not be saved.',(e0.message||'failed')); return; }
     const rec={
       number:num, name:name, bio:'', customStatus:'', avatar:'',
       email:'', birthdate:'', blocked:[], lastSeen:0,
@@ -471,8 +471,11 @@ async function createChildProfile(){
       // Child profiles start locked down; the parent opens things up deliberately.
       restrictions:{noDm:true, noCalls:true, noGroups:true, noVoice:true}
     };
-    users.push(rec);
-    await saveUsers(users);
+    // The record goes first: the database only lets a parent save a password for a child that exists.
+    if(!half){ users.push(rec); await saveUsers(users); }
+    // The password hash goes to the owner-only record (the server reads it there), never to the public list.
+    try{ await fbdb.ref(USERS_PRIVATE+'/'+num+'/pwd').set(childHash); _scbChildNoPwd=null; }
+    catch(e0){ _scbChildNoPwd=num; err.textContent=scbErr('SCB-FAM-16','The password could not be saved. Press Create again to retry.',(e0.message||'failed')); return; }
     // The birth date goes to the child's private record through the Worker, not into the public one.
     // If that fails, keep it on the record so nothing is lost; the owner's migration moves it later.
     const cp=typeof _parentWorker==='function'?await _parentWorker('family/child-private',{childNumber:num,birthdate:bd}):{ok:false};
