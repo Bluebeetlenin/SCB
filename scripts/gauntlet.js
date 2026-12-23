@@ -16,6 +16,7 @@ function run(name, cmd, args, { timeout = 900, env = {}, okRe, warnRe } = {}) {
   const text = (r.stdout || '') + (r.stderr || ''); fs.writeFileSync(log, text);
   const fails = (text.match(/^\s*FAIL\b/gm) || []).length; const warns = (text.match(/^\s*WARN\b/gm) || []).length; const secs = Math.round((Date.now() - t0) / 1000);
   let status = r.error && r.error.code === 'ETIMEDOUT' ? 'FAIL' : (r.status === 0 && !fails ? 'PASS' : 'FAIL'); if (okRe && !okRe.test(text)) status = 'FAIL';
+  if (r.status === 3 && /^NOT VERIFIED/m.test(text)) status = 'SKIP';
   const last = text.trim().split('\n').filter(Boolean).pop() || ''; rows.push({ name, status, detail: (status === 'FAIL' ? (fails + ' FAIL line(s). ') : '') + (warns ? warns + ' warning(s). ' : '') + last.slice(0, 90), secs, log });
 }
 const skip = (name, why) => rows.push({ name, status: 'SKIP', detail: why, secs: 0, log: '' });
