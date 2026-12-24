@@ -546,3 +546,126 @@
 545|Conexões
 546|Conversas e chamadas
 547|Criptografia
+548|Videochamada
+549|Transmitir
+550|Amigos
+551|Temas de datas festivas
+552|Enfeita o logótipo e as cores em feriados e dias nacionais
+553|Emojis animados
+554|Os emojis nas mensagens e reações mexem-se
+555|Ver avatar 3D
+556|Criar um avatar 3D
+557|O teu avatar 3D
+558|Usar como a minha foto
+559|Adicionar amigo
+560|Nome da reunião (opcional)
+561|Tamanho da câmara
+562|Tamanho da conversa
+563|Conversa
+564|Ajustar vídeo
+565|Não foi possível guardar
+566|Pedido de amizade enviado
+567|Agora são amigos
+568|Pedidos de amizade
+569|Os teus amigos
+570|Ainda sem amigos. Adiciona alguém pelo número.
+571|Os amigos ainda não estão ativos. Tenta mais tarde.
+572|Remover
+573|Aceitar pedido de amizade
+574|Pedido enviado · Cancelar
+575|Ver
+576|Curto
+577|Comprido
+578|Coque
+579|Encaracolado
+580|Moicano
+581|Rabo de cavalo
+582|Hijab
+583|Turbante
+584|Sorriso
+585|Sorriso largo
+586|Calmo
+587|Piscadela
+588|Surpreso
+589|Camisola com capuz
+590|Fato
+591|Vestido
+592|Camisola desportiva
+593|Túnica comprida
+594|Calças
+595|Calções
+596|Saia
+597|Boné
+598|Gorro
+599|Coroa
+600|Chapéu de festa
+601|Gorro de Pai Natal
+602|Cartola
+603|Redondos
+604|Quadrados
+605|Óculos de sol
+606|De pé
+607|Acenar
+608|Paz
+609|Polegar para cima
+610|Braços cruzados
+611|Mãos na cintura
+612|Dançar
+613|Sentado
+614|Auscultadores
+615|Cachecol
+616|Colar
+617|Relógio
+618|Mochila
+619|Capa
+620|Asas
+621|Corpo
+622|Cabelo
+623|Roupa
+624|Extras
+625|Pose
+626|Pele
+627|Rosto
+628|Olhos
+629|Fundo
+630|Estilo
+631|Cor do cabelo
+632|Cor do véu e detalhes
+633|Parte de cima
+634|Cor de cima
+635|Parte de baixo
+636|Cor de baixo
+637|Chapéu
+638|Óculos
+639|Acessórios
+640|Cor dos detalhes
+641|Não suportado
+642|Guardado
+643|O teu avatar 3D é agora a tua foto de perfil.
+644|Entrar na videochamada
+645|Ver transmissão
+646|Já estás numa reunião
+647|Não disponível
+648|Estás em direto
+649|Toca em Partilhar ecrã para juntar o teu ecrã.
+650|Não foi possível iniciar
+651|Não foi possível entrar
+652|Iniciou uma videochamada
+653|Iniciou uma transmissão
+654|Terminado
+655|O teu ecrã
+656|Feliz Ano Novo
+657|Feliz Natal
+658|Feliz Dia Nacional do Barém
+659|Feliz Diwali
+660|Feliz Halloween
+661|Feliz Dia de Ação de Graças
+662|Feliz Dia de São Patrício
+663|Feliz Dia dos Namorados
+664|Feliz Dia da Liberdade, África do Sul
+665|Feliz Dia da Independência, EUA
+666|Feliz Dia da Bastilha
+667|Feliz Dia da Independência, Índia
+668|Eid Mubarak
+669|Feliz Ano Novo Lunar
+670|Planeamento semanal

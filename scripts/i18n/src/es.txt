@@ -546,3 +546,126 @@
 545|Conexiones
 546|Chats y llamadas
 547|Cifrado
+548|Videollamada
+549|Transmitir
+550|Amigos
+551|Temas festivos
+552|Adorna el logo y los colores en fiestas y días nacionales
+553|Emojis animados
+554|Los emojis de mensajes y reacciones se mueven
+555|Ver avatar 3D
+556|Crear un avatar 3D
+557|Tu avatar 3D
+558|Usar como mi foto
+559|Añadir amigo
+560|Nombre de la reunión (opcional)
+561|Tamaño de cámara
+562|Tamaño del chat
+563|Chat
+564|Ajustar vídeo
+565|No se pudo guardar
+566|Solicitud de amistad enviada
+567|Ya sois amigos
+568|Solicitudes de amistad
+569|Tus amigos
+570|Aún no tienes amigos. Añade a alguien por su número.
+571|Amigos aún no está activado. Inténtalo más tarde.
+572|Quitar
+573|Aceptar solicitud de amistad
+574|Solicitud enviada · Cancelar
+575|Ver
+576|Corto
+577|Largo
+578|Moño
+579|Rizado
+580|Cresta
+581|Coleta
+582|Hiyab
+583|Turbante
+584|Sonrisa
+585|Sonrisa amplia
+586|Tranquilo
+587|Guiño
+588|Sorprendido
+589|Sudadera
+590|Traje
+591|Vestido
+592|Camiseta deportiva
+593|Túnica larga
+594|Pantalones
+595|Pantalones cortos
+596|Falda
+597|Gorra
+598|Gorro
+599|Corona
+600|Gorro de fiesta
+601|Gorro de Papá Noel
+602|Sombrero de copa
+603|Redondas
+604|Cuadradas
+605|Gafas de sol
+606|De pie
+607|Saludar
+608|Paz
+609|Pulgar arriba
+610|Brazos cruzados
+611|Manos en la cadera
+612|Bailar
+613|Sentado
+614|Auriculares
+615|Bufanda
+616|Collar
+617|Reloj
+618|Mochila
+619|Capa
+620|Alas
+621|Cuerpo
+622|Pelo
+623|Ropa
+624|Complementos
+625|Postura
+626|Piel
+627|Cara
+628|Ojos
+629|Fondo
+630|Estilo
+631|Color de pelo
+632|Color del velo y detalles
+633|Parte de arriba
+634|Color de arriba
+635|Parte de abajo
+636|Color de abajo
+637|Sombrero
+638|Gafas
+639|Accesorios
+640|Color de detalles
+641|No compatible
+642|Guardado
+643|Tu avatar 3D es ahora tu foto de perfil.
+644|Unirse a la videollamada
+645|Ver transmisión
+646|Ya estás en una reunión
+647|No disponible
+648|Estás en directo
+649|Toca Compartir pantalla para añadir tu pantalla.
+650|No se pudo iniciar
+651|No se pudo entrar
+652|Inició una videollamada
+653|Inició una transmisión
+654|Terminado
+655|Tu pantalla
+656|Feliz Año Nuevo
+657|Feliz Navidad
+658|Feliz Día Nacional de Baréin
+659|Feliz Diwali
+660|Feliz Halloween
+661|Feliz Día de Acción de Gracias
+662|Feliz Día de San Patricio
+663|Feliz San Valentín
+664|Feliz Día de la Libertad, Sudáfrica
+665|Feliz Día de la Independencia, EE. UU.
+666|Feliz Día de la Bastilla
+667|Feliz Día de la Independencia, India
+668|Eid Mubarak
+669|Feliz Año Nuevo Lunar
+670|Planificación semanal

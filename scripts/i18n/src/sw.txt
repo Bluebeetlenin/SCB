@@ -546,3 +546,126 @@
 545|Miunganisho
 546|Gumzo na simu
 547|Usimbaji fiche
+548|Simu ya video
+549|Tiririsha
+550|Marafiki
+551|Mandhari ya sikukuu
+552|Hupamba nembo na rangi wakati wa sikukuu na siku za kitaifa
+553|Emoji zinazosogea
+554|Emoji kwenye ujumbe na maoni husogea
+555|Ona avatar ya 3D
+556|Tengeneza avatar ya 3D
+557|Avatar yako ya 3D
+558|Iwe picha yangu
+559|Ongeza rafiki
+560|Jina la mkutano (si lazima)
+561|Ukubwa wa kamera
+562|Ukubwa wa gumzo
+563|Gumzo
+564|Linganisha video
+565|Haikuhifadhiwa
+566|Ombi la urafiki limetumwa
+567|Sasa ni marafiki
+568|Maombi ya urafiki
+569|Marafiki wako
+570|Bado huna marafiki. Ongeza mtu kwa nambari yake.
+571|Marafiki bado haijawashwa. Jaribu tena baadaye.
+572|Ondoa
+573|Kubali ombi la urafiki
+574|Ombi limetumwa · Ghairi
+575|Tazama
+576|Fupi
+577|Ndefu
+578|Fundo
+579|Zilizojikunja
+580|Mohawk
+581|Mkia wa farasi
+582|Hijabu
+583|Kilemba
+584|Tabasamu
+585|Tabasamu pana
+586|Utulivu
+587|Kukonyeza
+588|Mshangao
+589|Sweta yenye kofia
+590|Suti
+591|Gauni
+592|Jezi
+593|Kanzu ndefu
+594|Suruali
+595|Kaptura
+596|Sketi
+597|Kofia ya kepu
+598|Kofia ya sufu
+599|Taji
+600|Kofia ya sherehe
+601|Kofia ya Santa
+602|Kofia ndefu
+603|Mviringo
+604|Mraba
+605|Miwani ya jua
+606|Kusimama
+607|Kupunga mkono
+608|Amani
+609|Dole gumba juu
+610|Mikono imekunjwa
+611|Mikono kiunoni
+612|Kucheza
+613|Kukaa
+614|Vifaa vya masikioni
+615|Skafu
+616|Mkufu
+617|Saa
+618|Begi la mgongoni
+619|Joho
+620|Mabawa
+621|Mwili
+622|Nywele
+623|Mavazi
+624|Ziada
+625|Mkao
+626|Ngozi
+627|Uso
+628|Macho
+629|Mandharinyuma
+630|Mtindo
+631|Rangi ya nywele
+632|Rangi ya kitambaa na mapambo
+633|Vazi la juu
+634|Rangi ya juu
+635|Vazi la chini
+636|Rangi ya chini
+637|Kofia
+638|Miwani
+639|Vitu vya kuvaa
+640|Rangi ya mapambo
+641|Haitumiki
+642|Imehifadhiwa
+643|Avatar yako ya 3D sasa ni picha ya wasifu wako.
+644|Jiunge na simu ya video
+645|Tazama mtiririko
+646|Tayari uko kwenye mkutano
+647|Haipatikani
+648|Uko mubashara
+649|Gusa Shiriki skrini ili kuongeza skrini yako.
+650|Haikuweza kuanza
+651|Haikuweza kujiunga
+652|Ameanzisha simu ya video
+653|Ameanzisha mtiririko
+654|Imeisha
+655|Skrini yako
+656|Heri ya Mwaka Mpya
+657|Heri ya Krismasi
+658|Heri ya Siku ya Kitaifa ya Bahrain
+659|Heri ya Diwali
+660|Heri ya Halloween
+661|Heri ya Siku ya Shukrani
+662|Heri ya Siku ya Mtakatifu Patrick
+663|Heri ya Siku ya Wapendanao
+664|Heri ya Siku ya Uhuru, Afrika Kusini
+665|Heri ya Siku ya Uhuru, Marekani
+666|Heri ya Siku ya Bastille
+667|Heri ya Siku ya Uhuru, India
+668|Eid Mubarak
+669|Heri ya Mwaka Mpya wa Mwandamo
+670|Mpango wa wiki

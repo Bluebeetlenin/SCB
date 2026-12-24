@@ -66,7 +66,7 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
       if (SKIP.test(it.label) || SKIP.test(it.act)) { skipped++; continue; }
       current = name + ' > ' + (it.label || it.act || it.id) + (it.act ? ' [' + it.act + ']' : '');
       const before = errs.length; clicks++;
-      await p.evaluate(id => { const e = document.querySelector('[data-crawl="' + id + '"]'); if (e) e.click(); }, it.id).catch(e => note('click: ' + e.message));
+      await p.evaluate(id => { const e = document.querySelector('[data-crawl="' + id + '"]'); if (e) e.click ? e.click() : e.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, it.id).catch(e => note('click: ' + e.message));
       await p.waitForTimeout(110);
       const open = await p.evaluate(() => { const o = [...document.querySelectorAll('.overlay.visible')].pop(); return o ? '#' + o.id : ''; }).catch(() => '');
       if (open && depth < 1) { await crawl(name + ' > ' + (it.label || it.act), open, depth + 1); }

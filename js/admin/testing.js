@@ -33,7 +33,17 @@ const SCB_TEST_CHECKLIST = [
   ]},
   { area:'calls', group:'Calls', items:[
     'Start and end a voice call (real devices)',
-    'Call link opens and joins'
+    'Call link opens and joins',
+    'Video call from a DM and a group: the other side joins from the card in the chat',
+    'Stream: camera and screen show together, both can be resized, the chat works',
+    'A meeting keeps the name you gave it'
+  ]},
+  { area:'extras', group:'Friends, avatars and holidays', items:[
+    'Send, accept and remove a friend request (needs the new database rules)',
+    'Birthday banner shows for friends only',
+    '3D avatar: change clothes, hat and pose, save it, see it on the profile',
+    'Holiday colours show on a holiday, and the off switch works',
+    'Emoji move in messages, and the off switch works'
   ]},
   { area:'safety', group:'Settings and safety', items:[
     'Settings opens as one panel, every tab opens',

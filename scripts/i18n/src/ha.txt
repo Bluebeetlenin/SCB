@@ -546,3 +546,126 @@
 545|Haɗe-haɗe
 546|Hira da kira
 547|Ɓoyewa
+548|Kiran bidiyo
+549|Watsa kai-tsaye
+550|Abokai
+551|Jigogin bukukuwa
+552|Yana ƙawata tambari da launuka a ranakun bukukuwa da na ƙasa
+553|Emoji masu motsi
+554|Emoji a saƙonni da martani suna motsi
+555|Duba avatar 3D
+556|Yi avatar 3D
+557|Avatar ɗinka na 3D
+558|Mai da shi hotona
+559|Ƙara aboki
+560|Sunan taro (na zaɓi)
+561|Girman kyamara
+562|Girman hira
+563|Hira
+564|Daidaita bidiyo
+565|Ba a iya ajiyewa ba
+566|An tura buƙatar abota
+567|Yanzu kun zama abokai
+568|Buƙatun abota
+569|Abokanka
+570|Babu abokai tukuna. Ƙara wani da lambarsa.
+571|Ba a kunna abokai ba tukuna. A sake gwadawa anjima.
+572|Cire
+573|Karɓi buƙatar abota
+574|An tura buƙata · Soke
+575|Duba
+576|Gajere
+577|Dogo
+578|Dunƙulen gashi
+579|Mai lanƙwasa
+580|Mohawk
+581|Jelar doki
+582|Hijabi
+583|Rawani
+584|Murmushi
+585|Babban murmushi
+586|Natsuwa
+587|Kifta ido
+588|Mamaki
+589|Riga mai hula
+590|Kwat
+591|Riga
+592|Rigar wasa
+593|Doguwar alkyabba
+594|Wando
+595|Gajeren wando
+596|Siket
+597|Hular kwano
+598|Hular sanyi
+599|Kambi
+600|Hular biki
+601|Hular Santa
+602|Doguwar hula
+603|Zagaye
+604|Murabba'i
+605|Tabarau
+606|A tsaye
+607|Ɗaga hannu
+608|Zaman lafiya
+609|Babban yatsa sama
+610|Hannaye a naɗe
+611|Hannaye a ƙugu
+612|Rawa
+613|A zaune
+614|Na'urar kunne
+615|Gyale
+616|Sarƙa
+617|Agogo
+618|Jakar baya
+619|Mayafi
+620|Fikafikai
+621|Jiki
+622|Gashi
+623|Tufafi
+624|Ƙari
+625|Tsayuwa
+626|Fata
+627|Fuska
+628|Idanu
+629|Bango
+630|Salo
+631|Launin gashi
+632|Launin mayafi da ado
+633|Tufan sama
+634|Launin sama
+635|Tufan ƙasa
+636|Launin ƙasa
+637|Hula
+638|Gilashi
+639|Kayan sawa
+640|Launin ado
+641|Ba a tallafawa
+642|An ajiye
+643|Avatar ɗinka na 3D yanzu shi ne hoton bayaninka.
+644|Shiga kiran bidiyo
+645|Kalli watsawa
+646|Kana cikin taro tuni
+647|Babu shi
+648|Kana kai-tsaye
+649|Danna Raba allo don ƙara allonka.
+650|Ba a iya farawa ba
+651|Ba a iya shiga ba
+652|Ya fara kiran bidiyo
+653|Ya fara watsawa
+654|Ya ƙare
+655|Allonka
+656|Barka da Sabuwar Shekara
+657|Barka da Kirsimeti
+658|Barka da Ranar Ƙasa ta Bahrain
+659|Barka da Diwali
+660|Barka da Halloween
+661|Barka da Ranar Godiya
+662|Barka da Ranar St Patrick
+663|Barka da Ranar Masoya
+664|Barka da Ranar 'Yanci, Afirka ta Kudu
+665|Barka da Ranar 'Yanci, Amurka
+666|Barka da Ranar Bastille
+667|Barka da Ranar 'Yanci, Indiya
+668|Barka da Sallah
+669|Barka da Sabuwar Shekarar Wata
+670|Shirin mako

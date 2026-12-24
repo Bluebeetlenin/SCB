@@ -373,6 +373,9 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.24';
 const CHANGELOG=[
   {version:'2026.12.24',items:[
+    {icon:'family',error:'Profile pictures were flat',fix:'Build a 3D avatar with clothes, hats and poses'},
+    {icon:'phone',error:'No video calls inside a chat',fix:'Call up to 30 people from a chat or group'},
+    {icon:'phone',error:'No way to stream',fix:'Show your camera and screen together, with the chat beside it'},
     {icon:'sliders',error:'Holidays looked like any other day',fix:'The logo and colours now dress up, with an off switch'},
     {icon:'chat',error:'Emoji just sat there',fix:'Many of them now move'},
     {icon:'phone',error:'Meetings only had codes',fix:'You can give a meeting a name'},
@@ -827,6 +830,10 @@ function injectFeatureModals(){
       '<button class="btn btn-ghost btn-sm" id="scb-meet-mic-btn">🎙 Mute</button>'+
       '<button class="btn btn-ghost btn-sm" id="scb-meet-cam-btn">📹 Camera</button>'+
       '<button class="btn btn-ghost btn-sm" id="scb-meet-screen-btn">🖥 Share screen</button>'+
+      '<label class="live-only live-stream-only">Camera size <input type="range" id="live-cam-size" min="14" max="50" value="24"></label>'+
+      '<label class="live-only">Chat size <input type="range" id="live-chat-size" min="200" max="520" step="20" value="300"></label>'+
+      '<button type="button" class="btn btn-ghost btn-sm live-only" id="live-chat-toggle">💬 Chat</button>'+
+      '<button type="button" class="btn btn-ghost btn-sm live-only" id="live-fit-toggle">⛶ Fit video</button>'+
     '</div>'+
   '</div>';
   document.body.appendChild(wrap);

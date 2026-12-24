@@ -13,7 +13,7 @@ function isFriend(number){ return !!_friends[Number(number)]; }
 function friendNumbers(){ return Object.keys(_friends).map(Number).filter(Boolean); }
 function incomingFriendRequests(){
   return Object.keys(_friendRequests).map(Number)
-    .filter(n=>n && !isFriend(n) && !isBlockedEitherWay(n));
+    .filter(n=>n && !isFriend(n) && !isBlockedEitherWay(n) && !(lookupUser(n)||{}).deleted);
 }
 function _friendName(n){ const u=lookupUser(n); return (u && dec(u.name)) || ('#'+n); }
 function _friendError(e){
@@ -98,7 +98,10 @@ function _friendRow(n, buttons){
   name.type='button'; name.className='friend-name'; name.setAttribute('translate','no'); name.dir='auto';
   name.textContent=_friendName(n)+' · #'+n;
   name.onclick=()=>{ closeModal('friends-modal'); openUserProfile(n); };
-  row.append(av,name,...buttons);
+  const actions=document.createElement('div');
+  actions.className='friend-actions';
+  actions.append(...buttons);
+  row.append(av,name,actions);
   return row;
 }
 function _friendHeading(text){ const h=document.createElement('div'); h.className='friend-head'; h.textContent=text; return h; }

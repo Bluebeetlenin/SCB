@@ -667,6 +667,7 @@ function getLiveKitSdk(){ return window.LivekitClient || window.LiveKit || windo
 function livekitConfigured(){ return !!(LIVEKIT_URL && LIVEKIT_TOKEN_ENDPOINT && getLiveKitSdk()); }
 // What the UI should advertise: the real cap for whichever transport is in use.
 function effectiveMaxParticipants(){
+  if(meetingState&&meetingState.max) return meetingState.max;
   if(meetingState) return meetingState.mode==='livekit' ? LIVEKIT_MAX_PARTICIPANTS : MAX_MEETING_PARTICIPANTS;
   return livekitConfigured() ? LIVEKIT_MAX_PARTICIPANTS : MAX_MEETING_PARTICIPANTS;
 }
@@ -701,6 +702,9 @@ function lkPeerEntry(participant){
   if(!meetingState.peers[id]) meetingState.peers[id] = {stream:new MediaStream(), label:(participant.name||('#'+id)), lk:true};
   return meetingState.peers[id];
 }
+// What kind of room is being opened: set by joinMeeting, read while connecting.
+let _roomOpts={};
+const peerIdOf = key => String(key).replace(/:screen$/,'');
 async function connectToLiveKitRoom(meetingId, localStream){
   const LK = getLiveKitSdk();
   if(!LK) throw new Error('LiveKit SDK did not load');
@@ -711,25 +715,36 @@ async function connectToLiveKitRoom(meetingId, localStream){
 
   const lkRoom = new LK.Room({adaptiveStream:false, dynacast:true});
   meetingState = {id:meetingId, myId:identity, mode:'livekit', lkRoom, localStream,
-                  screenStream:null, screenOn:false, peers:{}, refs:[], camOn:true, micOn:true};
+                  screenStream:null, screenOn:false, peers:{}, refs:[], camOn:!_roomOpts.viewer, micOn:!_roomOpts.viewer,
+                  kind:_roomOpts.kind||'meeting', max:_roomOpts.max||LIVEKIT_MAX_PARTICIPANTS, convoKey:_roomOpts.convoKey||null,
+                  viewer:!!_roomOpts.viewer, title:_roomOpts.title||''};
 
   lkRoom.on(LK.RoomEvent.TrackSubscribed, (track, publication, participant)=>{
     if(track.kind!=='video' && track.kind!=='audio') return;
-    const entry=lkPeerEntry(participant);
+    // A shared screen gets its own tile, beside the person's camera.
+    const entry=String(publication&&publication.source||'').indexOf('screen_share')===0 ? lkScreenEntry(participant) : lkPeerEntry(participant);
     try{ entry.stream.addTrack(track.mediaStreamTrack); }catch(e){}
     renderMeetingGrid();
   });
   lkRoom.on(LK.RoomEvent.TrackUnsubscribed, (track, publication, participant)=>{
-    const id=participant.identity||participant.sid;
+    const screen=String(publication&&publication.source||'').indexOf('screen_share')===0;
+    const id=(participant.identity||participant.sid)+(screen?':screen':'');
     const entry=meetingState && meetingState.peers[id];
     if(entry){ try{ entry.stream.removeTrack(track.mediaStreamTrack); }catch(e){} }
+    if(entry && screen && !entry.stream.getTracks().length) delete meetingState.peers[id];
     renderMeetingGrid();
   });
   lkRoom.on(LK.RoomEvent.ParticipantConnected, (participant)=>{ lkPeerEntry(participant); renderMeetingGrid(); });
   lkRoom.on(LK.RoomEvent.ParticipantDisconnected, (participant)=>{
     const id=participant.identity||participant.sid;
-    if(meetingState) delete meetingState.peers[id];
+    if(meetingState){ delete meetingState.peers[id]; delete meetingState.peers[id+':screen']; }
     renderMeetingGrid();
+  });
+  // Screen sharing can also be stopped from the browser's own bar.
+  if(LK.RoomEvent.LocalTrackUnpublished) lkRoom.on(LK.RoomEvent.LocalTrackUnpublished, publication=>{
+    if(!meetingState || meetingState.lkRoom!==lkRoom || String(publication&&publication.source)!=='screen_share') return;
+    meetingState.screenOn=false; meetingState.screenStream=null;
+    renderMeetingGrid(); updateMeetingControls();
   });
   lkRoom.on(LK.RoomEvent.Disconnected, ()=>{
     // Guard on identity, not just mode: leaveMeeting() fires this disconnect
@@ -748,9 +763,9 @@ async function connectToLiveKitRoom(meetingId, localStream){
   // mirrored LIVEKIT_MAX_PARTICIPANTS client-side — effectiveMaxParticipants()
   // advertises it to users with no actual enforcement behind it.
   const _lkRoomSize=1+(lkRoom.remoteParticipants?lkRoom.remoteParticipants.size:(lkRoom.participants?lkRoom.participants.size:0));
-  if(_lkRoomSize>LIVEKIT_MAX_PARTICIPANTS){
+  if(_lkRoomSize>meetingState.max){
     try{ lkRoom.disconnect(); }catch(e){}
-    const full=new Error('This meeting is full ('+LIVEKIT_MAX_PARTICIPANTS+' people). Ask someone to leave, or start another room.');
+    const full=new Error('This meeting is full ('+meetingState.max+' people). Ask someone to leave, or start another room.');
     full.code='MEETING_FULL';   // connectToMeetingRoom must NOT fall back to the mesh for this one
     throw full;
   }
@@ -766,8 +781,15 @@ async function connectToLiveKitRoom(meetingId, localStream){
     const existing = lkRoom.remoteParticipants || lkRoom.participants;
     if(existing && typeof existing.forEach==='function') existing.forEach(p=>lkPeerEntry(p));
   }catch(e){}
-  attachMeetingChatFeed(meetingId);
+  // Video calls and streams use the chat they came from, and write nothing under syntax_meetings.
+  if(meetingState.kind==='meeting') attachMeetingChatFeed(meetingId);
   return meetingState;
+}
+
+function lkScreenEntry(participant){
+  const id=(participant.identity||participant.sid)+':screen';
+  if(!meetingState.peers[id]) meetingState.peers[id]={stream:new MediaStream(), label:(participant.name||('#'+peerIdOf(id)))+' · screen', lk:true, screen:true};
+  return meetingState.peers[id];
 }
 
 // ---- The one place that knows HOW we connect to a room. ---------------------
@@ -792,6 +814,8 @@ async function connectToMeetingRoom(meetingId, localStream){
       // A full room is an answer, not a failure: falling back would drop the user alone
       // into a separate mesh room with the same code, without telling them.
       if(e && e.code==='MEETING_FULL') throw e;
+      // Calls and streams have no mesh version: it would split people into two rooms.
+      if(_roomOpts.lkOnly) throw e;
     }
   }else if(LIVEKIT_URL || LIVEKIT_TOKEN_ENDPOINT){
     console.warn('[meetings] LiveKit is only partly configured (need LIVEKIT_URL, LIVEKIT_TOKEN_ENDPOINT and the SDK) — using mesh WebRTC.');
@@ -968,9 +992,12 @@ async function joinMeeting(meetingId, opts={}){
   // "won").
   if(_joiningMeeting) return;
   _joiningMeeting=true;
+  _roomOpts=opts;
   try{
     let stream=null;
-    try{
+    // Watching a stream needs no camera or microphone.
+    if(opts.viewer) stream=new MediaStream();
+    else try{
       // Phone-friendly camera: front camera, modest size. Plain video:true can
       // fail or give a huge frame on some phones.
       stream=await navigator.mediaDevices.getUserMedia({audio:true, video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}});
@@ -989,10 +1016,11 @@ async function joinMeeting(meetingId, opts={}){
       document.getElementById('scb-meeting-chat-log').innerHTML='';
       const nameLabel=document.getElementById('scb-meeting-name-label'); if(nameLabel) nameLabel.textContent='';
       await connectToMeetingRoom(meetingId, stream);
-      attachMeetingName(meetingId, opts.name);
+      if(!opts.kind) attachMeetingName(meetingId, opts.name);
+      if(typeof liveRoomOpened==='function') liveRoomOpened();
       renderMeetingGrid();
       updateMeetingControls();
-      showToast('Meeting started','Share the code '+meetingId+' with up to '+(effectiveMaxParticipants()-1)+' other people.');
+      if(!opts.kind) showToast('Meeting started','Share the code '+meetingId+' with up to '+(effectiveMaxParticipants()-1)+' other people.');
     }catch(e){
       // However far setup got — a mesh join can have already created peer
       // connections, written a presence record, and attached up to 3 Firebase
@@ -1004,7 +1032,7 @@ async function joinMeeting(meetingId, opts={}){
       stream.getTracks().forEach(t=>t.stop());
       showToast('Couldn\'t join', scbErr('SCB-MEET-06','You couldn\'t join that meeting — connecting to the meeting room failed.',(e.message||'error')));
     }
-  }finally{ _joiningMeeting=false; }
+  }finally{ _joiningMeeting=false; _roomOpts={}; }
 }
 function leaveMeeting(){
   if(!meetingState){ document.getElementById('scb-meeting-room').classList.remove('visible'); return; }
@@ -1029,6 +1057,7 @@ function leaveMeeting(){
   if(st.screenStream) st.screenStream.getTracks().forEach(t=>t.stop());
   document.getElementById('scb-meeting-room').classList.remove('visible');
   document.getElementById('scb-meeting-grid').innerHTML='';
+  if(typeof liveRoomClosed==='function') liveRoomClosed();
 }
 function renderMeetingGrid(){
   const grid=document.getElementById('scb-meeting-grid');
@@ -1047,7 +1076,7 @@ function renderMeetingGrid(){
       tile.appendChild(t);
     });
   };
-  const addTile=(id, label, stream, muted)=>{
+  const addTile=(id, label, stream, muted, screen)=>{
     keep.add(id);
     let tile=old[id];
     if(tile && tile._stream===stream){
@@ -1057,7 +1086,7 @@ function renderMeetingGrid(){
     }
     if(tile) tile.remove();
     tile=document.createElement('div');
-    tile.className='scb-meet-tile'; tile.dataset.pid=id; tile._stream=stream;
+    tile.className='scb-meet-tile'+(screen?' screen':''); tile.dataset.pid=id; tile._stream=stream;
     const v=document.createElement('video');
     v.autoplay=true; v.playsInline=true; v.muted=!!muted;
     v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
@@ -1071,14 +1100,20 @@ function renderMeetingGrid(){
     grid.appendChild(tile);
     playIt(v,tile);
   };
-  addTile(meetingState.myId, ((me&&me.name)||'You')+' (you)', meetingState.screenStream||meetingState.localStream, true);
+  const lkMode=meetingState.mode==='livekit';
+  const mine=((me&&me.name)||'You')+' (you)';
+  if(!meetingState.viewer) addTile(meetingState.myId, mine, lkMode?meetingState.localStream:(meetingState.screenStream||meetingState.localStream), true);
+  if(lkMode && meetingState.screenStream) addTile(meetingState.myId+':screen', 'Your screen', meetingState.screenStream, true, true);
   Object.keys(meetingState.peers).forEach(id=>{
     const entry=meetingState.peers[id];
+    // People only watching a stream send nothing, so they get no tile.
+    if(meetingState.kind==='stream' && !entry.stream.getTracks().length) return;
     const label = entry.label || (id.split('_')[0]==='anon' ? 'Guest' : ('#'+id.split('_')[0]));
-    addTile(id, label, entry.stream, false);
+    addTile(id, label, entry.stream, false, entry.screen);
   });
   grid.querySelectorAll('.scb-meet-tile').forEach(t=>{ if(!keep.has(t.dataset.pid)) t.remove(); });
-  const count=1+Object.keys(meetingState.peers).length;
+  grid.classList.toggle('has-screen', [...grid.querySelectorAll('.scb-meet-tile.screen')].length>0);
+  const count=1+new Set(Object.keys(meetingState.peers).map(peerIdOf)).size;
   const c=document.getElementById('scb-meeting-count');
   if(c) c.textContent=count+' / '+effectiveMaxParticipants();
 }

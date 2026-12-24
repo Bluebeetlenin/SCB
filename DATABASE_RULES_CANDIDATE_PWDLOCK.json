@@ -110,8 +110,10 @@
       ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
     },
     "syntax_meetings": {
-      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
-      ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+      "$meetingId": {
+        ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
+        ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')"
+      }
     },
     "feedback": {
       ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom')",
@@ -272,10 +274,6 @@
         ]
       }
     },
-    "$other": {
-      ".read": false,
-      ".write": false
-    },
     "lockdown": {
       ".read": true,
       ".write": "auth != null && auth.token.number == '2015'"
@@ -294,6 +292,29 @@
       ".indexOn": [
         "at"
       ]
+    },
+    "friends": {
+      "$uid": {
+        ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && auth.token.number == $uid)",
+        "$other": {
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && $uid != $other && (auth.token.number == $uid || auth.token.number == $other) && (!newData.exists() || (auth.token.number == $uid && root.child('friend_requests').child($uid).child($other).exists()) || (auth.token.number == $other && root.child('friend_requests').child($other).child($uid).exists())))",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "friend_requests": {
+      "$to": {
+        ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && auth.token.number == $to)",
+        "$from": {
+          ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && auth.token.number == $from)",
+          ".write": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.firebase.sign_in_provider == 'custom' && $from != $to && ((auth.token.number == $from && (!newData.exists() || root.child('users').child($to).exists())) || (auth.token.number == $to && !newData.exists())))",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "$other": {
+      ".read": false,
+      ".write": false
     }
   }
 }

@@ -546,3 +546,126 @@
 545|Connections
 546|Chats & calls
 547|Encryption
+548|Video call
+549|Stream
+550|Padi dem
+551|Holiday themes
+552|E dey dress up di logo and colours for holidays and national days
+553|Emoji wey dey move
+554|Emoji for messages and reactions dey move
+555|See 3D avatar
+556|Make 3D avatar
+557|Your 3D avatar
+558|Use am as my picture
+559|Add padi
+560|Meeting name (if you like)
+561|Camera size
+562|Chat size
+563|Chat
+564|Fit video
+565|E no gree save
+566|You don send friend request
+567|Una don turn padi
+568|Friend requests
+569|Your padi dem
+570|No padi yet. Add person with dia number.
+571|Friends never on yet. Abeg try again later.
+572|Comot am
+573|Accept friend request
+574|Request don go · Cancel
+575|See
+576|Short
+577|Long
+578|Bun
+579|Curly
+580|Mohawk
+581|Ponytail
+582|Hijab
+583|Turban
+584|Smile
+585|Big smile
+586|Calm
+587|Wink
+588|Surprise
+589|Hoodie
+590|Suit
+591|Gown
+592|Jersey
+593|Long robe
+594|Trouser
+595|Short knicker
+596|Skirt
+597|Cap
+598|Winter cap
+599|Crown
+600|Party cap
+601|Santa cap
+602|Tall hat
+603|Round
+604|Square
+605|Sun glass
+606|Stand
+607|Wave
+608|Peace
+609|Thumb up
+610|Fold hand
+611|Hand for waist
+612|Dance
+613|Sidon
+614|Headphone
+615|Scarf
+616|Neck chain
+617|Wrist watch
+618|Backpack
+619|Cape
+620|Wings
+621|Body
+622|Hair
+623|Cloth
+624|Extra tins
+625|Pose
+626|Skin
+627|Face
+628|Eye
+629|Background
+630|Style
+631|Hair colour
+632|Cover and design colour
+633|Top
+634|Top colour
+635|Bottom
+636|Bottom colour
+637|Hat
+638|Glasses
+639|Tins to wear
+640|Design colour
+641|E no support
+642|E don save
+643|Your 3D avatar don turn your profile picture.
+644|Join video call
+645|Watch stream
+646|You dey inside meeting already
+647|E no dey available
+648|You dey live
+649|Press Share screen to add your screen.
+650|E no gree start
+651|You no fit join
+652|E don start video call
+653|E don start stream
+654|E don end
+655|Your screen
+656|Happy New Year
+657|Merry Christmas
+658|Happy Bahrain National Day
+659|Happy Diwali
+660|Happy Halloween
+661|Happy Thanksgiving
+662|Happy St Patrick Day
+663|Happy Valentine Day
+664|Happy Freedom Day, South Africa
+665|Happy Independence Day, USA
+666|Happy Bastille Day
+667|Happy Independence Day, India
+668|Eid Mubarak
+669|Happy Lunar New Year
+670|Week plan
