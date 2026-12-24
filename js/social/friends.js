@@ -21,19 +21,23 @@ function _friendError(e){
   showToast('Couldn\'t save',msg);
 }
 
+function stopFriends(){
+  _friendRefs.forEach(r=>r.off());
+  _friendRefs=[];
+}
 function startFriends(){
   if(!me || !fbdb || _friendRefs.length) return;
   _friendsState='loading';
-  const off=err=>{ console.warn('friends is not available', err && err.message); _friendsState='off'; _friends={}; _friendRequests={}; renderFriends(); checkBirthdaysToday(); };
+  const off=err=>{ console.warn('friends is not available', err && err.message); _friendsState='off'; _friends={}; _friendRequests={}; stopFriends(); renderFriends(); checkBirthdaysToday(); };
   const mine=fbdb.ref('friends/'+me.number);
   const inbox=fbdb.ref('friend_requests/'+me.number);
   let first=true;
+  _friendRefs=[mine,inbox];
   mine.on('value', snap=>{
     _friends=snap.val()||{}; _friendsState='on'; renderFriends();
     if(first){ first=false; checkBirthdaysToday(); }
   }, err=>off(err));
   inbox.on('value', snap=>{ _friendRequests=snap.val()||{}; renderFriends(); }, err=>off(err));
-  _friendRefs=[mine,inbox];
 }
 
 async function sendFriendRequest(number){

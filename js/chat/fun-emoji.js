@@ -49,7 +49,7 @@ function scbAnimateMessages(){
   document.querySelectorAll('#messages-wrap .bubble,#messages-wrap .reaction-chip,#thread-messages-wrap').forEach(scbAnimateEmoji);
 }
 function toggleEmojiMotion(on){
-  try{ localStorage.setItem('scb_emoji_still', on?'0':'1'); }catch(e){}
+  try{ if(on) localStorage.removeItem('scb_emoji_still'); else localStorage.setItem('scb_emoji_still','1'); }catch(e){}
   if(typeof lastMsgHash!=='undefined') lastMsgHash='';
   if(on) scbAnimateMessages();
   else document.querySelectorAll('.fx-emoji').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));

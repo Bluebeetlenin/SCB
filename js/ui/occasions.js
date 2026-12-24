@@ -103,7 +103,7 @@ function scbApplyOccasion(date){
   return o;
 }
 function toggleOccasions(on){
-  try{ localStorage.setItem('scb_occasions_off', on?'0':'1'); }catch(e){}
+  try{ if(on) localStorage.removeItem('scb_occasions_off'); else localStorage.setItem('scb_occasions_off','1'); }catch(e){}
   scbApplyOccasion();
 }
 

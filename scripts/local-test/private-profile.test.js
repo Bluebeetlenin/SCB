@@ -26,6 +26,7 @@ const r=await p.evaluate(async()=>{
   localStorage.removeItem('cc_birthday_seen');
   let shown=0; const realBanner=window.showBirthdayBanner; window.showBirthdayBanner=()=>{ shown++; };
   window.sendNotif=()=>{};
+  _friends={2222:1};   // birthday notices are for friends
   usersCache=[{number:2222,name:'Bob',bday:mmdd}]; contacts=[{number:2222}];
   checkBirthdaysToday(); out.shownBday=shown;
   localStorage.removeItem('cc_birthday_seen'); usersCache=[{number:2222,name:'Bob',bday:'01-01'}]; if(mmdd==='01-01') usersCache[0].bday='02-02';
