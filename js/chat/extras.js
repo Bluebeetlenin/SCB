@@ -312,6 +312,7 @@ function renderMessages(msgs) {
     const bubble = document.createElement('div');
     const fileData = msgFileData(m);
     if (_isReq && m.selfDestruct && !isMe) { bubble.className = 'bubble'; bubble.textContent = 'View-once message. Accept the request to open it.'; }
+    else if (m.live && typeof renderLiveBubble === 'function') { renderLiveBubble(bubble, m); }
     else if (msgHasGif(m)) { const gifSrc = normalizeGifUrl(msgGifUrl(m)); bubble.className = 'bubble gif-bubble'; bubble.innerHTML = '<img src="' + esc(gifSrc) + '" alt="GIF" loading="lazy" data-gif-src="' + esc(gifSrc) + '" onerror="gifImgFail(this,this.dataset.gifSrc)"/>'; }
     else if (fileData) { renderFileBubble(bubble, fileData); }
     else {

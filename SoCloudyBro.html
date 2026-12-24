@@ -310,6 +310,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="header-actions">
           <button class="icon-btn" onclick="toggleMsgSearch()" title="Search in chat" id="msg-search-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
           <button class="icon-btn" onclick="startDirectCall(activeConvo)" title="Voice call" id="call-btn" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.05 5A5 5 0 0 1 19 8.95M15.05 1A9 9 0 0 1 23 8.94m-1 7.98v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+          <button type="button" class="icon-btn" title="Video call" id="video-call-btn" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4z"/></svg></button>
+          <button type="button" class="icon-btn" title="Stream" id="stream-btn" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M8 16a6 6 0 0 1 0-8M16 8a6 6 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></svg></button>
           <button class="icon-btn" onclick="quickGroupWithContact()" title="Create group with this contact" id="quick-group-btn" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg></button>
           <button class="icon-btn" onclick="quickAddMember()" title="Add member" id="add-member-btn" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
           <button class="icon-btn" onclick="lockChatToggle()" title="Lock chat" id="lock-chat-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></button>
@@ -888,7 +890,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <link rel="stylesheet" href="/css/features.css?v=7765fbf659">
 <link rel="stylesheet" href="/css/modals.css?v=d906d73361">
 <link rel="stylesheet" href="/css/i18n.css?v=ccfa7ad4e1">
-<link rel="stylesheet" href="/css/extras.css?v=69ffea5fdb">
+<link rel="stylesheet" href="/css/extras.css?v=875c9ff10e">
 <link rel="stylesheet" href="/css/polish.css?v=51ea153528">
 
   <!-- NAV -->
@@ -2185,6 +2187,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div id="user-profile-badges"></div>
       <button class="btn btn-full scb-u-192" id="user-profile-msg-btn" onclick="quickMessageUser(_userProfileTarget)">💬 Message</button>
       <button type="button" class="btn btn-ghost btn-full" id="user-profile-friend-btn" style="display:none"></button>
+      <button type="button" class="btn btn-ghost btn-full" id="user-profile-3d-btn" style="display:none">🧍 See 3D avatar</button>
     </div>
   </div>
 </div>
@@ -2214,6 +2217,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <div class="modal-header"><h2 id="avatar-modal-title">Choose Avatar</h2><p>Pick a preset or upload your own image.</p></div>
     <div class="modal-body scb-u-29">
       <div id="avatar-presets"></div>
+      <button type="button" class="btn btn-full" id="av3d-open-btn" style="margin-bottom:10px">🧍 Make a 3D avatar</button>
       <div class="scb-u-199"><label class="btn btn-ghost btn-sm scb-u-65">📁 Upload Image<input type="file" accept="image/*" onchange="uploadAvatar(this)" style="display:none"/></label></div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('avatar-modal')">Close</button></div>
@@ -2230,6 +2234,20 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="error-text" id="edit-error"></div>
     </div>
     <div class="modal-footer"><button class="btn" onclick="saveProfile()">Save</button><button class="btn btn-ghost" onclick="closeModal('edit-profile-modal')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="av3d-modal">
+  <div class="modal av3d-box">
+    <div class="modal-header"><h2 id="av3d-title" translate="no" dir="auto">Your 3D avatar</h2><button type="button" class="modal-close" id="av3d-x" aria-label="Close">✕</button></div>
+    <div class="modal-body av3d-body">
+      <div id="av3d-stage"></div>
+      <div id="av3d-panel">
+        <div id="av3d-tabs"></div>
+        <div id="av3d-options"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-ghost" id="av3d-cancel">Close</button><button type="button" class="btn" id="av3d-save">Save as my picture</button></div>
   </div>
 </div>
 
@@ -2656,15 +2674,15 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/dashboard/dashboard.js?v=eafeee1141"></script>
 <script src="/js/notifications.js?v=7576d23c6e"></script>
 <script src="/js/social/profiles-groups.js?v=9e96dd61bf"></script>
-<script src="/js/chat/extras.js?v=179c5b2a73"></script>
+<script src="/js/chat/extras.js?v=c1b6f25553"></script>
 <script src="/js/games.js?v=6ce3075c9e"></script>
 <script src="/js/admin/panel.js?v=a967788d0f"></script>
 <script src="/js/admin/tools.js?v=334822f075"></script>
-<script src="/js/admin/testing.js?v=d97a7cd8b8"></script>
+<script src="/js/admin/testing.js?v=6c197ec8ea"></script>
 <script src="/js/assistant.js?v=db1a4c00e2"></script>
 <script src="/js/safety/moderation.js?v=ea62c1d713"></script>
-<script src="/js/safety/family-meetings.js?v=16015123cb"></script>
-<script src="/js/ui/enhancements.js?v=afa55560ff"></script>
+<script src="/js/safety/family-meetings.js?v=e5376f8379"></script>
+<script src="/js/ui/enhancements.js?v=b4716d07cf"></script>
 <script src="/js/auth/sign-in.js?v=6606be6206"></script>
 <script src="/js/ui/widgets.js?v=d00ef2825f"></script>
 
@@ -2958,6 +2976,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/calls/call-links.js?v=589467db6b"></script>
 <script src="/js/safety/requests.js?v=767a50f62c"></script>
 <script src="/js/ui/buttons.js?v=fec476ddf1"></script>
+<script src="/js/calls/live-rooms.js?v=301325d24e"></script>
+<script src="/js/social/avatar3d-engine.js?v=b87388535a"></script>
+<script src="/js/social/avatar3d.js?v=fd756762cf"></script>
 <script src="/js/social/friends.js?v=4790c1bbb5"></script>
 <script src="/js/chat/fun-emoji.js?v=13aadca55a"></script>
 <script src="/js/ui/occasions.js?v=c92f13a560"></script>

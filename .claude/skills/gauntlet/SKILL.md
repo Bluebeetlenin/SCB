@@ -33,6 +33,9 @@ node scripts/local-test/ui-crawl.test.js --mobile   # phone
 ```
 Logs in on the fake backend and clicks every visible control on home, a 1:1 chat and a group, and inside every dialog they open. Reports which control caused an uncaught error, unhandled rejection or CSP violation. It skips controls that end the session or wipe data. Add `--verbose` to see each failing control.
 
+## Layer 3b — database rules (emulator, fake data)
+Also part of Layer 1: every `scripts/local-test/rules-*.test.js`, including `rules-candidate-friends.test.js` (friends private to two people, meeting codes cannot be listed). SKIP (no emulator jar) is not a pass. A candidate file is not live until the owner pastes it: say which is live.
+
 ## Layer 4 — meetings and LiveKit
 Local, no network (also part of Layer 1): `node scripts/local-test/meetings.test.js` — LiveKit join, token request, publish, participants in and out, limits (40 LiveKit, 6 mesh), fallback to the mesh when the proxy or room fails, a full room is refused (never dropped into a separate mesh room), dropped connection, quick rejoin, double click, hostile names.
 ### Layer 4b — the real LiveKit service (needs network)
@@ -49,9 +52,9 @@ Go through every feature area and look at the screen, not only at errors:
 1. **Start**: landing page, cold load, leaves the splash, no errors; Sign in vs Get started open the right tab.
 2. **Accounts**: sign up (adult, teen, child), log in, wrong password, lockout after 5, 2FA (authenticator + backup codes), email add/verify, security questions, passkeys, devices, parent email, age bans, log out.
 3. **Chats**: DM, group, channels, server; send, edit, delete, reply, react, forward, pin, copy, disappearing and self-destruct messages, attachments, GIFs, voice messages, polls, events (+ calendar file), search, note to self, drafts, unread counts, message requests stay hidden until accepted, locked chats, archive, favourites, mute.
-4. **Calls**: 1:1 voice and video, ringing, hang up, call links (`#call=CODE`), voice channels.
+4. **Calls**: 1:1 voice and video, ringing, hang up, call links (`#call=CODE`), voice channels, group video calls and streams from DM and group headers (30 limit, join card, watch-only viewer, resize camera and chat) (`live-rooms.test.js`).
 5. **Meetings**: lobby, create, join by code, grid, count, chat, mute/camera, screen share, leave (see Layer 4).
-6. **Social**: profiles, hover card (once, closes on leave), bio, badges, groups (roles, invites, banners, members), friends/contacts.
+6. **Social**: profiles, hover card (once, closes on leave), bio, badges, groups (roles, invites, banners, members), friends/contacts (request, accept, remove, birthday banners friends only) (`friends-occasions.test.js`), 3D avatar editor and viewer (every option draws, saves, frees the renderer) (`avatar3d.test.js`), holiday looks on each listed date, animated emoji and their off switch.
 7. **Family and safety**: Family & Parental Controls, parent approval, reports, blocks, shadow mute, moderation.
 8. **Privacy**: consent, privacy policy, data export and delete, encryption key change banner.
 9. **Cloudy assistant**: open, typed and voice commands, wake word, never acts on a guessed person.

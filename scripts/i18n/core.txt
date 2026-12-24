@@ -546,3 +546,126 @@ Discard
 Connections
 Chats & calls
 Encryption
+Video call
+Stream
+Friends
+Holiday themes
+Dresses up the logo and colours on holidays and national days
+Animated emoji
+Emoji in messages and reactions move
+See 3D avatar
+Make a 3D avatar
+Your 3D avatar
+Save as my picture
+Add friend
+Meeting name (optional)
+Camera size
+Chat size
+Chat
+Fit video
+Couldn't save
+Friend request sent
+You are now friends
+Friend requests
+Your friends
+No friends yet. Add someone by their number.
+Friends isn't switched on yet. Please try again later.
+Remove
+Accept friend request
+Request sent · Cancel
+View
+Short
+Long
+Bun
+Curly
+Mohawk
+Ponytail
+Hijab
+Turban
+Smile
+Grin
+Calm
+Wink
+Surprised
+Hoodie
+Suit
+Dress
+Jersey
+Long robe
+Trousers
+Shorts
+Skirt
+Cap
+Beanie
+Crown
+Party hat
+Santa hat
+Top hat
+Round
+Square
+Sunglasses
+Stand
+Wave
+Peace
+Thumbs up
+Arms crossed
+Hands on hips
+Dance
+Sit
+Headphones
+Scarf
+Necklace
+Watch
+Backpack
+Cape
+Wings
+Body
+Hair
+Clothes
+Extras
+Pose
+Skin
+Face
+Eyes
+Background
+Style
+Hair colour
+Cover and accent colour
+Top
+Top colour
+Bottom
+Bottom colour
+Hat
+Glasses
+Wearables
+Accent colour
+Not supported
+Saved
+Your 3D avatar is now your profile picture.
+Join video call
+Watch stream
+Already in a meeting
+Not available
+You are live
+Tap Share screen to add your screen.
+Couldn't start
+Couldn't join
+Started a video call
+Started a stream
+Ended
+Your screen
+Happy New Year
+Merry Christmas
+Happy Bahrain National Day
+Happy Diwali
+Happy Halloween
+Happy Thanksgiving
+Happy St Patrick's Day
+Happy Valentine's Day
+Happy Freedom Day, South Africa
+Happy Independence Day, USA
+Happy Bastille Day
+Happy Independence Day, India
+Eid Mubarak
+Happy Lunar New Year
+Weekly planning

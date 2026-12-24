@@ -546,3 +546,126 @@
 545|Verknüpfungen
 546|Chats & Anrufe
 547|Verschlüsselung
+548|Videoanruf
+549|Streamen
+550|Freunde
+551|Feiertagsdesigns
+552|Schmückt Logo und Farben an Feiertagen und Nationalfeiertagen
+553|Animierte Emojis
+554|Emojis in Nachrichten und Reaktionen bewegen sich
+555|3D-Avatar ansehen
+556|3D-Avatar erstellen
+557|Dein 3D-Avatar
+558|Als mein Bild speichern
+559|Freund hinzufügen
+560|Name des Meetings (optional)
+561|Kameragröße
+562|Chatgröße
+563|Chat
+564|Video einpassen
+565|Speichern fehlgeschlagen
+566|Freundschaftsanfrage gesendet
+567|Ihr seid jetzt Freunde
+568|Freundschaftsanfragen
+569|Deine Freunde
+570|Noch keine Freunde. Füge jemanden über die Nummer hinzu.
+571|Freunde ist noch nicht aktiviert. Bitte später erneut versuchen.
+572|Entfernen
+573|Freundschaftsanfrage annehmen
+574|Anfrage gesendet · Abbrechen
+575|Ansehen
+576|Kurz
+577|Lang
+578|Dutt
+579|Lockig
+580|Irokese
+581|Pferdeschwanz
+582|Hidschab
+583|Turban
+584|Lächeln
+585|Grinsen
+586|Ruhig
+587|Zwinkern
+588|Überrascht
+589|Kapuzenpulli
+590|Anzug
+591|Kleid
+592|Trikot
+593|Langes Gewand
+594|Hose
+595|Shorts
+596|Rock
+597|Kappe
+598|Mütze
+599|Krone
+600|Partyhut
+601|Weihnachtsmütze
+602|Zylinder
+603|Rund
+604|Eckig
+605|Sonnenbrille
+606|Stehen
+607|Winken
+608|Peace
+609|Daumen hoch
+610|Arme verschränkt
+611|Hände in die Hüften
+612|Tanzen
+613|Sitzen
+614|Kopfhörer
+615|Schal
+616|Halskette
+617|Armbanduhr
+618|Rucksack
+619|Umhang
+620|Flügel
+621|Körper
+622|Haare
+623|Kleidung
+624|Extras
+625|Pose
+626|Haut
+627|Gesicht
+628|Augen
+629|Hintergrund
+630|Stil
+631|Haarfarbe
+632|Farbe für Tuch und Akzente
+633|Oberteil
+634|Farbe oben
+635|Unterteil
+636|Farbe unten
+637|Hut
+638|Brille
+639|Zubehör
+640|Akzentfarbe
+641|Nicht unterstützt
+642|Gespeichert
+643|Dein 3D-Avatar ist jetzt dein Profilbild.
+644|Videoanruf beitreten
+645|Stream ansehen
+646|Bereits in einem Meeting
+647|Nicht verfügbar
+648|Du bist live
+649|Tippe auf Bildschirm teilen, um deinen Bildschirm hinzuzufügen.
+650|Start fehlgeschlagen
+651|Beitritt fehlgeschlagen
+652|Hat einen Videoanruf gestartet
+653|Hat einen Stream gestartet
+654|Beendet
+655|Dein Bildschirm
+656|Frohes neues Jahr
+657|Frohe Weihnachten
+658|Frohen Nationalfeiertag, Bahrain
+659|Frohes Diwali
+660|Frohes Halloween
+661|Frohes Thanksgiving
+662|Frohen St. Patrick's Day
+663|Frohen Valentinstag
+664|Frohen Freiheitstag, Südafrika
+665|Frohen Unabhängigkeitstag, USA
+666|Frohen französischen Nationalfeiertag
+667|Frohen Unabhängigkeitstag, Indien
+668|Eid Mubarak
+669|Frohes Mondneujahr
+670|Wochenplanung

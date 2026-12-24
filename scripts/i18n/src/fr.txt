@@ -546,3 +546,126 @@
 545|Connexions
 546|Discussions et appels
 547|Chiffrement
+548|Appel vidéo
+549|Diffuser
+550|Amis
+551|Thèmes de fête
+552|Habille le logo et les couleurs les jours de fête et les fêtes nationales
+553|Émojis animés
+554|Les émojis des messages et réactions bougent
+555|Voir l'avatar 3D
+556|Créer un avatar 3D
+557|Votre avatar 3D
+558|Utiliser comme photo
+559|Ajouter en ami
+560|Nom de la réunion (facultatif)
+561|Taille de la caméra
+562|Taille du chat
+563|Chat
+564|Ajuster la vidéo
+565|Enregistrement impossible
+566|Demande d'ami envoyée
+567|Vous êtes maintenant amis
+568|Demandes d'ami
+569|Vos amis
+570|Pas encore d'amis. Ajoutez quelqu'un avec son numéro.
+571|Les amis ne sont pas encore activés. Réessayez plus tard.
+572|Retirer
+573|Accepter la demande d'ami
+574|Demande envoyée · Annuler
+575|Voir
+576|Courts
+577|Longs
+578|Chignon
+579|Bouclés
+580|Crête
+581|Queue de cheval
+582|Hijab
+583|Turban
+584|Sourire
+585|Grand sourire
+586|Calme
+587|Clin d'œil
+588|Surpris
+589|Sweat à capuche
+590|Costume
+591|Robe
+592|Maillot
+593|Longue tunique
+594|Pantalon
+595|Short
+596|Jupe
+597|Casquette
+598|Bonnet
+599|Couronne
+600|Chapeau de fête
+601|Bonnet de Noël
+602|Haut-de-forme
+603|Rondes
+604|Carrées
+605|Lunettes de soleil
+606|Debout
+607|Salut
+608|Paix
+609|Pouce levé
+610|Bras croisés
+611|Mains sur les hanches
+612|Danse
+613|Assis
+614|Casque audio
+615|Écharpe
+616|Collier
+617|Montre
+618|Sac à dos
+619|Cape
+620|Ailes
+621|Corps
+622|Cheveux
+623|Vêtements
+624|Accessoires
+625|Pose
+626|Peau
+627|Visage
+628|Yeux
+629|Arrière-plan
+630|Style
+631|Couleur des cheveux
+632|Couleur du voile et des détails
+633|Haut
+634|Couleur du haut
+635|Bas
+636|Couleur du bas
+637|Chapeau
+638|Lunettes
+639|Objets portés
+640|Couleur des détails
+641|Non pris en charge
+642|Enregistré
+643|Votre avatar 3D est maintenant votre photo de profil.
+644|Rejoindre l'appel vidéo
+645|Regarder la diffusion
+646|Déjà dans une réunion
+647|Non disponible
+648|Vous êtes en direct
+649|Touchez Partager l'écran pour ajouter votre écran.
+650|Impossible de démarrer
+651|Impossible de rejoindre
+652|A lancé un appel vidéo
+653|A lancé une diffusion
+654|Terminé
+655|Votre écran
+656|Bonne année
+657|Joyeux Noël
+658|Bonne fête nationale de Bahreïn
+659|Joyeux Diwali
+660|Joyeux Halloween
+661|Joyeux Thanksgiving
+662|Joyeuse Saint-Patrick
+663|Joyeuse Saint-Valentin
+664|Bonne fête de la Liberté, Afrique du Sud
+665|Bonne fête de l'Indépendance, États-Unis
+666|Bon 14 juillet
+667|Bonne fête de l'Indépendance, Inde
+668|Aïd Moubarak
+669|Bon Nouvel An lunaire
+670|Planning de la semaine

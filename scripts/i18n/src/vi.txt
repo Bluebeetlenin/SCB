@@ -546,3 +546,126 @@
 545|Kết nối
 546|Trò chuyện và cuộc gọi
 547|Mã hóa
+548|Gọi video
+549|Phát trực tiếp
+550|Bạn bè
+551|Giao diện ngày lễ
+552|Trang trí logo và màu sắc vào ngày lễ và quốc khánh
+553|Biểu tượng cảm xúc động
+554|Biểu tượng trong tin nhắn và lượt bày tỏ cảm xúc sẽ chuyển động
+555|Xem ảnh đại diện 3D
+556|Tạo ảnh đại diện 3D
+557|Ảnh đại diện 3D của bạn
+558|Dùng làm ảnh của tôi
+559|Thêm bạn
+560|Tên cuộc họp (không bắt buộc)
+561|Cỡ camera
+562|Cỡ khung chat
+563|Trò chuyện
+564|Vừa khung video
+565|Không lưu được
+566|Đã gửi lời mời kết bạn
+567|Hai bạn đã là bạn bè
+568|Lời mời kết bạn
+569|Bạn bè của bạn
+570|Chưa có bạn bè. Thêm ai đó bằng số của họ.
+571|Tính năng bạn bè chưa được bật. Vui lòng thử lại sau.
+572|Xóa
+573|Chấp nhận lời mời kết bạn
+574|Đã gửi lời mời · Hủy
+575|Xem
+576|Ngắn
+577|Dài
+578|Búi tóc
+579|Xoăn
+580|Mohawk
+581|Đuôi ngựa
+582|Khăn hijab
+583|Khăn xếp
+584|Mỉm cười
+585|Cười tươi
+586|Bình thản
+587|Nháy mắt
+588|Ngạc nhiên
+589|Áo hoodie
+590|Bộ vest
+591|Váy liền
+592|Áo thể thao
+593|Áo choàng dài
+594|Quần dài
+595|Quần đùi
+596|Chân váy
+597|Mũ lưỡi trai
+598|Mũ len
+599|Vương miện
+600|Mũ tiệc
+601|Mũ ông già Noel
+602|Mũ chóp cao
+603|Tròn
+604|Vuông
+605|Kính râm
+606|Đứng
+607|Vẫy tay
+608|Chữ V
+609|Thích
+610|Khoanh tay
+611|Chống nạnh
+612|Nhảy múa
+613|Ngồi
+614|Tai nghe
+615|Khăn quàng
+616|Dây chuyền
+617|Đồng hồ
+618|Ba lô
+619|Áo choàng vai
+620|Cánh
+621|Thân hình
+622|Tóc
+623|Quần áo
+624|Phụ kiện thêm
+625|Tư thế
+626|Da
+627|Khuôn mặt
+628|Mắt
+629|Phông nền
+630|Kiểu
+631|Màu tóc
+632|Màu khăn và điểm nhấn
+633|Áo
+634|Màu áo
+635|Quần váy
+636|Màu quần váy
+637|Mũ
+638|Kính
+639|Đồ đeo
+640|Màu điểm nhấn
+641|Không hỗ trợ
+642|Đã lưu
+643|Ảnh đại diện 3D giờ là ảnh hồ sơ của bạn.
+644|Tham gia cuộc gọi video
+645|Xem phát trực tiếp
+646|Đang trong một cuộc họp
+647|Không khả dụng
+648|Bạn đang phát trực tiếp
+649|Chạm Chia sẻ màn hình để thêm màn hình của bạn.
+650|Không bắt đầu được
+651|Không tham gia được
+652|Đã bắt đầu cuộc gọi video
+653|Đã bắt đầu phát trực tiếp
+654|Đã kết thúc
+655|Màn hình của bạn
+656|Chúc mừng năm mới
+657|Giáng sinh vui vẻ
+658|Chúc mừng Quốc khánh Bahrain
+659|Chúc mừng lễ Diwali
+660|Halloween vui vẻ
+661|Chúc mừng Lễ Tạ ơn
+662|Chúc mừng Ngày Thánh Patrick
+663|Chúc mừng Valentine
+664|Chúc mừng Ngày Tự do Nam Phi
+665|Chúc mừng Quốc khánh Hoa Kỳ
+666|Chúc mừng Quốc khánh Pháp
+667|Chúc mừng Ngày Độc lập Ấn Độ
+668|Eid Mubarak
+669|Chúc mừng Tết Nguyên đán
+670|Kế hoạch tuần

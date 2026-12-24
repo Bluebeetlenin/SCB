@@ -88,3 +88,58 @@
 /* ── MEETING NAME ── */
 #scb-meeting-name-label{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:40vw}
 #scb-meeting-name-label:empty{display:none}
+
+/* ── 3D AVATAR ── */
+#av3d-modal .av3d-box{max-width:760px;width:calc(100% - 24px)}
+.av3d-body{display:flex;gap:14px;align-items:flex-start}
+#av3d-stage{flex:1 1 300px;max-width:340px;position:sticky;top:0}
+#av3d-canvas{width:100%;height:auto;aspect-ratio:8/9;border-radius:var(--r-card);touch-action:none;cursor:grab;display:block}
+#av3d-canvas:active{cursor:grabbing}
+#av3d-panel{flex:1 1 320px;min-width:0}
+#av3d-modal.viewing #av3d-panel{display:none}
+#av3d-modal.viewing .av3d-body{justify-content:center}
+#av3d-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.av3d-tab,.av3d-chip{border:1px solid var(--border2);background:var(--surface2);color:var(--text);border-radius:var(--r-pill);font:inherit;font-size:12px;padding:6px 12px;cursor:pointer}
+.av3d-tab.on,.av3d-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.av3d-row{display:flex;flex-wrap:wrap;gap:8px}
+.av3d-swatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);cursor:pointer;padding:0}
+.av3d-swatch.on{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}
+@media(max-width:620px){
+  .av3d-body{flex-direction:column;align-items:stretch}
+  #av3d-stage{flex:none;width:100%;max-width:230px;margin:0 auto;z-index:1}
+  #av3d-panel{flex:none}
+  .av3d-swatch{width:36px;height:36px}
+}
+
+/* ── VIDEO CALLS AND STREAMS ── */
+.live-card .live-join{display:block;margin-top:8px}
+.live-ended{margin-top:4px;font-size:11px;opacity:.75}
+.live-only{display:none}
+#scb-meeting-room.live label.live-only{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+#scb-meeting-room.live button.live-only{display:inline-block}
+#scb-meeting-room.live:not(.kind-stream) .live-stream-only{display:none}
+#scb-meeting-room.live label.live-only input{width:90px}
+#scb-meeting-room.live #scb-meeting-copy-btn{display:none}
+#scb-meeting-room.live #scb-meeting-min-btn{margin-left:auto}
+#scb-meeting-room.viewer #scb-meet-mic-btn,#scb-meeting-room.viewer #scb-meet-cam-btn,#scb-meeting-room.viewer #scb-meet-screen-btn{display:none}
+#scb-meeting-room.live #scb-meeting-controls{flex-wrap:wrap}
+#scb-meeting-room.live #scb-meeting-chat{width:var(--live-chat,300px);max-width:60vw;flex-shrink:0}
+#scb-meeting-room.live.chat-hidden #scb-meeting-chat{display:none}
+#scb-meeting-room.cam-fit .scb-meet-tile video,.scb-meet-tile.screen video{object-fit:contain}
+#scb-meeting-grid.has-screen .scb-meet-tile.screen{grid-column:1/-1}
+/* A stream fills the space; cameras float in a corner over the screen. */
+#scb-meeting-room.kind-stream #scb-meeting-grid{display:flex;flex-direction:column;position:relative;overflow:hidden}
+#scb-meeting-room.kind-stream .scb-meet-tile{aspect-ratio:auto;flex:1;min-height:0}
+#scb-meeting-room.kind-stream #scb-meeting-grid.has-screen .scb-meet-tile:not(.screen){position:absolute;flex:none;width:var(--live-cam,24%);aspect-ratio:4/3;right:20px;bottom:20px;z-index:2;cursor:pointer;box-shadow:var(--shadow-lg)}
+#scb-meeting-room.kind-stream[data-corner="1"] #scb-meeting-grid.has-screen .scb-meet-tile:not(.screen){right:auto;left:20px}
+#scb-meeting-room.kind-stream[data-corner="2"] #scb-meeting-grid.has-screen .scb-meet-tile:not(.screen){right:auto;left:20px;bottom:auto;top:20px}
+#scb-meeting-room.kind-stream[data-corner="3"] #scb-meeting-grid.has-screen .scb-meet-tile:not(.screen){bottom:auto;top:20px}
+@media(max-width:700px){
+  #scb-meeting-room.live #scb-meeting-main{flex-direction:column}
+  #scb-meeting-room.live #scb-meeting-chat{width:auto;max-width:none;height:38%;flex-shrink:0;display:flex}
+  #scb-meeting-room.live.chat-hidden #scb-meeting-chat{display:none}
+  #scb-meeting-room.live label.live-only:not(.live-stream-only){display:none}
+  #scb-meeting-room.live #scb-meeting-controls .btn{flex:0 0 auto}
+  #scb-meeting-room.live label.live-stream-only{flex-basis:100%;justify-content:center}
+  #scb-meeting-room.live label.live-stream-only input{width:55%}
+}

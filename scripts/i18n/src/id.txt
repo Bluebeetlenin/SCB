@@ -546,3 +546,126 @@
 545|Koneksi
 546|Chat & panggilan
 547|Enkripsi
+548|Panggilan video
+549|Siaran
+550|Teman
+551|Tema hari raya
+552|Menghias logo dan warna pada hari raya dan hari nasional
+553|Emoji bergerak
+554|Emoji di pesan dan reaksi bergerak
+555|Lihat avatar 3D
+556|Buat avatar 3D
+557|Avatar 3D Anda
+558|Jadikan foto saya
+559|Tambah teman
+560|Nama rapat (opsional)
+561|Ukuran kamera
+562|Ukuran obrolan
+563|Obrolan
+564|Paskan video
+565|Tidak dapat menyimpan
+566|Permintaan pertemanan terkirim
+567|Kalian sekarang berteman
+568|Permintaan pertemanan
+569|Teman Anda
+570|Belum ada teman. Tambahkan seseorang lewat nomornya.
+571|Fitur teman belum diaktifkan. Coba lagi nanti.
+572|Hapus
+573|Terima permintaan pertemanan
+574|Permintaan terkirim · Batal
+575|Lihat
+576|Pendek
+577|Panjang
+578|Sanggul
+579|Keriting
+580|Mohawk
+581|Kuncir kuda
+582|Hijab
+583|Sorban
+584|Senyum
+585|Senyum lebar
+586|Tenang
+587|Kedip
+588|Terkejut
+589|Hoodie
+590|Setelan jas
+591|Gaun
+592|Jersei
+593|Jubah panjang
+594|Celana panjang
+595|Celana pendek
+596|Rok
+597|Topi bisbol
+598|Kupluk
+599|Mahkota
+600|Topi pesta
+601|Topi Santa
+602|Topi tinggi
+603|Bulat
+604|Kotak
+605|Kacamata hitam
+606|Berdiri
+607|Melambai
+608|Damai
+609|Jempol
+610|Tangan bersedekap
+611|Tangan di pinggang
+612|Menari
+613|Duduk
+614|Headphone
+615|Syal
+616|Kalung
+617|Jam tangan
+618|Ransel
+619|Jubah bahu
+620|Sayap
+621|Badan
+622|Rambut
+623|Pakaian
+624|Tambahan
+625|Pose
+626|Kulit
+627|Wajah
+628|Mata
+629|Latar
+630|Gaya
+631|Warna rambut
+632|Warna penutup dan aksen
+633|Atasan
+634|Warna atasan
+635|Bawahan
+636|Warna bawahan
+637|Topi
+638|Kacamata
+639|Barang dipakai
+640|Warna aksen
+641|Tidak didukung
+642|Tersimpan
+643|Avatar 3D Anda sekarang menjadi foto profil.
+644|Gabung panggilan video
+645|Tonton siaran
+646|Sudah dalam rapat
+647|Tidak tersedia
+648|Anda sedang siaran
+649|Ketuk Bagikan layar untuk menambahkan layar Anda.
+650|Tidak dapat memulai
+651|Tidak dapat bergabung
+652|Memulai panggilan video
+653|Memulai siaran
+654|Berakhir
+655|Layar Anda
+656|Selamat Tahun Baru
+657|Selamat Natal
+658|Selamat Hari Nasional Bahrain
+659|Selamat Diwali
+660|Selamat Halloween
+661|Selamat Thanksgiving
+662|Selamat Hari Santo Patrick
+663|Selamat Hari Valentine
+664|Selamat Hari Kebebasan, Afrika Selatan
+665|Selamat Hari Kemerdekaan, Amerika
+666|Selamat Hari Bastille
+667|Selamat Hari Kemerdekaan, India
+668|Eid Mubarak
+669|Selamat Tahun Baru Imlek
+670|Rencana mingguan
