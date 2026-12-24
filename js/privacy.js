@@ -158,7 +158,12 @@ async function _deliverScheduledMsg(id){
 function _scheduledList(){
   try{ return JSON.parse(localStorage.getItem('cc_scheduled_msgs')||'[]'); }catch{ return []; }
 }
-function _saveScheduledList(list){ try{ localStorage.setItem('cc_scheduled_msgs',JSON.stringify(list)); }catch{} }
+function _saveScheduledList(list){
+  try{
+    if(list.length) localStorage.setItem('cc_scheduled_msgs',JSON.stringify(list));
+    else localStorage.removeItem('cc_scheduled_msgs');
+  }catch{}
+}
 function _dropScheduledMsg(id){ _saveScheduledList(_scheduledList().filter(m=>m.id!==id)); }
 function _keepScheduledMsg(item){ _saveScheduledList(_scheduledList().filter(m=>m.id!==item.id).concat(item)); }
 

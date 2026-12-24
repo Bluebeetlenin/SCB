@@ -21,7 +21,7 @@ const tidy=p=>p.evaluate(()=>{document.querySelectorAll('.overlay.visible').forE
   ok(await p.evaluate(()=>{const t=document.querySelector('#sched-missed-banner .tbr-text'); return t.scrollWidth<=t.clientWidth+1;}),'the whole notice is readable on a phone');
   await p.click('#sched-missed-banner .tbr-btn-ghost');
   r=await p.evaluate(()=>({row:!!document.getElementById('sched-missed-banner'),saved:localStorage.getItem('cc_scheduled_msgs')}));
-  ok(!r.row&&r.saved==='[]','Discard removes it');
+  ok(!r.row&&r.saved===null,'Discard removes it');
   await missed();
   await p.evaluate(async()=>{ await openChat(contacts.find(c=>c.number===2222)); });
   await p.waitForTimeout(500);
@@ -29,7 +29,7 @@ const tidy=p=>p.evaluate(()=>{document.querySelectorAll('.overlay.visible').forE
   await p.click('#sched-missed-banner .tbr-btn-action'); await p.waitForTimeout(1500);
   r=await p.evaluate(()=>({sent:[...document.querySelectorAll('#messages-wrap, #messages')].some(e=>e.textContent.includes('happy birthday'))||document.body.innerText.includes('happy birthday'),
     typed:document.getElementById('msg-input').value, saved:localStorage.getItem('cc_scheduled_msgs')}));
-  ok(r.sent&&r.saved==='[]','Send now sends it once');
+  ok(r.sent&&r.saved===null,'Send now sends it once');
   ok(r.typed==='half typed','what was being typed is kept');
   r=await missed({from:3333});
   ok(!r.shown,'another account on the same device never sees it');
