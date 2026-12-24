@@ -1,0 +1,90 @@
+/* Friends, holiday looks and animated emoji. Loaded before polish.css. */
+
+/* ── HOLIDAY PROP ON THE LOGO ── */
+.occ-prop{display:inline-block;line-height:0;pointer-events:none}
+.occ-prop svg{width:100%;height:100%;display:block}
+.occ-on-bar{width:17px;height:17px;margin-left:-15px;margin-top:-13px;margin-right:-2px;flex:none;position:relative;z-index:1}
+#scb-splash-logo{position:relative}
+#scb-splash-logo .occ-prop{position:absolute;width:45%;height:45%;top:-8%;right:-14%}
+.lp-brand .occ-prop{width:24px;height:24px}
+.lp-brand .occ-prop svg{width:24px;height:24px}
+:root.occ #landing-page{--lp-accent:var(--accent)}
+
+/* ── HOLIDAY COLOURS (generated; a theme the person picked still wins) ── */
+:root.occ-newyear{--accent:#5A52D5;--accent2:#4C46C4;--accent-hover:#6B62E0;--accent-grad:linear-gradient(135deg,#5A52D5 0%,#4C46C4 100%);--accent-bright:#F5C542}
+@media(prefers-color-scheme:light){:root.occ-newyear:not([data-theme="dark"]){--accent-bright:#5A52D5}}
+:root.occ-newyear[data-theme="light"]{--accent-bright:#5A52D5}
+:root.occ-christmas{--accent:#B3261E;--accent2:#1F6B3D;--accent-hover:#C4372F;--accent-grad:linear-gradient(135deg,#B3261E 0%,#1F6B3D 100%);--accent-bright:#FF8A80}
+@media(prefers-color-scheme:light){:root.occ-christmas:not([data-theme="dark"]){--accent-bright:#B3261E}}
+:root.occ-christmas[data-theme="light"]{--accent-bright:#B3261E}
+:root.occ-bahrain{--accent:#B3101F;--accent2:#8E0C18;--accent-hover:#C4212F;--accent-grad:linear-gradient(135deg,#B3101F 0%,#8E0C18 100%);--accent-bright:#FF8A93}
+@media(prefers-color-scheme:light){:root.occ-bahrain:not([data-theme="dark"]){--accent-bright:#B3101F}}
+:root.occ-bahrain[data-theme="light"]{--accent-bright:#B3101F}
+:root.occ-halloween{--accent:#9C4600;--accent2:#5B2A86;--accent-hover:#AE5409;--accent-grad:linear-gradient(135deg,#9C4600 0%,#5B2A86 100%);--accent-bright:#FFA24A}
+@media(prefers-color-scheme:light){:root.occ-halloween:not([data-theme="dark"]){--accent-bright:#9C4600}}
+:root.occ-halloween[data-theme="light"]{--accent-bright:#9C4600}
+:root.occ-thanks{--accent:#9A4A0C;--accent2:#7A3509;--accent-hover:#AC581A;--accent-grad:linear-gradient(135deg,#9A4A0C 0%,#7A3509 100%);--accent-bright:#F0A35E}
+@media(prefers-color-scheme:light){:root.occ-thanks:not([data-theme="dark"]){--accent-bright:#9A4A0C}}
+:root.occ-thanks[data-theme="light"]{--accent-bright:#9A4A0C}
+:root.occ-stpatrick{--accent:#12703A;--accent2:#0D5A2E;--accent-hover:#1B8047;--accent-grad:linear-gradient(135deg,#12703A 0%,#0D5A2E 100%);--accent-bright:#5FD08C}
+@media(prefers-color-scheme:light){:root.occ-stpatrick:not([data-theme="dark"]){--accent-bright:#12703A}}
+:root.occ-stpatrick[data-theme="light"]{--accent-bright:#12703A}
+:root.occ-valentine{--accent:#AD1457;--accent2:#880E4F;--accent-hover:#C02566;--accent-grad:linear-gradient(135deg,#AD1457 0%,#880E4F 100%);--accent-bright:#FF8AB5}
+@media(prefers-color-scheme:light){:root.occ-valentine:not([data-theme="dark"]){--accent-bright:#AD1457}}
+:root.occ-valentine[data-theme="light"]{--accent-bright:#AD1457}
+:root.occ-safreedom{--accent:#00704A;--accent2:#002395;--accent-hover:#0A8059;--accent-grad:linear-gradient(135deg,#00704A 0%,#002395 100%);--accent-bright:#4CD3A1}
+@media(prefers-color-scheme:light){:root.occ-safreedom:not([data-theme="dark"]){--accent-bright:#00704A}}
+:root.occ-safreedom[data-theme="light"]{--accent-bright:#00704A}
+:root.occ-usa{--accent:#2F4796;--accent2:#9E1C2C;--accent-hover:#3D57A8;--accent-grad:linear-gradient(135deg,#2F4796 0%,#9E1C2C 100%);--accent-bright:#9DB2FF}
+@media(prefers-color-scheme:light){:root.occ-usa:not([data-theme="dark"]){--accent-bright:#2F4796}}
+:root.occ-usa[data-theme="light"]{--accent-bright:#2F4796}
+:root.occ-france{--accent:#1D4EA8;--accent2:#B3261E;--accent-hover:#2D60BB;--accent-grad:linear-gradient(135deg,#1D4EA8 0%,#B3261E 100%);--accent-bright:#8FB4FF}
+@media(prefers-color-scheme:light){:root.occ-france:not([data-theme="dark"]){--accent-bright:#1D4EA8}}
+:root.occ-france[data-theme="light"]{--accent-bright:#1D4EA8}
+:root.occ-india{--accent:#9C4F00;--accent2:#106B07;--accent-hover:#AE5D08;--accent-grad:linear-gradient(135deg,#9C4F00 0%,#106B07 100%);--accent-bright:#FFB15C}
+@media(prefers-color-scheme:light){:root.occ-india:not([data-theme="dark"]){--accent-bright:#9C4F00}}
+:root.occ-india[data-theme="light"]{--accent-bright:#9C4F00}
+:root.occ-diwali{--accent:#8A4B00;--accent2:#9A3412;--accent-hover:#9C590A;--accent-grad:linear-gradient(135deg,#8A4B00 0%,#9A3412 100%);--accent-bright:#FFC266}
+@media(prefers-color-scheme:light){:root.occ-diwali:not([data-theme="dark"]){--accent-bright:#8A4B00}}
+:root.occ-diwali[data-theme="light"]{--accent-bright:#8A4B00}
+:root.occ-eidfitr{--accent:#0B6E4F;--accent2:#095740;--accent-hover:#167D5D;--accent-grad:linear-gradient(135deg,#0B6E4F 0%,#095740 100%);--accent-bright:#54D3AE}
+@media(prefers-color-scheme:light){:root.occ-eidfitr:not([data-theme="dark"]){--accent-bright:#0B6E4F}}
+:root.occ-eidfitr[data-theme="light"]{--accent-bright:#0B6E4F}
+:root.occ-eidadha{--accent:#0B6E4F;--accent2:#095740;--accent-hover:#167D5D;--accent-grad:linear-gradient(135deg,#0B6E4F 0%,#095740 100%);--accent-bright:#54D3AE}
+@media(prefers-color-scheme:light){:root.occ-eidadha:not([data-theme="dark"]){--accent-bright:#0B6E4F}}
+:root.occ-eidadha[data-theme="light"]{--accent-bright:#0B6E4F}
+:root.occ-lunarny{--accent:#B0121B;--accent2:#8C0E15;--accent-hover:#C2232C;--accent-grad:linear-gradient(135deg,#B0121B 0%,#8C0E15 100%);--accent-bright:#FF8F8F}
+@media(prefers-color-scheme:light){:root.occ-lunarny:not([data-theme="dark"]){--accent-bright:#B0121B}}
+:root.occ-lunarny[data-theme="light"]{--accent-bright:#B0121B}
+
+/* ── ANIMATED EMOJI ── */
+.fx-emoji{display:inline-block;transform-origin:50% 70%}
+.fx-beat{animation:fx-beat 1.4s ease-in-out infinite}
+.fx-shake{animation:fx-shake 1.6s ease-in-out infinite}
+.fx-bounce{animation:fx-bounce 1.6s ease-in-out infinite}
+.fx-wave{animation:fx-wave 1.8s ease-in-out infinite}
+.fx-flick{animation:fx-flick 1.2s ease-in-out infinite}
+.fx-spin{animation:fx-spin 3.2s linear infinite;transform-origin:50% 55%}
+.fx-sway{animation:fx-sway 2.4s ease-in-out infinite}
+@keyframes fx-beat{0%,45%,100%{transform:scale(1)}15%{transform:scale(1.28)}30%{transform:scale(1.08)}}
+@keyframes fx-shake{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
+@keyframes fx-bounce{0%,40%,100%{transform:translateY(0)}20%{transform:translateY(-.28em)}30%{transform:translateY(0) scale(1.08,.92)}}
+@keyframes fx-wave{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+@keyframes fx-flick{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.14,1.2) rotate(2deg);filter:brightness(1.3)}}
+@keyframes fx-spin{to{transform:rotate(360deg)}}
+@keyframes fx-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.fx-emoji{animation:none}}
+
+/* ── FRIENDS ── */
+#friends-add{display:flex;gap:8px;margin-bottom:4px}
+#friends-add input{flex:1;min-width:0}
+#friends-add[hidden]{display:none}
+.friend-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.friend-row{display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap}
+.friend-row .avatar{flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden}
+.friend-name{flex:1;min-width:120px;background:none;border:0;color:var(--text);font:inherit;font-size:13px;text-align:start;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#user-profile-friend-btn{margin-top:8px}
+
+/* ── MEETING NAME ── */
+#scb-meeting-name-label{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:40vw}
+#scb-meeting-name-label:empty{display:none}
