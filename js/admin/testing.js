@@ -35,6 +35,9 @@ const SCB_TEST_CHECKLIST = [
     'Start and end a voice call (real devices)',
     'Call link opens and joins',
     'Video call from a DM and a group: the other side joins from the card in the chat',
+    'Video call rings the other person: Join and Ignore both work; a muted chat stays quiet',
+    'After everyone leaves a call, its card says Ended',
+    'On a phone in a call: Flip camera switches front and back; Android shows no Share screen button',
     'Stream: camera and screen show together, both can be resized, the chat works',
     'A meeting keeps the name you gave it'
   ]},

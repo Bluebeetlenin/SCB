@@ -373,6 +373,9 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.24';
 const CHANGELOG=[
   {version:'2026.12.24',items:[
+    {icon:'phone',error:'Video calls came in silently',fix:'They now ring, and the card says when a call has ended'},
+    {icon:'phone',error:'Share screen did nothing on many phones',fix:'Phones now get a Flip camera button instead'},
+    {icon:'file',error:'The privacy policy missed new features',fix:'It now covers calls, friends and avatars'},
     {icon:'family',error:'Profile pictures were flat',fix:'Build a 3D avatar with clothes, hats and poses'},
     {icon:'phone',error:'No video calls inside a chat',fix:'Call up to 30 people from a chat or group'},
     {icon:'phone',error:'No way to stream',fix:'Show your camera and screen together, with the chat beside it'},
@@ -830,6 +833,7 @@ function injectFeatureModals(){
       '<button class="btn btn-ghost btn-sm" id="scb-meet-mic-btn">🎙 Mute</button>'+
       '<button class="btn btn-ghost btn-sm" id="scb-meet-cam-btn">📹 Camera</button>'+
       '<button class="btn btn-ghost btn-sm" id="scb-meet-screen-btn">🖥 Share screen</button>'+
+      '<button type="button" class="btn btn-ghost btn-sm" id="scb-meet-flip-btn">🔄 Flip camera</button>'+
       '<label class="live-only live-stream-only">Camera size <input type="range" id="live-cam-size" min="14" max="50" value="24"></label>'+
       '<label class="live-only">Chat size <input type="range" id="live-chat-size" min="200" max="520" step="20" value="300"></label>'+
       '<button type="button" class="btn btn-ghost btn-sm live-only" id="live-chat-toggle">💬 Chat</button>'+
@@ -864,6 +868,7 @@ function injectFeatureModals(){
   document.getElementById('scb-meet-mic-btn').onclick=toggleMeetingMic;
   document.getElementById('scb-meet-cam-btn').onclick=toggleMeetingCam;
   document.getElementById('scb-meet-screen-btn').onclick=toggleMeetingScreenShare;
+  document.getElementById('scb-meet-flip-btn').onclick=flipMeetingCamera;
 }
 
 /* =============================================================================

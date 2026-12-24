@@ -669,3 +669,12 @@ Happy Independence Day, India
 Eid Mubarak
 Happy Lunar New Year
 Weekly planning
+Flip camera
+Incoming video call…
+Ignore
+Join
+Everyone has left.
+Locked chat
+Couldn't switch
+This device has no other camera to use.
+This device can't share its screen. Flip the camera to show what's around you.
