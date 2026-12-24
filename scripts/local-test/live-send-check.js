@@ -31,7 +31,8 @@ const text='Test message from '+FROM+' · '+new Date().toISOString().slice(0,19)
 const openTo=()=>p.evaluate(async n=>{
   document.querySelectorAll('.overlay.visible').forEach(o=>closeModal(o.id));
   const have=contacts.find(c=>c.number===n&&c.type!=='group');
-  if(have){ await openChat(have); return; }
+  // An unaccepted message request has no message box; adding the number accepts it.
+  if(have&&!isRequest(have)){ await openChat(have); return; }
   openModal('add-modal'); document.getElementById('add-num').value=String(n); await submitAdd();
 },who.to);
 await openTo(); await p.waitForTimeout(2500);
