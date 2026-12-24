@@ -36,6 +36,14 @@ const openTo=()=>p.evaluate(async n=>{
 },who.to);
 await openTo(); await p.waitForTimeout(2500);
 if(!ok(await p.evaluate(n=>!!activeConvo&&activeConvo.number===n,who.to),'the chat with '+TO+' opens')) return done();
+const shown=()=>p.waitForSelector('#msg-input',{state:'visible',timeout:15000}).then(()=>true,()=>false);
+// A late home-screen redraw can close the chat once: open it again before giving up.
+if(!await shown()) await openTo();
+if(!ok(await shown(),'the message box is on screen')){
+  // ids and styles only, never page text
+  console.log('  FAIL hidden by: '+await p.evaluate(()=>{ const o=[]; for(let e=document.getElementById('msg-input');e;e=e.parentElement){ const s=getComputedStyle(e); if(s.display==='none'||s.visibility==='hidden') o.push((e.id||e.tagName)+' '+s.display+'/'+s.visibility); } return (o.join(', ')||'nothing')+' | body: '+document.body.className+' | open: '+[...document.querySelectorAll('.overlay.visible,#settings-panel.visible,#chat-panel.visible')].map(e=>e.id).join(','); }));
+  return done();
+}
 await p.fill('#msg-input',text); await p.press('#msg-input','Enter'); await p.waitForTimeout(8000);
 // Read it back after a reload, so what is checked is what the database holds, not the screen.
 await p.reload({waitUntil:'load'});
