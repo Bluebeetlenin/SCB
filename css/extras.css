@@ -156,3 +156,5 @@
 /* The options menu stays above the message box and scrolls when the screen is short. */
 #chat-header{z-index:62}   /* the message box is 60 */
 #chat-header-menu{max-height:calc(100dvh - 150px);overflow-y:auto}
+/* On your own (accent-coloured) bubble the button turns white so it stays a button. */
+.msg-row.me .live-card .live-join{background:#fff;color:var(--accent);border-color:#fff}
