@@ -29,7 +29,8 @@ const SCB_TEST_CHECKLIST = [
     'Search, note to self',
     'Create a group, add and remove a member',
     'Message request stays hidden until accepted',
-    'Unread counts go up and clear'
+    'Unread counts go up and clear',
+    'A scheduled message missed while the app was closed offers Send now or Discard'
   ]},
   { area:'calls', group:'Calls', items:[
     'Start and end a voice call (real devices)',
@@ -38,11 +39,13 @@ const SCB_TEST_CHECKLIST = [
     'Video call rings the other person: Join and Ignore both work; a muted chat stays quiet',
     'After everyone leaves a call, its card says Ended',
     'On a phone in a call: Flip camera switches front and back; Android shows no Share screen button',
-    'Stream: camera and screen show together, both can be resized, the chat works',
+    'Stream (groups and servers only, not direct messages): camera and screen show together, both can be resized, the chat works',
+    'Stream viewers only watch: no camera or microphone; up to 50 people',
+    'A new stream sends a message alert to the others, without ringing',
     'A meeting keeps the name you gave it'
   ]},
   { area:'extras', group:'Friends, avatars and holidays', items:[
-    'Send, accept and remove a friend request (needs the new database rules)',
+    'Send, accept and remove a friend request',
     'Birthday banner shows for friends only',
     '3D avatar: change clothes, hat and pose, save it, see it on the profile',
     'Holiday colours show on a holiday, and the off switch works',

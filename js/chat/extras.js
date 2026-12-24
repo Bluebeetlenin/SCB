@@ -441,6 +441,22 @@ function isConvoMemberOf(c, isGroup){
     : (c.participants || c.members || []);
   return roster.map(Number).includes(Number(me.number));
 }
+// A server's verification level: true (and says why) when this account may not post yet.
+function verifyBlocked(conv){
+  if(!conv||!conv.verifyLevel||conv.verifyLevel==='none'||isGroupAdmin()) return false;
+  const level=conv.verifyLevel, stop=(t,why)=>{ showToast(t,why); return true; };
+  if(level==='member'){
+    const auth=typeof firebase!=='undefined'&&firebase.auth&&firebase.auth().currentUser;
+    if(!(auth&&auth.providerData&&auth.providerData.some(p=>p.providerId==='custom'))) return stop('Verification required','You must be signed in to send messages here.');
+  }
+  if(level==='verified'&&!(me&&(me.email||me.phone))) return stop('Verification required','This server requires a verified account to chat.');
+  if(level==='new_wait'){
+    const joined=(conv.memberJoinedAt||{})[me.number];
+    if(joined&&Date.now()-joined<600000) return stop('Too new','You must be a member for 10 minutes before chatting here.');
+  }
+  return false;
+}
+
 async function sendMsg(gifUrl) {
   // Defense in depth: this function has been called with a raw DOM event object
   // before (see the cancelEdit() onclick-wiring bug this was found alongside) —
@@ -465,17 +481,7 @@ async function sendMsg(gifUrl) {
   if (activeConvo.type==='group' && blockIfRestricted('noGroups','Group chats are turned off for your account.')) return;
   if (activeConvo.type!=='group' && isBlockedEitherWay(activeConvo.number)) { showToast('Cannot send', scbErr('SCB-MSG-16','This conversation is blocked.')); return; }
   // Server verification level
-  if(activeConvo.type==='group'&&convosCache){
-    const _vConv=convosCache.find(x=>x&&x.key===activeConvo.key);
-    if(_vConv&&_vConv.verifyLevel&&_vConv.verifyLevel!=='none'&&!isGroupAdmin()){
-      const _vl=_vConv.verifyLevel;
-      const _auth=typeof firebase!=='undefined'&&firebase.auth&&firebase.auth().currentUser;
-      const _isCustom=_auth&&_auth.providerData&&_auth.providerData.some(p=>p.providerId==='custom');
-      if(_vl==='member'&&!_isCustom){ showToast('Verification required','You must be signed in to send messages here.'); return; }
-      if(_vl==='verified'){const _em=me&&(me.email||me.phone);if(!_em){ showToast('Verification required','This server requires a verified account to chat.'); return; }}
-      if(_vl==='new_wait'){const _jAt=(_vConv.memberJoinedAt||{})[me.number];if(_jAt&&Date.now()-_jAt<600000){ showToast('Too new','You must be a member for 10 minutes before chatting here.'); return; }}
-    }
-  }
+  if(activeConvo.type==='group'&&convosCache&&verifyBlocked(convosCache.find(x=>x&&x.key===activeConvo.key))) return;
   // Security feature 22/32: scan for risky links BEFORE sending, not just
   // when the recipient later clicks one (linkifySegment's existing
   // warning badge covers that side already).

@@ -1,17 +1,19 @@
-// Video calls and streams, for direct messages and groups only, up to 30 people.
+// Video calls (up to 30 people) are for direct messages and groups.
+// Streams (up to 50) are for groups and servers.
 // They use the meeting room (js/safety/family-meetings.js) with a private random
 // code. The code travels in the chat, encrypted like a message, so it is never
 // listed under syntax_meetings. A stream's chat is that chat's own messages.
-const LIVE_MAX_PEOPLE = 30;
 const LIVE_KINDS = {
-  video:  { prefix:'VC-', label:'Video call', posted:'📹 Started a video call', join:'Join video call' },
-  stream: { prefix:'ST-', label:'Stream',     posted:'🔴 Started a stream',    join:'Watch stream' }
+  video:  { max:30, prefix:'VC-', label:'Video call', posted:'📹 Started a video call', join:'Join video call' },
+  stream: { max:50, prefix:'ST-', label:'Stream',     posted:'🔴 Started a stream',    join:'Watch stream' }
 };
 const LIVE_CARD_HOURS = 6;   // the room ticket lasts about this long
 let _liveStarting = false;
 
-function liveAllowedIn(c){
-  if(!me || !c || c.isSelf || c.isServer || c.isMeetingRoom) return false;
+function liveAllowedIn(c, kind){
+  if(!me || !c || c.isSelf || c.isMeetingRoom) return false;
+  if(kind==='stream') return c.type==='group';   // groups and servers
+  if(c.isServer) return false;
   if(c.type==='group') return true;
   return !!c.number && Number(c.number)!==Number(me.number) && !isRequest(c) && !isBlockedEitherWay(c.number);
 }
@@ -25,12 +27,13 @@ function _liveRestricted(c){
 }
 
 function renderLiveButtons(c){
-  const show=liveAllowedIn(c)?'flex':'none';
-  ['video-call-btn','stream-btn'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display=show; });
+  const show=(id,kind)=>{ const ok=liveAllowedIn(c,kind), b=document.getElementById(id); if(b) b.style.display=ok?'flex':'none'; return ok; };
+  show('video-call-btn','video');
+  const stream=show('stream-btn','stream');
   // The narrow-screen menu offers only what the header would.
   const off=(id,hidden)=>{ const el=document.getElementById(id); if(el) el.classList.toggle('off',hidden); };
   const group=document.getElementById('quick-group-btn');
-  off('menu-stream-item', show==='none');
+  off('menu-stream-item', !stream);
   off('menu-group-item', !group || group.style.display==='none');
 }
 
@@ -67,7 +70,9 @@ async function _liveCode(msg, convoKey){
 
 async function startLive(kind){
   const c=activeConvo;
-  if(!c || !liveAllowedIn(c) || _liveStarting || _liveRestricted(c)) return;
+  if(!c || !liveAllowedIn(c, kind) || _liveStarting || _liveRestricted(c)) return;
+  // Starting one posts in the chat, so a server's verification level applies.
+  if(c.type==='group' && verifyBlocked(convosCache && convosCache.find(x=>x&&x.key===c.key))) return;
   if(meetingState){ showToast('Already in a meeting',scbErr('SCB-MEET-03','Leave the current meeting first.')); return; }
   if(!livekitConfigured()){ showToast('Not available',scbErr('SCB-LIVE-01','Video calls and streams aren\'t available right now. Reload and try again.')); return; }
   _liveStarting=true;
@@ -85,7 +90,7 @@ async function startLive(kind){
 }
 async function joinLiveFromMessage(msg){
   const c=activeConvo;
-  if(!c || !msg || !msg.live || !LIVE_KINDS[msg.live.kind] || !liveAllowedIn(c) || _liveRestricted(c)) return;
+  if(!c || !msg || !msg.live || !LIVE_KINDS[msg.live.kind] || !liveAllowedIn(c, msg.live.kind) || _liveRestricted(c)) return;
   if(meetingState){ showToast('Already in a meeting',scbErr('SCB-MEET-03','Leave the current meeting first.')); return; }
   if(_liveOver(msg)){ showToast('Ended','Everyone has left.'); return; }
   const code=await _liveCode(msg, c.key);
@@ -97,7 +102,7 @@ async function joinLiveFromMessage(msg){
 // Resolves true once this device is in the room.
 async function _enterLive(kind, code, convoKey, host){
   const title=LIVE_KINDS[kind].label+' · '+_liveTitle(_liveContact(convoKey)||activeConvo);
-  await joinMeeting(code, { kind, convoKey, max:LIVE_MAX_PEOPLE, lkOnly:true, viewer:kind==='stream'&&!host, title });
+  await joinMeeting(code, { kind, convoKey, max:LIVE_KINDS[kind].max, lkOnly:true, viewer:kind==='stream'&&!host, title });
   return !!(meetingState && meetingState.id===code);
 }
 

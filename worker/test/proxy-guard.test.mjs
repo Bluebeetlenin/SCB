@@ -47,7 +47,8 @@ const pass = async (room, env = {}) => {
   return { res, claims: JSON.parse(Buffer.from(p, 'base64url').toString()), signed: sig === createHmac('sha256', secret).update(h + '.' + p).digest('base64url'), sig };
 };
 const vc = await pass('VC-AAAA-BBBB');
-ok(vc.claims.roomConfig?.maxParticipants === 30 && (await pass('ST-AAAA')).claims.roomConfig.maxParticipants === 30, 'calls and streams are capped at 30');
+ok(vc.claims.roomConfig?.maxParticipants === 30, 'video calls are capped at 30');
+ok((await pass('ST-AAAA')).claims.roomConfig.maxParticipants === 50, 'streams are capped at 50');
 ok((await pass('ABCD-EFGH')).claims.roomConfig.maxParticipants === 40, 'meetings are capped at 40');
 ok(vc.signed && vc.claims.video.room === 'VC-AAAA-BBBB' && vc.claims.name === 'Zoë 😀', 'the new pass is signed with the meeting secret and otherwise unchanged');
 ok(vc.res.headers.get('Access-Control-Allow-Origin') === 'x', 'the Worker\'s headers are kept');
