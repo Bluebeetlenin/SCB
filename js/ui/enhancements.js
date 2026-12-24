@@ -378,7 +378,7 @@ const CHANGELOG=[
     {icon:'file',error:'The privacy policy missed new features',fix:'It now covers calls, friends and avatars'},
     {icon:'family',error:'Profile pictures were flat',fix:'Build a 3D avatar with clothes, hats and poses'},
     {icon:'phone',error:'No video calls inside a chat',fix:'Call up to 30 people from a chat or group'},
-    {icon:'phone',error:'No way to stream',fix:'Show your camera and screen together, with the chat beside it'},
+    {icon:'phone',error:'No way to stream',fix:'Show your camera and screen together, to up to 50 people'},
     {icon:'sliders',error:'Holidays looked like any other day',fix:'The logo and colours now dress up, with an off switch'},
     {icon:'chat',error:'Emoji just sat there',fix:'Many of them now move'},
     {icon:'phone',error:'Meetings only had codes',fix:'You can give a meeting a name'},

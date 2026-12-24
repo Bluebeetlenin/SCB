@@ -1,4 +1,4 @@
-// Video calls and streams: DMs and groups only, 30 people, a private code carried
+// Video calls and streams: DMs and groups only, 30 and 50 people, a private code carried
 // encrypted in the chat, screen and camera as separate tiles, the chat's own
 // messages in the room. LiveKit is a stand-in; nothing live is touched.
 const { chromium } = require('playwright');
@@ -69,11 +69,13 @@ const FAKE_LK = () => {
     await open('grp_one'); await p.waitForTimeout(400);
     await p.evaluate(() => { __lk.preload = 30; }); await p.click('#video-call-btn'); await p.waitForTimeout(900);
     ok('a 31st person is refused and nothing is announced', await p.evaluate(() => meetingState === null && !JSON.stringify(__fake.get('conversations/grp_one')).includes('"live"')));
+    await p.evaluate(() => { __lk.preload = 50; document.getElementById('toast').innerHTML = ''; return startLive('stream'); }); await p.waitForTimeout(900);
+    ok('a 51st person cannot open a stream', await p.evaluate(() => meetingState === null && !JSON.stringify(__fake.get('conversations/grp_one')).includes('"live"')));
     await p.evaluate(() => { __lk.preload = 0; document.getElementById('toast').innerHTML = ''; });   // phones show toasts over the header
 
     if (label === 'phone') await p.evaluate(() => startLive('stream')); else await p.click('#stream-btn');
     await p.waitForTimeout(900);
-    ok('stream room opens', await p.evaluate(() => meetingState && meetingState.kind === 'stream' && document.getElementById('scb-meeting-room').classList.contains('kind-stream')));
+    ok('stream room opens, for 50 people', await p.evaluate(() => meetingState && meetingState.kind === 'stream' && meetingState.max === 50 && document.getElementById('scb-meeting-room').classList.contains('kind-stream')));
     await p.click('#scb-meet-screen-btn'); await p.waitForTimeout(600);
     ok('screen and camera are separate tiles', await p.evaluate(() => document.querySelectorAll('.scb-meet-tile').length === 2 && document.querySelectorAll('.scb-meet-tile.screen').length === 1));
     const width = () => p.evaluate(() => document.querySelector('.scb-meet-tile:not(.screen)').getBoundingClientRect().width);

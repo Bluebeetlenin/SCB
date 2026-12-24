@@ -1,11 +1,10 @@
-// Video calls and streams, for direct messages and groups only, up to 30 people.
+// Video calls (up to 30 people) and streams (up to 50), for direct messages and groups only.
 // They use the meeting room (js/safety/family-meetings.js) with a private random
 // code. The code travels in the chat, encrypted like a message, so it is never
 // listed under syntax_meetings. A stream's chat is that chat's own messages.
-const LIVE_MAX_PEOPLE = 30;
 const LIVE_KINDS = {
-  video:  { prefix:'VC-', label:'Video call', posted:'📹 Started a video call', join:'Join video call' },
-  stream: { prefix:'ST-', label:'Stream',     posted:'🔴 Started a stream',    join:'Watch stream' }
+  video:  { max:30, prefix:'VC-', label:'Video call', posted:'📹 Started a video call', join:'Join video call' },
+  stream: { max:50, prefix:'ST-', label:'Stream',     posted:'🔴 Started a stream',    join:'Watch stream' }
 };
 const LIVE_CARD_HOURS = 6;   // the room ticket lasts about this long
 let _liveStarting = false;
@@ -97,7 +96,7 @@ async function joinLiveFromMessage(msg){
 // Resolves true once this device is in the room.
 async function _enterLive(kind, code, convoKey, host){
   const title=LIVE_KINDS[kind].label+' · '+_liveTitle(_liveContact(convoKey)||activeConvo);
-  await joinMeeting(code, { kind, convoKey, max:LIVE_MAX_PEOPLE, lkOnly:true, viewer:kind==='stream'&&!host, title });
+  await joinMeeting(code, { kind, convoKey, max:LIVE_KINDS[kind].max, lkOnly:true, viewer:kind==='stream'&&!host, title });
   return !!(meetingState && meetingState.id===code);
 }
 

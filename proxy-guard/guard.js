@@ -33,9 +33,9 @@ export async function signedIn(request) {
   } catch (e) { return null; }
 }
 
-// Calls and streams (VC-, ST-) hold 30 people, meetings 40. The meeting server enforces
+// Video calls (VC-) hold 30 people, streams (ST-) 50, meetings 40. The meeting server enforces
 // the number written into the pass that creates a room, and every pass carries it.
-export const roomLimit = room => /^(VC|ST)-/.test(String(room)) ? 30 : 40;
+export const roomLimit = room => /^VC-/.test(String(room)) ? 30 : /^ST-/.test(String(room)) ? 50 : 40;
 const b64url = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function capRoom(response, secret) {
   if (!response.ok || !secret) return response;

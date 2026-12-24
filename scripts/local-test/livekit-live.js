@@ -115,6 +115,8 @@ async function signIn() {
     if (joined) try {
       const call = 'VC-audit-' + Math.random().toString(36).slice(2, 10);
       const token = JSON.parse((await mint(call, 'audit-a')).body).token;
+      const stream = claims(JSON.parse((await mint('ST-audit-' + Date.now().toString(36), 'audit-a')).body).token);
+      if (stream.roomConfig) ok(stream.roomConfig.maxParticipants === 50, 'the pass caps a stream at ' + stream.roomConfig.maxParticipants);
       if (claims(token).roomConfig) {
         const C = await mk('a');
         await join(C, token);
