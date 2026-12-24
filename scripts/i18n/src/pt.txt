@@ -508,3 +508,41 @@
 507|Criar grupo com este contato
 508|Download criptografado com uma senha que você define
 509|Mantenha a reunião em andamento e volte ao app
+510|Mensagens não lidas
+511|Atividade recente
+512|Mensagens fixadas
+513|Nada fixado ainda
+514|Contatos
+515|online
+516|Canais de voz
+517|Nenhum canal de voz
+518|Chamadas perdidas
+519|Nenhuma chamada perdida
+520|Relógio e clima
+521|Assistente Cloudy
+522|Inativo
+523|Bom dia {0}
+524|Boa tarde {0}
+525|Boa noite {0}
+526|{0} não lidas
+527|{0} online
+528|Tudo em dia
+529|Ninguém online
+530|Conta comercial
+531|Modo comercial
+532|Transforme seu perfil em uma página comercial com produtos e site
+533|Confirme sua data de nascimento
+534|Sua conta não tem nenhuma salva, então os recursos de família estão desligados. Você pode definir uma vez e não poderá mudar depois.
+535|{0} membros
+536|Você é administrador
+537|Reter mensagens de novos membros até um moderador aprovar
+538|Funções
+539|Nenhuma função ainda.
+540|Criar função
+541|(você)
+542|Sua mensagem agendada não foi enviada.
+543|Enviar agora
+544|Descartar
+545|Conexões
+546|Conversas e chamadas
+547|Criptografia

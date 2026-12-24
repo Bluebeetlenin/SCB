@@ -508,3 +508,41 @@
 507|Gruppe mit diesem Kontakt erstellen
 508|Mit einem von dir festgelegten Passwort verschlüsselt herunterladen
 509|Lass das Meeting weiterlaufen und kehre zur App zurück
+510|Ungelesene Nachrichten
+511|Letzte Aktivität
+512|Angepinnte Nachrichten
+513|Noch nichts angepinnt
+514|Kontakte
+515|online
+516|Sprachkanäle
+517|Keine Sprachkanäle
+518|Verpasste Anrufe
+519|Keine verpassten Anrufe
+520|Uhr & Wetter
+521|Cloudy-Assistent
+522|Inaktiv
+523|Guten Morgen {0}
+524|Guten Tag {0}
+525|Guten Abend {0}
+526|{0} ungelesen
+527|{0} online
+528|Alles gelesen
+529|Niemand online
+530|Geschäftskonto
+531|Geschäftsmodus
+532|Mach dein Profil zu einer Geschäftsseite mit Produkten und Website
+533|Bestätige dein Geburtsdatum
+534|Für dein Konto ist keines gespeichert, daher sind die Familienfunktionen aus. Du kannst es einmal festlegen und danach nicht mehr ändern.
+535|{0} Mitglieder
+536|Du bist Admin
+537|Nachrichten neuer Mitglieder zurückhalten, bis ein Moderator sie freigibt
+538|Rollen
+539|Noch keine Rollen.
+540|Rolle erstellen
+541|(du)
+542|Deine geplante Nachricht wurde nicht gesendet.
+543|Jetzt senden
+544|Verwerfen
+545|Verknüpfungen
+546|Chats & Anrufe
+547|Verschlüsselung

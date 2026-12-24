@@ -508,3 +508,41 @@
 507|Créer un groupe avec ce contact
 508|Téléchargement chiffré avec un mot de passe que vous définissez
 509|Laissez la réunion en cours et revenez à l'application
+510|Messages non lus
+511|Activité récente
+512|Messages épinglés
+513|Rien d’épinglé pour l’instant
+514|Contacts
+515|en ligne
+516|Salons vocaux
+517|Aucun salon vocal
+518|Appels manqués
+519|Aucun appel manqué
+520|Horloge et météo
+521|Assistant Cloudy
+522|Inactif
+523|Bonjour {0}
+524|Bon après-midi {0}
+525|Bonsoir {0}
+526|{0} non lus
+527|{0} en ligne
+528|Tout est lu
+529|Personne en ligne
+530|Compte professionnel
+531|Mode professionnel
+532|Transformez votre profil en page professionnelle avec produits et site web
+533|Confirmez votre date de naissance
+534|Aucune n’est enregistrée pour votre compte, les outils famille sont donc désactivés. Vous pouvez la saisir une fois, sans pouvoir la modifier ensuite.
+535|{0} membres
+536|Vous êtes administrateur
+537|Retenir les messages des nouveaux membres jusqu’à validation par un modérateur
+538|Rôles
+539|Aucun rôle pour l’instant.
+540|Créer un rôle
+541|(vous)
+542|Votre message programmé n’a pas été envoyé.
+543|Envoyer maintenant
+544|Supprimer
+545|Connexions
+546|Discussions et appels
+547|Chiffrement

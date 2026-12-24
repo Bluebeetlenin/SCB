@@ -508,3 +508,41 @@
 507|Ƙirƙiri ƙungiya da wannan abokin tuntuɓa
 508|Saukewa an yi masa boye-boye da kalmar sirrin da ka saita
 509|Ci gaba da taron ka koma manhajar
+510|Saƙonnin da ba a karanta ba
+511|Ayyukan baya-bayan nan
+512|Saƙonnin da aka maƙala
+513|Babu abin da aka maƙala tukuna
+514|Lambobin sadarwa
+515|a kan layi
+516|Tashoshin murya
+517|Babu tashoshin murya
+518|Kiran da aka rasa
+519|Babu kiran da aka rasa
+520|Agogo da Yanayi
+521|Mataimakin Cloudy
+522|A huce
+523|Barka da safiya {0}
+524|Barka da rana {0}
+525|Barka da yamma {0}
+526|{0} ba a karanta ba
+527|{0} a kan layi
+528|An karanta duka
+529|Babu wanda yake kan layi
+530|Asusun kasuwanci
+531|Yanayin kasuwanci
+532|Mayar da bayananka shafin kasuwanci mai nuna kaya da gidan yanar gizo
+533|Tabbatar da ranar haihuwarka
+534|Asusunka bai ajiye ranar ba, don haka kayan aikin iyali a kashe suke. Za ka iya saka ta sau ɗaya kuma ba za a iya sauya ta ba.
+535|Mambobi {0}
+536|Kai ne mai gudanarwa
+537|Riƙe saƙonnin sababbin mambobi har sai mai kula ya amince
+538|Matsayi
+539|Babu matsayi tukuna.
+540|Ƙirƙiri matsayi
+541|(kai)
+542|Ba a aika saƙonka da aka tsara ba.
+543|Aika yanzu
+544|Yar da shi
+545|Haɗe-haɗe
+546|Hira da kira
+547|Ɓoyewa

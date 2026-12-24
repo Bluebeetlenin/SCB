@@ -107,7 +107,7 @@ function confirmScheduleMsg(){
   if(!text){ if(err) err.textContent='Type your message first, then schedule it.'; return; }
   const k='cc_scheduled_msgs';
   let list=[]; try{ list=JSON.parse(localStorage.getItem(k)||'[]'); }catch{}
-  const item={id:Date.now(),convo:activeConvo&&activeConvo.key,text,sendAt};
+  const item={id:Date.now(),from:me&&me.number,convo:activeConvo&&activeConvo.key,text,sendAt};
   list.push(item); try{ localStorage.setItem(k,JSON.stringify(list)); }catch{}
   setTimeout(()=>_deliverScheduledMsg(item.id),sendAt-Date.now());
   if(msgInput) msgInput.value='';
@@ -118,8 +118,10 @@ async function _deliverScheduledMsg(id){
   const k='cc_scheduled_msgs';
   let list=[]; try{ list=JSON.parse(localStorage.getItem(k)||'[]'); }catch{}
   const item=list.find(m=>m.id===id); if(!item) return;
-  list=list.filter(m=>m.id!==id); try{ localStorage.setItem(k,JSON.stringify(list)); }catch{}
-  if(!item.convo||!item.text||!me) return;
+  // Signed out, or another account on this device: keep it for its owner.
+  if(!me||(item.from&&item.from!==me.number)) return;
+  _dropScheduledMsg(id);
+  if(!item.convo||!item.text) return;
   const alreadyOpen=activeConvo&&String(activeConvo.key)===String(item.convo);
   const previousConvo=activeConvo;
   try{
@@ -138,14 +140,67 @@ async function _deliverScheduledMsg(id){
       await openChat(contactLike);
     }
     const el=document.getElementById('msg-input');
-    if(el){ el.value=item.text; await sendMsg(); }
+    if(el){
+      const typed=el.value;
+      el.value=item.text; await sendMsg();
+      // Still in the box means sending was refused: keep it, and give back what was being typed.
+      if(el.value===item.text) _keepScheduledMsg(item);
+      if(el.value===item.text||!el.value) el.value=typed;
+    }
   }catch(e){
+    _keepScheduledMsg(item);
     console.error('_deliverScheduledMsg failed:',e);
     showToast('Scheduled message not sent',scbErr('SCB-MSG-27','That message couldn\'t be delivered.',(e&&e.message)||''));
   }finally{
     if(!alreadyOpen&&previousConvo) await openChat(previousConvo);
   }
 }
+function _scheduledList(){
+  try{ return JSON.parse(localStorage.getItem('cc_scheduled_msgs')||'[]'); }catch{ return []; }
+}
+function _saveScheduledList(list){
+  try{
+    if(list.length) localStorage.setItem('cc_scheduled_msgs',JSON.stringify(list));
+    else localStorage.removeItem('cc_scheduled_msgs');
+  }catch{}
+}
+function _dropScheduledMsg(id){ _saveScheduledList(_scheduledList().filter(m=>m.id!==id)); }
+function _keepScheduledMsg(item){ _saveScheduledList(_scheduledList().filter(m=>m.id!==item.id).concat(item)); }
+
+// A message whose time passed while the app was closed is never sent late by itself:
+// the person is told, and chooses. One at a time.
+function _showMissedScheduled(skip){
+  _removeBannerRow('sched-missed-banner');
+  if(!me) return;
+  const done=skip||[];
+  const item=_scheduledList().find(m=>m.sendAt<=Date.now()&&!done.includes(m.id)&&
+    (m.from?m.from===me.number:(convosCache||[]).some(c=>c&&c.key===m.convo)));
+  if(!item) return;
+  const bar=_bannerRow('sched-missed-banner');
+  bar.textContent='';
+  bar.style.background='#4C46C4';
+  const text=document.createElement('span'); text.className='tbr-text';
+  // The whole sentence has to be readable, so it takes its own line on a phone.
+  bar.style.flexWrap='wrap'; text.style.flex='1 1 220px'; text.style.whiteSpace='normal';
+  const label=document.createElement('span'); label.textContent='Your scheduled message was not sent.';
+  const preview=document.createElement('span'); preview.setAttribute('translate','no'); preview.dir='auto';
+  const chat=(contacts||[]).find(c=>c.key===item.convo);
+  preview.textContent=' “'+item.text.slice(0,40)+(item.text.length>40?'…':'')+'”'+(chat?' · '+(dec(chat.name)||''):'');
+  text.append(label,preview);
+  const button=(cls,words,run)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=words; b.onclick=run; return b; };
+  const send=button('tbr-btn tbr-btn-action','Send now',async()=>{
+    _removeBannerRow('sched-missed-banner');
+    await _deliverScheduledMsg(item.id);
+    _showMissedScheduled(done.concat(item.id));
+  });
+  send.style.color='#4C46C4';
+  const drop=button('tbr-btn tbr-btn-ghost','Discard',()=>{ _dropScheduledMsg(item.id); _showMissedScheduled(done); });
+  const later=button('tbr-dismiss','✕',()=>_showMissedScheduled(done.concat(item.id)));
+  later.setAttribute('aria-label','Dismiss');
+  bar.append(text,send,drop,later);
+  _updateBannerStackHeight();
+}
+
 function _initScheduledMsgs(){
   const k='cc_scheduled_msgs';
   let list=[]; try{ list=JSON.parse(localStorage.getItem(k)||'[]'); }catch{}

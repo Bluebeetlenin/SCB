@@ -508,3 +508,41 @@ Cloudy voice assistant — say "Hey Cloudy…"
 Create group with this contact
 Download encrypted with a password you set
 Keep the meeting running and go back to the app
+Unread Messages
+Recent Activity
+Pinned Messages
+Nothing pinned yet
+Contacts
+online
+Voice Channels
+No voice channels
+Missed Calls
+No missed calls
+Clock & Weather
+Cloudy Assistant
+Idle
+Good morning {0}
+Good afternoon {0}
+Good evening {0}
+{0} unread
+{0} online
+All caught up
+No online
+Business Account
+Business Mode
+Turn your profile into a business page with product/website showcase
+Confirm your date of birth
+Your account has none saved, so family tools are off. You can set it once and it cannot be changed after.
+{0} members
+You are an admin
+Quarantine new members' messages until a mod approves them
+Roles
+No roles yet.
+Create Role
+(you)
+Your scheduled message was not sent.
+Send now
+Discard
+Connections
+Chats & calls
+Encryption

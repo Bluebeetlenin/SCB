@@ -70,7 +70,9 @@ const SCB_LANGS = [
       const v = json[k]; if(typeof v!=='string' || !v) return;
       if(/\{\d+\}/.test(k)){
         const re = new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d+\}/g,'(.+?)')+'$');
-        pats.push({re, out:v});
+        // Counts take digits only, so a message that happens to end "online" is left alone.
+        if(/^\{0\} (unread|online|members)$/.test(k)) pats.push({re:new RegExp(re.source.replace('(.+?)','(\\d+)')), out:v});
+        else pats.push({re, out:v});
       } else exact[norm(k)] = v;
     });
     return {exact, pats};
@@ -93,16 +95,21 @@ const SCB_LANGS = [
     const key = norm(en); if(key.length<2) return null;
     const hit = cat.exact[key]; if(hit) return hit;
     if(missCache.has(key)) return null;
-    for(const p of cat.pats){
-      const m = key.match(p.re);
-      if(m) return p.out.replace(/\{(\d+)\}/g,(_,i)=>m[+i+1]!==undefined?m[+i+1]:'');
-    }
+    const fill = text=>{
+      for(const p of cat.pats){
+        const m = text.match(p.re);
+        if(m) return p.out.replace(/\{(\d+)\}/g,(_,i)=>m[+i+1]!==undefined?m[+i+1]:'');
+      }
+      return null;
+    };
+    const whole = fill(key);
+    if(whole!==null) return whole;
     // "🗑 Delete", "Log In ↗": translate the words, keep the emoji or arrow around them.
     const pm = key.match(DECOR_LEAD), sm = key.match(DECOR_TAIL);
     if(pm || sm){
       const lead = pm ? pm[0] : '', tail = sm ? sm[0] : '';
       const core = key.slice(lead.length, key.length - tail.length);
-      if(core.length>=2){ const t = cat.exact[core]; if(t) return lead+t+tail; }
+      if(core.length>=2){ const t = cat.exact[core] || fill(core); if(t) return lead+t+tail; }
     }
     if(missCache.size>4000) missCache.clear();
     missCache.set(key,1); return null;

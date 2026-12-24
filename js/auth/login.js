@@ -201,6 +201,7 @@ async function launch(){
   step('renderMyCard (refreshed)', renderMyCard);
   step('syncContactsFromConvos', syncContactsFromConvos);
   step('renderSidebar (after load)', renderSidebar);
+  step('showMissedScheduled', _showMissedScheduled);
   step('updateOfflineBanner', updateOfflineBanner);
   step('checkBirthdaysToday', checkBirthdaysToday);
   step('checkSecuritySetupNudge', checkSecuritySetupNudge);

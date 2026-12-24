@@ -508,3 +508,41 @@
 507|Create group with this contact
 508|Download wey dem encrypt with password wey you set
 509|Make the meeting continue to run and go back to the app
+510|Messages wey you never read
+511|Wetin happen recently
+512|Messages wey dem pin
+513|Nothing dey pinned yet
+514|Contacts
+515|dey online
+516|Voice Channels
+517|No voice channel
+518|Calls wey you miss
+519|You no miss any call
+520|Clock & Weather
+521|Cloudy Assistant
+522|E dey rest
+523|Good morning {0}
+524|Good afternoon {0}
+525|Good evening {0}
+526|{0} never read
+527|{0} dey online
+528|You don read all
+529|Nobody dey online
+530|Business Account
+531|Business Mode
+532|Turn your profile into business page wey show your market and website
+533|Confirm your birthday
+534|Your account never save am, so family tools dey off. You fit set am once and you no go fit change am again.
+535|{0} members
+536|You be admin
+537|Hold new members message until mod approve am
+538|Roles
+539|No role yet.
+540|Create Role
+541|(you)
+542|Your scheduled message no go.
+543|Send am now
+544|Throway am
+545|Connections
+546|Chats & calls
+547|Encryption

@@ -364,7 +364,7 @@ function openGroupPanel() {
   const members = conv.participants || conv.members || [];
   document.getElementById('gp-member-count').textContent = members.length + ' members';
   document.getElementById('gp-admin-note').textContent = isAdmin ? '\uD83D\uDC51 You are an admin' : '';
-  document.getElementById('gp-edit-btn').style.display = isAdmin ? 'inline-flex' : 'none';
+  document.getElementById('gp-edit-btn').style.display = isAdmin ? '' : 'none';
   document.getElementById('gp-name-edit').style.display = 'none';
   document.getElementById('gp-roles-section').style.display = isAdmin ? 'block' : 'none';
   // Badges: render what we already know synchronously, then kick off the
