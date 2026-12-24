@@ -33,6 +33,28 @@ export async function signedIn(request) {
   } catch (e) { return null; }
 }
 
+// Calls and streams (VC-, ST-) hold 30 people, meetings 40. The meeting server enforces
+// the number written into the pass that creates a room, and every pass carries it.
+export const roomLimit = room => /^(VC|ST)-/.test(String(room)) ? 30 : 40;
+const b64url = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function capRoom(response, secret) {
+  if (!response.ok || !secret) return response;
+  try {
+    const data = await response.clone().json();
+    const [head, body] = String(data.token).split('.');
+    const claims = part(body);
+    claims.roomConfig = { maxParticipants: roomLimit(claims.video.room) };
+    const signing = head + '.' + b64url(new TextEncoder().encode(JSON.stringify(claims)));
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signing));
+    return new Response(JSON.stringify({ ...data, token: signing + '.' + b64url(new Uint8Array(signature)) }),
+      { status: response.status, headers: response.headers });
+  } catch (e) {
+    console.warn('room limit not added:', e.message);   // calls keep working on the plain pass
+    return response;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -52,6 +74,7 @@ export default {
       const key = who ? 'u' + who.number : 'ip' + (request.headers.get('CF-Connecting-IP') || '');
       if (!(await env.LIMITER.limit({ key })).success) return refuse(429, 'Too many requests. Try again in a minute.');
     }
-    return app.fetch(request, env, ctx);
+    const response = await app.fetch(request, env, ctx);
+    return env.GUARD_MODE === 'livekit' ? capRoom(response, env.LIVEKIT_API_SECRET) : response;
   },
 };

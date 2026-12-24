@@ -57,6 +57,14 @@ for(const [name,opts] of [['iPhone 14',devices['iPhone 14']],['Laptop 1366x768',
   ok(r.connected===true,'database connection is live (.info/connected = '+r.connected+')');
   ok(r.splashGone,'splash is gone');
   ok(!r.sideways,'no sideways scroll');
+  // The published rules: friends answers, and meetings can't be listed all at once.
+  const rules=await p.evaluate(async()=>{
+    let meetings='readable';
+    try{ await firebase.database().ref('syntax_meetings').once('value'); }catch(e){ meetings='refused'; }
+    return {friends:typeof friendsState==='function'?friendsState():'not in this version', meetings};
+  });
+  ok(rules.friends==='on','friends is switched on (state: '+rules.friends+')');
+  ok(rules.meetings==='refused','meetings cannot be listed all at once ('+rules.meetings+')');
   console.log('  info signed in as #'+r.number+', tier '+r.tier+', '+r.sidebar+' chats in the list');
   await p.screenshot({path:path.join(out,name.replace(/\W+/g,'_')+'-1-home.png')});
   // Open a chat if there is one (read-only), then Settings and the Family dialogs.

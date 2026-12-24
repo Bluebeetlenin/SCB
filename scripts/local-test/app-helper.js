@@ -1,8 +1,8 @@
 // Shared by feature tests: opens the real app on the fake backend, already signed in as Alice (#1111)
 // with a 1:1 chat (Bob #2222), a group (Carol #3333) and a stranger's message request (#4444).
 const fs = require('fs'); const s = require('./serve');
-exports.openApp = async function (browser, { viewport = { width: 1280, height: 800 }, seed: extra = {}, media = false } = {}) {
-  const ctx = await browser.newContext({ viewport, permissions: media ? ['camera', 'microphone'] : [] });
+exports.openApp = async function (browser, { viewport = { width: 1280, height: 800 }, seed: extra = {}, media = false, touch = false } = {}) {
+  const ctx = await browser.newContext({ viewport, permissions: media ? ['camera', 'microphone'] : [], hasTouch: touch, isMobile: touch });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { const t = m.text(); if (/unhandled rejection|violates/i.test(t)) errs.push(t.slice(0, 200)); });

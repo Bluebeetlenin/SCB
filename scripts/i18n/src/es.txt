@@ -669,3 +669,12 @@
 668|Eid Mubarak
 669|Feliz Año Nuevo Lunar
 670|Planificación semanal
+671|Girar cámara
+672|Videollamada entrante…
+673|Ignorar
+674|Unirse
+675|Todos se han ido.
+676|Chat bloqueado
+677|No se pudo cambiar
+678|Este dispositivo no tiene otra cámara.
+679|Este dispositivo no puede compartir su pantalla. Gira la cámara para mostrar lo que te rodea.

@@ -59,6 +59,8 @@ async function signIn() {
   if (t1) {
     const c = claims(t1), v = c.video || {}; const life = c.exp - (c.nbf || c.iat || 0);
     ok(v.room === ROOM && c.sub === id('audit-a'), 'the token is for that room and that person only');
+    if (c.roomConfig) ok(c.roomConfig.maxParticipants === 40, 'the token caps a meeting room at 40');
+    else warn('the token carries no room size limit: the meeting guard with the limit is not deployed yet');
     ok(v.roomJoin === true && !v.roomAdmin && !v.roomCreate && !v.roomList && !v.roomRecord && !v.ingressAdmin, 'it can join but not administer, create, list or record');
     ok(life > 60 && life <= 86400, 'it expires within a day (lives ' + Math.round(life / 3600 * 10) / 10 + ' hours)');
     if (life > 12 * 3600) warn('tokens live longer than 12 hours');
@@ -109,6 +111,19 @@ async function signIn() {
       ok(true, 'each person receives the other\'s audio and video');
       ok((await A.p.evaluate(() => window.__got.joined)).includes(id('audit-b')), 'the first person was told the second joined');
     } catch (e) { ok(false, 'both people connected, but audio and video did not reach the other person within 25 seconds'); }
+    // A call room, to see the server itself apply the limit from the pass.
+    if (joined) try {
+      const call = 'VC-audit-' + Math.random().toString(36).slice(2, 10);
+      const token = JSON.parse((await mint(call, 'audit-a')).body).token;
+      if (claims(token).roomConfig) {
+        const C = await mk('a');
+        await join(C, token);
+        const max = await C.p.evaluate(() => window.__room.roomInfo && window.__room.roomInfo.maxParticipants);
+        if (max) ok(max === 30, 'the meeting server holds a call room to ' + max + ' people');
+        else warn('NOT VERIFIED: the SDK did not report the call room size limit');
+        await C.p.evaluate(() => window.__room.disconnect());
+      }
+    } catch (e) { ok(false, 'a call room with a size limit could not be joined: ' + String(e.message).slice(0, 100)); }
     if (joined) try { await B.p.evaluate(() => window.__room.disconnect()); await A.p.waitForFunction(() => window.__room.remoteParticipants.size === 0, null, { timeout: 15000 }); ok(true, 'when one person leaves, the other sees them go'); } catch (e) { ok(false, 'a leaver was not noticed'); }
     try { await A.p.evaluate(() => window.__room.disconnect()); } catch (e) {}
     ok(A.errs.length + B.errs.length === 0, 'no uncaught errors in either browser' + ((A.errs[0] || B.errs[0]) ? ': ' + (A.errs[0] || B.errs[0]) : ''));

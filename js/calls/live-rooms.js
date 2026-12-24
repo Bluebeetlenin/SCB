@@ -36,13 +36,13 @@ function renderLiveButtons(c){
 
 // Writes the card into the chat. The label is readable by anything that shows
 // messages; the room code is only in the encrypted field.
-async function _postLiveMessage(contact, kind, code){
+async function _postLiveMessage(contact, kind, code, id){
   if(!convosCache) await getConvos();
   let c=convosCache.find(x=>x&&x.key===contact.key);
   if(!c){ c={key:contact.key, participants:contact.members||[me.number,contact.number], messages:[]}; convosCache.push(c); }
   const key=await getConvoAesKey(c);
   const msg={ id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), from:me.number, time:Date.now(), seen:[],
-    text:enc(LIVE_KINDS[kind].posted), live:{kind} };
+    text:enc(LIVE_KINDS[kind].posted), live:id ? {kind,id} : {kind} };
   const sealed=key ? await aesEnc(key,code) : null;
   if(sealed) msg.live.room=sealed; else msg.live.code=enc(code);
   if(me.shadowMuted) msg.shadowMuted=true;
@@ -72,11 +72,13 @@ async function startLive(kind){
   if(!livekitConfigured()){ showToast('Not available',scbErr('SCB-LIVE-01','Video calls and streams aren\'t available right now. Reload and try again.')); return; }
   _liveStarting=true;
   try{
-    const code=LIVE_KINDS[kind].prefix+newMeetingId();
+    const code=LIVE_KINDS[kind].prefix+newMeetingId(), id=newMeetingId();
     const joined=await _enterLive(kind, code, c.key, true);
     if(!joined) return;                    // nothing is announced for a room that never opened
-    await _postLiveMessage(c, kind, code);
-    if(kind==='stream') showToast('You are live','Tap Share screen to add your screen.');
+    // Without the mark the card can't tell when the call ends, so it goes without an id.
+    const marked=await _liveAnnounce(id, code);
+    await _postLiveMessage(c, kind, code, marked ? id : null);
+    if(kind==='stream') showToast('You are live',canShareScreen() ? 'Tap Share screen to add your screen.' : 'This device can\'t share its screen. Flip the camera to show what\'s around you.');
   }catch(e){
     showToast('Couldn\'t start',scbErr('SCB-LIVE-02','Your call couldn\'t be announced in the chat.',(e&&e.message)||'error'));
   }finally{ _liveStarting=false; }
@@ -85,11 +87,12 @@ async function joinLiveFromMessage(msg){
   const c=activeConvo;
   if(!c || !msg || !msg.live || !LIVE_KINDS[msg.live.kind] || !liveAllowedIn(c) || _liveRestricted(c)) return;
   if(meetingState){ showToast('Already in a meeting',scbErr('SCB-MEET-03','Leave the current meeting first.')); return; }
+  if(_liveOver(msg)){ showToast('Ended','Everyone has left.'); return; }
   const code=await _liveCode(msg, c.key);
   if(!code || code.indexOf(LIVE_KINDS[msg.live.kind].prefix)!==0){
     showToast('Couldn\'t join',scbErr('SCB-LIVE-03','This invite couldn\'t be opened on this device.')); return;
   }
-  await _enterLive(msg.live.kind, code, c.key, msg.from===me.number);
+  if(await _enterLive(msg.live.kind, code, c.key, msg.from===me.number)) await _liveAnnounce(msg.live.id, code);
 }
 // Resolves true once this device is in the room.
 async function _enterLive(kind, code, convoKey, host){
@@ -98,6 +101,23 @@ async function _enterLive(kind, code, convoKey, host){
   return !!(meetingState && meetingState.id===code);
 }
 
+function _liveOver(m){
+  if(Date.now()-m.time > LIVE_CARD_HOURS*3600000) return true;
+  // Cards from before ids, or no answer from the database yet: still offer to join.
+  return !!(m.live.id && _liveSeen && !_liveHere[m.live.id]);
+}
+function _paintLiveCard(bubble){
+  const m=bubble._live, old=bubble.querySelector('.live-join,.live-ended');
+  if(old) old.remove();
+  if(_liveOver(m)){
+    const done=document.createElement('div'); done.className='live-ended'; done.textContent='Ended';
+    bubble.appendChild(done); return;
+  }
+  const b=document.createElement('button');
+  b.type='button'; b.className='btn btn-sm live-join'; b.textContent=LIVE_KINDS[m.live.kind].join;
+  b.onclick=e=>{ e.stopPropagation(); joinLiveFromMessage(m); };
+  bubble.appendChild(b);
+}
 function renderLiveBubble(bubble, m){
   const info=LIVE_KINDS[m.live.kind];
   bubble.className='bubble live-card';
@@ -105,14 +125,100 @@ function renderLiveBubble(bubble, m){
   label.textContent=info?info.posted:'Call';
   bubble.appendChild(label);
   if(!info) return;
-  if(Date.now()-m.time > LIVE_CARD_HOURS*3600000){
-    const old=document.createElement('div'); old.className='live-ended'; old.textContent='Ended';
-    bubble.appendChild(old); return;
+  bubble._live=m;
+  _paintLiveCard(bubble);
+}
+
+// -- WHO IS STILL IN IT --------------------------------------------------------
+// Each device in a call holds calls/live_<id>/<random>, which the database removes
+// by itself if the device drops. No numbers or room codes are stored there.
+let _liveHere={}, _liveSeen=false, _liveMine=null;
+// Called by the listener on calls/ (js/calls/voice.js).
+function liveCallsChanged(all){
+  _liveSeen=true; _liveHere={};
+  Object.keys(all).forEach(k=>{ if(k.startsWith('live_') && all[k]) _liveHere[k.slice(5)]=true; });
+  document.querySelectorAll('.bubble.live-card').forEach(b=>{ if(b._live) _paintLiveCard(b); });
+  _checkLiveRing();
+}
+// Resolves true once others can see that this device is in the call.
+async function _liveAnnounce(id, code){
+  _liveRetract();
+  if(!id) return false;
+  const ref=fbdb.ref('calls/live_'+id+'/'+newMeetingId());
+  const mine={ref};
+  const hold=async()=>{ await ref.onDisconnect().remove(); await ref.set(true); };
+  _liveMine=mine;
+  try{ await _withFirebaseTimeout(hold(),'Call status',5000); }
+  catch(e){ console.warn('call status not saved', e&&e.message); if(_liveMine===mine) _liveRetract(); return false; }
+  if(!meetingState || meetingState.id!==code){ if(_liveMine===mine) _liveRetract(); return true; }   // already left
+  // A dropped connection removes the mark: put it back when the line returns.
+  mine.info=fbdb.ref('.info/connected');
+  mine.cb=mine.info.on('value', s=>{ if(s.val()===true && _liveMine===mine) hold().catch(e=>console.warn('call status not restored', e&&e.message)); },
+    err=>console.warn('call status watch unavailable', err&&err.message));
+  return true;
+}
+function _liveRetract(){
+  const m=_liveMine;
+  if(!m) return;
+  _liveMine=null;
+  try{
+    if(m.info) m.info.off('value', m.cb);
+    m.ref.onDisconnect().cancel();
+    m.ref.remove().catch(e=>console.warn('call status not cleared', e&&e.message));
+  }catch(e){ console.warn('call status not cleared', e&&e.message); }
+}
+
+// -- RINGING -------------------------------------------------------------------
+// Video calls ring; streams only send the usual message alert.
+const LIVE_RING_MS=30000;
+const LIVE_FRESH_MS=2*60*1000;   // allows for a phone whose clock is a little off
+const _liveRung=new Set();
+let _liveRing=null;
+function _liveCanRing(c, m){
+  if(!m || !m.live || m.live.kind!=='video' || !m.live.id || m.from===me.number || _liveRung.has(m.live.id)) return false;
+  if(Math.abs(Date.now()-m.time)>LIVE_FRESH_MS || m.quarantined || m.shadowMuted) return false;
+  if(!liveAllowedIn(c) || isBlockedEitherWay(m.from) || mutedChats[c.key]) return false;
+  return !['noVoice','noCalls', c.type==='group'?'noGroups':'noDm'].some(isRestricted);
+}
+function _checkLiveRing(){
+  if(!me || !convosCache) return;
+  if(_liveRing){ if(_liveSeen && !_liveHere[_liveRing.msg.live.id]) _stopLiveRing(true); return; }
+  if(meetingState || voiceChannelActive || _incomingCallRef) return;
+  for(const c of contacts){
+    const convo=c && convosCache.find(x=>x&&x.key===c.key);
+    const m=((convo&&convo.messages)||[]).slice(-10).find(x=>_liveCanRing(c,x) && (!_liveSeen || _liveHere[x.live.id]));
+    if(m){ _startLiveRing(c, m); return; }
   }
-  const b=document.createElement('button');
-  b.type='button'; b.className='btn btn-sm live-join'; b.textContent=info.join;
-  b.onclick=e=>{ e.stopPropagation(); joinLiveFromMessage(m); };
-  bubble.appendChild(b);
+}
+function _liveCaller(c, m){
+  return lockedChats[c.key] ? 'Locked chat' : (dec((lookupUser(m.from)||{}).name)||('#'+m.from));
+}
+function _startLiveRing(c, m){
+  _liveRung.add(m.live.id);
+  const who=_liveCaller(c, m);
+  document.getElementById('live-ring-name').textContent=who;
+  document.getElementById('live-ring-group').textContent=c.type==='group' && !lockedChats[c.key] ? _liveTitle(c) : '';
+  _liveRing={contact:c, msg:m, timer:setTimeout(()=>_stopLiveRing(true), LIVE_RING_MS)};
+  openModal('live-ring-modal');
+  startCallRingtone();
+  sendNotif('📞 Incoming video call', who, c.key);
+}
+function _stopLiveRing(missed){
+  const r=_liveRing;
+  if(!r) return;
+  _liveRing=null;
+  clearTimeout(r.timer);
+  stopCallRingtone();
+  closeModal('live-ring-modal');
+  if(missed && r.contact.type!=='group'){ logMissedCall(r.msg.from, _liveCaller(r.contact, r.msg)); renderDashboardWidget('missedcalls'); }
+}
+async function _answerLiveRing(){
+  const r=_liveRing;
+  if(!r) return;
+  _stopLiveRing(false);
+  await openChat(r.contact);
+  // A locked chat asks for its PIN first; the card is waiting once it opens.
+  if(activeConvo && activeConvo.key===r.contact.key) await joinLiveFromMessage(r.msg);
 }
 
 // -- ROOM CHAT -----------------------------------------------------------------
@@ -160,6 +266,7 @@ async function sendLiveChat(){
 function liveRoomOpened(){
   const room=document.getElementById('scb-meeting-room');
   const kind=meetingState.kind;
+  _stopLiveRing(false);   // already in a room
   room.classList.toggle('live', kind!=='meeting');
   room.classList.toggle('kind-stream', kind==='stream');
   room.classList.toggle('viewer', !!meetingState.viewer);
@@ -170,6 +277,7 @@ function liveRoomOpened(){
   renderLiveChat();
 }
 function liveRoomClosed(){
+  _liveRetract();
   const room=document.getElementById('scb-meeting-room');
   if(room) room.classList.remove('live','kind-stream','viewer','chat-hidden','cam-fit');
 }
@@ -182,6 +290,10 @@ function _liveSize(name, value){
 (function initLiveRooms(){
   const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   on('video-call-btn',()=>startLive('video'));
+  on('live-ring-join',_answerLiveRing);
+  on('live-ring-ignore',()=>_stopLiveRing(false));
+  const baseCheck=checkIncomingMessages;
+  checkIncomingMessages=function(){ const r=baseCheck(); _checkLiveRing(); return r; };
   on('stream-btn',()=>startLive('stream'));
   on('menu-stream-item',()=>{ hideHeaderMenu(); startLive('stream'); });
   on('menu-group-item',()=>{ hideHeaderMenu(); quickGroupWithContact(); });

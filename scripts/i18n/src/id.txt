@@ -669,3 +669,12 @@
 668|Eid Mubarak
 669|Selamat Tahun Baru Imlek
 670|Rencana mingguan
+671|Balik kamera
+672|Panggilan video masuk…
+673|Abaikan
+674|Gabung
+675|Semua sudah keluar.
+676|Chat terkunci
+677|Tidak bisa beralih
+678|Perangkat ini tidak punya kamera lain.
+679|Perangkat ini tidak bisa membagikan layarnya. Balik kamera untuk menunjukkan sekitar Anda.

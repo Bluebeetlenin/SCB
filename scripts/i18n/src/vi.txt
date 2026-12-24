@@ -669,3 +669,12 @@
 668|Eid Mubarak
 669|Chúc mừng Tết Nguyên đán
 670|Kế hoạch tuần
+671|Đổi camera
+672|Cuộc gọi video đến…
+673|Bỏ qua
+674|Tham gia
+675|Mọi người đã rời đi.
+676|Đoạn chat đã khóa
+677|Không thể chuyển
+678|Thiết bị này không có camera khác.
+679|Thiết bị này không thể chia sẻ màn hình. Hãy đổi camera để cho xem xung quanh bạn.

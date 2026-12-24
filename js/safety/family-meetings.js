@@ -758,16 +758,19 @@ async function connectToLiveKitRoom(meetingId, localStream){
     }
   });
 
-  await lkRoom.connect(LIVEKIT_URL, token);
+  try{ await lkRoom.connect(LIVEKIT_URL, token); }
+  catch(e){
+    // The meeting server refuses a full room itself. That must not fall back to the mesh.
+    if(!/max(imum)?[ _]?participants|room is full/i.test((e&&e.message)||'')) throw e;
+    throw _meetingFull(meetingState.max);
+  }
   // The LiveKit project enforces its own server-side caps, but nothing here
   // mirrored LIVEKIT_MAX_PARTICIPANTS client-side — effectiveMaxParticipants()
   // advertises it to users with no actual enforcement behind it.
   const _lkRoomSize=1+(lkRoom.remoteParticipants?lkRoom.remoteParticipants.size:(lkRoom.participants?lkRoom.participants.size:0));
   if(_lkRoomSize>meetingState.max){
     try{ lkRoom.disconnect(); }catch(e){}
-    const full=new Error('This meeting is full ('+meetingState.max+' people). Ask someone to leave, or start another room.');
-    full.code='MEETING_FULL';   // connectToMeetingRoom must NOT fall back to the mesh for this one
-    throw full;
+    throw _meetingFull(meetingState.max);
   }
   // Publish the camera/mic tracks already captured by joinMeeting(), so the
   // local preview tile and the existing mic/camera toggles (which flip
@@ -786,6 +789,12 @@ async function connectToLiveKitRoom(meetingId, localStream){
   return meetingState;
 }
 
+// connectToMeetingRoom must NOT fall back to the mesh for this one.
+function _meetingFull(max){
+  const full=new Error('This meeting is full ('+max+' people). Ask someone to leave, or start another room.');
+  full.code='MEETING_FULL';
+  return full;
+}
 function lkScreenEntry(participant){
   const id=(participant.identity||participant.sid)+':screen';
   if(!meetingState.peers[id]) meetingState.peers[id]={stream:new MediaStream(), label:(participant.name||('#'+peerIdOf(id)))+' · screen', lk:true, screen:true};
@@ -1179,8 +1188,9 @@ async function toggleLiveKitScreenShare(){
     }
     meetingState.screenStream = localScreen;
   }catch(e){
-    // Most commonly the user cancelled the browser's screen picker.
+    // Most commonly the user cancelled the browser's screen picker: say nothing then.
     console.warn('[meetings] screen share toggle failed', e);
+    if(!/NotAllowed|Abort/.test((e&&e.name)||'')) showToast('Not supported',scbErr('SCB-MEET-07','Screen sharing isn\'t available in this browser.'));
     if(meetingState) meetingState.screenOn = !turningOn ? meetingState.screenOn : false;
   }
   if(meetingState){ renderMeetingGrid(); updateMeetingControls(); }
@@ -1196,8 +1206,64 @@ function stopMeetingScreenShare(){
   });
   renderMeetingGrid(); updateMeetingControls();
 }
+// Android browsers can't capture the screen at all. iPhone Safari can from iOS 27,
+// so there the browser is asked rather than assumed.
+function canShareScreen(){
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android/i.test(navigator.userAgent);
+}
+let _flippingCamera=false;
+// Phones and tablets: swap between the front and back camera without leaving.
+async function flipMeetingCamera(){
+  const st=meetingState;
+  const old=st && st.localStream && st.localStream.getVideoTracks()[0];
+  if(!old || _flippingCamera) return;
+  _flippingCamera=true;
+  try{
+    const now=st.facing||'user', next=now==='user'?'environment':'user';
+    const open=async facingMode=>(await navigator.mediaDevices.getUserMedia({video:{facingMode,width:{ideal:640},height:{ideal:480}}})).getVideoTracks()[0];
+    old.stop();   // many phones can't hold two cameras open
+    let track=null, facing=next;
+    try{ track=await open({exact:next}); }
+    catch(e){
+      facing=now;
+      track=await open(now).catch(()=>null);
+      showToast('Couldn\'t switch','This device has no other camera to use.');
+    }
+    if(meetingState!==st){ if(track) track.stop(); return; }   // left while the camera was opening
+    st.localStream.removeTrack(old);
+    if(track){
+      track.enabled=st.camOn;
+      st.localStream.addTrack(track);
+      st.facing=facing;
+      await _sendCameraTrack(st, old, track);
+    }
+    const mine=[...document.querySelectorAll('#scb-meeting-grid .scb-meet-tile')].find(t=>t.dataset.pid===st.myId);
+    if(mine) mine.remove();   // rebuilt below with the new camera
+    renderMeetingGrid();
+  }catch(e){
+    showToast('Couldn\'t switch',scbErr('SCB-MEET-08','The other camera couldn\'t be used.',(e&&e.message)||'error'));
+  }finally{ _flippingCamera=false; }
+}
+async function _sendCameraTrack(st, old, track){
+  if(st.mode!=='livekit'){
+    if(st.screenStream) return;   // the screen is being sent; the camera returns when it stops
+    for(const id of Object.keys(st.peers)){ const s=st.peers[id].senders.video; if(s) await s.replaceTrack(track); }
+    return;
+  }
+  const lp=st.lkRoom.localParticipant;
+  const published=[...((lp.trackPublications||lp.tracks||new Map()).values())].find(p=>p&&p.track&&p.track.mediaStreamTrack===old);
+  if(published && published.track.replaceTrack){ await published.track.replaceTrack(track); return; }
+  if(published) await lp.unpublishTrack(published.track);
+  await lp.publishTrack(track);
+}
 function updateMeetingControls(){
   if(!meetingState) return;
+  const room=document.getElementById('scb-meeting-room');
+  if(room){
+    const camera=!!(meetingState.localStream && meetingState.localStream.getVideoTracks().length);
+    room.classList.toggle('no-share', !canShareScreen());
+    room.classList.toggle('can-flip', camera && window.matchMedia('(pointer: coarse)').matches);
+  }
   const mic=document.getElementById('scb-meet-mic-btn');
   const cam=document.getElementById('scb-meet-cam-btn');
   const scr=document.getElementById('scb-meet-screen-btn');

@@ -669,5 +669,14 @@
  "Happy Independence Day, India": "インド独立記念日おめでとう",
  "Eid Mubarak": "イード・ムバラク",
  "Happy Lunar New Year": "旧正月おめでとう",
- "Weekly planning": "週次の計画"
+ "Weekly planning": "週次の計画",
+ "Flip camera": "カメラを切り替え",
+ "Incoming video call…": "ビデオ通話の着信…",
+ "Ignore": "無視",
+ "Join": "参加",
+ "Everyone has left.": "全員が退出しました。",
+ "Locked chat": "ロックされたチャット",
+ "Couldn't switch": "切り替えできません",
+ "This device has no other camera to use.": "この端末には他のカメラがありません。",
+ "This device can't share its screen. Flip the camera to show what's around you.": "この端末は画面を共有できません。カメラを切り替えて周りの様子を映しましょう。"
 }

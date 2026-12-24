@@ -122,6 +122,8 @@
 #scb-meeting-room.live #scb-meeting-copy-btn{display:none}
 #scb-meeting-room.live #scb-meeting-min-btn{margin-left:auto}
 #scb-meeting-room.viewer #scb-meet-mic-btn,#scb-meeting-room.viewer #scb-meet-cam-btn,#scb-meeting-room.viewer #scb-meet-screen-btn{display:none}
+#scb-meet-flip-btn,#scb-meeting-room.no-share #scb-meet-screen-btn,#scb-meeting-room.viewer #scb-meet-flip-btn{display:none}
+#scb-meeting-room.can-flip:not(.viewer) #scb-meet-flip-btn{display:inline-flex}
 #scb-meeting-room.live #scb-meeting-controls{flex-wrap:wrap}
 #scb-meeting-room.live #scb-meeting-chat{width:var(--live-chat,300px);max-width:60vw;flex-shrink:0}
 #scb-meeting-room.live.chat-hidden #scb-meeting-chat{display:none}

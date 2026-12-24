@@ -1,6 +1,8 @@
 # Proxy guard
 
 Sign-in and rate limits for `socloudybro-livekit-token-proxy`, `-vt-proxy` and `-google-verify`.
+For meetings it also writes the room size into each pass (30 for calls and streams, 40 for
+meetings), which the meeting server enforces. After deploying, run the "LiveKit check" workflow.
 
 Deploy: upload `guard.js` as the main module with that Worker's current code as `worker.js`.
 Keep its secrets (`keep_bindings: ["secret_text"]`), add `GUARD_MODE` and a `ratelimit`

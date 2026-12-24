@@ -675,6 +675,7 @@ function watchIncomingCalls(){
   const ref=fbdb.ref('calls');
   _globalCallsHandler=ref.on('value',snap=>{
     const all=snap.val()||{};
+    if(typeof liveCallsChanged==='function') liveCallsChanged(all);
     Object.keys(all).forEach(pairKey=>{
       const c=all[pairKey];
       if(!c){ delete _seenIncomingCalls[pairKey]; return; }

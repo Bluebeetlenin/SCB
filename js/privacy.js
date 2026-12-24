@@ -234,6 +234,7 @@ const ESCAPE_MODAL_CLEANUP={
   'chat-lock-overlay': ()=>closeChatLockOverlay(),
   'incoming-call-modal': ()=>declineIncomingCall(),
   'outgoing-call-modal': ()=>cancelOutgoingCall(),
+  'live-ring-modal': ()=>_stopLiveRing(false),
 };
 document.addEventListener('keydown',function(e){
   const inInput=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA';
@@ -523,7 +524,7 @@ async function _sweepSelfDestructAccounts(){
       u.totpEnabled=false; u.totpSecret=''; u.faceMfaEnabled=false; u.faceDescriptor=null;
       u.googleSub=null; u.googleEmail=''; u.linkedSyntaxAccount=null; u.linkedSyntaxAccountName='';
       u.selfDestructMonths=0;
-      delete u.e2eEnc; delete u.e2eEncG;
+      delete u.e2eEnc; delete u.e2eEncG; delete u.avatar3d;
       await fbdb.ref(USERS_PRIVATE+'/'+u.number).update({e2eEnc:null,e2eEncG:null,totpSecret:null}).catch(e=>console.warn('Could not clear private key copies',e.message));
       anyDestroyed=true;
     }

@@ -669,3 +669,12 @@
 668|Aïd Moubarak
 669|Bon Nouvel An lunaire
 670|Planning de la semaine
+671|Changer de caméra
+672|Appel vidéo entrant…
+673|Ignorer
+674|Rejoindre
+675|Tout le monde est parti.
+676|Discussion verrouillée
+677|Changement impossible
+678|Cet appareil n’a pas d’autre caméra.
+679|Cet appareil ne peut pas partager son écran. Changez de caméra pour montrer ce qui vous entoure.

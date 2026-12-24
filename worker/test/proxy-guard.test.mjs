@@ -1,5 +1,5 @@
 // Sign-in and limits in front of the other Workers. Run: node worker/test/proxy-guard.test.mjs
-import { generateKeyPairSync, createSign } from 'node:crypto';
+import { generateKeyPairSync, createSign, createHmac } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -36,4 +36,20 @@ const codes = []; for (let i = 0; i < 3; i++) codes.push((await call({ ...LK, LI
 ok(codes.join() === '200,200,429', 'the limit refuses once used up');
 const pre = await guard.fetch(new Request('https://g.test/', { method: 'OPTIONS' }), LK);
 ok(pre.headers.get('Access-Control-Allow-Headers').includes('Authorization'), 'the browser is allowed to send the sign-in');
+// The room size written into a meeting pass.
+writeFileSync(join(dir, 'mint.mjs'), readFileSync(join(dir, 'guard.mjs'), 'utf8').replace("'./app.mjs'", "'./lk.mjs'"));
+writeFileSync(join(dir, 'lk.mjs'), "export default { async fetch(r) { const b = await r.json(); const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url'); return new Response(JSON.stringify({ status: 'ok', token: enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub: b.identity, name: b.name, video: { room: b.room, roomJoin: true } }) + '.old' }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': 'x' } }); } };");
+const minting = (await import(pathToFileURL(join(dir, 'mint.mjs')).href)).default;
+const secret = 'test-secret-not-real';
+const pass = async (room, env = {}) => {
+  const res = await minting.fetch(new Request('https://g.test/', { method: 'POST', body: JSON.stringify({ room, identity: '1111', name: 'Zoë 😀' }) }), { GUARD_MODE: 'livekit', LIVEKIT_API_SECRET: secret, ...env });
+  const [h, p, sig] = (await res.json()).token.split('.');
+  return { res, claims: JSON.parse(Buffer.from(p, 'base64url').toString()), signed: sig === createHmac('sha256', secret).update(h + '.' + p).digest('base64url'), sig };
+};
+const vc = await pass('VC-AAAA-BBBB');
+ok(vc.claims.roomConfig?.maxParticipants === 30 && (await pass('ST-AAAA')).claims.roomConfig.maxParticipants === 30, 'calls and streams are capped at 30');
+ok((await pass('ABCD-EFGH')).claims.roomConfig.maxParticipants === 40, 'meetings are capped at 40');
+ok(vc.signed && vc.claims.video.room === 'VC-AAAA-BBBB' && vc.claims.name === 'Zoë 😀', 'the new pass is signed with the meeting secret and otherwise unchanged');
+ok(vc.res.headers.get('Access-Control-Allow-Origin') === 'x', 'the Worker\'s headers are kept');
+ok((await pass('VC-X', { LIVEKIT_API_SECRET: '' })).sig === 'old', 'without the secret the pass is passed on as it was');
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);
