@@ -1,4 +1,4 @@
-// Video calls and streams: DMs and groups only, 30 and 50 people, a private code carried
+// Video calls: DMs and groups. Streams: groups and servers, 30 and 50 people, a private code carried
 // encrypted in the chat, screen and camera as separate tiles, the chat's own
 // messages in the room. LiveKit is a stand-in; nothing live is touched.
 const { chromium } = require('playwright');
@@ -31,19 +31,25 @@ const FAKE_LK = () => {
       for (const u of usersCache) if (u.number !== me.number) { const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey', 'deriveBits']); u.pubkey = JSON.stringify(await crypto.subtle.exportKey('jwk', k.publicKey)); }
     });
     const open = key => p.evaluate(k => openChat(contacts.find(c => c.key === k)), key);
-    const shown = () => p.evaluate(label => (label === 'phone' ? ['video-call-btn'] : ['video-call-btn', 'stream-btn']).every(id => getComputedStyle(document.getElementById(id)).display !== 'none'), label);
+    const visible = id => p.evaluate(id => getComputedStyle(document.getElementById(id)).display !== 'none', id);
     await open('dm_1111_2222'); await p.waitForTimeout(500);
-    ok('buttons show in a direct message', await shown());
+    ok('a direct message offers a video call but no stream', await visible('video-call-btn') && !(await visible('stream-btn')));
+    ok('no stream can be started in a direct message', await p.evaluate(async () => { await startLive('stream'); return meetingState === null; }));
     await open('dm_1111_4444'); await p.waitForTimeout(300);
-    ok('no buttons on a message request', !(await shown()));
+    ok('no buttons on a message request', !(await visible('video-call-btn')) && !(await visible('stream-btn')));
     await open('grp_one'); await p.waitForTimeout(500);
-    ok('buttons show in a group', await shown());
+    ok('a group offers both', await visible('video-call-btn') && (label === 'phone' || await visible('stream-btn')));
+    ok('a server offers a stream but no video call', await p.evaluate(() => { const s = { ...activeConvo, isServer: true }; return liveAllowedIn(s, 'stream') && !liveAllowedIn(s, 'video'); }));
     const header = await p.evaluate(() => { const h = document.getElementById('chat-header'); return h.scrollWidth - h.clientWidth; });
     ok('the header still fits', header <= 1, header);
     if (label === 'phone') {
       await open('dm_1111_2222'); await p.waitForTimeout(300);
-      await p.click('#chat-header [title="More options"]');
-      ok('narrow phones keep Stream and Lock chat in More options', await p.isVisible('#menu-stream-item') && await p.isVisible('#menu-lock-item') && !(await p.isVisible('#stream-btn')));
+      await p.click('#chat-header [onclick^="toggleHeaderMenu"]');
+      ok('a direct message menu has no Stream; Lock chat stays', !(await p.isVisible('#menu-stream-item')) && await p.isVisible('#menu-lock-item') && !(await p.isVisible('#stream-btn')));
+      await p.evaluate(() => hideHeaderMenu());
+      await open('grp_one'); await p.waitForTimeout(300);
+      await p.click('#chat-header [onclick^="toggleHeaderMenu"]');
+      ok('narrow phones keep a group\'s Stream in More options', await p.isVisible('#menu-stream-item') && !(await p.isVisible('#stream-btn')));
       await p.evaluate(() => hideHeaderMenu());
     }
 
