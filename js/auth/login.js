@@ -203,6 +203,7 @@ async function launch(){
   step('renderSidebar (after load)', renderSidebar);
   step('showMissedScheduled', _showMissedScheduled);
   step('updateOfflineBanner', updateOfflineBanner);
+  step('startFriends', ()=>{ if(typeof startFriends==='function') startFriends(); });
   step('checkBirthdaysToday', checkBirthdaysToday);
   step('checkSecuritySetupNudge', checkSecuritySetupNudge);
   step('checkFaceRemovalNotice', checkFaceRemovalNotice);
@@ -1642,6 +1643,7 @@ async function performScheduledAccountDeletion(){
       // A child profile's parent link and restrictions stay: the database refuses a child removing them.
       ...(users[idx].childOf?{childOf:users[idx].childOf,restrictions:users[idx].restrictions||null,linkedParent:users[idx].linkedParent||null}:{})
     };
+    if(typeof forgetAllFriends==='function') await forgetAllFriends();
     await saveUsers(users);
     // The record above doesn't cover the private node: message key copies, the
     // password hash, two-factor secret, parent email, passkeys, device lists and

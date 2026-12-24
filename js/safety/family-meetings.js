@@ -618,14 +618,30 @@ function newMeetingId(){
 function openMeetingsPanel(){
   if(blockIfRestricted('noVoice','Meetings are turned off for your account.')) return;
   document.getElementById('scb-meeting-code').value='';
+  const nameBox=document.getElementById('scb-meeting-name'); if(nameBox) nameBox.value='';
   document.getElementById('scb-meeting-lobby-error').textContent='';
   document.getElementById('scb-meeting-cap-note').textContent='Rooms hold up to '+effectiveMaxParticipants()+' people.';
   openModal('scb-meeting-lobby');
 }
+function cleanMeetingName(raw){
+  return filterBadWords(String(raw||'').replace(/\s+/g,' ').trim()).slice(0,60);
+}
 function startNewMeeting(){
   const id=newMeetingId();
+  const box=document.getElementById('scb-meeting-name');
+  const name=cleanMeetingName(box && box.value);
   closeModal('scb-meeting-lobby');
-  joinMeeting(id);
+  joinMeeting(id,{name});
+}
+// Everyone in the room sees the same name: it lives next to the room's chat.
+function attachMeetingName(meetingId, name){
+  const ref=fbdb.ref(MEETINGS_ROOT+'/'+meetingId+'/name');
+  const onName=ref.on('value', s=>{
+    const label=document.getElementById('scb-meeting-name-label');
+    if(label) label.textContent=cleanMeetingName(s.val());
+  }, err=>console.warn('meeting name listener error', err));
+  meetingState.refs.push({ref, event:'value', cb:onName});
+  if(name) ref.set(name).catch(e=>console.warn('meeting name could not be saved', e));
 }
 function joinMeetingFromLobby(){
   const code=(document.getElementById('scb-meeting-code').value||'').trim().toUpperCase();
@@ -640,7 +656,7 @@ function startMeetingForActiveGroup(){
   if(!activeConvo){ openMeetingsPanel(); return; }
   if(blockIfRestricted('noVoice','Meetings are turned off for your account.')) return;
   const id=('GRP-'+String(activeConvo.key||'').replace(/[^A-Za-z0-9]/g,'').slice(-10)).toUpperCase();
-  joinMeeting(id);
+  joinMeeting(id,{name:cleanMeetingName(activeConvo.name)});
 }
 
 // ---- Transport selection ----------------------------------------------------
@@ -936,7 +952,7 @@ function teardownMeetingPeer(otherId){
   delete meetingState.peers[otherId];
 }
 let _joiningMeeting=false;
-async function joinMeeting(meetingId){
+async function joinMeeting(meetingId, opts={}){
   if(blockIfRestricted('noVoice','Meetings are turned off for your account.')) return;
   if(meetingState){ showToast('Already in a meeting',scbErr('SCB-MEET-03','Leave the current meeting first.')); return; }
   if(typeof RTCPeerConnection==='undefined' || !navigator.mediaDevices){
@@ -971,7 +987,9 @@ async function joinMeeting(meetingId){
       document.getElementById('scb-meeting-room').classList.add('visible');
       document.getElementById('scb-meeting-id-label').textContent=meetingId;
       document.getElementById('scb-meeting-chat-log').innerHTML='';
+      const nameLabel=document.getElementById('scb-meeting-name-label'); if(nameLabel) nameLabel.textContent='';
       await connectToMeetingRoom(meetingId, stream);
+      attachMeetingName(meetingId, opts.name);
       renderMeetingGrid();
       updateMeetingControls();
       showToast('Meeting started','Share the code '+meetingId+' with up to '+(effectiveMaxParticipants()-1)+' other people.');

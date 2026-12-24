@@ -1464,13 +1464,17 @@ function postBirthdayToChannel(u){
 }
 function checkBirthdaysToday(){
   if(!me) return;
+  // Birthdays are for friends. While the list is still loading, wait: friends.js
+  // calls back. If friends isn't available, contacts stand in.
+  const friends=typeof friendsState==='function' ? friendsState() : 'off';
+  if(friends==='loading') return;
   const today=new Date();
   const mm=today.getMonth(), dd=today.getDate();
   const todayKey=today.toISOString().slice(0,10);
   let seen; try{ seen=JSON.parse(localStorage.getItem('cc_birthday_seen')||'{}'); }catch{ seen={}; }
   for(const u of (usersCache||[])){
     if((!u.bday&&!u.birthdate)||u.number===me.number) continue;
-    if(!(contacts||[]).some(c=>Number(c.number)===Number(u.number))) continue;
+    if(friends==='on' ? !isFriend(u.number) : !(contacts||[]).some(c=>Number(c.number)===Number(u.number))) continue;
     const md=u.bday||scbBirthMonthDay(u.birthdate); if(!md) continue;
     if(+md.slice(0,2)-1!==mm||+md.slice(3,5)!==dd) continue;
     const seenKey=u.number+'_'+todayKey;

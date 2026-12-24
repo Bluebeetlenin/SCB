@@ -373,6 +373,9 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.24';
 const CHANGELOG=[
   {version:'2026.12.24',items:[
+    {icon:'sliders',error:'Holidays looked like any other day',fix:'The logo and colours now dress up, with an off switch'},
+    {icon:'chat',error:'Emoji just sat there',fix:'Many of them now move'},
+    {icon:'phone',error:'Meetings only had codes',fix:'You can give a meeting a name'},
     {icon:'chat',error:'A scheduled message was lost if the app was closed',fix:'You are now asked to send or discard it'},
     {icon:'sliders',error:'Profile pictures, buttons and names could look broken',fix:'Tidied, also on small phones'},
     {icon:'sliders',error:'Parts of the screen stayed in English',fix:'More of it is translated'},
@@ -798,6 +801,7 @@ function injectFeatureModals(){
     '<div class="modal-body" style="padding-bottom:14px">'+
       '<button class="btn btn-full" id="scb-meeting-start-btn" data-i18n="start_meeting">Start Meeting</button>'+
       '<button class="btn btn-ghost btn-full" id="scb-meeting-link-btn" style="margin-top:8px">Create a call link</button>'+
+      '<div class="field" style="margin-top:14px"><label>Meeting name (optional)</label><input type="text" id="scb-meeting-name" placeholder="Weekly planning" maxlength="60"/></div>'+
       '<div class="field" style="margin-top:14px"><label>Or join with a code</label><input type="text" id="scb-meeting-code" placeholder="ABCD-EFGH-JKLM" maxlength="24"/></div>'+
       '<div class="error-text" id="scb-meeting-lobby-error"></div>'+
       '<button class="btn btn-ghost btn-full" id="scb-meeting-join-btn" data-i18n="join_meeting">Join Meeting</button>'+
@@ -807,7 +811,7 @@ function injectFeatureModals(){
   '</div></div>'+
   // ---- Meeting room --------------------------------------------------------
   '<div id="scb-meeting-room">'+
-    '<div id="scb-meeting-top"><span>🎥</span><span id="scb-meeting-id-label"></span><span id="scb-meeting-count"></span>'+
+    '<div id="scb-meeting-top"><span>🎥</span><span id="scb-meeting-name-label" translate="no" dir="auto"></span><span id="scb-meeting-id-label"></span><span id="scb-meeting-count"></span>'+
       '<button class="btn btn-ghost btn-sm" id="scb-meeting-copy-btn" style="margin-left:auto">Copy link</button>'+
       '<button class="btn btn-ghost btn-sm" id="scb-meeting-min-btn" title="Keep the meeting running and go back to the app">\u2935 Minimise</button>'+
       '<button class="btn btn-danger btn-sm" id="scb-meeting-leave-btn" data-i18n="leave_meeting">Leave</button></div>'+
