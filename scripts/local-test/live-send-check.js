@@ -63,7 +63,11 @@ await p.waitForTimeout(8000);
 await p.reload({waitUntil:'load'});
 if(!ok(await signedIn(),'still signed in after a reload')) return done();
 await p.waitForTimeout(5000);
-const seen=await p.evaluate(async([n,t])=>{ const all=await getConvos(); const k='dm_'+[me.number,n].sort((a,b)=>a-b).join('_'); const c=all.find(x=>x&&x.key===k); return !!c&&(c.messages||[]).some(m=>m&&m.from===me.number&&dec(m.text||'')===t); },[who.to,text]);
+const seen=await p.evaluate(async([n,t])=>{ const all=await getConvos(); const k='dm_'+[me.number,n].sort((a,b)=>a-b).join('_'); const c=all.find(x=>x&&x.key===k); if(!c) return false; const aes=await getConvoAesKey(c);
+  for(const m of c.messages||[]){ if(!m||m.from!==me.number) continue;
+    const got=m.ctext?(aes?await aesDec(aes,m.ctext):null):dec(m.text||'');
+    if(got===t) return true; }
+  return false; },[who.to,text]);
 ok(seen,'the message is stored and reads back: "'+text+'"');
 ok(!errs.length,'no script errors'+(errs[0]?': '+errs[0]:''));
 await done();
