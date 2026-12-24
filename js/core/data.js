@@ -131,6 +131,7 @@ let removedContacts = {}; // key → true, persisted so sync never re-adds them
 // localStorage.clear() + a full reload, but that's not the only path to a new
 // session: this closes the gap for that case too.
 function resetLocalSessionState(){
+  _removeBannerRow('sched-missed-banner');
   contacts = [];
   activeConvo = null;
   usersCache = [];

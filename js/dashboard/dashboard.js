@@ -544,7 +544,7 @@ function renderPinnedWidget(body){
   });
   items.sort((a,b)=>b.time-a.time);
   if(!items.length){ body.innerHTML=_DART.pinned; return; }
-  body.innerHTML=items.slice(0,5).map(it=>'<div class="dash-list-item" data-key="'+esc(it.contact.key)+'" data-ch-id="'+esc(it.chId)+'" data-act="dashOpenChat"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.contact.name)+' — '+esc(it.text.substring(0,40))+'</span></div>').join('');
+  body.innerHTML=items.slice(0,5).map(it=>'<div class="dash-list-item" data-key="'+esc(it.contact.key)+'" data-ch-id="'+esc(it.chId)+'" data-act="dashOpenChat"><span translate="no" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.contact.name)+' — '+esc(it.text.substring(0,40))+'</span></div>').join('');
 }
 function renderOnlineWidget(body){
   const dms=knownContacts().filter(c=>c.type!=='group'&&!c.isSelf);
@@ -555,7 +555,7 @@ function renderOnlineWidget(body){
     const _name=dec(x.c.name)||('#'+x.c.number);const _init=_name.charAt(0).toUpperCase();
     const av=x.c.avatar&&x.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(x.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar" style="background:var(--accent)">'+_init+'</div>';
     const pill=x.online?'<span class="dash-online-pill">● online</span>':'';
-    return '<div class="dash-list-item" data-key="'+esc(x.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">'+esc(x.c.name)+verifiedBadge(x.c.number)+equippedBadgeHtml(x.c.number)+'</span>'+pill+'</div>';
+    return '<div class="dash-list-item" data-key="'+esc(x.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<span translate="no" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">'+esc(x.c.name)+verifiedBadge(x.c.number)+equippedBadgeHtml(x.c.number)+'</span>'+pill+'</div>';
   }).join('');
 }
 async function renderVoiceWidget(body){
@@ -570,7 +570,7 @@ async function renderVoiceWidget(body){
     });
   });
   if(!rows.length){ body.innerHTML=_DART.voice_empty; return; }
-  body.innerHTML=rows.slice(0,6).map(r=>'<div class="dash-list-item" data-key="'+esc(r.group.key)+'" data-ch-id="'+esc(r.ch.id)+'" data-act="dashJoinVoice">'+esc(r.group.name)+' — '+esc(r.ch.name)+' <span class="dash-widget-empty" id="dash-vc-count-'+r.ch.id+'" style="margin-left:auto"></span></div>').join('');
+  body.innerHTML=rows.slice(0,6).map(r=>'<div class="dash-list-item" data-key="'+esc(r.group.key)+'" data-ch-id="'+esc(r.ch.id)+'" data-act="dashJoinVoice"><span translate="no" dir="auto">'+esc(r.group.name)+' — '+esc(r.ch.name)+'</span> <span class="dash-widget-empty" id="dash-vc-count-'+r.ch.id+'" style="margin-left:auto"></span></div>').join('');
   rows.forEach(r=>{
     fbdb.ref(voicePath(r.group.key,r.ch.id)+'/participants').get().then(snap=>{
       const n=Object.keys(snap.val()||{}).length;
@@ -595,7 +595,7 @@ function renderRecentWidget(body){
   body.innerHTML=items.slice(0,6).map(it=>{
     const _name=dec(it.c.name)||('#'+it.c.number);const _init=_name.charAt(0).toUpperCase();
     const av=it.c.avatar&&it.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(it.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar">'+_init+'</div>';
-    return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<div style="flex:1;overflow:hidden"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.c.name)+'</div><div style="font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.text.substring(0,40))+'</div></div></div>';
+    return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<div style="flex:1;overflow:hidden"><div translate="no" dir="auto" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.c.name)+'</div><div translate="no" dir="auto" style="font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.text.substring(0,40))+'</div></div></div>';
   }).join('');
 }
 function renderGroupsWidget(body){
@@ -622,7 +622,7 @@ function renderUnreadWidget(body){
     const conv=convosCache&&convosCache.find(x=>x&&x.key===it.c.key);
     const last=conv&&conv.messages&&conv.messages.length?conv.messages[conv.messages.length-1]:null;
     const preview=last?(msgHasGif(last)?'GIF':msgHasPoll(last)?'Poll':msgFileData(last)?'Attachment':msgText(last).substring(0,28)):'';
-    return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)" style="flex-direction:column;align-items:flex-start;gap:2px"><div style="display:flex;width:100%;align-items:center;gap:6px"><span style="font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.c.name)+'</span><span class="dash-unread-badge">'+it.unread+'</span></div>'+(preview?'<span style="font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;padding-left:0">'+esc(preview)+'</span>':'')+'</div>';
+    return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)" style="flex-direction:column;align-items:flex-start;gap:2px"><div style="display:flex;width:100%;align-items:center;gap:6px"><span translate="no" dir="auto" style="font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.c.name)+'</span><span class="dash-unread-badge">'+it.unread+'</span></div>'+(preview?'<span translate="no" dir="auto" style="font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;padding-left:0">'+esc(preview)+'</span>':'')+'</div>';
   }).join('');
 }
 function logCallHistory(entry){

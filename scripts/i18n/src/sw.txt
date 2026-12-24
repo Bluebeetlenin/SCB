@@ -508,3 +508,41 @@
 507|Unda kikundi na mwasiliani huyu
 508|Pakua ikiwa imesimbwa kwa nenosiri ulilolichagua
 509|Endeleza mkutano na urudi kwenye programu
+510|Ujumbe ambao haujasomwa
+511|Shughuli za karibuni
+512|Ujumbe uliobandikwa
+513|Hakuna kilichobandikwa bado
+514|Anwani
+515|mtandaoni
+516|Vituo vya sauti
+517|Hakuna vituo vya sauti
+518|Simu zilizokosa
+519|Hakuna simu zilizokosa
+520|Saa na Hali ya Hewa
+521|Msaidizi wa Cloudy
+522|Imetulia
+523|Habari za asubuhi {0}
+524|Habari za mchana {0}
+525|Habari za jioni {0}
+526|{0} hazijasomwa
+527|{0} mtandaoni
+528|Umesoma zote
+529|Hakuna aliye mtandaoni
+530|Akaunti ya biashara
+531|Hali ya biashara
+532|Geuza wasifu wako kuwa ukurasa wa biashara wenye bidhaa na tovuti
+533|Thibitisha tarehe yako ya kuzaliwa
+534|Akaunti yako haina tarehe iliyohifadhiwa, kwa hivyo zana za familia zimezimwa. Unaweza kuiweka mara moja na haiwezi kubadilishwa baadaye.
+535|Wanachama {0}
+536|Wewe ni msimamizi
+537|Shikilia ujumbe wa wanachama wapya hadi msimamizi aidhinishe
+538|Majukumu
+539|Hakuna majukumu bado.
+540|Unda jukumu
+541|(wewe)
+542|Ujumbe wako uliopangwa haukutumwa.
+543|Tuma sasa
+544|Tupa
+545|Miunganisho
+546|Gumzo na simu
+547|Usimbaji fiche

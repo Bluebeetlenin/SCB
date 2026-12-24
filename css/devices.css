@@ -344,6 +344,11 @@ body.device-phone .toast-close,body.device-tablet .toast-close{min-width:40px;mi
 }
 /* Contact panel has five footer buttons: let them wrap and size to their text on narrow screens. */
 @media (max-width:640px){
-  #contact-panel-overlay .modal-footer{flex-wrap:wrap !important}
-  #contact-panel-overlay .modal-footer .btn{flex:1 1 auto;width:auto;min-width:0;white-space:nowrap;padding-left:12px;padding-right:12px}
+  #contact-panel-overlay .modal-footer,#group-panel-overlay .modal-footer{flex-wrap:wrap !important}
+  #contact-panel-overlay .modal-footer .btn,#group-panel-overlay .modal-footer .btn{flex:1 1 auto;width:auto;min-width:0;white-space:nowrap;padding-left:12px;padding-right:12px}
+}
+/* Very narrow phones: the contact's name matters more than a second copy of their picture. */
+@media (max-width:360px){
+  body.device-phone #chat-header .avatar{display:none}
+  body.device-phone #chat-header .icon-btn{width:32px;height:32px}
 }

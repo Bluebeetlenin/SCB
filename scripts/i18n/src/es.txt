@@ -508,3 +508,41 @@
 507|Crear un grupo con este contacto
 508|Descarga cifrada con una contraseña que tú eliges
 509|Mantén la reunión en marcha y vuelve a la aplicación
+510|Mensajes no leídos
+511|Actividad reciente
+512|Mensajes fijados
+513|Aún no hay nada fijado
+514|Contactos
+515|en línea
+516|Canales de voz
+517|No hay canales de voz
+518|Llamadas perdidas
+519|No hay llamadas perdidas
+520|Reloj y tiempo
+521|Asistente Cloudy
+522|Inactivo
+523|Buenos días {0}
+524|Buenas tardes {0}
+525|Buenas noches {0}
+526|{0} sin leer
+527|{0} en línea
+528|Todo al día
+529|Nadie en línea
+530|Cuenta de empresa
+531|Modo empresa
+532|Convierte tu perfil en una página de empresa con productos y sitio web
+533|Confirma tu fecha de nacimiento
+534|Tu cuenta no tiene ninguna guardada, así que las funciones familiares están desactivadas. Puedes ponerla una vez y después no se puede cambiar.
+535|{0} miembros
+536|Eres administrador
+537|Retener los mensajes de nuevos miembros hasta que un moderador los apruebe
+538|Roles
+539|Aún no hay roles.
+540|Crear rol
+541|(tú)
+542|Tu mensaje programado no se envió.
+543|Enviar ahora
+544|Descartar
+545|Conexiones
+546|Chats y llamadas
+547|Cifrado

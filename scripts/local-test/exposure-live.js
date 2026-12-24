@@ -9,7 +9,7 @@ const urlArg = process.argv.find(a => a.startsWith('--url='));
 const BASE = (urlArg ? urlArg.slice(6) : 'https://socloudybro.vercel.app').replace(/\/$/, '');
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
 const get = p => new Promise((res, rej) => https.get(BASE + '/' + p, { maxHeaderSize: 131072, headers: { 'Cache-Control': 'no-cache' } }, r => { let d = ''; r.on('data', c => { if (d.length < 400000) d += c; }); r.on('end', () => res({ status: r.statusCode, type: r.headers['content-type'] || '', body: d })); }).on('error', rej));
-const PUBLIC = /^(SoCloudyBro\.html|sw\.js|THIRD_PARTY_NOTICES\.md|rain-bg\.mp4|vercel\.json|\.gitignore|\.vercelignore|\.well-known\/|js\/|css\/|i18n\/|images\/)/;
+const PUBLIC = /^(SoCloudyBro\.html|sw\.js|robots\.txt|THIRD_PARTY_NOTICES\.md|rain-bg\.mp4|vercel\.json|\.gitignore|\.vercelignore|\.well-known\/|js\/|css\/|i18n\/|images\/)/;
 (async () => {
   console.log('Exposure check (live) · ' + BASE + '\n');
   const files = execSync('git ls-files', { cwd: root, encoding: 'utf8' }).split('\n').filter(f => f && !PUBLIC.test(f));

@@ -508,3 +508,41 @@
 507|Buat grup dengan kontak ini
 508|Unduh terenkripsi dengan kata sandi yang Anda atur
 509|Biarkan rapat terus berjalan dan kembali ke aplikasi
+510|Pesan belum dibaca
+511|Aktivitas terbaru
+512|Pesan disematkan
+513|Belum ada yang disematkan
+514|Kontak
+515|online
+516|Saluran suara
+517|Tidak ada saluran suara
+518|Panggilan tak terjawab
+519|Tidak ada panggilan tak terjawab
+520|Jam & Cuaca
+521|Asisten Cloudy
+522|Diam
+523|Selamat pagi {0}
+524|Selamat siang {0}
+525|Selamat malam {0}
+526|{0} belum dibaca
+527|{0} online
+528|Semua sudah dibaca
+529|Tidak ada yang online
+530|Akun bisnis
+531|Mode bisnis
+532|Ubah profilmu menjadi halaman bisnis dengan produk dan situs web
+533|Konfirmasi tanggal lahirmu
+534|Akunmu belum menyimpan tanggal lahir, jadi fitur keluarga nonaktif. Kamu bisa mengisinya sekali dan tidak bisa diubah setelahnya.
+535|{0} anggota
+536|Kamu admin
+537|Tahan pesan anggota baru sampai moderator menyetujui
+538|Peran
+539|Belum ada peran.
+540|Buat peran
+541|(kamu)
+542|Pesan terjadwalmu tidak terkirim.
+543|Kirim sekarang
+544|Buang
+545|Koneksi
+546|Chat & panggilan
+547|Enkripsi

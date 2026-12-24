@@ -508,3 +508,41 @@
 507|Tạo nhóm với liên hệ này
 508|Tải xuống đã mã hóa bằng mật khẩu bạn đặt
 509|Giữ cuộc họp tiếp tục và quay lại ứng dụng
+510|Tin nhắn chưa đọc
+511|Hoạt động gần đây
+512|Tin nhắn đã ghim
+513|Chưa ghim gì
+514|Danh bạ
+515|trực tuyến
+516|Kênh thoại
+517|Không có kênh thoại
+518|Cuộc gọi nhỡ
+519|Không có cuộc gọi nhỡ
+520|Đồng hồ & Thời tiết
+521|Trợ lý Cloudy
+522|Đang nghỉ
+523|Chào buổi sáng {0}
+524|Chào buổi chiều {0}
+525|Chào buổi tối {0}
+526|{0} chưa đọc
+527|{0} trực tuyến
+528|Đã đọc hết
+529|Không ai trực tuyến
+530|Tài khoản doanh nghiệp
+531|Chế độ doanh nghiệp
+532|Biến hồ sơ thành trang doanh nghiệp giới thiệu sản phẩm và trang web
+533|Xác nhận ngày sinh của bạn
+534|Tài khoản chưa lưu ngày sinh nên công cụ gia đình đang tắt. Bạn chỉ đặt được một lần và không thể đổi sau đó.
+535|{0} thành viên
+536|Bạn là quản trị viên
+537|Giữ tin nhắn của thành viên mới đến khi người kiểm duyệt đồng ý
+538|Vai trò
+539|Chưa có vai trò.
+540|Tạo vai trò
+541|(bạn)
+542|Tin nhắn hẹn giờ của bạn chưa được gửi.
+543|Gửi ngay
+544|Bỏ
+545|Kết nối
+546|Trò chuyện và cuộc gọi
+547|Mã hóa

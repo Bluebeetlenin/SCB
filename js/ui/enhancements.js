@@ -370,8 +370,13 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.23';
+const CHANGELOG_VERSION='2026.12.24';
 const CHANGELOG=[
+  {version:'2026.12.24',items:[
+    {icon:'chat',error:'A scheduled message was lost if the app was closed',fix:'You are now asked to send or discard it'},
+    {icon:'sliders',error:'Profile pictures, buttons and names could look broken',fix:'Tidied, also on small phones'},
+    {icon:'sliders',error:'Parts of the screen stayed in English',fix:'More of it is translated'},
+  ]},
   {version:'2026.12.23',items:[
     {icon:'sliders',error:'Home cards looked heavy and were hard to read in light mode',fix:'Calmer, flatter cards'},
     {icon:'chat',error:'Repeating a GIF search loaded it again',fix:'It now shows instantly'},
