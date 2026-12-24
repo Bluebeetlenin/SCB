@@ -1,0 +1,48 @@
+// Sends ONE labelled message on the REAL site from the test account to a second TEST account, then
+// reloads and reads it back. It writes live data, so it runs only by hand (live-send-check.yml).
+//   SCB_NUMBER=... SCB_PW='...' node scripts/local-test/live-send-check.js [--url=https://...]
+// Both accounts must be named DeveloperAgent..., so it can never message a real person.
+const {chromium}=require('playwright');
+const BASE=((process.argv.find(a=>a.startsWith('--url='))||'').slice(6)||'https://socloudybro.vercel.app').replace(/\/$/,'');
+const NUM=process.env.SCB_NUMBER, PW=process.env.SCB_PW;
+const FROM=process.env.SCB_FROM||'DeveloperAgent', TO=process.env.SCB_TO||'DeveloperAgentB';
+if(!NUM||!PW){ console.error('Set SCB_NUMBER and SCB_PW in the environment.'); process.exit(2); }
+if(!/^DeveloperAgent/.test(FROM)||!/^DeveloperAgent/.test(TO)||FROM===TO){ console.error('Only two different DeveloperAgent test accounts may be used.'); process.exit(2); }
+let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c) failed++; return c;};
+(async()=>{
+const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1366,height:768}});
+const errs=[]; p.on('pageerror',e=>errs.push(String(e.message).slice(0,140)));
+const done=async()=>{ await b.close(); console.log(failed?failed+' FAILED':'all passed'); process.exit(failed?1:0); };
+await p.addInitScript(()=>{ try{ ['scb_storage_consent','scb_cookie_consent','cc_tutorial_done'].forEach(k=>localStorage.setItem(k,'1')); }catch(e){} });
+await p.goto(BASE+'/SoCloudyBro.html',{waitUntil:'load',timeout:45000}); await p.waitForTimeout(3500);
+await p.evaluate(()=>{ document.getElementById('landing-page').style.display='none'; openModal('setup-modal'); switchAuthTab('login'); if(!loginByNumber) toggleLoginMode(); });
+await p.fill('#login-email',String(NUM)); await p.fill('#login-password',PW); await p.click('#login-btn');
+const signedIn=()=>p.waitForFunction(()=>typeof me!=='undefined'&&me&&me.number&&typeof launched!=='undefined'&&launched,null,{timeout:45000}).then(()=>true,()=>false);
+if(!ok(await signedIn(),'signs in')) return done();
+await p.waitForTimeout(5000);
+const who=await p.evaluate(async([FROM,TO])=>{
+  const users=await getUsers(); const mine=users.find(u=>u.number===me.number)||me;
+  const found=users.filter(u=>!u.deleted&&!u.banned&&dec(u.name||'')===TO);
+  return {from:dec(mine.name||'')===FROM, matches:found.length, to:found.length===1?found[0].number:0};
+},[FROM,TO]);
+if(!ok(who.from,'the signed-in account is '+FROM)) return done();
+if(!ok(who.matches===1,'exactly one account is named '+TO+' (found '+who.matches+')')) return done();
+const text='Test message from '+FROM+' · '+new Date().toISOString().slice(0,19)+'Z';
+const openTo=()=>p.evaluate(async n=>{
+  document.querySelectorAll('.overlay.visible').forEach(o=>closeModal(o.id));
+  const have=contacts.find(c=>c.number===n&&c.type!=='group');
+  if(have){ await openChat(have); return; }
+  openModal('add-modal'); document.getElementById('add-num').value=String(n); await submitAdd();
+},who.to);
+await openTo(); await p.waitForTimeout(2500);
+if(!ok(await p.evaluate(n=>!!activeConvo&&activeConvo.number===n,who.to),'the chat with '+TO+' opens')) return done();
+await p.fill('#msg-input',text); await p.press('#msg-input','Enter'); await p.waitForTimeout(8000);
+// Read it back after a reload, so what is checked is what the database holds, not the screen.
+await p.reload({waitUntil:'load'});
+if(!ok(await signedIn(),'still signed in after a reload')) return done();
+await p.waitForTimeout(5000); await openTo(); await p.waitForTimeout(3000);
+const seen=await p.evaluate(t=>{ const w=document.getElementById('messages-wrap')||document.body; return w.innerText.includes(t); },text);
+ok(seen,'the message is stored and reads back: "'+text+'"');
+ok(!errs.length,'no script errors'+(errs[0]?': '+errs[0]:''));
+await done();
+})().catch(e=>{ console.error(String(e.message||e).split(PW).join('***')); process.exit(1); });
