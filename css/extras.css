@@ -143,3 +143,16 @@
   #scb-meeting-room.live label.live-stream-only{flex-basis:100%;justify-content:center}
   #scb-meeting-room.live label.live-stream-only input{width:55%}
 }
+
+/* Narrow phones: keep the chat's name readable. */
+.ctx-item.narrow-only{display:none}
+@media(max-width:420px){
+  #stream-btn,#quick-group-btn,#lock-chat-btn{display:none !important}
+  .ctx-item.narrow-only{display:flex}
+  .ctx-item.narrow-only.off{display:none}
+}
+.friend-row{flex-wrap:wrap}
+.friend-actions{display:flex;gap:6px;margin-left:auto}
+/* The options menu stays above the message box and scrolls when the screen is short. */
+#chat-header{z-index:62}   /* the message box is 60 */
+#chat-header-menu{max-height:calc(100dvh - 150px);overflow-y:auto}

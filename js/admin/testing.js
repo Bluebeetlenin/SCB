@@ -38,7 +38,7 @@ const SCB_TEST_CHECKLIST = [
     'Stream: camera and screen show together, both can be resized, the chat works',
     'A meeting keeps the name you gave it'
   ]},
-  { area:'social', group:'Friends, avatars and holidays', items:[
+  { area:'extras', group:'Friends, avatars and holidays', items:[
     'Send, accept and remove a friend request (needs the new database rules)',
     'Birthday banner shows for friends only',
     '3D avatar: change clothes, hat and pose, save it, see it on the profile',

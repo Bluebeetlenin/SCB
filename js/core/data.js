@@ -1475,6 +1475,7 @@ function checkBirthdaysToday(){
   for(const u of (usersCache||[])){
     if((!u.bday&&!u.birthdate)||u.number===me.number) continue;
     if(friends==='on' ? !isFriend(u.number) : !(contacts||[]).some(c=>Number(c.number)===Number(u.number))) continue;
+    if(isBlockedEitherWay(u.number)) continue;
     const md=u.bday||scbBirthMonthDay(u.birthdate); if(!md) continue;
     if(+md.slice(0,2)-1!==mm||+md.slice(3,5)!==dd) continue;
     const seenKey=u.number+'_'+todayKey;

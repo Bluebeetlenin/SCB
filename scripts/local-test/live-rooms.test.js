@@ -31,7 +31,7 @@ const FAKE_LK = () => {
       for (const u of usersCache) if (u.number !== me.number) { const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey', 'deriveBits']); u.pubkey = JSON.stringify(await crypto.subtle.exportKey('jwk', k.publicKey)); }
     });
     const open = key => p.evaluate(k => openChat(contacts.find(c => c.key === k)), key);
-    const shown = () => p.evaluate(() => ['video-call-btn', 'stream-btn'].every(id => getComputedStyle(document.getElementById(id)).display !== 'none'));
+    const shown = () => p.evaluate(label => (label === 'phone' ? ['video-call-btn'] : ['video-call-btn', 'stream-btn']).every(id => getComputedStyle(document.getElementById(id)).display !== 'none'), label);
     await open('dm_1111_2222'); await p.waitForTimeout(500);
     ok('buttons show in a direct message', await shown());
     await open('dm_1111_4444'); await p.waitForTimeout(300);
@@ -40,6 +40,12 @@ const FAKE_LK = () => {
     ok('buttons show in a group', await shown());
     const header = await p.evaluate(() => { const h = document.getElementById('chat-header'); return h.scrollWidth - h.clientWidth; });
     ok('the header still fits', header <= 1, header);
+    if (label === 'phone') {
+      await open('dm_1111_2222'); await p.waitForTimeout(300);
+      await p.click('#chat-header [title="More options"]');
+      ok('narrow phones keep Stream and Lock chat in More options', await p.isVisible('#menu-stream-item') && await p.isVisible('#menu-lock-item') && !(await p.isVisible('#stream-btn')));
+      await p.evaluate(() => hideHeaderMenu());
+    }
 
     await open('dm_1111_2222'); await p.waitForTimeout(400);
     await p.click('#video-call-btn'); await p.waitForTimeout(900);
@@ -63,7 +69,8 @@ const FAKE_LK = () => {
     ok('a 31st person is refused and nothing is announced', await p.evaluate(() => meetingState === null && !JSON.stringify(__fake.get('conversations/grp_one')).includes('"live"')));
     await p.evaluate(() => { __lk.preload = 0; document.getElementById('toast').innerHTML = ''; });   // phones show toasts over the header
 
-    await p.click('#stream-btn'); await p.waitForTimeout(900);
+    if (label === 'phone') await p.evaluate(() => startLive('stream')); else await p.click('#stream-btn');
+    await p.waitForTimeout(900);
     ok('stream room opens', await p.evaluate(() => meetingState && meetingState.kind === 'stream' && document.getElementById('scb-meeting-room').classList.contains('kind-stream')));
     await p.click('#scb-meet-screen-btn'); await p.waitForTimeout(600);
     ok('screen and camera are separate tiles', await p.evaluate(() => document.querySelectorAll('.scb-meet-tile').length === 2 && document.querySelectorAll('.scb-meet-tile.screen').length === 1));

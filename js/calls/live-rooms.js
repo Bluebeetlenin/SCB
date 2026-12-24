@@ -27,6 +27,11 @@ function _liveRestricted(c){
 function renderLiveButtons(c){
   const show=liveAllowedIn(c)?'flex':'none';
   ['video-call-btn','stream-btn'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display=show; });
+  // The narrow-screen menu offers only what the header would.
+  const off=(id,hidden)=>{ const el=document.getElementById(id); if(el) el.classList.toggle('off',hidden); };
+  const group=document.getElementById('quick-group-btn');
+  off('menu-stream-item', show==='none');
+  off('menu-group-item', !group || group.style.display==='none');
 }
 
 // Writes the card into the chat. The label is readable by anything that shows
@@ -178,6 +183,9 @@ function _liveSize(name, value){
   const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   on('video-call-btn',()=>startLive('video'));
   on('stream-btn',()=>startLive('stream'));
+  on('menu-stream-item',()=>{ hideHeaderMenu(); startLive('stream'); });
+  on('menu-group-item',()=>{ hideHeaderMenu(); quickGroupWithContact(); });
+  on('menu-lock-item',()=>{ hideHeaderMenu(); lockChatToggle(); });
   const baseOpen=openChat;
   openChat=async function(c){ const r=await baseOpen(c); renderLiveButtons(activeConvo); return r; };
   const baseRender=renderMessages;
@@ -198,6 +206,9 @@ function _liveSize(name, value){
   const send=document.getElementById('scb-meeting-chat-send'), box=document.getElementById('scb-meeting-chat-input');
   if(send) send.onclick=()=>{ if(liveRoomChatKey()) sendLiveChat(); else sendMeetingChat(); };
   if(box) box.onkeydown=e=>{ if(e.key!=='Enter') return; e.preventDefault(); if(liveRoomChatKey()) sendLiveChat(); else sendMeetingChat(); };
+  // Back from minimised: the chat may have moved on while the room was hidden.
+  new MutationObserver(()=>{ if(room.classList.contains('visible')) renderLiveChat(); })
+    .observe(room,{attributes:true,attributeFilter:['class']});
   // A stream's camera window can be moved round the corners.
   document.getElementById('scb-meeting-grid').addEventListener('click',e=>{
     const tile=e.target.closest('.scb-meet-tile:not(.screen)');
