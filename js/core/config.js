@@ -14,7 +14,7 @@ const firebaseConfig = {
 // the entire script block — init() is never reached and the splash freezes.
 // Wrap so the page at least finishes parsing and init() can dismiss the splash.
 if(typeof firebase==='undefined'){
-  console.error('SCB: Firebase SDK failed to load — running in offline mode. Check browser console for blocked script errors.');
+  console.error('SCB: Firebase SDK failed to load, running in offline mode. Check browser console for blocked script errors.');
   window.firebase={
     auth:()=>({ onAuthStateChanged:(cb,eb)=>{ if(eb) eb(new Error('Firebase unavailable')); return ()=>{}; }, signInAnonymously:()=>Promise.reject(new Error('Firebase unavailable')), currentUser:null }),
     database:()=>({ ref:()=>({ get:()=>Promise.reject(new Error('Firebase unavailable')), once:()=>Promise.reject(new Error('Firebase unavailable')), on:()=>{}, off:()=>{}, set:()=>Promise.reject(new Error('Firebase unavailable')), update:()=>Promise.reject(new Error('Firebase unavailable')), remove:()=>Promise.reject(new Error('Firebase unavailable')), push:()=>({ key: 'offline-'+Date.now() }) }) }),

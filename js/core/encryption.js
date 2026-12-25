@@ -332,7 +332,7 @@ async function _submitStaleSessionUpgrade(){
   if(!(await verifyPassword(pwd,me.pwd))){ if(err) err.textContent='Incorrect password.'; return; }
   const ok=await _tryUpgradeToCustomAuth(me.number,{password:pwd});
   if(ok){ _dismissStaleSessionBanner(); showToast('Secured','This session is now fully verified.'); }
-  else if(err) err.textContent='Couldn\'t verify with the server — check your connection and try again.';
+  else if(err) err.textContent='Couldn\'t verify with the server. Check your connection and try again.';
 }
 
 // Realtime Database paths (each holds the same JSON blob that used to live in a JSONBin bin)
@@ -963,7 +963,7 @@ function msgText(m){
   const c=_decCache[m.id];
   if(c){
     if(c.text!=null) return c.text;
-    if(c.textFailed) return '🔒 Encrypted message (sent from another device — keys don\'t match here)';
+    if(c.textFailed) return '🔒 Encrypted message (sent from another device, keys don\'t match here)';
   }
   return dec(m.text)||'';
 }

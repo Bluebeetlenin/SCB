@@ -528,7 +528,7 @@ async function sendMsg(gifUrl) {
       : (_toArr(c.participants).concat(_toArr(c.members)).concat(_toArr(activeConvo.members)).concat([me.number, activeConvo.number])).includes(me.number);
     if (!isMember) {
       console.error('Blocked sending into a conversation the signed-in account is not a member of', {convoKey: key, me: me.number});
-      showToast('Could not send', scbErr('SCB-MSG-17','This chat is no longer open correctly — please reopen it from your chat list.'));
+      showToast('Could not send', scbErr('SCB-MSG-17','This chat is no longer open correctly. Please reopen it from your chat list.'));
       document.getElementById('send-btn').disabled = false;
       return;
     }
@@ -656,7 +656,7 @@ function renderThreadPanel() {
   const wrap = document.getElementById('thread-messages-wrap');
   if (!wrap) return;
   if (!replies.length) {
-    wrap.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0">No replies yet — start the thread.</div>';
+    wrap.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px 0">No replies yet. Start the thread.</div>';
     return;
   }
   const atBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 100;
@@ -874,7 +874,7 @@ async function openChat(c) {
       setTimeout(()=>{
         const h = new Date().getHours();
         const tod = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-        if(typeof window._cloudyDeliverMsg==='function') window._cloudyDeliverMsg(`${tod}! ☁️ Message or call someone, open a chat, set a reminder, switch themes, or do quick math — just ask.`,['📞 Call someone','⏰ Set a reminder','🧮 12 * 7 + 5','🎲 Roll a dice','😄 Tell me a joke','💡 What can you do?']);
+        if(typeof window._cloudyDeliverMsg==='function') window._cloudyDeliverMsg(`${tod}! ☁️ Message or call someone, open a chat, set a reminder, switch themes, or do quick math. Just ask.`,['📞 Call someone','⏰ Set a reminder','🧮 12 * 7 + 5','🎲 Roll a dice','😄 Tell me a joke','💡 What can you do?']);
       }, 400);
     }
     return;

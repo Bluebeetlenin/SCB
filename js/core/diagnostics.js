@@ -46,7 +46,7 @@ async function _checkSriPin(pin){
     const buf=await res.arrayBuffer();
     const actual='sha384-'+await _scbSha384Base64(buf);
     const match=actual===pin.hash;
-    return {pass:match,detail:match?'Live hash matches the pinned SRI value':'MISMATCH — the CDN is serving different content than what was audited! expected '+pin.hash.slice(0,20)+'… got '+actual.slice(0,20)+'…'};
+    return {pass:match,detail:match?'Live hash matches the pinned SRI value':'MISMATCH. The CDN is serving different content than what was audited! expected '+pin.hash.slice(0,20)+'… got '+actual.slice(0,20)+'…'};
   }catch(e){return {pass:false,detail:'Fetch failed: '+e.message};}
 }
 
@@ -113,7 +113,7 @@ const SCB_CHECKS = [
   { id:'fb.rules_errors', cat:'Firebase', name:'errors/ path is writable',
     async:true, warn:true,
     run:async()=>{
-      if(!me||!me.number) return {pass:true,detail:'Not signed in — skipped'};
+      if(!me||!me.number) return {pass:true,detail:'Not signed in: skipped'};
       try{
         const ref=firebase.database().ref('errors').push();
         await ref.set({ts:Date.now(),code:'DIAG-TEST',user:me.number});
@@ -131,17 +131,17 @@ const SCB_CHECKS = [
   // headers only exist once the page is actually served over HTTP(S).
   { id:'hdr.csp', cat:'Security Headers', name:'Content-Security-Policy header present', async:true,
     run:async()=>{
-      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped — running from file://; headers only exist when served over HTTP(S)'};
+      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped: running from file://; headers only exist when served over HTTP(S)'};
       try{
         const h=await _scbFetchSelfHeaders();
         const csp=h.get('content-security-policy');
-        return {pass:!!csp,detail:csp?csp.slice(0,100)+(csp.length>100?'…':''):'MISSING — add via vercel.json headers config'};
+        return {pass:!!csp,detail:csp?csp.slice(0,100)+(csp.length>100?'…':''):'MISSING. Add via vercel.json headers config'};
       }catch(e){return {pass:false,detail:e.message};}
     }
   },
   { id:'hdr.xcto', cat:'Security Headers', name:'X-Content-Type-Options: nosniff present', async:true,
     run:async()=>{
-      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped — file://'};
+      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped: file://'};
       try{
         const h=await _scbFetchSelfHeaders();
         const v=h.get('x-content-type-options');
@@ -151,7 +151,7 @@ const SCB_CHECKS = [
   },
   { id:'hdr.xfo', cat:'Security Headers', name:'Clickjacking protection (X-Frame-Options or frame-ancestors)', async:true,
     run:async()=>{
-      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped — file://'};
+      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped: file://'};
       try{
         const h=await _scbFetchSelfHeaders();
         const xfo=h.get('x-frame-options');
@@ -163,7 +163,7 @@ const SCB_CHECKS = [
   },
   { id:'hdr.hsts', cat:'Security Headers', name:'Strict-Transport-Security present', async:true,
     run:async()=>{
-      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped — file://'};
+      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped: file://'};
       try{
         const h=await _scbFetchSelfHeaders();
         const v=h.get('strict-transport-security');
@@ -173,7 +173,7 @@ const SCB_CHECKS = [
   },
   { id:'hdr.referrer', cat:'Security Headers', name:'Referrer-Policy present', async:true, warn:true,
     run:async()=>{
-      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped — file://'};
+      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped: file://'};
       try{
         const h=await _scbFetchSelfHeaders();
         const v=h.get('referrer-policy');
@@ -183,7 +183,7 @@ const SCB_CHECKS = [
   },
   { id:'hdr.permissions', cat:'Security Headers', name:'Permissions-Policy present', async:true, warn:true,
     run:async()=>{
-      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped — file://'};
+      if(window.location.protocol==='file:') return {pass:true,warn:true,detail:'Skipped: file://'};
       try{
         const h=await _scbFetchSelfHeaders();
         const v=h.get('permissions-policy');
@@ -200,11 +200,11 @@ const SCB_CHECKS = [
         const tag=scripts.find(s=>s.src===pin.url);
         return !tag || tag.getAttribute('integrity')!==pin.hash;
       });
-      return {pass:mismatches.length===0, detail:mismatches.length? mismatches.map(p=>p.label).join(', ')+' — missing or mismatched integrity attribute in the HTML' : 'All '+SCB_SRI_PINS.length+' pinned script tags carry the correct integrity attribute'};
+      return {pass:mismatches.length===0, detail:mismatches.length? mismatches.map(p=>p.label).join(', ')+', missing or mismatched integrity attribute in the HTML' : 'All '+SCB_SRI_PINS.length+' pinned script tags carry the correct integrity attribute'};
     }
   },
   ...SCB_SRI_PINS.map(pin=>({
-    id:'cdn.'+pin.id, cat:'CDN Integrity', name:pin.label+' — live CDN content matches pinned hash', async:true,
+    id:'cdn.'+pin.id, cat:'CDN Integrity', name:pin.label+', live CDN content matches pinned hash', async:true,
     run:()=>_checkSriPin(pin),
   })),
   // Google Sign-In's and Cloudflare Turnstile's scripts are intentionally
@@ -222,7 +222,7 @@ const SCB_CHECKS = [
   { id:'auth.me', cat:'Auth', name:'me object is set',
     run:()=>({pass:!!(me&&me.number),detail:me?'#'+me.number+' '+me.name:'me is null'}) },
   { id:'auth.me_name', cat:'Auth', name:'me.name is set',
-    run:()=>({pass:!!(me&&me.name),warn:!!(me&&!me.name),detail:me&&me.name?me.name:'Empty name — display issues likely'}) },
+    run:()=>({pass:!!(me&&me.name),warn:!!(me&&!me.name),detail:me&&me.name?me.name:'Empty name: display issues likely'}) },
   { id:'auth.me_storage', cat:'Auth', name:'cc_me in localStorage is valid',
     run:()=>{
       try{
@@ -239,7 +239,7 @@ const SCB_CHECKS = [
     run:()=>{
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       const raw=localStorage.getItem('cc_e2e_priv_'+me.number);
-      return {pass:!!raw,detail:raw?'Present ('+raw.length+' chars)':'Missing — messages on new devices cannot decrypt'};
+      return {pass:!!raw,detail:raw?'Present ('+raw.length+' chars)':'Missing: messages on new devices cannot decrypt'};
     }
   },
   { id:'e2e.pub_fb', cat:'E2E Crypto', name:'Public key in Firebase',
@@ -248,7 +248,7 @@ const SCB_CHECKS = [
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       try{
         const snap=await firebase.database().ref('users/'+me.number+'/pubkey').once('value');
-        return {pass:snap.exists(),detail:snap.exists()?'Present':'Missing — recipients cannot encrypt to you'};
+        return {pass:snap.exists(),detail:snap.exists()?'Present':'Missing: recipients cannot encrypt to you'};
       }catch(e){return {pass:false,detail:e.message};}
     }
   },
@@ -271,7 +271,7 @@ const SCB_CHECKS = [
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       try{
         const snap=await firebase.database().ref('users_private/'+me.number+'/e2eEnc').once('value');
-        return {pass:snap.exists(),warn:!snap.exists(),detail:snap.exists()?'Backup present':'No cloud backup — cross-device E2E will fail'};
+        return {pass:snap.exists(),warn:!snap.exists(),detail:snap.exists()?'Backup present':'No cloud backup: cross-device E2E will fail'};
       }catch(e){return {pass:false,detail:e.message};}
     }
   },
@@ -299,7 +299,7 @@ const SCB_CHECKS = [
     run:()=>{
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       const u=lookupUser(me.number);
-      return {pass:!!u,detail:u?'Found: '+dec(u.name||''):'Not in usersCache — profile may not save correctly'};
+      return {pass:!!u,detail:u?'Found: '+dec(u.name||''):'Not in usersCache: profile may not save correctly'};
     }
   },
 
@@ -355,7 +355,7 @@ const SCB_CHECKS = [
     run:()=>{
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       const u=lookupUser(me.number);
-      if(!u) return {pass:false,detail:'lookupUser('+me.number+') returned null — user missing from cache'};
+      if(!u) return {pass:false,detail:'lookupUser('+me.number+') returned null: user missing from cache'};
       const nameMatch=u.number===me.number||Number(u.number)===Number(me.number);
       return {pass:nameMatch,detail:nameMatch?'Found: '+dec(u.name||'')+'  (#'+u.number+')':'Number mismatch: got #'+u.number+' expected #'+me.number};
     }
@@ -365,7 +365,7 @@ const SCB_CHECKS = [
       try{
         const out=esc('<script>alert(1)<\/script>');
         const safe=!out.includes('<script>');
-        return {pass:safe,detail:safe?'Escaped OK → '+out.slice(0,40):'UNSAFE — XSS risk'};
+        return {pass:safe,detail:safe?'Escaped OK → '+out.slice(0,40):'UNSAFE: XSS risk'};
       }catch(e){return {pass:false,detail:e.message};}
     }
   },
@@ -374,7 +374,7 @@ const SCB_CHECKS = [
   { id:'sec.pin', cat:'Security', name:'PIN or 2FA configured',
     run:()=>{
       const hasPIN=!!localStorage.getItem('cc_pin');
-      return {pass:hasPIN,warn:!hasPIN,detail:hasPIN?'PIN set':'No PIN — account less protected'};
+      return {pass:hasPIN,warn:!hasPIN,detail:hasPIN?'PIN set':'No PIN: account less protected'};
     }
   },
   { id:'sec.blocked_list', cat:'Security', name:'blocked list is valid',
@@ -447,7 +447,7 @@ const SCB_CHECKS = [
         try{ res=await fetch(MINT_TOKEN_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',...(ctl?{signal:ctl.signal}:{})}); }
         finally{ if(timer) clearTimeout(timer); }
         const ms=Date.now()-t0;
-        if(res.status>=500) return {pass:false,detail:'Worker returned HTTP '+res.status+' ('+ms+'ms) — its own code is erroring'};
+        if(res.status>=500) return {pass:false,detail:'Worker returned HTTP '+res.status+' ('+ms+'ms). Its own code is erroring'};
         return {pass:true,detail:'Responded HTTP '+res.status+' in '+ms+'ms'};
       }catch(e){ return {pass:false,detail:'Unreachable: '+((e&&e.message)||'network error')}; }
     }
@@ -484,7 +484,7 @@ const SCB_CHECKS = [
         // so this warns rather than fails once there's a non-trivial volume
         // to look at, and always shows the top codes so an admin can judge
         // for themselves rather than trusting an arbitrary number here.
-        return {pass:total<50,warn:total>=10,detail:total===0?'No errors logged in the last 24h':total+' error(s) — top: '+(top||'n/a')};
+        return {pass:total<50,warn:total>=10,detail:total===0?'No errors logged in the last 24h':total+' error(s): top: '+(top||'n/a')};
       }catch(e){ return {pass:true,warn:true,detail:'Could not read errors/: '+((e&&e.message)||'')}; }
     }
   },

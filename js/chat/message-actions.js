@@ -254,7 +254,7 @@ async function forwardToTarget(c){
     await saveConvos();
     showToast('Forwarded',dec(c.name)?((forwardMsgs.length>1?forwardMsgs.length+' messages sent to ':'Sent to ')+dec(c.name)):'Message forwarded');
     if(activeConvo&&activeConvo.key===key){renderMessages(conv.messages);lastMsgHash=JSON.stringify(conv.messages);}
-  }catch(e){showToast('Forward failed',scbErr('SCB-MSG-07','That message couldn\'t be forwarded — the server rejected the write.',(e.message||'')));}
+  }catch(e){showToast('Forward failed',scbErr('SCB-MSG-07','That message couldn\'t be forwarded. The server rejected the write.',(e.message||'')));}
   forwardMsgs=[];
   exitMsgSelectMode();
 }
@@ -383,7 +383,7 @@ async function saveEditMsg(){
     await saveConvos();
     renderMessages(c.messages);
     showToast('Message edited','');
-  }catch(e){showToast('Edit failed',scbErr('SCB-MSG-08','Your edit couldn\'t be saved — the server rejected the write.',e.message));}
+  }catch(e){showToast('Edit failed',scbErr('SCB-MSG-08','Your edit couldn\'t be saved. The server rejected the write.',e.message));}
   cancelEdit();
 }
 function cancelEdit(){
@@ -535,7 +535,7 @@ async function exportAllData(){
     document.body.appendChild(a); a.click(); a.remove();
     showToast('Export ready','Your data has been downloaded as a JSON file.');
   }catch(e){
-    showToast('Export failed',scbErr('SCB-MSG-10','Your chat export couldn\'t be built — reading or downloading the data failed.',(e.message||'')));
+    showToast('Export failed',scbErr('SCB-MSG-10','Your chat export couldn\'t be built: reading or downloading the data failed.',(e.message||'')));
   }finally{
     if(btn){ btn.disabled=false; btn.textContent='Export My Data'; }
   }
@@ -544,7 +544,7 @@ async function exportAllData(){
 
 // -- REPORT --------------------------------------------------------------------
 function openReport(){
-  if(!activeConvo||activeConvo.type==='group'){showToast('Select a DM to report',scbErr('SCB-MSG-11','Reports can only be sent about a direct message — open a DM first.'));return;}
+  if(!activeConvo||activeConvo.type==='group'){showToast('Select a DM to report',scbErr('SCB-MSG-11','Reports can only be sent about a direct message. Open a DM first.'));return;}
   document.getElementById('report-reason').value='';
   document.getElementById('report-category').value='spam';
   document.getElementById('report-error').textContent='';

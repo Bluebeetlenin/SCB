@@ -118,7 +118,7 @@ function toggleCloudy(btn){
     updateCloudyVizState();
     startCloudyVizMic();
     if(btn) btn.classList.add('listening');
-    showToast('Cloudy is listening 🎙️','Say "Hey Cloudy…" then a command — try "what can you do?" to hear the full list.');
+    showToast('Cloudy is listening 🎙️','Say "Hey Cloudy…" then a command. Try "what can you do?" to hear the full list.');
   }catch(e){ showToast('Could not start Cloudy',scbErr('SCB-ASST-04','Cloudy couldn\'t start listening.',e.message)); }
 }
 function stopCloudy(btn){
@@ -185,8 +185,8 @@ function handleCloudyTranscript(transcript){
   m=cNorm.match(/^(?:create|start|make|begin)(?: a)? poll(?:s)? in(?: the)?(?: group)? (.+)$/i);
   if(m){ cloudyCreatePoll(m[1].trim(),''); return; }
   if(/^(?:create|start|make|begin|open)(?: a)? poll$/i.test(cNorm)){
-    if(activeConvo&&activeConvo.type==='group'){ openPollModal(); showToast('Cloudy','Starting a poll — type your question and options.'); }
-    else showToast('Cloudy 🤔',scbErr('SCB-ASST-05','Open a group chat first — polls are group-only.'));
+    if(activeConvo&&activeConvo.type==='group'){ openPollModal(); showToast('Cloudy','Starting a poll: type your question and options.'); }
+    else showToast('Cloudy 🤔',scbErr('SCB-ASST-05','Open a group chat first, polls are group-only.'));
     return;
   }
 
@@ -354,7 +354,7 @@ function cloudyConvoOpened(target){
   // unlock) but never actually opens the chat — sending into it from a voice
   // command would walk straight past the PIN the user set on it.
   if(key && lockedChats[key]){
-    showToast('Cloudy — chat locked',scbErr('SCB-ASST-07','That chat is locked. Open it and enter the PIN first.'));
+    showToast('Cloudy: chat locked',scbErr('SCB-ASST-07','That chat is locked. Open it and enter the PIN first.'));
     return false;
   }
   if(activeConvo && key && activeConvo.key===key) return true;
@@ -373,7 +373,7 @@ async function cloudySendMessage(name,text){
     autoResize(input);
     await sendMsg();
     showToast('Cloudy ✅','Sent your message to '+target.name+'.');
-  }catch(e){ showToast('Cloudy — send failed',scbErr('SCB-ASST-11','Cloudy couldn\'t send your message.',e.message)); }
+  }catch(e){ showToast('Cloudy: send failed',scbErr('SCB-ASST-11','Cloudy couldn\'t send your message.',e.message)); }
 }
 async function cloudyOpenChat(name){
   const target=cloudyFindContact(name,true);
@@ -402,7 +402,7 @@ async function cloudySendGroupMessage(name,text){
     autoResize(input);
     await sendMsg();
     showToast('Cloudy ✅','Sent your message to the group '+target.name+'.');
-  }catch(e){ showToast('Cloudy — send failed',scbErr('SCB-ASST-16','Cloudy couldn\'t send your message to that group.',e.message)); }
+  }catch(e){ showToast('Cloudy: send failed',scbErr('SCB-ASST-16','Cloudy couldn\'t send your message to that group.',e.message)); }
 }
 async function cloudyCreatePoll(groupName,question){
   const target=cloudyFindGroup(groupName);
@@ -412,7 +412,7 @@ async function cloudyCreatePoll(groupName,question){
   openPollModal();
   const qInput=document.getElementById('poll-question');
   if(qInput&&question) qInput.value=question;
-  showToast('Cloudy','Started a poll in '+target.name+(question?' — fill in the options and create it.':' — type your question and options.'));
+  showToast('Cloudy','Started a poll in '+target.name+(question?', fill in the options and create it.':', type your question and options.'));
 }
 async function cloudyChangeBio(text){
   if(!me) return;
@@ -477,7 +477,7 @@ function cloudyShareScreen(share){
   else showToast('Cloudy',share?'Already sharing.':'Not currently sharing.');
 }
 function cloudyJoinVoiceChannel(name){
-  if(!activeConvo||activeConvo.type!=='group'){ showToast('Cloudy',scbErr('SCB-ASST-22','Open a group first — voice channels are group-only.')); cloudySpeak('Open a group chat first.'); return; }
+  if(!activeConvo||activeConvo.type!=='group'){ showToast('Cloudy',scbErr('SCB-ASST-22','Open a group first, voice channels are group-only.')); cloudySpeak('Open a group chat first.'); return; }
   const conv=getActiveConvoObj();
   if(!conv) return;
   const chans=sortedChannels(conv).filter(ch=>ch.type==='voice');
@@ -581,7 +581,7 @@ function parseReminderTime(str){
 async function cloudySetReminder(whenStr,text){
   if(!activeConvo){ showToast('Cloudy',scbErr('SCB-ASST-26','Open a chat first.')); return; }
   const parsed=parseReminderTime(whenStr);
-  if(!parsed){ showToast('Cloudy 🤔',scbErr('SCB-ASST-27','I couldn\'t understand that time — try "in 10 minutes", "tomorrow at 3pm", or "every friday at 8pm".')); cloudySpeak('I could not understand that time.'); return; }
+  if(!parsed){ showToast('Cloudy 🤔',scbErr('SCB-ASST-27','I couldn\'t understand that time. Try "in 10 minutes", "tomorrow at 3pm", or "every friday at 8pm".')); cloudySpeak('I could not understand that time.'); return; }
   if(!convosCache) await getConvos();
   const c=convosCache.find(x=>x&&x.key===activeConvo.key);
   if(!c) return;
@@ -959,7 +959,7 @@ function renderMusicSettings(){
   if(spConn&&spDisc&&spSub){
     if(spTokens){
       spConn.style.display='none'; spDisc.style.display='';
-      spSub.textContent='Connected — your current track is shared as your status';
+      spSub.textContent='Connected. Your current track is shared as your status';
     }else{
       spConn.style.display=''; spDisc.style.display='none';
       spSub.textContent='Not connected';

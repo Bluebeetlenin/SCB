@@ -185,7 +185,7 @@ async function renderAdminSpamTab(){
         </div>
       </div>`;
     }).join('');
-    body.innerHTML = `<div style="padding:0 4px"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">${flags.length} flag(s) — most recent first</div>${rows}</div>`;
+    body.innerHTML = `<div style="padding:0 4px"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">${flags.length} flag(s): most recent first</div>${rows}</div>`;
   }catch(e){
     body.innerHTML = '<div style="color:var(--danger);padding:16px">Failed to load spam reports: '+esc(e.message||String(e))+'</div>';
   }
@@ -261,7 +261,7 @@ async function renderAdminModerationSlaTab(){
 
     body.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:11px;color:var(--muted)">Response-time health for reports &amp; spam flags — refreshes each time you open this tab</div>
+        <div style="font-size:11px;color:var(--muted)">Response-time health for reports &amp; spam flags, refreshes each time you open this tab</div>
         <button class="btn btn-ghost btn-sm" onclick="renderAdminModerationSlaTab()">↻ Refresh</button>
       </div>
       ${section('Combined (reports + spam flags)',combinedStats)}
@@ -646,10 +646,10 @@ renderSidebar = function(){
   if(searchQ){ items=items.filter(c=>c.name.toLowerCase().includes(searchQ.toLowerCase())||(c.number&&String(c.number).includes(searchQ))); }
   if(!items.length){
     const empty = searchQ ? 'No chats match.'
-      : currentTab==='favourites' ? 'No favourites yet — tap the ☆ next to a chat.'
+      : currentTab==='favourites' ? 'No favourites yet. Tap the ☆ next to a chat.'
       : currentTab==='archived' ? 'No archived chats.'
       : currentTab==='groups' ? 'No groups yet.'
-      : currentTab==='servers' ? 'No servers yet — create one or join with an invite code.' : 'No contacts yet.';
+      : currentTab==='servers' ? 'No servers yet: create one or join with an invite code.' : 'No contacts yet.';
     list.innerHTML='<div class="section-empty">'+esc(empty)+'</div>';
     return;
   }
@@ -707,7 +707,7 @@ function addTabFor(c){
   const existing=openTabs.find(x=>x.key===key);
   if(existing){ activeTabKey=key; renderTabBar(); return true; }
   if(openTabs.length>=MAX_OPEN_TABS){
-    showToast('Too many tabs open', scbErr('SCB-MSG-19','You can have '+MAX_OPEN_TABS+' conversations open at once — close one first.'));
+    showToast('Too many tabs open', scbErr('SCB-MSG-19','You can have '+MAX_OPEN_TABS+' conversations open at once. Close one first.'));
     return false;
   }
   openTabs.push({key, name:c.name||('#'+(c.number||'')), type:c.type||'dm', number:c.number||null});
@@ -1037,13 +1037,13 @@ function _scanNoteText(r){
   // previously no status value here was EVER reachable except
   // submitted/unconfigured/rate_limited/a generic error, so no file could
   // ever actually be flagged, no matter what it was.
-  if(r.status==='malicious') return '🚨 This file was flagged as malicious by '+((r.stats&&r.stats.malicious)||'multiple')+' security engines — do not open it.';
-  if(r.status==='suspicious') return '⚠️ This file was flagged as suspicious by a security scanner — be cautious before opening it.';
-  if(r.status==='clean') return '✅ Scanned — no threats detected.';
-  if(r.status==='submitted') return '✅ Submitted for scanning — always be cautious with files from people you don\'t know.';
-  if(r.status==='unconfigured') return scbErr('SCB-SCAN-03','⚠️ Automatic scanning isn\'t configured yet — only download files from people you trust.');
-  if(r.status==='rate_limited') return scbErr('SCB-SCAN-04','⚠️ Scanner is busy right now, so this file wasn\'t checked — only download files from people you trust.');
-  return scbErr('SCB-SCAN-05','Scan unavailable — only download files from people you trust.',(r.message||'error'));
+  if(r.status==='malicious') return '🚨 This file was flagged as malicious by '+((r.stats&&r.stats.malicious)||'multiple')+' security engines: do not open it.';
+  if(r.status==='suspicious') return '⚠️ This file was flagged as suspicious by a security scanner, be cautious before opening it.';
+  if(r.status==='clean') return '✅ Scanned. No threats detected.';
+  if(r.status==='submitted') return '✅ Submitted for scanning, always be cautious with files from people you don\'t know.';
+  if(r.status==='unconfigured') return scbErr('SCB-SCAN-03','⚠️ Automatic scanning isn\'t configured yet. Only download files from people you trust.');
+  if(r.status==='rate_limited') return scbErr('SCB-SCAN-04','⚠️ Scanner is busy right now, so this file wasn\'t checked. Only download files from people you trust.');
+  return scbErr('SCB-SCAN-05','Scan unavailable. Only download files from people you trust.',(r.message||'error'));
 }
 
 // Only these are actually stable/final — safe to persist across reloads
@@ -1103,15 +1103,15 @@ renderFileBubble = function(bubble, fileData){
     note.className='scb-file-scan-note';
     bubble.appendChild(note);
     if(!VIRUS_SCAN_API_ENDPOINT){
-      note.textContent=scbErr('SCB-SCAN-01','⚠️ Automatic scanning isn\'t configured yet — only download files from people you trust.');
+      note.textContent=scbErr('SCB-SCAN-01','⚠️ Automatic scanning isn\'t configured yet. Only download files from people you trust.');
       return;
     }
     const target=(fileData&&(fileData.url||fileData.blob))||null;
-    if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan — only download files from people you trust.'); return; }
+    if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); return; }
     note.textContent='⏳ Scanning for threats…';
     scanFileForThreatsCached(target)
       .then(r=>{ note.textContent=_scanNoteText(r); })
-      .catch(()=>{ note.textContent=scbErr('SCB-SCAN-06','⚠️ Scan unavailable — only download files from people you trust.'); });
+      .catch(()=>{ note.textContent=scbErr('SCB-SCAN-06','⚠️ Scan unavailable. Only download files from people you trust.'); });
   }catch(e){ console.warn('file scan notice failed', e); }
 };
 
@@ -1167,7 +1167,7 @@ function handleSubsystemFailure(label, err){
       _selfHealNotifiedFor[label]=true;
       notifyAdminByEmail('SoCloudyBro: Firebase rejected requests ('+label+')',
         'Subsystem: '+label+'\nError: '+msg+'\nUser: #'+((me&&me.number)||'unknown')+'\nTime: '+new Date().toISOString()+
-        '\n\nThis is a configuration/permission failure — retries cannot fix it. Check that the Realtime Database rules are published and valid.');
+        '\n\nThis is a configuration/permission failure, retries cannot fix it. Check that the Realtime Database rules are published and valid.');
     }
     return;
   }
@@ -1231,7 +1231,7 @@ function notifyAdminByEmail(subject, details){
           {label:'Details',value:details},
           {label:'Time',value:new Date().toLocaleString()},
         ],
-        footerNote:'The app attempted automatic recovery — this alert means it could not fully resolve the issue on its own.',
+        footerNote:'The app attempted automatic recovery. This alert means it could not fully resolve the issue on its own.',
       }),
     }).then(()=>({sent:true}))
       .catch(e=>{

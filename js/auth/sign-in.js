@@ -133,7 +133,7 @@ function initGoogleSignIn(){
     });
   }
   if(!googleSignInConfigured()){
-    showNote('Google sign-in isn\'t set up on this site yet. Use the form above — everything works without it.');
+    showNote('Google sign-in isn\'t set up on this site yet. Use the form above, everything works without it.');
     return;
   }
   // Check if the current origin is likely unauthorized (e.g. a Vercel preview URL not yet
@@ -227,10 +227,10 @@ async function verifyGoogleCredential(credential){
     // Couldn't reach the Worker, or it didn't answer JSON. This is an outage,
     // not a verdict — but it is still NOT a pass: without an answer we have no
     // verification, so the sign-in is refused rather than downgraded.
-    return {ok:false, code:'unreachable', message:'Google sign-in couldn\'t be checked right now — the verification service didn\'t answer. Please try again in a moment.', detail:(e&&e.message)||''};
+    return {ok:false, code:'unreachable', message:'Google sign-in couldn\'t be checked right now. The verification service didn\'t answer. Please try again in a moment.', detail:(e&&e.message)||''};
   }
   if(!data || typeof data!=='object'){
-    return {ok:false, code:'unreachable', message:'Google sign-in couldn\'t be checked right now — the verification service gave an unexpected answer.'};
+    return {ok:false, code:'unreachable', message:'Google sign-in couldn\'t be checked right now. The verification service gave an unexpected answer.'};
   }
   if(data.status!=='ok'){
     return {ok:false, code:'rejected', message:'Google couldn\'t confirm that sign-in, so it wasn\'t accepted.', detail:String(data.message||'verification failed')};
@@ -350,7 +350,7 @@ async function googleAuthenticate(identity){
     const bannerSub=document.getElementById('google-signup-banner-sub');
     if(bannerSub) bannerSub.textContent='No SoCloudyBro account is linked to '
       +(_pendingGoogleSignup.email||'that Google account')
-      +' yet. Finish the short form below to create one — pick your permanent number, and set a password so you can also sign in with your number if you ever lose access to Google.';
+      +' yet. Finish the short form below to create one. Pick your permanent number, and set a password so you can also sign in with your number if you ever lose access to Google.';
     if(banner) banner.style.display='block';
     const nameEl=document.getElementById('setup-name');
     const emailEl=document.getElementById('setup-email');
@@ -359,7 +359,7 @@ async function googleAuthenticate(identity){
     const numEl=document.getElementById('setup-number');
     if(numEl) setTimeout(()=>{ try{ numEl.focus(); }catch(e){} }, 50);
   }catch(e){
-    setErr('SCB-LINK-05','Google sign-in couldn\'t be completed — verifying that Google account failed.',(e.message||'Google sign-in failed.'));
+    setErr('SCB-LINK-05','Google sign-in couldn\'t be completed: verifying that Google account failed.',(e.message||'Google sign-in failed.'));
   }
 }
 // Called by the "Use a different method" button on the sign-up banner.
@@ -431,7 +431,7 @@ function renderConnectedAccounts(){
       if(gFallback){ gFallback.style.display='inline-flex'; gFallback.disabled=true; }
       notes.push(_googleGsiTimedOut
         ? 'Google\'s sign-in script couldn\'t load (it may be blocked on this network), so connecting a Google account isn\'t possible right now.'
-        : 'Google\'s sign-in script is still loading — reopen Settings in a moment.');
+        : 'Google\'s sign-in script is still loading, reopen Settings in a moment.');
       // If it is merely still loading, repaint once it arrives.
       if(!_googleGsiTimedOut) whenGoogleIdentityReady(()=>{ try{ renderConnectedAccounts(); }catch(e){} });
     }else{
@@ -451,7 +451,7 @@ function renderConnectedAccounts(){
   // ---- Syntax Account row ----
   const syntaxSdk=(typeof window.SyntaxAccount!=='undefined') ? window.SyntaxAccount : null;
   if(me && me.linkedSyntaxAccount){
-    sSub.textContent='Connected — Syntax Account #'+me.linkedSyntaxAccount
+    sSub.textContent='Connected: Syntax Account #'+me.linkedSyntaxAccount
       +(me.linkedSyntaxAccountName?(' ('+me.linkedSyntaxAccountName+')'):'')
       +'. Contacts can see what you\'re playing in Cube Leap, Jumpa! and Ultimo Chess.';
     if(sConn) sConn.style.display='none';
@@ -535,7 +535,7 @@ async function linkGoogleToCurrentAccount(identity){
     me.googleSub=null; me.googleEmail='';
     try{ saveStorage(); }catch(err){}
     renderConnectedAccounts();
-    showToast('Couldn\'t connect',scbErr('SCB-LINK-08','Your Google account couldn\'t be connected — saving the link failed.',(e.message||'the link could not be saved.')));
+    showToast('Couldn\'t connect',scbErr('SCB-LINK-08','Your Google account couldn\'t be connected: saving the link failed.',(e.message||'the link could not be saved.')));
   }
 }
 
@@ -560,7 +560,7 @@ async function disconnectGoogleAccount(){
     try{ if(googleGsiLoaded()) window.google.accounts.id.disableAutoSelect(); }catch(e){}
     renderConnectedAccounts();
     showToast('Google account disconnected','Sign in with your email or number and password from now on.');
-  }catch(e){ showToast('Couldn\'t disconnect',scbErr('SCB-LINK-10','Your Google account couldn\'t be disconnected — saving the change failed.',(e.message||'failed'))); }
+  }catch(e){ showToast('Couldn\'t disconnect',scbErr('SCB-LINK-10','Your Google account couldn\'t be disconnected: saving the change failed.',(e.message||'failed'))); }
 }
 
 // --- Syntax Account: link / unlink -----------------------------------------
@@ -662,6 +662,6 @@ async function disconnectSyntaxAccount(){
     showToast('Syntax Account disconnected', syntaxSideCleared
       ? 'Both sides of the link have been cleared.'
       : 'Cleared here. Sign in to Syntax Account #'+num+' in one of the games to finish removing the link on that side.');
-  }catch(e){ showToast('Couldn\'t disconnect',scbErr('SCB-LINK-18','Your Syntax Account couldn\'t be disconnected — saving the change failed.',(e.message||'failed'))); }
+  }catch(e){ showToast('Couldn\'t disconnect',scbErr('SCB-LINK-18','Your Syntax Account couldn\'t be disconnected: saving the change failed.',(e.message||'failed'))); }
 }
 

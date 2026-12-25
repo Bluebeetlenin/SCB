@@ -319,7 +319,7 @@ async function loadPrefsFromFirebase(){
 // as a real, user-visible error.
 function _withFirebaseTimeout(promise, label, ms=15000){
   return new Promise((resolve,reject)=>{
-    const t=setTimeout(()=>reject(new Error((label||'Request')+' timed out — check your internet connection and try again.')), ms);
+    const t=setTimeout(()=>reject(new Error((label||'Request')+' timed out. Check your internet connection and try again.')), ms);
     promise.then(v=>{clearTimeout(t);resolve(v);}, e=>{clearTimeout(t);reject(e);});
   });
 }
@@ -340,8 +340,8 @@ async function putBin(path,data){
     return data;
   }catch(e){
     if(e && e.code==='PERMISSION_DENIED') throw new Error('Firebase permission denied. Check your Realtime Database security rules.');
-    if(e && e.message && e.message.length>10000) throw new Error('Save failed — data too large (likely a profile picture). Try a smaller image.');
-    throw new Error('Network error while saving — check your internet connection.');
+    if(e && e.message && e.message.length>10000) throw new Error('Save failed: data too large (likely a profile picture). Try a smaller image.');
+    throw new Error('Network error while saving. Check your internet connection.');
   }
 }
 
@@ -694,12 +694,12 @@ function forceLocalLogout(reason){
 // behind on it, not even its message-decryption keys.
 function forceRemoteWipeLocal(){
   try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch{}
-  alert(scbErr('SCB-AUTH-24','This device was remotely wiped from your account — its local data, including cached messages and encryption keys, has been cleared.'));
+  alert(scbErr('SCB-AUTH-24','This device was remotely wiped from your account. Its local data, including cached messages and encryption keys, has been cleared.'));
   localStorage.clear();
   location.reload();
 }
 async function remoteWipeSessionEntry(id,label){
-  if(!confirm('Remotely wipe "'+(label||'this device')+'"?\n\nIt will be signed out AND have its local data fully cleared — including cached messages and encryption keys — the next time it checks in (usually within a minute). Meant for a lost or stolen device.\n\nThis cannot be undone.')) return;
+  if(!confirm('Remotely wipe "'+(label||'this device')+'"?\n\nIt will be signed out AND have its local data fully cleared, including cached messages and encryption keys. The next time it checks in (usually within a minute). Meant for a lost or stolen device.\n\nThis cannot be undone.')) return;
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
@@ -713,7 +713,7 @@ async function remoteWipeSessionEntry(id,label){
     renderSessionsList();
     showToast('Wipe scheduled','That device will be signed out and wiped the next time it checks in.');
     await _logSecurityEvent('remote_wipe','Remote wipe requested for a device').catch(()=>{});
-  }catch(e){ showToast('Error',scbErr('SCB-SEC-23','That device couldn\'t be scheduled for wipe — the server rejected the change.',e.message)); }
+  }catch(e){ showToast('Error',scbErr('SCB-SEC-23','That device couldn\'t be scheduled for wipe. The server rejected the change.',e.message)); }
 }
 function renderSessionsList(){
   const wrap = document.getElementById('sessions-list');
@@ -748,7 +748,7 @@ async function removeSessionEntry(id){
     }
     renderSessionsList();
     showToast('Device removed','It will be signed out automatically on its next check-in.');
-  }catch(e){ showToast('Error', scbErr('SCB-SEC-01','That device couldn\'t be removed — the server rejected the change.',e.message)); }
+  }catch(e){ showToast('Error', scbErr('SCB-SEC-01','That device couldn\'t be removed. The server rejected the change.',e.message)); }
 }
 async function logOutOtherSessions(){
   if(!confirm('Sign out every other device? Each will be logged out automatically the next time it checks in (usually within a minute).')) return;
@@ -766,7 +766,7 @@ async function logOutOtherSessions(){
     }
     renderSessionsList();
     showToast('Other devices signed out','They will be logged out automatically on their next check-in.');
-  }catch(e){ showToast('Error', scbErr('SCB-SEC-02','Your other devices couldn\'t be signed out — the server rejected the change.',e.message)); }
+  }catch(e){ showToast('Error', scbErr('SCB-SEC-02','Your other devices couldn\'t be signed out. The server rejected the change.',e.message)); }
 }
 // Month and day of a birth date as "MM-DD" (no year), or '' when invalid. Public on purpose: friends see
 // "birthday today" without the year or the full date being readable by every account.
@@ -1425,7 +1425,7 @@ function updateOfflineBanner(){
     const bar=_bannerRow('offline-banner');
     bar.style.background=!netOnline?'#a8430f':'#4C46C4';
     bar.innerHTML='<span class="tbr-text">'+(!netOnline
-      ? '📡 You\'re offline'+(pending?' — '+pending+' message'+(pending!==1?'s':'')+' queued':' — messages will send when you reconnect')
+      ? '📡 You\'re offline'+(pending?' — '+pending+' message'+(pending!==1?'s':'')+' queued':', messages will send when you reconnect')
       : '⏳ Sending '+pending+' queued message'+(pending!==1?'s':'')+'…')+'</span>';
     _updateBannerStackHeight();
   } else {
@@ -1529,7 +1529,7 @@ async function flushOutbox(){
       });
       clearOutboxConvo(key);
       if(missingIds.length){
-        showToast('Message not delivered',scbErr('SCB-MSG-25',missingIds.length+' queued message'+(missingIds.length===1?'':'s')+' in this chat '+(missingIds.length===1?'was':'were')+' lost before it could be resent — most likely the app closed before it saved.'));
+        showToast('Message not delivered',scbErr('SCB-MSG-25',missingIds.length+' queued message'+(missingIds.length===1?'':'s')+' in this chat '+(missingIds.length===1?'was':'were')+' lost before it could be resent, most likely the app closed before it saved.'));
       }
       if(activeConvo&&activeConvo.key===key){ lastMsgHash=''; renderMessages(c.messages); }
     }catch(e){ /* still offline or save failed -- retry on next flush */ break; }

@@ -1,33 +1,7 @@
-// Cloudflare Worker: Custom Auth Token Minting, email codes and API proxies
-// Deploy at: socloudybro-firebase-rules.steveemil7.workers.dev
-//
-// Required secrets/vars:
-//   FIREBASE_PROJECT_ID   = "socloudybro-b8606"   (plain var)
-//   SERVICE_ACCOUNT_JSON = <full service account key JSON>  (SECRET)
-//   EMAILJS_SERVICE_ID    = <EmailJS Service ID, e.g. "service_xxxxxxx">  (SECRET)
-//   EMAILJS_TEMPLATE_ID   = <EmailJS Template ID, e.g. "template_xxxxxxx">  (SECRET)
-//   EMAILJS_PUBLIC_KEY    = <EmailJS Public Key>  (SECRET)
-//   EMAILJS_PRIVATE_KEY   = <EmailJS Private Key>  (SECRET)
-//   WEB3FORMS_ACCESS_KEY  = <Web3Forms key>  (SECRET — moved from client source)
-//
-// CHANGES IN THIS VERSION:
-//   - New password format "v3": the device does the slow hashing and this Worker
-//     compares a SHA-256. POST /hash-params tells the device how to do it.
-//   - Face descriptors and backup PINs are no longer accepted as sign-in proof.
-//   - Passkeys must come from the production site, with the device's own user
-//     check, and each challenge works once.
-//   - handleMintToken checks the account record first and reads
-//     users_private/<number>/pwd only when the record has no password.
-//   - POST /report: proxy endpoint for Web3Forms submissions — keeps the
-//     Web3Forms access key server-side as a Worker secret instead of
-//     embedding it in the client HTML. Add WEB3FORMS_ACCESS_KEY as a
-//     Worker secret in the Cloudflare dashboard.
 
-// Accept production and any Vercel preview/branch deployment for this project.
 function isAllowedOrigin(origin) {
   if (!origin) return false;
   if (origin === 'https://socloudybro.vercel.app') return true;
-  // Our own Vercel previews only: socloudybro-<hash or git-branch>-syntax-group.vercel.app
   try {
     const u = new URL(origin);
     return u.protocol === 'https:' && u.port === '' &&
@@ -36,11 +10,9 @@ function isAllowedOrigin(origin) {
 }
 const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
-// Accounts older than this keep their password on the account record.
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-// Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-25-server-2fa-3';
+const WORKER_VERSION = '2026-12-25-plain-text-4';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -60,7 +32,6 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    // Health: only yes/no facts, never a value from a secret or a variable.
     if (new URL(req.url).pathname === '/health' && req.method === 'GET') {
       return new Response(JSON.stringify({
         ok: true, version: WORKER_VERSION, backupCodes: true,
@@ -174,8 +145,6 @@ export default {
         return await handleClaudeDeploy(req, env, corsHeaders);
       }
 
-      // There is deliberately no route that reads or writes the database rules.
-      // Edit them in the Firebase console, where Google checks who you are.
       return new Response('Not Found', { status: 404, headers: corsHeaders });
 
     } catch(e) {
@@ -208,21 +177,15 @@ async function handleMintToken(req, env, corsHeaders) {
 
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
 
-  // Lockdown: while the site is sealed, nobody but the owner gets a session.
   if (String(number) !== OWNER_NUMBER && await lockdownActive(env, accessToken)) {
     return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
   }
 
-  // Per visitor: the lockout below is per account, so it cannot stop one visitor
-  // trying a password on many accounts. A slot is taken before the check (atomic,
-  // so parallel requests cannot slip past) and handed back when the proof is right,
-  // so only failures add up.
   const ip = clientIp(req);
   if (!await takeSlot(env, 'mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS)) {
     return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
   }
 
-  // Server-side rate limiting
   const attemptsUrl = `${dbBaseUrl(env)}/rate_limits/login_attempts/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   let attempts = null;
   try {
@@ -257,23 +220,11 @@ async function handleMintToken(req, env, corsHeaders) {
 
   await giveSlotBack(env, 'mint_fail_ip', ip);
 
-  // "Just check": the app asks whether a password is right (re-checks before
-  // sensitive actions) and does not want a session. Nothing is issued, so no
-  // 2FA is needed. It must NOT reset the failed-attempt counter, or a person who
-  // knows the password could use it to get unlimited 2FA-code guesses.
   if (body.checkOnly === true) {
     return jsonResp({ ok: true, checkOnly: true }, 200, corsHeaders);
   }
 
-  // Two-factor check. Runs after the password/Google proof and BEFORE the
-  // failed-attempt counter is reset, so wrong codes count against the same
-  // limit as wrong passwords. Off unless ENFORCE_2FA is "1", so deploying this
-  // does not lock out app versions that don't send a code yet.
-  // The reply says whether this request was really checked (twoFa), so an app
-  // that has no secret of its own can refuse a sign-in the Worker never checked.
   let twoFaState = 'off';
-  // A backup code is always checked when one is sent, even if enforcement is off.
-  // The app asks for the check itself (check2fa), so it needs neither the secret nor the trusted-device list.
   if (env.ENFORCE_2FA === '1' || body.check2fa === true || (typeof body.backupCode === 'string' && body.backupCode)) {
     const twoFa = await checkTwoFactor(user, number, body, env, accessToken);
     twoFaState = !twoFa.required ? 'not-required' : (twoFa.via === 'trusted' ? 'trusted' : 'verified');
@@ -294,11 +245,6 @@ async function handleMintToken(req, env, corsHeaders) {
   return jsonResp({ token: customToken, twoFa: twoFaState }, 200, corsHeaders);
 }
 
-// ── Underage sign-up blacklist ──────────────────────────────────────────────
-// The browser used to read the whole blacklist (every device ID and IP in it) to
-// ask "is this device blocked?". These routes answer only yes or no, and only
-// about the caller's own device ID and own IP (from Cloudflare's header, never
-// from the request body), so nobody can use them to look up anyone else.
 const BLACKLIST_ADD_PER_HOUR = 5;
 const BLACKLIST_CHECKS_PER_HOUR = 120;
 const MINT_FAILS_PER_IP = 30;
@@ -309,11 +255,6 @@ async function readBlacklist(env, accessToken) {
   if (!r.ok) throw new Error('blacklist read failed');
   const raw = await r.json();
   const list = (Array.isArray(raw) ? raw : Object.values(raw || {})).filter(Boolean);
-  // Optional retention: with BLACKLIST_TTL_DAYS set, entries older than that are
-  // ignored and deleted. Unset (the default) keeps entries forever, as before.
-  // Older entries with no blockedAt date can't be aged and are kept.
-  // A length chosen for one ban wins over that default: `permanent: true` never
-  // expires, and `expiresAt` (ms) is that ban's own end date.
   const days = Number(env.BLACKLIST_TTL_DAYS);
   const cutoff = days > 0 ? Date.now() - days * 86400000 : 0;
   const nowR = Date.now();
@@ -328,19 +269,11 @@ async function readBlacklist(env, accessToken) {
   }
   return live;
 }
-// ── Blacklist v2 (experimental; off unless BLACKLIST_V2 is "1") ─────────────
-// Off: behaviour is exactly as before (device ID or IP match, no IP expiry).
-// On: a ban matches by (1) device ID, (2) a hashed email, or (3) the IP, but the
-// IP only counts for BLACKLIST_IP_DAYS (default 7) AND only when a coarse
-// browser clue also matches, so other people on the same network are let through.
-// Only hashes are stored: never the raw email, and the clue is a short hash of a
-// coarse browser summary. Both are deleted with the entry.
 const BLACKLIST_IP_DAYS_DEFAULT = 7;
 const v2On = env => env.BLACKLIST_V2 === '1';
 const ipDays = env => (Number(env.BLACKLIST_IP_DAYS) > 0 ? Number(env.BLACKLIST_IP_DAYS) : BLACKLIST_IP_DAYS_DEFAULT);
 function cleanEmail(e) { e = typeof e === 'string' ? e.trim().toLowerCase() : ''; return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null; }
 async function emailHashOf(email) { const e = cleanEmail(email); return e ? (await sha256Hex('scb-bl-email:' + e)).slice(0, 32) : null; }
-// Coarse on purpose: browser family and OS (versions stripped), language, screen size.
 async function clueOf(req, body) {
   const ua = (req.headers.get('User-Agent') || '').replace(/[\d._]+/g, '').slice(0, 200);
   const lang = typeof body.lang === 'string' ? body.lang.slice(0, 20) : '';
@@ -354,7 +287,6 @@ function entryBlocks(b, who, env, now) {
   if (who.ip && b.ip === who.ip) {
     const until = b.ipUntil || (b.blockedAt ? b.blockedAt + ipDays(env) * 86400000 : 0);
     if (!until || now > until) return false;
-    // No clue on either side (older entry, or a browser that sent none): cannot be told apart, so the short IP ban applies.
     return !b.clue || !who.clue || b.clue === who.clue;
   }
   return false;
@@ -364,8 +296,6 @@ async function handleBlacklistCheck(req, env, corsHeaders) {
   const deviceId = body && body.deviceId;
   if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
-  // Each check reads the whole ban list, so one visitor gets a limited number.
-  // This limiter lets the check through if it cannot keep count.
   if (!(await allowPerHour(env, accessToken, 'blacklist_check', callerIp(req), BLACKLIST_CHECKS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
   const who = { deviceId, ip: callerIp(req) };
@@ -379,7 +309,6 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
   if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const ip = callerIp(req);
-  // A few additions per hour per IP, so this can't be used to fill the list.
   if (ip) {
     const key = (await sha256Hex(ip)).slice(0, 32);
     const url = `${dbBaseUrl(env)}/rate_limits/blacklist_add/${key}.json?access_token=${accessToken}`;
@@ -392,8 +321,6 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
   const nowAdd = Date.now();
   const entry = { deviceId, ip: ip || null, reason: 'underage_signup', blockedAt: nowAdd };
-  // Length of a new ban: the owner's setting (admin_site/ban_settings/defaultDays, 0 = permanent).
-  // Unset means no length of its own, so BLACKLIST_TTL_DAYS (or never) applies as before.
   try {
     const sr = await fetch(`${dbBaseUrl(env)}/admin_site/ban_settings/defaultDays.json?access_token=${accessToken}`);
     if (sr.ok) { const d = await sr.json(); if (d === 0) entry.permanent = true; else if (typeof d === 'number' && d > 0 && d <= 3650) entry.expiresAt = nowAdd + Math.round(d) * 86400000; }
@@ -413,11 +340,6 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
   return jsonResp({ ok: true }, 200, corsHeaders);
 }
 
-// ── Parent approval ─────────────────────────────────────────────────────────
-// A parent used to find their child's pending account by downloading every
-// account and matching `parentEmail` in the browser. The parent email now lives
-// in the owner-only area, so the Worker does the matching and records the
-// decision. Each route checks the caller's own sign-in token first.
 let _fbJwksCache = null, _fbJwksAt = 0;
 async function getFirebaseJwks() {
   if (_fbJwksCache && Date.now() - _fbJwksAt < JWKS_TTL_MS) return _fbJwksCache;
@@ -426,8 +348,6 @@ async function getFirebaseJwks() {
   _fbJwksCache = await res.json(); _fbJwksAt = Date.now();
   return _fbJwksCache;
 }
-// Verifies a Firebase sign-in token from this project and returns its claims.
-// Only a real account session counts: anonymous sessions are refused.
 async function verifyFirebaseIdToken(token, env) {
   if (typeof token !== 'string') throw new Error('Missing token');
   const parts = token.split('.');
@@ -487,8 +407,6 @@ async function handleParentDecide(req, env, corsHeaders) {
   try { user = await readJson(env, accessToken, `users/${child}`); priv = await readJson(env, accessToken, `users_private/${child}`); }
   catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
   if (!user || parentEmailFor(user, priv) !== c.email) return jsonResp({ error: 'Not the registered parent' }, 403, corsHeaders);
-  // Only a decision still waiting can be made here, so an approval can't be
-  // flipped later by someone who still knows the parent email.
   if (user.parentalConsentStatus !== 'pending') return jsonResp({ error: 'Already decided' }, 409, corsHeaders);
   const put = (field, value) => fetch(`${dbBaseUrl(env)}/users/${child}/${field}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (decision === 'approved') { const r1 = await put('parentNumber', Number(c.claims.number)); if (!r1.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
@@ -496,7 +414,6 @@ async function handleParentDecide(req, env, corsHeaders) {
   if (!r2.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders);
   return jsonResp({ ok: true }, 200, corsHeaders);
 }
-// For the admin screen, which used to read the parent email off the account.
 async function handleAdminParentEmail(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -510,12 +427,6 @@ async function handleAdminParentEmail(req, env, corsHeaders) {
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
 
-// ── Mass-report detection ───────────────────────────────────────────────────
-// If one account is reported by several DIFFERENT people within an hour, an
-// entry goes into the admin spam queue. This used to run in each reporter's
-// browser against that browser's own cache of reports (so it rarely saw anyone
-// else's), and needed every user to be able to read every report. Here it runs
-// against the real reports, and the browser reads none of them.
 const MASS_REPORT_WINDOW_MS = 60 * 60 * 1000;
 const MASS_REPORT_THRESHOLD = 3;
 const MASS_REPORT_CHECKS_PER_HOUR = 30;
@@ -547,7 +458,6 @@ async function handleMassReportCheck(req, env, corsHeaders) {
   const recent = reports.filter(x => Number(x.reportedNumber) === reported && x.time > cutoff);
   const count = new Set(recent.map(x => x.reporterNumber)).size;
   if (count < MASS_REPORT_THRESHOLD) return jsonResp({ flagged: false }, 200, corsHeaders);
-  // Don't add another flag if an unresolved one from this window already exists.
   try {
     const f = await fetch(`${dbBaseUrl(env)}/spam_flags.json?access_token=${accessToken}&orderBy=%22number%22&equalTo=${reported}`);
     if (f.ok) {
@@ -564,11 +474,6 @@ async function handleMassReportCheck(req, env, corsHeaders) {
   return jsonResp({ flagged: true }, 200, corsHeaders);
 }
 
-// ── Passkeys kept in the owner-only area ────────────────────────────────────
-// A passkey entry is a credential id plus a public key. With them moved off the
-// shared account record, the Worker reads them itself: `addPrivatePasskeys`
-// fills them in for verification (never written back), and /passkey-options
-// hands the sign-in screen just the credential ids it needs to ask the device.
 async function addPrivatePasskeys(user, number, env, accessToken) {
   if (!user || (Array.isArray(user.passkeys) && user.passkeys.length)) return;
   try {
@@ -591,14 +496,12 @@ async function handlePasskeyOptions(req, env, corsHeaders) {
     if (!r.ok) throw new Error('read failed');
     user = await r.json();
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
-  // Same answer for "no such account", "closed account" and "no passkeys".
   if (!user || user.banned || user.deleted) return jsonResp({ credentialIds: [] }, 200, corsHeaders);
   await addPrivatePasskeys(user, number, env, accessToken);
   const list = Array.isArray(user.passkeys) ? user.passkeys : Object.values(user.passkeys || {});
   return jsonResp({ credentialIds: list.filter(p => p && typeof p.id === 'string').map(p => p.id) }, 200, corsHeaders);
 }
 
-// Counts a failed sign-in against the account and locks it after too many.
 async function recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken) {
   const count = (attempts && attempts.count || 0) + 1;
   const MAX_ATTEMPTS = 5, LOCKOUT_MS = 5 * 60 * 1000;
@@ -614,7 +517,6 @@ async function recordMintFailure(attempts, attemptsUrl, user, number, now, env, 
   }
 }
 
-// ── Two-factor codes ────────────────────────────────────────────────────────
 function base32DecodeBytes(str) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   str = String(str || '').replace(/=+$/, '').toUpperCase();
@@ -635,7 +537,6 @@ async function totpCodeAt(secretB32, step) {
   const code = (((h[o] & 0x7f) << 24) | ((h[o + 1] & 0xff) << 16) | ((h[o + 2] & 0xff) << 8) | (h[o + 3] & 0xff)) % 1000000;
   return code.toString().padStart(6, '0');
 }
-// Returns the 30-second step the code belongs to (this one or a neighbour), or null.
 async function totpMatchStep(secretB32, code) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
   const step = Math.floor(Date.now() / 1000 / 30);
@@ -644,17 +545,9 @@ async function totpMatchStep(secretB32, code) {
   return matched;
 }
 async function verifyTotpCode(secretB32, code) { return (await totpMatchStep(secretB32, code)) !== null; }
-// Password, Google and security-question-recovery sign-ins all need a code on a
-// device that is not trusted - a passkey is already a hardware-backed second
-// factor, so it alone is exempt. (Fixed Dec 22 2026: security-question recovery
-// used to be exempt too, so anyone who knew or guessed the two answers could mint
-// a full session on an account that had 2FA turned on, with no code at all.)
-// Returns {required, ok, wrongCode}.
 async function checkTwoFactor(user, number, body, env, accessToken) {
   const usesPasskey = body.passkeyAssertion && typeof body.passkeyAssertion === 'object';
   if (!user || !user.totpEnabled || usesPasskey) return { required: false, ok: true };
-  // A backup code (made when 2FA was turned on) stands in for the authenticator
-  // app. Each one works once: it is looked up by its hash and deleted.
   if (typeof body.backupCode === 'string' && body.backupCode) {
     const norm = body.backupCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (norm.length !== 8) return { required: true, ok: false, wrongCode: true, via: 'backup' };
@@ -666,7 +559,6 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
       if (r.ok) { found = (await r.json()) === true; etag = r.headers.get('ETag'); }
     } catch (e) {}
     if (!found) return { required: true, ok: false, wrongCode: true, via: 'backup' };
-    // Delete only if nobody else used it in the meantime (the ETag guards a race).
     try {
       const d = await fetch(codeUrl, { method: 'DELETE', headers: etag ? { 'if-match': etag } : {} });
       if (!d.ok) return { required: true, ok: false, wrongCode: true, via: 'backup' };
@@ -682,14 +574,11 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   }
   if (!secret || typeof secret !== 'string') return { required: false, ok: true };
   const token = body.trustedDeviceToken;
-  // A code the person typed is checked even on a trusted device: the app asks for one after an unusual sign-in.
   if (!(body.check2fa === true && body.totpCode) && typeof token === 'string' && token && Array.isArray(user.trustedDevices)) {
     const hash = await sha256Hex(token);
     if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true, via: 'trusted' };
   }
   if (typeof body.totpCode !== 'string' || !body.totpCode) return { required: true, ok: false, wrongCode: false };
-  // A code works once: remember the newest step used and refuse that step or
-  // any older one, so a code that was seen (over a shoulder, in a log) is useless.
   const step = await totpMatchStep(secret, body.totpCode);
   const stepUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpLastStep.json?access_token=${accessToken}`;
   let last = -1;
@@ -699,17 +588,9 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   return { required: true, ok, wrongCode: !ok, via: 'code' };
 }
 
-// The account record can only be written by its owner or an admin, so what it
-// holds always wins. users_private is a fallback for one thing: the password of
-// accounts created since passwords stopped being copied to the account record.
-// It never overrides, and never supplies any other proof.
 async function addPrivatePassword(user, number, env, accessToken) {
   if (!user || user.pwd) return;
   try {
-    // Accounts made since passwords stopped being copied to the account record keep it only in
-    // users_private. An older account is trusted there only after the migration (owner command
-    // `migrate pwd`) has put its marker in `migration/pwd_moved`, which no client can write.
-    // Without that, a hash planted in users_private for an old number would let anyone sign in as it.
     let allowed = user.createdAt >= PRIVATE_PASSWORDS_SINCE;
     if (!allowed) {
       const mr = await fetch(`${dbBaseUrl(env)}/migration/pwd_moved/${encodeURIComponent(number)}.json?access_token=${accessToken}`);
@@ -723,19 +604,9 @@ async function addPrivatePassword(user, number, env, accessToken) {
       if (typeof pwd === 'string') user.pwd = pwd;
     }
   } catch (e) {
-    // No password to check against: the sign-in is refused.
   }
 }
 
-// POST /signup/bootstrap {number, pwdHash} — creates a brand-new account's
-// bootstrap record (users/<n> + its private password hash) with the Worker's
-// own admin access, so the still-anonymous client never needs to write them
-// directly. The old direct client write relied on a database rule exception
-// with no identity or recency check (`!data.exists()`), so anyone could
-// squat any free number ahead of its real owner, at any time, with no race
-// needed at all (found Dec 21 2026). The ETag on the users/<n> read makes
-// the create atomic — if another request claims the number first, this one
-// gets 409 instead of silently overwriting it.
 async function handleSignupBootstrap(req, env, corsHeaders) {
   let body;
   try { body = await req.json(); } catch (e) {
@@ -749,7 +620,6 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   if (!/^\d{4,5}$/.test(String(number)) || Number(number) < 1000 || String(number) === OWNER_NUMBER) {
     return jsonResp({ error: 'That number is not available.' }, 409, corsHeaders);
   }
-  // Without a limit, one address could claim free numbers in bulk.
   if (!await takeSlot(env, 'signup_ip', clientIp(req), 10, HOUR_MS)) {
     return jsonResp({ error: 'Too many sign-ups. Try again later.' }, 429, corsHeaders);
   }
@@ -761,7 +631,6 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   if (Object.values(reserved || {}).map(Number).includes(Number(number))) {
     return jsonResp({ error: 'That number is reserved.' }, 409, corsHeaders);
   }
-  // One account per email and per Google account, checked here so the app need not download the account list.
   const email = String(body.email || '').trim().toLowerCase().slice(0, 254), googleSub = String(body.googleSub || '').slice(0, 64);
   if (email || googleSub) {
     const all = usersFromRaw(await readJson(env, accessToken, 'users'));
@@ -784,7 +653,6 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
     body: JSON.stringify({ number: Number(number), createdAt })
   });
   if (!write.ok) {
-    // 412: someone else claimed the number between our read and this write.
     return jsonResp({ error: 'That number is already in use.' }, write.status === 412 ? 409 : 502, corsHeaders);
   }
   const pwdUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/pwd.json?access_token=${accessToken}`;
@@ -792,17 +660,12 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pwdHash)
   });
   if (!pwdWrite.ok) {
-    // Roll back the claim rather than leave a number permanently stuck
-    // half-created with no password anyone can ever sign in with.
     await fetch(userUrl, { method: 'DELETE' }).catch(()=>{});
     return jsonResp({ error: 'Could not finish sign-up. Please try again.' }, 502, corsHeaders);
   }
   return jsonResp({ ok: true, createdAt }, 200, corsHeaders);
 }
 
-// POST /hash-params {number} — the salt and iteration count the device needs to
-// stretch a password or security answer saved in the v3 format. Never returns a
-// hash. null means "send it as typed" (older format, or nothing saved).
 async function handleHashParams(req, env, corsHeaders) {
   let body;
   try { body = await req.json(); } catch (e) {
@@ -835,13 +698,9 @@ async function sha256Hex(text) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// POST /report — proxies Web3Forms submissions server-side so the
-// WEB3FORMS_ACCESS_KEY secret never appears in client HTML. Accepts only a
-// known field allowlist to prevent open relay abuse. Add WEB3FORMS_ACCESS_KEY
-// as a Worker secret in the Cloudflare dashboard.
 async function handleReport(req, env, corsHeaders) {
   if (!env.WEB3FORMS_ACCESS_KEY) {
-    return jsonResp({ error: 'Report endpoint not configured — WEB3FORMS_ACCESS_KEY secret missing' }, 500, corsHeaders);
+    return jsonResp({ error: 'Report endpoint not configured. WEB3FORMS_ACCESS_KEY secret missing' }, 500, corsHeaders);
   }
   let body;
   try { body = await req.json(); } catch (e) {
@@ -872,11 +731,6 @@ async function handleReport(req, env, corsHeaders) {
   return jsonResp({ ok: true }, 200, corsHeaders);
 }
 
-// GET /giphy?endpoint=trending|search&q=<query>&limit=<n>&rating=g
-// Proxies Giphy API requests server-side so the GIPHY_KEY secret never
-// appears in client HTML. Add GIPHY_KEY as a Worker secret (plain var is fine
-// too — it's not sensitive enough to warrant encryption, but keeping it
-// server-side prevents abuse via key scraping). Enforces rating=g always.
 async function handleGiphy(req, env, corsHeaders) {
   if (!await takeSlot(env, 'giphy_ip', clientIp(req), 120, HOUR_MS)) {
     return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
@@ -902,11 +756,7 @@ async function handleGiphy(req, env, corsHeaders) {
   return jsonResp(data, 200, corsHeaders);
 }
 
-// POST /csp-report — receives Content-Security-Policy violation reports from
-// browsers and logs them to the Firebase errors node for admin review.
 async function handleCspReport(req, env, corsHeaders) {
-  // Anyone can call this, so cap both the size and how often it writes.
-  // Rejected reports still get a 204: browsers ignore the answer anyway.
   let body;
   try {
     const text = await req.text();
@@ -926,12 +776,11 @@ async function handleCspReport(req, env, corsHeaders) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry)
       });
-    } catch (e) { /* best-effort */ }
+    } catch (e) { }
   }
   return new Response(null, { status: 204, headers: corsHeaders });
 }
 
-// Constant-time string compare: hash both sides, then XOR the digests.
 async function safeEqual(a, b) {
   const enc = new TextEncoder();
   const [x, y] = await Promise.all([a, b].map(v => crypto.subtle.digest('SHA-256', enc.encode(String(v)))));
@@ -941,9 +790,6 @@ async function safeEqual(a, b) {
   return d === 0;
 }
 
-// POST /claude-deploy — secure endpoint for Claude to push a live HTML update
-// directly to Firebase RTDB without a Vercel redeploy. Protected by the
-// Claude_RemoteAccessKey secret.
 async function handleClaudeDeploy(req, env, corsHeaders) {
   const key = req.headers.get('X-Claude-Key');
   if (!key || !env.Claude_RemoteAccessKey || !(await safeEqual(key, env.Claude_RemoteAccessKey))) {
@@ -985,8 +831,6 @@ async function handleClaudeDeploy(req, env, corsHeaders) {
   try {
     const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
     const payload = { html, version: ver, note: note || '', updated_at: Date.now() };
-    // PATCH, never PUT: admin_site also holds reserved numbers, feature flags and
-    // the audit log, which a PUT would erase on every deploy.
     const r = await fetch(`${dbBaseUrl(env)}/admin_site.json?access_token=${accessToken}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -1051,8 +895,6 @@ async function handleSendOtp(req, env, corsHeaders) {
     return jsonResp({ error: 'Enter a valid email address' }, 400, corsHeaders);
   }
 
-  // Per address stops one inbox being flooded; per IP stops one sender working
-  // through many addresses.
   if (!await takeSlot(env, 'otp_send_ip', clientIp(req), 10, HOUR_MS) ||
       !await takeSlot(env, 'otp_send_email', email, 3, 15 * 60 * 1000)) {
     return jsonResp({ error: 'Too many codes requested. Try again later.' }, 429, corsHeaders);
@@ -1062,8 +904,6 @@ async function handleSendOtp(req, env, corsHeaders) {
   crypto.getRandomValues(codeBytes);
   const secureCode = String(100000 + (codeBytes[0] % 900000));
 
-  // The browser can read the challenge, so the code goes in it only as a keyed
-  // MAC. A plain hash of six digits can be reversed in well under a second.
   const exp = Date.now() + OTP_TTL_MS;
   const codeMac = await otpCodeMac(env, email, exp, secureCode);
   const challenge = await signOtpChallenge(env, { email, codeMac, exp });
@@ -1100,14 +940,13 @@ async function handleVerifyOtp(req, env, corsHeaders) {
   try {
     payload = await verifyOtpChallenge(env, challenge);
   } catch (e) {
-    return jsonResp({ error: 'That code has expired — request a new one' }, 401, corsHeaders);
+    return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
   if (Date.now() > payload.exp) {
-    return jsonResp({ error: 'That code has expired — request a new one' }, 401, corsHeaders);
+    return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
-  // Counted before checking, so parallel guesses can't get extra tries.
   if (!await takeSlot(env, 'otp_verify', challenge, 5, OTP_TTL_MS)) {
-    return jsonResp({ error: 'Too many attempts — request a new code' }, 429, corsHeaders);
+    return jsonResp({ error: 'Too many attempts: request a new code' }, 429, corsHeaders);
   }
   const codeMac = await otpCodeMac(env, payload.email, payload.exp, code);
   if (codeMac !== payload.codeMac) {
@@ -1145,7 +984,6 @@ async function hmacHex(env, label, value) {
   const buf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
-// Returns a slot taken by takeSlot. If this fails the slot just stays used.
 async function giveSlotBack(env, bucket, id) {
   try {
     const token = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
@@ -1170,11 +1008,6 @@ const MAX_CSP_REPORT_CHARS = 8000;
 function clientIp(req) {
   return req.headers.get('CF-Connecting-IP') || 'unknown';
 }
-// Counts one use of `id` and answers whether it is still within `max` per
-// window. Counters live under rate_limits/, which the database rules close to
-// everyone but this Worker. The ETag makes each update atomic, so simultaneous
-// requests can't share one slot. If the counter can't be updated, the request is
-// refused. Addresses and IPs are stored only as keyed MACs.
 async function takeSlot(env, bucket, id, max, windowMs) {
   try {
     const token = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
@@ -1195,7 +1028,7 @@ async function takeSlot(env, bucket, id, max, windowMs) {
         body: JSON.stringify({ start: current.start, count: current.count + 1 })
       });
       if (write.ok) return true;
-      if (write.status !== 412) break; // 412: someone else got there first, retry
+      if (write.status !== 412) break;
     }
   } catch (e) {
     console.error('Rate limit check failed:', e.message);
@@ -1206,8 +1039,6 @@ async function takeSlot(env, bucket, id, max, windowMs) {
 async function verifyPasswordHash(password, stored) {
   if (typeof stored !== 'string') return false;
   stored = stored.trim();
-  // v3: `password` is the key the device derived. Only its SHA-256 is stored, so
-  // a copied hash can't be sent back as proof.
   if (stored.indexOf('v3$') === 0) {
     const parts = stored.split('$');
     if (parts.length !== 4 || !/^[0-9a-f]{64}$/.test(password)) return false;
@@ -1286,10 +1117,6 @@ function derToRawEcdsaSig(derBuf) {
   const r = readInt(), s = readInt();
   return new Uint8Array(r.concat(s)).buffer;
 }
-// GET /passkey-challenge — issues a one-time 32-byte challenge signed with an
-// HMAC token (60-second TTL). The client passes the token back in the
-// /mint-token body alongside the assertion so the Worker can verify the
-// challenge was freshly issued by itself and not replayed.
 const PASSKEY_CHALLENGE_TTL_MS = 60 * 1000;
 async function handlePasskeyChallenge(req, env, corsHeaders) {
   const challengeBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -1328,7 +1155,6 @@ async function verifyPasskeyAssertionServer(assertion, user, env) {
       typeof assertion.authenticatorData !== 'string' || typeof assertion.signature !== 'string') {
     return false;
   }
-  // Verify the server-issued challenge token — prevents replay of captured assertions.
   if (typeof assertion.challengeToken !== 'string') return false;
   let challengePayload;
   try {
@@ -1345,9 +1171,7 @@ async function verifyPasskeyAssertionServer(assertion, user, env) {
   const spkiBuf = b64DecodeToBuffer(matched.publicKeySpki);
   const clientData = JSON.parse(new TextDecoder().decode(clientDataBuf));
   if (clientData.type !== 'webauthn.get') return false;
-  // Stricter than CORS: preview hosts are not trusted to sign anyone in.
   if (clientData.origin !== ALLOWED_ORIGIN) return false;
-  // Verify the challenge in clientDataJSON matches what the Worker issued.
   if (clientData.challenge !== challengePayload.challengeB64u) return false;
   if (!await isUserVerifiedForThisSite(authDataBuf)) return false;
   const pubKey = await crypto.subtle.importKey('spki', spkiBuf, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
@@ -1357,13 +1181,9 @@ async function verifyPasskeyAssertionServer(assertion, user, env) {
   signedData.set(new Uint8Array(clientDataHash), authDataBuf.byteLength);
   const rawSig = derToRawEcdsaSig(sigBuf);
   if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, rawSig, signedData.buffer)) return false;
-  // One use per challenge, so a captured sign-in can't be sent a second time.
   return takeSlot(env, 'passkey_used', challengePayload.challengeB64u, 1, PASSKEY_CHALLENGE_TTL_MS);
 }
 
-// Authenticator data starts with SHA-256 of the site the passkey belongs to,
-// then a flags byte: bit 0 means someone was present, bit 2 means the device
-// checked who they are (biometric, PIN or similar).
 async function isUserVerifiedForThisSite(authDataBuf) {
   const data = new Uint8Array(authDataBuf);
   if (data.length < 37) return false;
@@ -1390,10 +1210,6 @@ function b64DecodeToBuffer(str) {
   return bytes.buffer;
 }
 
-// Google's access token lasts an hour, so keep it instead of asking for a new one
-// on every request. Kept per running copy of the Worker, and dropped five minutes
-// early. Only the finished string is kept: a Worker may not share a pending request
-// between visitors.
 let cachedToken = null;
 async function getAccessToken(serviceAccountJson) {
   if (cachedToken && cachedToken.key === serviceAccountJson && Date.now() < cachedToken.until) return cachedToken.token;
@@ -1435,27 +1251,16 @@ async function mintFirebaseCustomToken(serviceAccountJson, uid, customClaims) {
   return signServiceAccountJwt(sa, claim);
 }
 
-// ── Security lockdown ──────────────────────────────────────────────────
-// The owner (and only the owner) can seal the whole site. Sealing is done first
-// and fast: `lockdown/active` = true makes the database rules refuse everyone
-// else (see js rules `applyLockdown`), /mint-token stops giving out sessions, and
-// every open browser signs itself out. Then a copy of the data goes to an R2
-// bucket (SCB_VAULT) with a checksum per piece. Nothing is deleted. Only the owner
-// can bring the site back (/lockdown/release, or a direct owner write).
 const OWNER_NUMBER = '2015';
 const INCIDENT_WINDOW_MS = 10 * 60 * 1000;
 const INCIDENT_ALERT_THRESHOLD = 5;
 const INCIDENTS_PER_HOUR = 20;
-// -- Vault stores -----------------------------------------------------------
-// Where the lockdown copy goes. Either an R2 bucket (SCB_VAULT) or Backblaze B2 (S3 API, no
-// Cloudflare card needed). With VAULT_ENC_KEY set, every piece is encrypted (AES-GCM) before upload.
 const _hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
 async function _sha256Bytes(data) { return new Uint8Array(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? new TextEncoder().encode(data) : data)); }
 async function _hmac(key, data) {
   const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? new TextEncoder().encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(data)));
 }
-// AWS Signature V4 for one S3 request (path-style). Returns the headers to send.
 async function s3Sign(env, method, key, payloadHash, extra) {
   const host = env.B2_ENDPOINT, region = env.B2_REGION || (host.split('.')[1] || 'us-west-004');
   const amz = new Date().toISOString().replace(/[:-]|\.\d{3}/g, ''), day = amz.slice(0, 8);
@@ -1477,7 +1282,6 @@ async function _encryptPiece(env, text) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
   const out = new Uint8Array(12 + ct.length); out.set(iv, 0); out.set(ct, 12); return out;
 }
-// Returns { put(key, text) -> stored size in bytes, head(key) -> {size}|null, kind } or null when none is set up.
 function vaultStore(env) {
   if (env.B2_KEY_ID && env.B2_APP_KEY && env.B2_BUCKET && env.B2_ENDPOINT) {
     return {
@@ -1514,7 +1318,6 @@ async function putJson(env, accessToken, path, value) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (!r.ok) throw new Error('write failed: ' + path);
 }
-// A signed-in account reports that the app blocked something unsafe. Only short facts are kept.
 async function handleSecurityIncident(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -1537,9 +1340,6 @@ async function sha256Of(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-// Copies the database into R2, page by page. Returns { done, cursor, pieces, bytes }.
-// Stops after VAULT_REQUEST_BUDGET database reads so one call stays inside the Worker limits;
-// the owner calls /lockdown/vault again with the returned cursor until done.
 async function exportToVault(env, accessToken, id, cursor) {
   const store = vaultStore(env);
   if (!store) return { done: false, error: 'vault-not-configured' };
@@ -1559,7 +1359,7 @@ async function exportToVault(env, accessToken, id, cursor) {
       const r = await fetch(`${dbBaseUrl(env)}/${node}.json?${q}&access_token=${accessToken}`); reads++;
       if (!r.ok) return { done: false, error: 'read-failed:' + node, cursor: { node, after, piece, manifest }, pieces: manifest.pieces.length, bytes };
       let data = await r.json();
-      if (data === null || typeof data !== 'object') { // a single value, not a list of children
+      if (data === null || typeof data !== 'object') {
         const rr = await fetch(`${dbBaseUrl(env)}/${node}.json?access_token=${accessToken}`); reads++;
         data = { __value: await rr.json() };
       }
@@ -1583,7 +1383,6 @@ async function exportToVault(env, accessToken, id, cursor) {
   await store.put(`vault/${id}/manifest.json`, JSON.stringify(manifest));
   return { done: true, pieces: manifest.pieces.length, bytes };
 }
-// Owner only. action: start (seal + copy), vault (carry on copying), release (bring the site back online).
 async function handleLockdown(req, env, corsHeaders, action) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -1613,13 +1412,7 @@ async function handleLockdown(req, env, corsHeaders, action) {
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
 
-// Finds the account number for an email, so the app no longer needs every email in the public user list.
-// Step 1 of moving email out of `users` (see EMAIL_DOB_PLAN.md). Works while the email is still in `users`
-// and after it has moved to `users_private`. Same answer shape for "no such email", and limited per IP.
-// Sign-up's "is this number free?", so the app never has to download the account list.
-// Answers only about the numbers asked for. A deleted or reserved number is not free.
 const NUMBER_CHECKS_PER_HOUR = 120;
-// Which two questions an account chose, never the answers or their hashes. The answers are checked by /mint-token.
 async function handleRecoveryQuestions(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
   const n = body && body.number;
@@ -1664,8 +1457,6 @@ async function handleLoginLookup(req, env, corsHeaders) {
     return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
-// Owner only. Reads one account's email for the admin screen now that it is not in the public record.
-// Every lookup is written to the audit log (who looked at which account, never the email itself).
 async function handleAdminAccountEmail(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -1681,9 +1472,6 @@ async function handleAdminAccountEmail(req, env, corsHeaders) {
     return jsonResp({ ok: true, email }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
-// A parent who made a child profile (users/<child>.childOf is the caller) stores the child's birth date privately.
-// The parent cannot write the child's private record, and the date must not sit in the public record.
-// Never overwrites a date that is already there.
 async function handleChildPrivate(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -1700,10 +1488,6 @@ async function handleChildPrivate(req, env, corsHeaders) {
     return jsonResp({ ok: true }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
 }
-// Owner only. Moves email and birth date out of the public `users` records (step 3 of EMAIL_DOB_PLAN.md).
-// mode: dry (counts only) | copy (fill missing private values) | strip (remove public ones, refuses unless
-// everything is safely copied) | restore (put private values back in public: the undo).
-// Answers carry counts and account numbers only, never an email or a date.
 const MIGRATE_FIELDS = ['email', 'birthdate'];
 const hasVal = (v) => v !== undefined && v !== null && v !== '';
 function migrateScan(users, privs) {
@@ -1745,7 +1529,7 @@ async function handleMigrateEmailDob(req, env, corsHeaders) {
       for (const u of users) {
         const n = u.number, pr = privs[n] || {};
         for (const f of MIGRATE_FIELDS) {
-          if (!hasVal(u[f]) || hasVal(pr[f])) continue; // never overwrite a private value
+          if (!hasVal(u[f]) || hasVal(pr[f])) continue;
           try { await putJson(env, accessToken, `users_private/${n}/${f}`, u[f]); const back = await readJson(env, accessToken, `users_private/${n}/${f}`); if (String(back) === String(u[f])) changed++; else failed++; }
           catch (e) { failed++; }
         }
@@ -1762,14 +1546,13 @@ async function handleMigrateEmailDob(req, env, corsHeaders) {
         const n = u.number, pr = privs[n] || {};
         for (const f of MIGRATE_FIELDS) {
           if (!hasVal(u[f])) continue;
-          if (String(pr[f]) !== String(u[f])) { failed++; continue; } // checked again per field
+          if (String(pr[f]) !== String(u[f])) { failed++; continue; }
           try { await putJson(env, accessToken, `users/${n}/${f}`, null); changed++; } catch (e) { failed++; }
         }
       }
       await putJson(env, accessToken, 'migration/email_dob', { at: now, stripped: changed, failed });
       return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
     }
-    // restore
     for (const u of users) {
       const n = u.number, pr = privs[n] || {};
       for (const f of MIGRATE_FIELDS) {
@@ -1781,10 +1564,6 @@ async function handleMigrateEmailDob(req, env, corsHeaders) {
     return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
-// POST /migrate/pwd {mode} - owner only. Moves password hashes off the public user list (PASSWORD_HASH_PLAN.md).
-// dry: counts only | copy: fill missing private hashes (never overwrite), then mark the verified accounts |
-// strip: refuses unless nothing is missing or different; in ONE request marks each account and removes its public
-// hash | restore: put the public hash back from the private one (the undo). Answers hold counts only, never a hash.
 async function patchRoot(env, accessToken, updates) {
   const r = await fetch(`${dbBaseUrl(env)}/.json?access_token=${accessToken}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) });
   if (!r.ok) throw new Error('write failed');
@@ -1826,7 +1605,6 @@ async function handleMigratePwd(req, env, corsHeaders) {
       for (const u of users) { if (isHash(u.pwd) && !isHash(privs[u.number] && privs[u.number].pwd)) up[`users_private/${u.number}/pwd`] = u.pwd; }
       let changed = 0, failed = 0;
       if (Object.keys(up).length) { try { await patchRoot(env, accessToken, up); } catch (e) { failed = Object.keys(up).length; } }
-      // Read everything back, and mark only the accounts whose private hash now equals the public one.
       const after = (await readJson(env, accessToken, 'users_private')) || {};
       const mk = {};
       for (const u of users) {
@@ -1843,7 +1621,7 @@ async function handleMigratePwd(req, env, corsHeaders) {
       const up = {}; let changed = 0;
       for (const u of users) {
         if (!isHash(u.pwd)) continue;
-        up[`migration/pwd_moved/${u.number}`] = true; // marker first, in the same request: never neither
+        up[`migration/pwd_moved/${u.number}`] = true;
         up[`users/${u.number}/pwd`] = null;
         changed++;
       }
@@ -1852,7 +1630,6 @@ async function handleMigratePwd(req, env, corsHeaders) {
       await putJson(env, accessToken, 'migration/pwd', { at: now, stripped: changed, failed });
       return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
     }
-    // restore
     const up = {}; let changed = 0;
     for (const u of users) {
       const pr = privs[u.number] && privs[u.number].pwd;
@@ -1865,8 +1642,6 @@ async function handleMigratePwd(req, env, corsHeaders) {
     return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
-// Owner only. One page of the database per call, for the owner's own download (no R2, no card).
-// Body: {} gives the list of top-level nodes; {node, after} gives one page of that node.
 async function handleLockdownExport(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;

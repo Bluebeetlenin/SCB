@@ -162,7 +162,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
   <p class="scb-u-11" id="parental-pending-body">
     Since you're under 18, a parent or guardian needs to approve your account before you can use SoCloudyBro.
     Have them create their own account (or log into one they already have) using
-    <strong id="parental-pending-email"></strong> — they'll see your request waiting there.
+    <strong id="parental-pending-email"></strong>. They'll see your request waiting there.
   </p>
   <p class="scb-u-12" id="parental-denied-body">
     Your parent or guardian did not approve this account. Contact them if you think this is a mistake.
@@ -273,11 +273,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <!-- Group 2: feature panels (Meetings is inserted here at runtime, see injectFeatureDom()) -->
       <button class="icon-btn" onclick="hideAll();showMainEmpty();" title="Home dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
       <button class="icon-btn" onclick="showUpdates()" title="Game Updates"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16" cy="10" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg></button>
-      <button class="icon-btn" id="cloudy-btn" onclick="toggleCloudy(this)" title="Cloudy voice assistant — say &quot;Hey Cloudy…&quot;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+      <button class="icon-btn" id="cloudy-btn" onclick="toggleCloudy(this)" title="Cloudy voice assistant: say &quot;Hey Cloudy…&quot;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
       <span class="sb-bottom-sep"></span>
       <!-- Group 3: view/display toggles — set apart from the primary actions since
            Focus mode hides the entire sidebar with no confirmation -->
-      <button class="icon-btn" id="focus-mode-btn" onclick="toggleFocusMode()" title="Focus mode — hide sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></button>
+      <button class="icon-btn" id="focus-mode-btn" onclick="toggleFocusMode()" title="Focus mode: hide sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></button>
       <button class="icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark/light mode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
       <span class="sb-bottom-sep"></span>
       <!-- Group 4: help / config — meta actions, rightmost -->
@@ -569,7 +569,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="settings-inline-field">
             <div class="settings-row-label">Location (for weather &amp; clock)</div>
-            <div class="settings-row-sub">Country or city — used with Open-Meteo, no API key needed</div>
+            <div class="settings-row-sub">Country or city: used with Open-Meteo, no API key needed</div>
             <div class="settings-inline-field-row">
               <input type="text" id="weather-location-input" placeholder="e.g. Japan, or Tokyo"/>
               <button class="btn btn-ghost btn-sm" onclick="saveWeatherLocation()">Save</button>
@@ -580,11 +580,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="settings-section" data-settings-tab="chats">
           <h3>Messaging</h3>
           <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Compact Messages</div><div class="settings-row-sub" id="compact-mode-sub">Off — messages have a comfortable amount of spacing</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Compact Messages</div><div class="settings-row-sub" id="compact-mode-sub">Off: messages have a comfortable amount of spacing</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="compact-mode-btn" onchange="toggleCompactMode()"><span class="switch-slider"></span></label></div>
           </div>
           <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Compact chat list</div><div class="settings-row-sub">Smaller rows, no message preview — fit more chats on screen</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Compact chat list</div><div class="settings-row-sub">Smaller rows, no message preview, fit more chats on screen</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="compact-sidebar-toggle" onchange="toggleCompactSidebar(this.checked)"><span class="switch-slider"></span></label></div>
           </div>
           <div class="settings-row">
@@ -609,7 +609,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="settings-section" data-settings-tab="notifications">
           <h3>When to notify</h3>
           <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Do Not Disturb</div><div class="settings-row-sub" id="dnd-status-text">Off — you'll get notifications as normal</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Do Not Disturb</div><div class="settings-row-sub" id="dnd-status-text">Off. You'll get notifications as normal</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="dnd-toggle-btn" onchange="toggleDND()"><span class="switch-slider"></span></label></div>
           </div>
           <div class="settings-row">
@@ -721,7 +721,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="secure-links-toggle" onchange="savePrivacyPref('secureLinkWarning',this.checked)"><span class="switch-slider"></span></label></div>
           </div>
           <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Zero Retention Mode</div><div class="settings-row-sub" id="zero-retention-sub">Off — messages are kept in Firebase as normal</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Zero Retention Mode</div><div class="settings-row-sub" id="zero-retention-sub">Off: messages are kept in Firebase as normal</div></div>
             <div class="settings-row-actions"><label class="switch"><input type="checkbox" id="zero-retention-toggle" onchange="savePrivacyPref('zeroRetention',this.checked);updateZeroRetentionUI()"><span class="switch-slider"></span></label></div>
           </div>
           <div class="settings-row">
@@ -752,7 +752,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="scb-u-66" id="scb-passkeys-list"></div>
           <div class="settings-row scb-u-65" onclick="onToggleTotpClick()">
-            <div class="settings-row-main"><div class="settings-row-label">Two-Factor Authentication <span class="scb-u-67" id="totp-nudge-badge">Recommended</span></div><div class="settings-row-sub" id="totp-status-text">Off — use an authenticator app for an extra login step</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Two-Factor Authentication <span class="scb-u-67" id="totp-nudge-badge">Recommended</span></div><div class="settings-row-sub" id="totp-status-text">Off. Use an authenticator app for an extra login step</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="totp-btn-text">Enable</button></div>
           </div>
           <div class="settings-row" id="backup-codes-row" style="display:none">
@@ -764,7 +764,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="scb-u-66" id="scb-trusted-devices-list"></div>
           <div class="settings-row scb-u-65" onclick="openSecurityQuestionsSetup()">
-            <div class="settings-row-main"><div class="settings-row-label">Security Questions</div><div class="settings-row-sub" id="secq-status-text">Not set — the only way to recover your account if you forget your password</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Security Questions</div><div class="settings-row-sub" id="secq-status-text">Not set. The only way to recover your account if you forget your password</div></div>
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="secq-btn-text">Set Up</button></div>
           </div>
         </div>
@@ -797,7 +797,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="settings-section" data-settings-tab="security">
           <h3>Encryption</h3>
           <div class="settings-row">
-            <div class="settings-row-main"><div class="settings-row-label">Cross-Device Encryption</div><div class="settings-row-sub">Your decryption key syncs automatically — just log in on any device to read your messages</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">Cross-Device Encryption</div><div class="settings-row-sub">Your decryption key syncs automatically. Just log in on any device to read your messages</div></div>
             <div class="settings-row-actions"><span class="scb-u-68">Auto ✓</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="rotateE2EKeys()">
@@ -824,7 +824,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="openSecurityDisclosure()">
-            <div class="settings-row-main"><div class="settings-row-label">🛡 Report a Security Vulnerability</div><div class="settings-row-sub">Found a security issue? Report it responsibly — not as a public bug report</div></div>
+            <div class="settings-row-main"><div class="settings-row-label">🛡 Report a Security Vulnerability</div><div class="settings-row-sub">Found a security issue? Report it responsibly. Not as a public bug report</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
         </div>
@@ -1036,47 +1036,47 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <h3 class="scb-u-117">3. What Data We Collect and Why</h3>
       <p>We only collect information that is necessary to provide the service.</p>
 
-      <p><strong>Account information</strong> — When you register, you choose a display name and receive a unique SCB Number (a numeric identifier, similar to a phone number for the app). You may optionally add a profile photo, a short bio, and your birthday. If you sign in with Google, we receive your Google display name and email address from Google — we do not store your Google password.
+      <p><strong>Account information</strong>, When you register, you choose a display name and receive a unique SCB Number (a numeric identifier, similar to a phone number for the app). You may optionally add a profile photo, a short bio, and your birthday. If you sign in with Google, we receive your Google display name and email address from Google. We do not store your Google password.
       <br><em>Lawful basis (GDPR): Performance of a contract (Article 6(1)(b)).</em></p>
 
-      <p><strong>Messages and calls</strong> — Your messages are stored in Firebase Realtime Database. Voice and video call streams are routed through LiveKit in real time and are not stored on our servers after the call ends. We do not read your messages.
+      <p><strong>Messages and calls</strong>. Your messages are stored in Firebase Realtime Database. Voice and video call streams are routed through LiveKit in real time and are not stored on our servers after the call ends. We do not read your messages.
       <br><em>Lawful basis: Performance of a contract.</em></p>
-      <p><strong>Video calls, streams, friends and avatars</strong> — Video, sound and shared screens in a call or stream pass through LiveKit and are not recorded by us. The chat shows that one was started, and while it runs a temporary marker with no name or number lets others see it is still going. If you use friends, we keep your friend list and friend requests; other users cannot see your list. If you make a 3D avatar, your choices and its picture are saved with your profile, where other users can see them.
+      <p><strong>Video calls, streams, friends and avatars</strong>, Video, sound and shared screens in a call or stream pass through LiveKit and are not recorded by us. The chat shows that one was started, and while it runs a temporary marker with no name or number lets others see it is still going. If you use friends, we keep your friend list and friend requests; other users cannot see your list. If you make a 3D avatar, your choices and its picture are saved with your profile, where other users can see them.
       <br><em>Lawful basis: Performance of a contract.</em></p>
 
-      <p><strong>Technical and usage data</strong> — We collect basic metadata such as timestamps, online/offline status, and connection events. This is the minimum needed to deliver messages and show you who is online.
-      <br><em>Lawful basis: Legitimate interest (Article 6(1)(f)) — operating a reliable messaging service.</em></p>
+      <p><strong>Technical and usage data</strong>. We collect basic metadata such as timestamps, online/offline status, and connection events. This is the minimum needed to deliver messages and show you who is online.
+      <br><em>Lawful basis: Legitimate interest (Article 6(1)(f)), operating a reliable messaging service.</em></p>
 
-      <p><strong>Contact form submissions</strong> — If you use the in-app contact form, your name, email, and message are transmitted to Web3Forms to deliver your enquiry to us.
+      <p><strong>Contact form submissions</strong>, If you use the in-app contact form, your name, email, and message are transmitted to Web3Forms to deliver your enquiry to us.
       <br><em>Lawful basis: Consent (Article 6(1)(a)).</em></p>
 
-      <p><strong>GIF searches</strong> — When you search for GIFs, your search query is sent to the Giphy API. Giphy's own privacy policy governs how they handle that query.
-      <br><em>Lawful basis: Legitimate interest — providing in-app GIF functionality.</em></p>
+      <p><strong>GIF searches</strong>, When you search for GIFs, your search query is sent to the Giphy API. Giphy's own privacy policy governs how they handle that query.
+      <br><em>Lawful basis: Legitimate interest: providing in-app GIF functionality.</em></p>
 
       <h3 class="scb-u-117">4. Face and Fingerprint Data</h3>
       <p>SoCloudyBro no longer offers face recognition sign-in, and the app no longer collects or matches face data. Face descriptors saved while the feature was offered are no longer used and are due to be deleted. To ask for yours to be removed, contact an SCB admin. If you use a passkey, your face or fingerprint stays on your own device: we receive only a public key and signed confirmations.</p>
 
       <h3 class="scb-u-117">5. Cookies and Local Storage</h3>
-      <p>SoCloudyBro does not use advertising cookies or third-party tracking cookies. We use <strong>localStorage</strong> (browser storage on your device) to remember your session state, preferences such as theme and notification settings, and other conveniences. This data lives only on your device — it is not transmitted to us or any third party. You can clear it at any time through your browser settings. Cloudflare Turnstile (our CAPTCHA provider) and Cloudflare's CDN may set cookies or read browser signals for bot protection and performance purposes.</p>
+      <p>SoCloudyBro does not use advertising cookies or third-party tracking cookies. We use <strong>localStorage</strong> (browser storage on your device) to remember your session state, preferences such as theme and notification settings, and other conveniences. This data lives only on your device. It is not transmitted to us or any third party. You can clear it at any time through your browser settings. Cloudflare Turnstile (our CAPTCHA provider) and Cloudflare's CDN may set cookies or read browser signals for bot protection and performance purposes.</p>
 
       <h3 class="scb-u-117">6. Third-Party Processors</h3>
       <p>We work with a small number of trusted sub-processors to run the service. They process data only as needed to provide their respective functions, and they may not use your data for their own purposes.</p>
       <ul class="scb-u-118">
-        <li><strong>Firebase / Google LLC</strong> — Database, authentication, and file storage. Data is stored in Google's infrastructure (US and European regions). <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase Privacy</a></li>
-        <li><strong>LiveKit</strong> — Real-time voice and video call infrastructure. Audio/video streams pass through LiveKit servers during calls but are not persistently stored. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit Privacy</a></li>
-        <li><strong>Cloudflare</strong> — Turnstile CAPTCHA (bot protection) and CDN content delivery. Cloudflare processes IP addresses and browser signals for security and performance. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy</a></li>
-        <li><strong>Web3Forms</strong> — Contact form delivery. Your name, email, and message text are passed to Web3Forms when you submit a contact form. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms Privacy</a></li>
-        <li><strong>Giphy</strong> — GIF search results. Your in-app GIF search queries are sent to Giphy's API. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy Privacy</a></li>
-        <li><strong>Cloudinary</strong> — Stores the photos, files and voice messages you send. <a class="scb-u-119" href="https://cloudinary.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>VirusTotal</strong> — When a file or link is checked for threats, it is sent to VirusTotal through our server. <a class="scb-u-119" href="https://cloud.google.com/terms/secops/privacy-notice" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>EmailJS</strong> — Delivers verification codes to your email address. <a class="scb-u-119" href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>Have I Been Pwned</strong> — When you choose a password, the first five characters of its fingerprint (hash) are checked against known breaches. The password is not sent. <a class="scb-u-119" href="https://haveibeenpwned.com/Privacy" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>ipapi and ipify</strong> — Receive your IP address to estimate your country for sign-in warnings and your location for weather. If a device is blocked at sign-up for age, its IP address is saved with the block. <a class="scb-u-119" href="https://ipapi.co/privacy/" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>Open-Meteo</strong> — Receives a location to show the weather. <a class="scb-u-119" href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>MyMemory</strong> — Receives the text of a message when you choose Translate. <a class="scb-u-119" href="https://mymemory.translated.net/doc/en/tos.php" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>Spotify</strong> — If you connect it, provides what you are listening to. <a class="scb-u-119" href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>Google Fonts, jsDelivr and cdnjs</strong> — Deliver fonts and code to your browser, and receive your IP address when they do. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
-        <li><strong>Google Sign-In</strong> — Optional authentication via your Google account. Google receives your login event; we receive your Google display name and email. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy</a></li>
+        <li><strong>Firebase / Google LLC</strong>, Database, authentication, and file storage. Data is stored in Google's infrastructure (US and European regions). <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase Privacy</a></li>
+        <li><strong>LiveKit</strong>, Real-time voice and video call infrastructure. Audio/video streams pass through LiveKit servers during calls but are not persistently stored. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit Privacy</a></li>
+        <li><strong>Cloudflare</strong>, Turnstile CAPTCHA (bot protection) and CDN content delivery. Cloudflare processes IP addresses and browser signals for security and performance. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy</a></li>
+        <li><strong>Web3Forms</strong>. Contact form delivery. Your name, email, and message text are passed to Web3Forms when you submit a contact form. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms Privacy</a></li>
+        <li><strong>Giphy</strong>, GIF search results. Your in-app GIF search queries are sent to Giphy's API. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy Privacy</a></li>
+        <li><strong>Cloudinary</strong>, Stores the photos, files and voice messages you send. <a class="scb-u-119" href="https://cloudinary.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>VirusTotal</strong>, When a file or link is checked for threats, it is sent to VirusTotal through our server. <a class="scb-u-119" href="https://cloud.google.com/terms/secops/privacy-notice" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>EmailJS</strong>, Delivers verification codes to your email address. <a class="scb-u-119" href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Have I Been Pwned</strong>, When you choose a password, the first five characters of its fingerprint (hash) are checked against known breaches. The password is not sent. <a class="scb-u-119" href="https://haveibeenpwned.com/Privacy" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>ipapi and ipify</strong>, Receive your IP address to estimate your country for sign-in warnings and your location for weather. If a device is blocked at sign-up for age, its IP address is saved with the block. <a class="scb-u-119" href="https://ipapi.co/privacy/" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Open-Meteo</strong>, Receives a location to show the weather. <a class="scb-u-119" href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>MyMemory</strong>, Receives the text of a message when you choose Translate. <a class="scb-u-119" href="https://mymemory.translated.net/doc/en/tos.php" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Spotify</strong>, If you connect it, provides what you are listening to. <a class="scb-u-119" href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Google Fonts, jsDelivr and cdnjs</strong>, Deliver fonts and code to your browser, and receive your IP address when they do. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a></li>
+        <li><strong>Google Sign-In</strong>, Optional authentication via your Google account. Google receives your login event; we receive your Google display name and email. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy</a></li>
       </ul>
       <p><strong>Cookie and device ID.</strong> SoCloudyBro sets one small security cookie (<code>cc_device_id</code>) and keeps the same random ID in local storage and IndexedDB. It is used only to enforce age blocks at sign-up and to protect accounts. It is not used for ads or tracking across sites. A device that is blocked for age keeps this ID, a short form of its IP address and a hash of its email, for the length of the block.</p>
       <p>We do not use any advertising networks, data brokers, or cross-site tracking services. There are no ads on SoCloudyBro.</p>
@@ -1141,7 +1141,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <p>If we make material changes to this policy, we will notify you in-app before the changes take effect. The "Last updated" date at the top of this page always reflects the most recent version. Continued use of SoCloudyBro after a policy update constitutes acceptance of the revised terms.</p>
 
       <h3 class="scb-u-117">14. Contact</h3>
-      <p>Have questions about this policy or want to exercise your rights? The best way to reach us is directly in-app — send a message to an SCB admin or use the Help &amp; Contact form in Settings. We aim to respond to all privacy requests within 30 days.</p>
+      <p>Have questions about this policy or want to exercise your rights? The best way to reach us is directly in-app, send a message to an SCB admin or use the Help &amp; Contact form in Settings. We aim to respond to all privacy requests within 30 days.</p>
     </div>
 <div id="pp-lang-es" class="pp-lang-section" hidden>
 <p class="scb-u-116">Última actualización: diciembre de 2026</p>
@@ -1151,25 +1151,25 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <h3 class="scb-u-117">2. A quién aplica esta política</h3>
 <p>Esta política aplica a todos los usuarios de SoCloudyBro: visitantes, usuarios registrados y menores de 18 años con consentimiento parental. Si tienes menos de 13 años, no puedes crear una cuenta (ver Sección 9).</p>
 <h3 class="scb-u-117">3. Qué datos recopilamos y por qué</h3>
-<p><strong>Información de cuenta</strong> — nombre de pantalla, Número SCB, foto de perfil opcional, biografía y fecha de nacimiento. Si usas Google Sign-In, recibimos tu nombre de Google y correo electrónico.<br><em>Base legal (RGPD): ejecución de contrato (Art. 6(1)(b)).</em></p>
-<p><strong>Mensajes y llamadas</strong> — tus mensajes se almacenan en Firebase. Las llamadas de voz/video se enrutan a través de LiveKit en tiempo real y no se guardan. No leemos tus mensajes.<br><em>Base legal: ejecución de contrato.</em></p>
-<p><strong>Videollamadas, transmisiones, amigos y avatares</strong> — El vídeo, el sonido y las pantallas compartidas de una llamada o transmisión pasan por LiveKit y no los grabamos. El chat muestra que se inició y, mientras dura, una marca temporal sin nombre ni número permite ver que sigue activa. Si usas amigos, guardamos tu lista de amigos y las solicitudes; otros usuarios no pueden ver tu lista. Si creas un avatar 3D, tus elecciones y su imagen se guardan con tu perfil, donde otros usuarios pueden verlas.<br><em>Base legal: ejecución de contrato.</em></p>
-<p><strong>Datos técnicos</strong> — marcas de tiempo, estado en línea/desconectado y eventos de conexión.<br><em>Base legal: interés legítimo (Art. 6(1)(f)).</em></p>
-<p><strong>Formulario de contacto</strong> — nombre, correo y mensaje transmitidos a Web3Forms.<br><em>Base legal: consentimiento (Art. 6(1)(a)).</em></p>
-<p><strong>Búsquedas de GIFs</strong> — tu consulta se envía a la API de Giphy, sujeta a su propia política de privacidad.</p>
+<p><strong>Información de cuenta</strong>, nombre de pantalla, Número SCB, foto de perfil opcional, biografía y fecha de nacimiento. Si usas Google Sign-In, recibimos tu nombre de Google y correo electrónico.<br><em>Base legal (RGPD): ejecución de contrato (Art. 6(1)(b)).</em></p>
+<p><strong>Mensajes y llamadas</strong>, tus mensajes se almacenan en Firebase. Las llamadas de voz/video se enrutan a través de LiveKit en tiempo real y no se guardan. No leemos tus mensajes.<br><em>Base legal: ejecución de contrato.</em></p>
+<p><strong>Videollamadas, transmisiones, amigos y avatares</strong>, El vídeo, el sonido y las pantallas compartidas de una llamada o transmisión pasan por LiveKit y no los grabamos. El chat muestra que se inició y, mientras dura, una marca temporal sin nombre ni número permite ver que sigue activa. Si usas amigos, guardamos tu lista de amigos y las solicitudes; otros usuarios no pueden ver tu lista. Si creas un avatar 3D, tus elecciones y su imagen se guardan con tu perfil, donde otros usuarios pueden verlas.<br><em>Base legal: ejecución de contrato.</em></p>
+<p><strong>Datos técnicos</strong>, marcas de tiempo, estado en línea/desconectado y eventos de conexión.<br><em>Base legal: interés legítimo (Art. 6(1)(f)).</em></p>
+<p><strong>Formulario de contacto</strong>, nombre, correo y mensaje transmitidos a Web3Forms.<br><em>Base legal: consentimiento (Art. 6(1)(a)).</em></p>
+<p><strong>Búsquedas de GIFs</strong>, tu consulta se envía a la API de Giphy, sujeta a su propia política de privacidad.</p>
 <h3 class="scb-u-117">4. Datos faciales y de huella</h3>
 <p>SoCloudyBro ya no ofrece el inicio de sesión por reconocimiento facial y la aplicación ya no recopila ni compara datos faciales. Los descriptores guardados mientras existía la función ya no se usan y están pendientes de eliminación. Para pedir que se borre el tuyo, contacta con un administrador de SCB. Si usas una llave de acceso (passkey), tu rostro o huella permanece en tu dispositivo: solo recibimos una clave pública y confirmaciones firmadas.</p>
 <h3 class="scb-u-117">5. Cookies y almacenamiento local</h3>
 <p>No usamos cookies publicitarias ni de seguimiento de terceros. Usamos localStorage para recordar tu sesión y preferencias. Cloudflare Turnstile puede establecer cookies para protección contra bots.</p>
 <h3 class="scb-u-117">6. Procesadores externos</h3>
 <ul class="scb-u-118">
-<li><strong>Firebase / Google LLC</strong> — base de datos y autenticación. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Política Firebase</a></li>
-<li><strong>LiveKit</strong> — infraestructura de llamadas. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Política LiveKit</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA y CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política Cloudflare</a></li>
-<li><strong>Web3Forms</strong> — formulario de contacto. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Política Web3Forms</a></li>
-<li><strong>Giphy</strong> — búsqueda de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Política Giphy</a></li>
-<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — Otros servicios: archivos enviados, análisis de amenazas, códigos por correo, contraseñas filtradas (solo parte de una huella), país y tiempo a partir de la IP, traducción, música y entrega de fuentes y código. Si se bloquea un dispositivo por edad al registrarse, se guarda su dirección IP.</li>
-<li><strong>Google Sign-In</strong> — autenticación opcional. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política Google</a></li>
+<li><strong>Firebase / Google LLC</strong>, base de datos y autenticación. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Política Firebase</a></li>
+<li><strong>LiveKit</strong>, infraestructura de llamadas. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Política LiveKit</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA y CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política Cloudflare</a></li>
+<li><strong>Web3Forms</strong>, formulario de contacto. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Política Web3Forms</a></li>
+<li><strong>Giphy</strong>, búsqueda de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Política Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong>, Otros servicios: archivos enviados, análisis de amenazas, códigos por correo, contraseñas filtradas (solo parte de una huella), país y tiempo a partir de la IP, traducción, música y entrega de fuentes y código. Si se bloquea un dispositivo por edad al registrarse, se guarda su dirección IP.</li>
+<li><strong>Google Sign-In</strong>, autenticación opcional. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Cuánto tiempo conservamos tus datos</h3>
 <ul class="scb-u-118">
@@ -1214,25 +1214,25 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <h3 class="scb-u-117">2. À qui s'applique cette politique</h3>
 <p>Cette politique s'applique à tous les utilisateurs de SoCloudyBro, y compris les visiteurs, les utilisateurs enregistrés et les mineurs de 18 ans dont les parents ont donné leur consentement. Si vous avez moins de 13 ans, vous ne pouvez pas créer de compte (voir Section 9).</p>
 <h3 class="scb-u-117">3. Données collectées et raisons</h3>
-<p><strong>Informations de compte</strong> — pseudo, Numéro SCB, photo de profil optionnelle, biographie et date de naissance.<br><em>Base légale (RGPD) : exécution d'un contrat (Art. 6(1)(b)).</em></p>
-<p><strong>Messages et appels</strong> — vos messages sont stockés dans Firebase. Les appels sont acheminés via LiveKit en temps réel et ne sont pas conservés. Nous ne lisons pas vos messages.<br><em>Base légale : exécution d'un contrat.</em></p>
-<p><strong>Appels vidéo, diffusions, amis et avatars</strong> — La vidéo, le son et les écrans partagés d’un appel ou d’une diffusion passent par LiveKit et nous ne les enregistrons pas. La discussion indique qu’il a commencé et, tant qu’il dure, un repère temporaire sans nom ni numéro permet de voir qu’il est toujours en cours. Si vous utilisez les amis, nous conservons votre liste d’amis et les demandes ; les autres utilisateurs ne peuvent pas voir votre liste. Si vous créez un avatar 3D, vos choix et son image sont enregistrés avec votre profil, où les autres utilisateurs peuvent les voir.<br><em>Base légale : exécution d’un contrat.</em></p>
-<p><strong>Données techniques</strong> — horodatages, statut en ligne/hors ligne et événements de connexion.<br><em>Base légale : intérêt légitime (Art. 6(1)(f)).</em></p>
-<p><strong>Formulaire de contact</strong> — nom, e-mail et message transmis à Web3Forms.<br><em>Base légale : consentement (Art. 6(1)(a)).</em></p>
-<p><strong>Recherches de GIFs</strong> — vos requêtes sont envoyées à l'API Giphy, régie par leur propre politique de confidentialité.</p>
+<p><strong>Informations de compte</strong>, pseudo, Numéro SCB, photo de profil optionnelle, biographie et date de naissance.<br><em>Base légale (RGPD) : exécution d'un contrat (Art. 6(1)(b)).</em></p>
+<p><strong>Messages et appels</strong>, vos messages sont stockés dans Firebase. Les appels sont acheminés via LiveKit en temps réel et ne sont pas conservés. Nous ne lisons pas vos messages.<br><em>Base légale : exécution d'un contrat.</em></p>
+<p><strong>Appels vidéo, diffusions, amis et avatars</strong>, La vidéo, le son et les écrans partagés d’un appel ou d’une diffusion passent par LiveKit et nous ne les enregistrons pas. La discussion indique qu’il a commencé et, tant qu’il dure, un repère temporaire sans nom ni numéro permet de voir qu’il est toujours en cours. Si vous utilisez les amis, nous conservons votre liste d’amis et les demandes ; les autres utilisateurs ne peuvent pas voir votre liste. Si vous créez un avatar 3D, vos choix et son image sont enregistrés avec votre profil, où les autres utilisateurs peuvent les voir.<br><em>Base légale : exécution d’un contrat.</em></p>
+<p><strong>Données techniques</strong>, horodatages, statut en ligne/hors ligne et événements de connexion.<br><em>Base légale : intérêt légitime (Art. 6(1)(f)).</em></p>
+<p><strong>Formulaire de contact</strong>, nom, e-mail et message transmis à Web3Forms.<br><em>Base légale : consentement (Art. 6(1)(a)).</em></p>
+<p><strong>Recherches de GIFs</strong>, vos requêtes sont envoyées à l'API Giphy, régie par leur propre politique de confidentialité.</p>
 <h3 class="scb-u-117">4. Données du visage et empreintes</h3>
 <p>SoCloudyBro ne propose plus la connexion par reconnaissance faciale et l'application ne collecte ni ne compare plus de données faciales. Les descripteurs enregistrés lorsque la fonction existait ne sont plus utilisés et doivent être supprimés. Pour demander la suppression du vôtre, contactez un administrateur SCB. Avec une clé d'accès (passkey), votre visage ou votre empreinte reste sur votre appareil : nous ne recevons qu'une clé publique et des confirmations signées.</p>
 <h3 class="scb-u-117">5. Cookies et stockage local</h3>
 <p>Nous n'utilisons pas de cookies publicitaires ni de traceurs tiers. Nous utilisons localStorage pour mémoriser votre session et vos préférences. Cloudflare Turnstile peut déposer des cookies à des fins de protection contre les bots.</p>
 <h3 class="scb-u-117">6. Sous-traitants tiers</h3>
 <ul class="scb-u-118">
-<li><strong>Firebase / Google LLC</strong> — base de données et authentification. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Politique Firebase</a></li>
-<li><strong>LiveKit</strong> — infrastructure d'appels. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Politique LiveKit</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA et CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Politique Cloudflare</a></li>
-<li><strong>Web3Forms</strong> — formulaire de contact. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Politique Web3Forms</a></li>
-<li><strong>Giphy</strong> — recherche de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Politique Giphy</a></li>
-<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — Autres services : fichiers envoyés, analyse des menaces, codes par e-mail, mots de passe compromis (une partie d'une empreinte seulement), pays et météo d'après l'adresse IP, traduction, musique et livraison de polices et de code. Si un appareil est bloqué pour son âge à l'inscription, son adresse IP est conservée.</li>
-<li><strong>Google Sign-In</strong> — authentification optionnelle. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Politique Google</a></li>
+<li><strong>Firebase / Google LLC</strong>, base de données et authentification. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Politique Firebase</a></li>
+<li><strong>LiveKit</strong>, infrastructure d'appels. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Politique LiveKit</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA et CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Politique Cloudflare</a></li>
+<li><strong>Web3Forms</strong>, formulaire de contact. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Politique Web3Forms</a></li>
+<li><strong>Giphy</strong>, recherche de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Politique Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong>, Autres services : fichiers envoyés, analyse des menaces, codes par e-mail, mots de passe compromis (une partie d'une empreinte seulement), pays et météo d'après l'adresse IP, traduction, musique et livraison de polices et de code. Si un appareil est bloqué pour son âge à l'inscription, son adresse IP est conservée.</li>
+<li><strong>Google Sign-In</strong>, authentification optionnelle. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Politique Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Durée de conservation</h3>
 <ul class="scb-u-118">
@@ -1277,25 +1277,25 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <h3 class="scb-u-117">2. Für wen gilt diese Richtlinie</h3>
 <p>Diese Richtlinie gilt für alle Nutzer von SoCloudyBro: Besucher, registrierte Nutzer und Minderjährige unter 18 Jahren mit elterlicher Einwilligung. Bist du unter 13 Jahre alt, darfst du kein Konto erstellen (siehe Abschnitt 9).</p>
 <h3 class="scb-u-117">3. Welche Daten wir erfassen und warum</h3>
-<p><strong>Kontoinformationen</strong> — Anzeigename, SCB-Nummer, optionales Profilbild, Biografie und Geburtstag.<br><em>Rechtsgrundlage (DSGVO): Vertragserfüllung (Art. 6(1)(b)).</em></p>
-<p><strong>Nachrichten und Anrufe</strong> — Deine Nachrichten werden in Firebase gespeichert. Sprach-/Videoanrufe werden über LiveKit in Echtzeit übertragen und nicht gespeichert. Wir lesen deine Nachrichten nicht.<br><em>Rechtsgrundlage: Vertragserfüllung.</em></p>
-<p><strong>Videoanrufe, Streams, Freunde und Avatare</strong> — Video, Ton und geteilte Bildschirme in einem Anruf oder Stream laufen über LiveKit und werden von uns nicht aufgezeichnet. Der Chat zeigt, dass er gestartet wurde, und solange er läuft, zeigt eine vorübergehende Markierung ohne Namen oder Nummer, dass er noch aktiv ist. Wenn du Freunde nutzt, speichern wir deine Freundesliste und Anfragen; andere Nutzer können deine Liste nicht sehen. Wenn du einen 3D-Avatar erstellst, werden deine Auswahl und sein Bild mit deinem Profil gespeichert, wo andere Nutzer sie sehen können.<br><em>Rechtsgrundlage: Vertragserfüllung.</em></p>
-<p><strong>Technische Daten</strong> — Zeitstempel, Online-/Offline-Status und Verbindungsereignisse.<br><em>Rechtsgrundlage: berechtigtes Interesse (Art. 6(1)(f)).</em></p>
-<p><strong>Kontaktformular</strong> — Name, E-Mail und Nachricht werden über Web3Forms übermittelt.<br><em>Rechtsgrundlage: Einwilligung (Art. 6(1)(a)).</em></p>
-<p><strong>GIF-Suche</strong> — Deine Suchanfragen werden an die Giphy-API gesendet, die ihrer eigenen Datenschutzrichtlinie unterliegt.</p>
+<p><strong>Kontoinformationen</strong>, Anzeigename, SCB-Nummer, optionales Profilbild, Biografie und Geburtstag.<br><em>Rechtsgrundlage (DSGVO): Vertragserfüllung (Art. 6(1)(b)).</em></p>
+<p><strong>Nachrichten und Anrufe</strong>, Deine Nachrichten werden in Firebase gespeichert. Sprach-/Videoanrufe werden über LiveKit in Echtzeit übertragen und nicht gespeichert. Wir lesen deine Nachrichten nicht.<br><em>Rechtsgrundlage: Vertragserfüllung.</em></p>
+<p><strong>Videoanrufe, Streams, Freunde und Avatare</strong>, Video, Ton und geteilte Bildschirme in einem Anruf oder Stream laufen über LiveKit und werden von uns nicht aufgezeichnet. Der Chat zeigt, dass er gestartet wurde, und solange er läuft, zeigt eine vorübergehende Markierung ohne Namen oder Nummer, dass er noch aktiv ist. Wenn du Freunde nutzt, speichern wir deine Freundesliste und Anfragen; andere Nutzer können deine Liste nicht sehen. Wenn du einen 3D-Avatar erstellst, werden deine Auswahl und sein Bild mit deinem Profil gespeichert, wo andere Nutzer sie sehen können.<br><em>Rechtsgrundlage: Vertragserfüllung.</em></p>
+<p><strong>Technische Daten</strong>, Zeitstempel, Online-/Offline-Status und Verbindungsereignisse.<br><em>Rechtsgrundlage: berechtigtes Interesse (Art. 6(1)(f)).</em></p>
+<p><strong>Kontaktformular</strong>, Name, E-Mail und Nachricht werden über Web3Forms übermittelt.<br><em>Rechtsgrundlage: Einwilligung (Art. 6(1)(a)).</em></p>
+<p><strong>GIF-Suche</strong>, Deine Suchanfragen werden an die Giphy-API gesendet, die ihrer eigenen Datenschutzrichtlinie unterliegt.</p>
 <h3 class="scb-u-117">4. Gesichts- und Fingerabdruckdaten</h3>
 <p>SoCloudyBro bietet keine Anmeldung per Gesichtserkennung mehr an, und die App erhebt oder vergleicht keine Gesichtsdaten mehr. Gesichtsdeskriptoren aus der Zeit dieser Funktion werden nicht mehr verwendet und sollen gelöscht werden. Wende dich an einen SCB-Admin, um die Löschung deines Deskriptors zu verlangen. Bei einem Passkey bleiben Gesicht oder Fingerabdruck auf deinem Gerät: Wir erhalten nur einen öffentlichen Schlüssel und signierte Bestätigungen.</p>
 <h3 class="scb-u-117">5. Cookies und lokaler Speicher</h3>
 <p>Wir verwenden keine Werbe- oder Drittanbieter-Tracking-Cookies. Wir nutzen localStorage für Sitzungsstatus und Einstellungen. Cloudflare Turnstile kann Cookies zum Schutz vor Bots setzen.</p>
 <h3 class="scb-u-117">6. Drittanbieter-Dienstleister</h3>
 <ul class="scb-u-118">
-<li><strong>Firebase / Google LLC</strong> — Datenbank und Authentifizierung. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase-Datenschutz</a></li>
-<li><strong>LiveKit</strong> — Anrufinfrastruktur. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit-Datenschutz</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA und CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare-Datenschutz</a></li>
-<li><strong>Web3Forms</strong> — Kontaktformular. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms-Datenschutz</a></li>
-<li><strong>Giphy</strong> — GIF-Suche. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy-Datenschutz</a></li>
-<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — Weitere Dienste: gesendete Dateien, Bedrohungsprüfung, E-Mail-Codes, geleakte Passwörter (nur ein Teil eines Hashwerts), Land und Wetter anhand der IP-Adresse, Übersetzung, Musik sowie Auslieferung von Schriften und Code. Wird ein Gerät bei der Registrierung wegen des Alters gesperrt, wird seine IP-Adresse gespeichert.</li>
-<li><strong>Google Sign-In</strong> — optionale Authentifizierung. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google-Datenschutz</a></li>
+<li><strong>Firebase / Google LLC</strong>, Datenbank und Authentifizierung. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase-Datenschutz</a></li>
+<li><strong>LiveKit</strong>, Anrufinfrastruktur. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit-Datenschutz</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA und CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare-Datenschutz</a></li>
+<li><strong>Web3Forms</strong>, Kontaktformular. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms-Datenschutz</a></li>
+<li><strong>Giphy</strong>, GIF-Suche. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy-Datenschutz</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong>, Weitere Dienste: gesendete Dateien, Bedrohungsprüfung, E-Mail-Codes, geleakte Passwörter (nur ein Teil eines Hashwerts), Land und Wetter anhand der IP-Adresse, Übersetzung, Musik sowie Auslieferung von Schriften und Code. Wird ein Gerät bei der Registrierung wegen des Alters gesperrt, wird seine IP-Adresse gespeichert.</li>
+<li><strong>Google Sign-In</strong>, optionale Authentifizierung. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google-Datenschutz</a></li>
 </ul>
 <h3 class="scb-u-117">7. Wie lange wir deine Daten aufbewahren</h3>
 <ul class="scb-u-118">
@@ -1340,25 +1340,25 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <h3 class="scb-u-117">2. A quem esta política se aplica</h3>
 <p>Esta política aplica-se a todos os usuários do SoCloudyBro: visitantes, usuários registrados e menores de 18 anos com consentimento dos pais. Se você tiver menos de 13 anos, não pode criar uma conta (ver Seção 9).</p>
 <h3 class="scb-u-117">3. Quais dados coletamos e por quê</h3>
-<p><strong>Informações de conta</strong> — nome de exibição, Número SCB, foto de perfil opcional, biografia e data de nascimento.<br><em>Base legal (LGPD/GDPR): execução de contrato (Art. 6(1)(b)).</em></p>
-<p><strong>Mensagens e chamadas</strong> — suas mensagens são armazenadas no Firebase. Chamadas de voz/vídeo são roteadas pelo LiveKit em tempo real e não são armazenadas. Não lemos suas mensagens.<br><em>Base legal: execução de contrato.</em></p>
-<p><strong>Chamadas de vídeo, transmissões, amigos e avatares</strong> — O vídeo, o som e as telas compartilhadas de uma chamada ou transmissão passam pelo LiveKit e não são gravados por nós. O chat mostra que ela começou e, enquanto dura, um marcador temporário sem nome nem número permite ver que ainda está ativa. Se você usa amigos, guardamos sua lista de amigos e os pedidos; outros usuários não podem ver sua lista. Se você criar um avatar 3D, suas escolhas e a imagem dele são salvas com seu perfil, onde outros usuários podem vê-las.<br><em>Base legal: execução de contrato.</em></p>
-<p><strong>Dados técnicos</strong> — registros de tempo, status online/offline e eventos de conexão.<br><em>Base legal: interesse legítimo (Art. 6(1)(f)).</em></p>
-<p><strong>Formulário de contato</strong> — nome, e-mail e mensagem transmitidos ao Web3Forms.<br><em>Base legal: consentimento (Art. 6(1)(a)).</em></p>
-<p><strong>Pesquisas de GIFs</strong> — suas consultas são enviadas à API do Giphy, sujeita à própria política de privacidade deles.</p>
+<p><strong>Informações de conta</strong>, nome de exibição, Número SCB, foto de perfil opcional, biografia e data de nascimento.<br><em>Base legal (LGPD/GDPR): execução de contrato (Art. 6(1)(b)).</em></p>
+<p><strong>Mensagens e chamadas</strong>, suas mensagens são armazenadas no Firebase. Chamadas de voz/vídeo são roteadas pelo LiveKit em tempo real e não são armazenadas. Não lemos suas mensagens.<br><em>Base legal: execução de contrato.</em></p>
+<p><strong>Chamadas de vídeo, transmissões, amigos e avatares</strong>, O vídeo, o som e as telas compartilhadas de uma chamada ou transmissão passam pelo LiveKit e não são gravados por nós. O chat mostra que ela começou e, enquanto dura, um marcador temporário sem nome nem número permite ver que ainda está ativa. Se você usa amigos, guardamos sua lista de amigos e os pedidos; outros usuários não podem ver sua lista. Se você criar um avatar 3D, suas escolhas e a imagem dele são salvas com seu perfil, onde outros usuários podem vê-las.<br><em>Base legal: execução de contrato.</em></p>
+<p><strong>Dados técnicos</strong>, registros de tempo, status online/offline e eventos de conexão.<br><em>Base legal: interesse legítimo (Art. 6(1)(f)).</em></p>
+<p><strong>Formulário de contato</strong>, nome, e-mail e mensagem transmitidos ao Web3Forms.<br><em>Base legal: consentimento (Art. 6(1)(a)).</em></p>
+<p><strong>Pesquisas de GIFs</strong>, suas consultas são enviadas à API do Giphy, sujeita à própria política de privacidade deles.</p>
 <h3 class="scb-u-117">4. Dados faciais e de impressão digital</h3>
 <p>O SoCloudyBro não oferece mais login por reconhecimento facial, e o app não coleta nem compara mais dados faciais. Os descritores salvos enquanto o recurso existia não são mais usados e estão marcados para exclusão. Para pedir a remoção do seu, fale com um admin SCB. Se você usa uma chave de acesso (passkey), seu rosto ou digital fica no seu aparelho: recebemos apenas uma chave pública e confirmações assinadas.</p>
 <h3 class="scb-u-117">5. Cookies e armazenamento local</h3>
 <p>Não usamos cookies de publicidade ou rastreamento de terceiros. Usamos localStorage para lembrar sua sessão e preferências. O Cloudflare Turnstile pode definir cookies para proteção contra bots.</p>
 <h3 class="scb-u-117">6. Processadores terceirizados</h3>
 <ul class="scb-u-118">
-<li><strong>Firebase / Google LLC</strong> — banco de dados e autenticação. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Política Firebase</a></li>
-<li><strong>LiveKit</strong> — infraestrutura de chamadas. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Política LiveKit</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA e CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política Cloudflare</a></li>
-<li><strong>Web3Forms</strong> — formulário de contato. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Política Web3Forms</a></li>
-<li><strong>Giphy</strong> — pesquisa de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Política Giphy</a></li>
-<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — Outros serviços: arquivos enviados, verificação de ameaças, códigos por e-mail, senhas vazadas (apenas parte de um hash), país e clima a partir do IP, tradução, música e entrega de fontes e código. Se um aparelho for bloqueado por idade no cadastro, o endereço IP é salvo.</li>
-<li><strong>Google Sign-In</strong> — autenticação opcional. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política Google</a></li>
+<li><strong>Firebase / Google LLC</strong>, banco de dados e autenticação. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Política Firebase</a></li>
+<li><strong>LiveKit</strong>, infraestrutura de chamadas. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Política LiveKit</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA e CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política Cloudflare</a></li>
+<li><strong>Web3Forms</strong>, formulário de contato. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Política Web3Forms</a></li>
+<li><strong>Giphy</strong>, pesquisa de GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Política Giphy</a></li>
+<li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong>, Outros serviços: arquivos enviados, verificação de ameaças, códigos por e-mail, senhas vazadas (apenas parte de um hash), país e clima a partir do IP, tradução, música e entrega de fontes e código. Se um aparelho for bloqueado por idade no cadastro, o endereço IP é salvo.</li>
+<li><strong>Google Sign-In</strong>, autenticação opcional. <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política Google</a></li>
 </ul>
 <h3 class="scb-u-117">7. Por quanto tempo mantemos seus dados</h3>
 <ul class="scb-u-118">
@@ -1417,7 +1417,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <ul class="scb-u-118">
 <li><strong>Firebase / Google LLC</strong> — قاعدة البيانات والمصادقة. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">سياسة Firebase</a></li>
 <li><strong>LiveKit</strong> — بنية تحتية للمكالمات. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">سياسة LiveKit</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA وشبكة توصيل المحتوى. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">سياسة Cloudflare</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA وشبكة توصيل المحتوى. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">سياسة Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — نموذج الاتصال. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">سياسة Web3Forms</a></li>
 <li><strong>Giphy</strong> — البحث عن GIFs. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">سياسة Giphy</a></li>
 <li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — خدمات أخرى: الملفات المرسلة، فحص التهديدات، رموز البريد الإلكتروني، كلمات المرور المسرّبة (جزء من البصمة فقط)، البلد والطقس من عنوان IP، الترجمة، الموسيقى، وتوصيل الخطوط والشيفرة. إذا حُظر جهاز بسبب العمر عند التسجيل فيُحفظ عنوان IP الخاص به.</li>
@@ -1480,9 +1480,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <ul class="scb-u-118">
 <li><strong>Firebase / Google LLC</strong> — 数据库和身份验证。<a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase 隐私政策</a></li>
 <li><strong>LiveKit</strong> — 通话基础设施。<a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit 隐私政策</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA 和 CDN。<a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 隐私政策</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA 和 CDN。<a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 隐私政策</a></li>
 <li><strong>Web3Forms</strong> — 联系表单。<a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms 隐私政策</a></li>
-<li><strong>Giphy</strong> — GIF搜索。<a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy 隐私政策</a></li>
+<li><strong>Giphy</strong>, GIF搜索。<a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy 隐私政策</a></li>
 <li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — 其他服务：您发送的文件、威胁扫描、邮件验证码、泄露密码检查（仅发送哈希的一部分）、根据 IP 判断国家和天气、翻译、音乐，以及字体和代码分发。若设备在注册时因年龄被拦截，其 IP 地址会被保存。</li>
 <li><strong>Google 登录</strong> — 可选身份验证。<a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 隐私政策</a></li>
 </ul>
@@ -1543,9 +1543,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <ul class="scb-u-118">
 <li><strong>Firebase / Google LLC</strong> — データベースと認証。<a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase プライバシー</a></li>
 <li><strong>LiveKit</strong> — 通話インフラ。<a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit プライバシー</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA と CDN。<a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare プライバシー</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA と CDN。<a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare プライバシー</a></li>
 <li><strong>Web3Forms</strong> — お問い合わせフォーム。<a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms プライバシー</a></li>
-<li><strong>Giphy</strong> — GIF 検索。<a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy プライバシー</a></li>
+<li><strong>Giphy</strong>, GIF 検索。<a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy プライバシー</a></li>
 <li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — その他のサービス：送信ファイル、脅威スキャン、メール認証コード、漏洩パスワードの確認（ハッシュの一部のみ）、IP アドレスによる国と天気の推定、翻訳、音楽、フォントとコードの配信。登録時に年齢により端末がブロックされた場合、その IP アドレスは保存されます。</li>
 <li><strong>Google ログイン</strong> — 任意の認証。<a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google プライバシー</a></li>
 </ul>
@@ -1606,9 +1606,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <ul class="scb-u-118">
 <li><strong>Firebase / Google LLC</strong> — डेटाबेस और प्रमाणीकरण। <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase गोपनीयता</a></li>
 <li><strong>LiveKit</strong> — कॉल इन्फ्रास्ट्रक्चर। <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">LiveKit गोपनीयता</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA और CDN। <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare गोपनीयता</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA और CDN। <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare गोपनीयता</a></li>
 <li><strong>Web3Forms</strong> — संपर्क फ़ॉर्म। <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms गोपनीयता</a></li>
-<li><strong>Giphy</strong> — GIF खोज। <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy गोपनीयता</a></li>
+<li><strong>Giphy</strong>, GIF खोज। <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Giphy गोपनीयता</a></li>
 <li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — अन्य सेवाएँ: भेजी गई फ़ाइलें, ख़तरा जाँच, ईमेल कोड, लीक पासवर्ड जाँच (हैश का केवल एक भाग), IP पते से देश और मौसम, अनुवाद, संगीत, और फ़ॉन्ट व कोड की आपूर्ति। साइन-अप पर आयु के कारण कोई डिवाइस ब्लॉक होने पर उसका IP पता सहेजा जाता है।</li>
 <li><strong>Google Sign-In</strong> — वैकल्पिक प्रमाणीकरण। <a class="scb-u-119" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google गोपनीयता</a></li>
 </ul>
@@ -1669,7 +1669,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <ul class="scb-u-118">
 <li><strong>Firebase / Google LLC</strong> — база данных и аутентификация. <a class="scb-u-119" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Политика Firebase</a></li>
 <li><strong>LiveKit</strong> — инфраструктура звонков. <a class="scb-u-119" href="https://livekit.io/privacy" target="_blank" rel="noopener">Политика LiveKit</a></li>
-<li><strong>Cloudflare</strong> — CAPTCHA и CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Политика Cloudflare</a></li>
+<li><strong>Cloudflare</strong>, CAPTCHA и CDN. <a class="scb-u-119" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Политика Cloudflare</a></li>
 <li><strong>Web3Forms</strong> — форма обратной связи. <a class="scb-u-119" href="https://web3forms.com/privacy" target="_blank" rel="noopener">Политика Web3Forms</a></li>
 <li><strong>Giphy</strong> — поиск GIF. <a class="scb-u-119" href="https://support.giphy.com/hc/en-us/articles/360032872931" target="_blank" rel="noopener">Политика Giphy</a></li>
 <li><strong>Cloudinary, VirusTotal, EmailJS, Have I Been Pwned, ipapi, ipify, Open-Meteo, MyMemory, Spotify, Google Fonts, jsDelivr, cdnjs</strong> — Другие сервисы: отправленные файлы, проверка на угрозы, коды на почту, утёкшие пароли (только часть хеша), страна и погода по IP-адресу, перевод, музыка, доставка шрифтов и кода. Если при регистрации устройство блокируется по возрасту, его IP-адрес сохраняется.</li>
@@ -1686,7 +1686,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <h3 class="scb-u-117">8. Международная передача данных</h3>
 <p>SoCloudyBro работает из США. Если вы находитесь в ЕЭЗ, Великобритании или Швейцарии, ваши данные могут передаваться в США на основании стандартных договорных положений (SCC) Google и Cloudflare.</p>
 <h3 class="scb-u-117">9. Несовершеннолетние и родительское согласие (COPPA)</h3>
-<p>Минимальный возраст для использования SoCloudyBro — 13 лет. Пользователи от 13 до 17 лет должны иметь подтверждённое родительское согласие. Родители и опекуны могут просматривать и удалять данные своего ребёнка, обратившись к администратору SCB в приложении.</p>
+<p>Минимальный возраст для использования SoCloudyBro, 13 лет. Пользователи от 13 до 17 лет должны иметь подтверждённое родительское согласие. Родители и опекуны могут просматривать и удалять данные своего ребёнка, обратившись к администратору SCB в приложении.</p>
 <h3 class="scb-u-117">10. Ваши права</h3>
 <ul class="scb-u-118">
 <li><strong>Доступ:</strong> запросите копию своих данных.</li>
@@ -1751,7 +1751,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <h3 class="scb-u-117">6. DMCA / Copyright</h3>
       <p>If you believe content on SoCloudyBro infringes your copyright, you may submit a DMCA takedown notice by messaging the Head Admin (#2015) inside SoCloudyBro. Your notice must include: identification of the copyrighted work, identification of the infringing material and its location, your contact information, a statement of good-faith belief, and a statement of accuracy under penalty of perjury.</p>
 
-      <h3 class="scb-u-117">7. Voice and Video Calls — No Recording</h3>
+      <h3 class="scb-u-117">7. Voice and Video Calls. No Recording</h3>
       <p>SoCloudyBro does not record, intercept, store, or monitor the contents of voice or video calls. All calls are routed in real-time through LiveKit infrastructure and are not retained. You may not record other participants in a call without their explicit, prior consent. Covert recording of calls may violate federal and state wiretapping laws, including the Electronic Communications Privacy Act (ECPA), and is strictly prohibited.</p>
 
       <h3 class="scb-u-117">8. Content Moderation</h3>
@@ -1833,11 +1833,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <button class="modal-close" onclick="closeModal('security-disclosure-modal')">✕</button>
     </div>
     <div class="modal-body scb-u-121">
-      <p class="scb-u-124">Found a genuine security issue — a way to bypass auth, read someone else's messages, escalate admin access, or similar? Please report it privately here rather than as a public bug report or on social media, so it can be fixed before anyone else finds it.</p>
+      <p class="scb-u-124">Found a genuine security issue, a way to bypass auth, read someone else's messages, escalate admin access, or similar? Please report it privately here rather than as a public bug report or on social media, so it can be fixed before anyone else finds it.</p>
       <ul class="scb-u-125">
         <li>Give us a reasonable chance to fix it before any public disclosure.</li>
         <li>Don't access, modify, or delete data beyond what's needed to demonstrate the issue.</li>
-        <li>Never test against other users' real accounts — use test accounts only.</li>
+        <li>Never test against other users' real accounts. Use test accounts only.</li>
         <li>Include steps to reproduce, impact, and affected version/URL if known.</li>
       </ul>
       <div class="scb-u-126">
@@ -1959,7 +1959,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
   <div class="modal">
     <div class="modal-header">
       <h2>Welcome to SoCloudyBro</h2>
-      <p class="auth-modal-tagline">Chat · Groups · Servers · Voice — all in one place</p>
+      <p class="auth-modal-tagline">Chat · Groups · Servers · Voice, all in one place</p>
       <div class="auth-tabs">
         <div class="auth-tab active" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
         <div class="auth-tab" id="tab-login" onclick="switchAuthTab('login')">Log In</div>
@@ -1967,7 +1967,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </div>
     
     <div class="modal-body scb-u-153" id="signup-view">
-      <p class="scb-u-154">Create your account. Pick any unused 4–5 digit number (1000–99999) — it's your permanent handle. Email is required for login and recovery.</p>
+      <p class="scb-u-154">Create your account. Pick any unused 4–5 digit number (1000–99999). It's your permanent handle. Email is required for login and recovery.</p>
       <!-- Shown only while a Google sign-up is in progress (see
            handleGoogleCredentialResponse): the Google account had no SoCloudyBro
            account linked to it yet, so the normal sign-up form is reused with the
@@ -1992,7 +1992,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="field" id="setup-parent-email-field" style="display:none">
         <label>Parent/guardian email</label>
         <input type="email" id="setup-parent-email" placeholder="parent@example.com"/>
-        <div class="field-hint">Since you're under 18, a parent or guardian needs to approve your account. Have them create their own SoCloudyBro account (or log into one they already have) using this same email — they'll see your request waiting for them there.</div>
+        <div class="field-hint">Since you're under 18, a parent or guardian needs to approve your account. Have them create their own SoCloudyBro account (or log into one they already have) using this same email. They'll see your request waiting for them there.</div>
       </div>
       <div class="field"><label>Bio <span class="scb-u-58">(optional)</span></label><textarea id="setup-bio" placeholder="I love Roblox! 🎮" maxlength="120" rows="2"></textarea></div>
       <div class="field" id="setup-captcha-field">
@@ -2036,7 +2036,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </div>
 
     <div class="modal-body scb-u-172" id="login-set-email-view">
-      <p class="scb-u-154">Your account doesn't have an email on file yet — add one now so you can log in with it going forward.</p>
+      <p class="scb-u-154">Your account doesn't have an email on file yet. Add one now so you can log in with it going forward.</p>
       <div class="field"><label>Email</label><input type="email" id="login-set-email-input" placeholder="you@example.com" onkeydown="if(event.key==='Enter')submitLoginSetEmail()"/></div>
       <div class="error-text" id="login-set-email-error"></div>
       <button class="btn btn-full" onclick="submitLoginSetEmail()">Save & Continue ↗</button>
@@ -2045,7 +2045,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <div class="modal-body scb-u-172" id="login-2fa-view">
       <p class="scb-u-154">Enter the 6-digit code from your authenticator app. Lost the app? Enter one of your backup codes instead.</p>
       <div class="field"><label>Verification code or backup code</label><input type="text" id="login-2fa-code" maxlength="12" autocomplete="one-time-code" autocapitalize="characters" placeholder="123456 or ABCD-2345" onkeydown="if(event.key==='Enter')submit2faCode()"/></div>
-      <label class="scb-u-173"><input class="scb-u-174" type="checkbox" id="login-2fa-trust-device"/> Trust this device for 30 days — skip this step next time</label>
+      <label class="scb-u-173"><input class="scb-u-174" type="checkbox" id="login-2fa-trust-device"/> Trust this device for 30 days, skip this step next time</label>
       <div class="error-text" id="login-2fa-error"></div>
       <button class="btn btn-full" id="login-2fa-btn" onclick="submit2faCode()">Verify ↗</button>
     </div>
@@ -2153,7 +2153,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="delete-account-modal">
   <div class="modal">
-    <div class="modal-header"><h2 class="scb-u-47">⚠️ Delete Account</h2><p>This immediately and permanently deletes your account. Your profile and login are removed at once — messages you've sent will show as "Deleted User". <strong>This cannot be undone.</strong></p></div>
+    <div class="modal-header"><h2 class="scb-u-47">⚠️ Delete Account</h2><p>This immediately and permanently deletes your account. Your profile and login are removed at once, messages you've sent will show as "Deleted User". <strong>This cannot be undone.</strong></p></div>
     <div class="modal-body scb-u-29">
       <div class="field"><label>Type your account number (<span id="delete-account-num-hint"></span>) to confirm</label><input type="text" id="delete-account-confirm-input" placeholder="e.g. 4821"/></div>
       <div class="field">
@@ -2352,7 +2352,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="join-server-modal">
   <div class="modal scb-u-208">
-    <div class="modal-header"><h2>🔗 Join a Server</h2><p>Enter an invite code — an admin will need to approve your request.</p></div>
+    <div class="modal-header"><h2>🔗 Join a Server</h2><p>Enter an invite code, an admin will need to approve your request.</p></div>
     <div class="modal-body scb-u-29">
       <div class="field"><label>Invite code</label><input class="scb-u-209" type="text" id="join-server-code" maxlength="6" placeholder="e.g. 7K2NPX" onkeydown="if(event.key==='Enter')submitJoinServer()"/></div>
       <div class="error-text" id="join-server-error"></div>
@@ -2477,7 +2477,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <button class="btn btn-ghost btn-sm" onclick="copyServerInviteCode()">📋 Copy</button>
           <button class="btn btn-ghost btn-sm" id="gp-invite-regen-btn" onclick="regenerateServerInviteCode()" style="display:none">🔄</button>
         </div>
-        <div class="scb-u-210">Anyone with this code can request to join — an admin must approve.</div>
+        <div class="scb-u-210">Anyone with this code can request to join, an admin must approve.</div>
         <div id="gp-invite-settings" style="display:none;margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center">
           <label style="font-size:12px;color:var(--muted)">Expires:
             <select id="gp-invite-expiry" style="margin-left:4px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:2px 4px;font-size:12px">
@@ -2528,15 +2528,15 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="scb-u-228">Verification Level</div>
         <div class="scb-u-210" style="margin-bottom:8px">Restrict who can send messages in this server.</div>
         <select id="gp-verify-level" style="width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--r-sm);padding:5px 8px;font-size:13px" onchange="saveVerifyLevel(this.value)">
-          <option value="none">None — anyone can chat</option>
-          <option value="member">Member — must have an account (custom auth)</option>
-          <option value="verified">Verified — account must be phone/email verified</option>
-          <option value="new_wait">Low — must have been a member for 10+ minutes</option>
+          <option value="none">None. Anyone can chat</option>
+          <option value="member">Member: must have an account (custom auth)</option>
+          <option value="verified">Verified: account must be phone/email verified</option>
+          <option value="new_wait">Low: must have been a member for 10+ minutes</option>
         </select>
       </div>
       <!-- AutoMod custom keywords (admin only) -->
       <div class="scb-u-227" id="gp-automod-section" style="display:none">
-        <div class="scb-u-228">AutoMod — Blocked Keywords</div>
+        <div class="scb-u-228">AutoMod: Blocked Keywords</div>
         <div class="scb-u-210" style="margin-bottom:8px">Words or phrases that get auto-removed from messages in this server. One per line, case-insensitive.</div>
         <textarea id="gp-automod-words" rows="4" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:inherit;font-size:12px;padding:6px 8px;resize:vertical" placeholder="e.g.&#10;spam&#10;offensive-word"></textarea>
         <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="saveAutoModWords()">Save Keywords</button>
@@ -2615,10 +2615,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="field"><label>Requirement (shown to members)</label><input type="text" id="badge-desc-input" maxlength="80" placeholder="e.g. Helped moderate during beta"/></div>
       <div class="field"><label>How is it earned?</label>
         <select id="badge-criteria-select" onchange="updateBadgeCriteriaFieldVisibility()">
-          <option value="manual">Manual — an admin grants it</option>
-          <option value="account_age_days">Automatic — account age</option>
-          <option value="member_for_days">Automatic — time in this server</option>
-          <option value="message_count">Automatic — messages sent in this server</option>
+          <option value="manual">Manual: an admin grants it</option>
+          <option value="account_age_days">Automatic: account age</option>
+          <option value="member_for_days">Automatic: time in this server</option>
+          <option value="message_count">Automatic: messages sent in this server</option>
         </select>
       </div>
       <div class="field" id="badge-criteria-days-field" style="display:none">
@@ -2693,30 +2693,30 @@ window.addEventListener('error',function _splashErrorGuard(e){
      global `LivekitClient` (note the lowercase k). Pinned to an exact version
      (was a floating @2 tag) + SRI, same rationale as above. -->
 <script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js" integrity="sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy" crossorigin="anonymous"></script>
-<script src="/js/core/config.js?v=c3276d73e2"></script>
-<script src="/js/core/errors.js?v=82cc02f2c7"></script>
-<script src="/js/core/diagnostics.js?v=351ac0e740"></script>
-<script src="/js/core/encryption.js?v=66294697e9"></script>
-<script src="/js/core/data.js?v=53ac370db5"></script>
-<script src="/js/auth/login.js?v=e2a457a799"></script>
-<script src="/js/auth/account.js?v=420e48a354"></script>
-<script src="/js/chat/conversations.js?v=cfdc556400"></script>
-<script src="/js/calls/voice.js?v=55de192e49"></script>
-<script src="/js/chat/message-actions.js?v=4174827b2e"></script>
-<script src="/js/dashboard/dashboard.js?v=eafeee1141"></script>
-<script src="/js/notifications.js?v=7576d23c6e"></script>
-<script src="/js/social/profiles-groups.js?v=9e96dd61bf"></script>
-<script src="/js/chat/extras.js?v=3b7128f4be"></script>
-<script src="/js/games.js?v=6ce3075c9e"></script>
-<script src="/js/admin/panel.js?v=a967788d0f"></script>
-<script src="/js/admin/tools.js?v=5767d5757c"></script>
-<script src="/js/admin/testing.js?v=734b347580"></script>
-<script src="/js/assistant.js?v=db1a4c00e2"></script>
-<script src="/js/safety/moderation.js?v=ea62c1d713"></script>
-<script src="/js/safety/family-meetings.js?v=f3f3ada205"></script>
-<script src="/js/ui/enhancements.js?v=2a39cef070"></script>
-<script src="/js/auth/sign-in.js?v=6606be6206"></script>
-<script src="/js/ui/widgets.js?v=d00ef2825f"></script>
+<script src="/js/core/config.js?v=2da04a5a1b"></script>
+<script src="/js/core/errors.js?v=0684aa4fa8"></script>
+<script src="/js/core/diagnostics.js?v=1636f5bd2f"></script>
+<script src="/js/core/encryption.js?v=13d81b26d3"></script>
+<script src="/js/core/data.js?v=e3d60fe29e"></script>
+<script src="/js/auth/login.js?v=8fcf2d2257"></script>
+<script src="/js/auth/account.js?v=6686e95809"></script>
+<script src="/js/chat/conversations.js?v=48b78028b1"></script>
+<script src="/js/calls/voice.js?v=d2c9f34dde"></script>
+<script src="/js/chat/message-actions.js?v=a7db0622f0"></script>
+<script src="/js/dashboard/dashboard.js?v=af989dc5cc"></script>
+<script src="/js/notifications.js?v=1d65a6751d"></script>
+<script src="/js/social/profiles-groups.js?v=d18cc8045d"></script>
+<script src="/js/chat/extras.js?v=ae46ed79f7"></script>
+<script src="/js/games.js?v=99ca1b5e33"></script>
+<script src="/js/admin/panel.js?v=ace08695ab"></script>
+<script src="/js/admin/tools.js?v=a06a1c59a7"></script>
+<script src="/js/admin/testing.js?v=11c32fe288"></script>
+<script src="/js/assistant.js?v=e328a18162"></script>
+<script src="/js/safety/moderation.js?v=5e1ecf0189"></script>
+<script src="/js/safety/family-meetings.js?v=f3f1b96ad3"></script>
+<script src="/js/ui/enhancements.js?v=42033a5f23"></script>
+<script src="/js/auth/sign-in.js?v=7a6927bf9d"></script>
+<script src="/js/ui/widgets.js?v=e59b3b136a"></script>
 
 
 <!-- ADMIN PANEL (only for admin #2015) -->
@@ -2888,15 +2888,15 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </div>
       <label class="scb-u-254">
         <input class="scb-u-255" type="checkbox" id="admin-reset-keys"/>
-        <span><b>Also regenerate encryption keys.</b> Only do this if their keys are actually corrupted. Their new keys are created on their own device the next time they open the app — until then nobody can send them new encrypted messages. And because a shared chat key is derived from their old public key, <b>past messages in their chats will stop being readable for everyone they've talked to, permanently.</b> Key derivation is not retroactive, so this cannot be undone.</span>
+        <span><b>Also regenerate encryption keys.</b> Only do this if their keys are actually corrupted. Their new keys are created on their own device the next time they open the app, until then nobody can send them new encrypted messages. And because a shared chat key is derived from their old public key, <b>past messages in their chats will stop being readable for everyone they've talked to, permanently.</b> Key derivation is not retroactive, so this cannot be undone.</span>
       </label>
       <label class="scb-u-256">
         <input class="scb-u-255" type="checkbox" id="admin-reset-pwd"/>
-        <span><b>Also require a new password.</b> Their current password keeps working, and they're asked to choose a new one the next time they open the app. Their password is never removed — an account with no password could be taken over by anyone who knows its number.</span>
+        <span><b>Also require a new password.</b> Their current password keeps working, and they're asked to choose a new one the next time they open the app. Their password is never removed, an account with no password could be taken over by anyone who knows its number.</span>
       </label>
       <label class="scb-u-254">
         <input class="scb-u-255" type="checkbox" id="admin-reset-mfa"/>
-        <span><b>Also clear two-factor sign-in.</b> Only do this if they're actually locked out — no passkey and no security questions set up. Turns off authenticator-app codes so they can sign in with just their password; their security questions (if any) are left as they are so they still work once they're back in.</span>
+        <span><b>Also clear two-factor sign-in.</b> Only do this if they're actually locked out. No passkey and no security questions set up. Turns off authenticator-app codes so they can sign in with just their password; their security questions (if any) are left as they are so they still work once they're back in.</span>
       </label>
       <div class="error-text" id="admin-reset-error"></div>
     </div>
@@ -2933,7 +2933,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=297dee1f79"></script>
+<script src="/js/privacy.js?v=89feccdf4f"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">

@@ -63,7 +63,7 @@ New password
 Nickname
 No matching sections
 None
-None — anyone can chat
+None. Anyone can chat
 Note to self
 Open settings
 Or join with a code
@@ -323,7 +323,7 @@ Create a password
 Drag to resize
 End call
 Enter your password
-Focus mode — hide sidebar
+Focus mode: hide sidebar
 Home dashboard
 Invite someone
 Jump to latest message
@@ -401,7 +401,7 @@ Choose any free number from 1000 to 99999. It's how friends find you.
 Share your number, add theirs and start talking.
 It takes a few minutes, and it's free.
 1000–99999 · must be unique · this is your permanent handle
-1000–99999. This is a separate number from your SoCloudyBro number — it may or may not be the same digits.
+1000–99999. This is a separate number from your SoCloudyBro number. It may or may not be the same digits.
 A list of numbers, one per line or comma-separated
 By signing up you agree to our
 Choose a 4-digit PIN to secure your account.
@@ -409,7 +409,7 @@ Choose contacts to add to this group.
 Choose who to forward this to.
 Create a group chat and invite your contacts.
 Create and control profiles for children under 8, and set restrictions for any under-18 who has linked you as their parent.
-Create your account. Pick any unused 4–5 digit number (1000–99999) — it's your permanent handle. Email is required for login and recovery.
+Create your account. Pick any unused 4–5 digit number (1000–99999). It's your permanent handle. Email is required for login and recovery.
 Enter someone's number to start a conversation.
 Enter the 6-digit code from the app to confirm
 Enter the 6-digit code from your authenticator app.
@@ -425,10 +425,10 @@ Signed up before email was added? Log in with your number
 Someone signed up using your email as their parent/guardian contact.
 The last few messages in this chat will be attached as evidence for the reviewer.
 These apply to every chat, group, meeting and profile on SoCloudyBro.
-This immediately and permanently deletes your account. Your profile and login are removed at once — messages you've sent will show as "Deleted User".
+This immediately and permanently deletes your account. Your profile and login are removed at once, messages you've sent will show as "Deleted User".
 This info appears on your profile for everyone to see
 This will send an email report for review.
-Trust this device for 30 days — skip this step next time
+Trust this device for 30 days, skip this step next time
 Update your display name and bio.
 Used to verify you meet our minimum age requirement
 Video, voice, screen sharing and chat in one room.
@@ -444,13 +444,13 @@ What was the name of your first pet?
 What was your childhood nickname?
 What was your favourite holiday destination as a child?
 What was your favourite teacher's last name?
-Your account doesn't have an email on file yet — add one now so you can log in with it going forward.
+Your account doesn't have an email on file yet. Add one now so you can log in with it going forward.
 Your message will be sent at the time you pick.
-Your parent enters this themselves — it proves it's really them and is never stored.
+Your parent enters this themselves. It proves it's really them and is never stored.
 A list of devices that have used your account. Remove entries you don't recognize.
 Automatically delete this account after a period of inactivity. Logging in at all resets the clock.
 Automatically silence notifications during this time range every day
-Bigger text and roomier buttons throughout. Optional — off unless you turn it on.
+Bigger text and roomier buttons throughout. Optional: off unless you turn it on.
 Blur photos from people you don't know
 Colour-blind friendly palette
 Confirm before opening external links in messages
@@ -462,7 +462,7 @@ Devices that skip the 2FA code for 30 days after you check "Trust this device"
 Don't notify you when someone sends @everyone or @all in a group
 Download all your conversations, contacts, and settings as a JSON file
 Encryption and account protection
-Found a security issue? Report it responsibly — not as a public bug report
+Found a security issue? Report it responsibly. Not as a public bug report
 Found something broken? Let us know
 How unread counts show in the Unread tab and dashboard
 Let others see when you're active
@@ -471,11 +471,11 @@ Let others see when you've read their messages
 Location (for weather & clock)
 Messages and calls from people you haven't added wait for your approval
 More screen space, fewer browser distractions
-Not set — the only way to recover your account if you forget your password
+Not set. The only way to recover your account if you forget your password
 Nothing to manage on this account.
-Off — messages have a comfortable amount of spacing
-Off — use an authenticator app for an extra login step
-Off — you'll get notifications as normal
+Off: messages have a comfortable amount of spacing
+Off. Use an authenticator app for an extra login step
+Off. You'll get notifications as normal
 Or verify with Google instead
 Permanently remove your account and data
 Photos, GIFs and videos stay hidden until you tap them. Pictures are not scanned.
@@ -492,19 +492,19 @@ Share ideas, suggestions, or general thoughts
 Show what contacts are playing
 Sign in on this device without a password, using Face/Touch ID or a security key
 Sign out of your account on this device
-Smaller rows, no message preview — fit more chats on screen
+Smaller rows, no message preview, fit more chats on screen
 SoCloudyBro needs your email confirmed before you can use your account. We'll send a 6-digit code to your email.
 Swaps status colours (success/warning/danger) for a set that stays distinct under red-green and blue-yellow colour blindness
 Switches automatically at these times each day
 Tell us how you'd rate SoCloudyBro
 Use a different email / resend
-Video, voice, screen share and chat — up to 6 people per room
+Video, voice, screen share and chat, up to 6 people per room
 What's expected here, how to report a problem, and what happens next
-Your decryption key syncs automatically — just log in on any device to read your messages
+Your decryption key syncs automatically. Just log in on any device to read your messages
 Your parent or guardian did not approve this account. Contact them if you think this is a mistake.
 to save your session, preferences, and cached messages. No tracking cookies, no ads. By continuing you accept our
 — they'll see your request waiting there.
-Cloudy voice assistant — say "Hey Cloudy…"
+Cloudy voice assistant: say "Hey Cloudy…"
 Create group with this contact
 Download encrypted with a password you set
 Keep the meeting running and go back to the app

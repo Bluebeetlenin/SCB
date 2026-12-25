@@ -84,7 +84,7 @@ async function toggleFeatureFlag(key){
     await fbdb.ref('admin_site/feature_flags/'+key).set(next);
     _featureFlagsCache[key]=next;
     renderFeatureFlagsList();
-  }catch(e){ showToast('Failed',scbErr('SCB-FLAG-01','That flag couldn\'t be saved — the server rejected the write.',e.message)); }
+  }catch(e){ showToast('Failed',scbErr('SCB-FLAG-01','That flag couldn\'t be saved. The server rejected the write.',e.message)); }
 }
 async function addFeatureFlag(){
   if(!requireAdmin()) return;
@@ -96,13 +96,13 @@ async function addFeatureFlag(){
     _featureFlagsCache[key]=false;
     input.value='';
     renderFeatureFlagsList();
-  }catch(e){ showToast('Failed',scbErr('SCB-FLAG-02','That flag couldn\'t be created — the server rejected the write.',e.message)); }
+  }catch(e){ showToast('Failed',scbErr('SCB-FLAG-02','That flag couldn\'t be created. The server rejected the write.',e.message)); }
 }
 function renderFeatureFlagsList(){
   const list=document.getElementById('admin-feature-flags-list');
   if(!list) return;
   const keys=Object.keys(_featureFlagsCache).sort();
-  if(!keys.length){ list.innerHTML='<div style="font-size:12px;color:var(--muted);padding:6px 0">No flags yet — add one below.</div>'; return; }
+  if(!keys.length){ list.innerHTML='<div style="font-size:12px;color:var(--muted);padding:6px 0">No flags yet. Add one below.</div>'; return; }
   list.innerHTML=keys.map(k=>{
     const on=!!_featureFlagsCache[k];
     return '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;cursor:pointer">'
@@ -124,7 +124,7 @@ async function openUserRecordModal(number){
   if(!hasPermission('users_view')&&!hasPermission('users_ban')&&me.number!==ADMIN_NUMBER){ showToast('Access denied',scbErr('SCB-ADMIN-25','You do not have access to view user records.')); return; }
   _adminRecordTargetNumber=number;
   const body=document.getElementById('admin-record-body');
-  document.getElementById('admin-record-title').textContent='📋 User Record — #'+number;
+  document.getElementById('admin-record-title').textContent='📋 User Record: #'+number;
   body.innerHTML='<div style="padding:16px 0;color:var(--muted)">Loading…</div>';
   openModal('admin-user-record-modal');
   try{
@@ -200,7 +200,7 @@ async function saveAdminUserNote(){
     const u=users.find(x=>x.number===_adminRecordTargetNumber);
     if(u){ u.adminNotes=note; await saveUsers(users); }
     showToast('Saved','Admin note updated.');
-  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-27','That note couldn\'t be saved — the server rejected the write.',e.message)); }
+  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-27','That note couldn\'t be saved. The server rejected the write.',e.message)); }
 }
 async function renderAdminUsersTab(){
   if(!hasPermission('users_view')&&!hasPermission('users_ban')){ const body=document.getElementById('admin-dashboard-body'); if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Access denied.</div>'; return; }
@@ -233,7 +233,7 @@ async function renderAdminUsersTab(){
           +(isAdmin?' <span style="font-size:10px;background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px">Admin</span>':'')
           +(u.adminAccess&&u.adminAccess.roleTag?' <span style="font-size:10px;background:var(--surface2);color:var(--text2);border:1px solid var(--border2);border-radius:4px;padding:1px 5px">'+esc(u.adminAccess.roleTag)+'</span>':'')
           +(banned?' <span style="font-size:10px;background:var(--danger);color:#fff;border-radius:4px;padding:1px 5px">Banned</span>':'')
-          +(shadowMuted?' <span style="font-size:10px;background:var(--warn);color:#fff;border-radius:4px;padding:1px 5px" title="Their messages silently never deliver — they are not told">🔇 Shadow-muted</span>':'')
+          +(shadowMuted?' <span style="font-size:10px;background:var(--warn);color:#fff;border-radius:4px;padding:1px 5px" title="Their messages silently never deliver. They are not told">🔇 Shadow-muted</span>':'')
           +'</div>'
           +'<div style="font-size:11px;color:var(--muted);margin-top:1px">#'+u.number+(joinDate?' · joined '+joinDate:'')+'</div>'
           +'</div></div>'
@@ -243,7 +243,7 @@ async function renderAdminUsersTab(){
           +(hasPermission('badges_grant')?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="openGrantBadgeModal(Number(this.dataset.number))" title="Grant an individual badge">🏅 Badges</button>':'')
           +(me.number===ADMIN_NUMBER?(verified?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnverify(Number(this.dataset.number))">✓ Unverify</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminVerify(Number(this.dataset.number))">☑️ Verify</button>'):'')
           +(hasPermission('users_ban')?(banned?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnban(Number(this.dataset.number))">✅ Unban</button>':'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+u.number+'" onclick="adminBan(Number(this.dataset.number))">🚫 Ban</button>'):'')
-          +(hasPermission('users_ban')&&!isAdmin?(shadowMuted?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnshadowMute(Number(this.dataset.number))">🔈 Un-shadow-mute</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminShadowMute(Number(this.dataset.number))" title="Their messages will silently never deliver — no ban notice shown to them">🔇 Shadow-mute</button>'):'')
+          +(hasPermission('users_ban')&&!isAdmin?(shadowMuted?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnshadowMute(Number(this.dataset.number))">🔈 Un-shadow-mute</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminShadowMute(Number(this.dataset.number))" title="Their messages will silently never deliver. No ban notice shown to them">🔇 Shadow-mute</button>'):'')
           +(hasPermission('users_ban')&&!isAdmin&&!shadowMuted?'<select class="sel-sm" data-number="'+u.number+'" data-change="shadowMuteHours" style="width:auto;padding:5px 8px;font-size:12px" title="Shadow-mute for a fixed window, lifts automatically"><option value="">⏱️ Mute for...</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select>':'')
           +(!isAdmin&&me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" style="color:var(--accent)" data-number="'+u.number+'" data-name="'+esc(rawName)+'" data-perms="'+esc(JSON.stringify((u.adminAccess&&u.adminAccess.permissions)||[]))+'" data-roletag="'+esc((u.adminAccess&&u.adminAccess.roleTag)||'')+'" data-expires="'+(Number(u.adminAccess&&u.adminAccess.expiresAt)||0)+'" onclick="openPermissionEditor(Number(this.dataset.number),this.dataset.name,JSON.parse(this.dataset.perms),this.dataset.roletag)" title="Manage admin access">'+(u.adminAccess&&(u.adminAccess.permissions||[]).length?'🔑 Perms':'🔑 Grant')+'</button>':'')
           +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminResetAccount(Number(this.dataset.number))" title="Clear profile for a fresh start">🔄 Reset</button>':'')
@@ -299,11 +299,11 @@ async function adminDeleteUser(number,name){
         return;
       }
     }catch(e){
-      showToast('Delete failed',scbErr('SCB-ADMIN-31','Could not verify that account before deleting it — the server request failed.',(e&&e.message)||''));
+      showToast('Delete failed',scbErr('SCB-ADMIN-31','Could not verify that account before deleting it. The server request failed.',(e&&e.message)||''));
       return;
     }
   }
-  if(!confirm('Permanently delete account for '+name+' (#'+number+')?\n\nThis removes their account from Firebase entirely — not a ban. If they\'re still signed in on a device, they\'ll be signed out the next time it checks in.\n\nThis cannot be undone.')) return;
+  if(!confirm('Permanently delete account for '+name+' (#'+number+')?\n\nThis removes their account from Firebase entirely. Not a ban. If they\'re still signed in on a device, they\'ll be signed out the next time it checks in.\n\nThis cannot be undone.')) return;
   try{
     await fbdb.ref('users/'+number).remove();
     // The private record (password hash, email, birth date, message keys) goes too. Only the owner
@@ -458,7 +458,7 @@ async function adminDeleteGroup(key){
     _logAdminAction('delete_group',key).catch(()=>{});
     showToast('Group deleted','');
     renderAdminGroupsTab();
-  }catch(e){ showToast('Delete failed',scbErr('SCB-GRP-29','That group couldn\'t be deleted — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Delete failed',scbErr('SCB-GRP-29','That group couldn\'t be deleted. The server rejected the write.',(e.message||''))); }
 }
 async function renderAdminReportsTab(){
   if(!hasPermission('reports_view')){ const body=document.getElementById('admin-dashboard-body'); if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Access denied.</div>'; return; }
@@ -500,7 +500,7 @@ async function resolveReport(id){
     if(r){ r.status='resolved'; r.resolvedAt=Date.now(); }
     await saveReports(reports);
     renderAdminReportsTab();
-  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-17','That report change couldn\'t be saved — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-17','That report change couldn\'t be saved. The server rejected the write.',(e.message||''))); }
 }
 
 
@@ -1180,7 +1180,7 @@ async function adminCleanFirebase() {
       `Removed ${results.pendingStripped} pending flags, ${results.orphanMsgs} orphan messages, ${results.emptyConvosRemoved} empty conversations, fixed ${results.duplicateMembersFixed} member-list duplicates, `+
       `fixed ${results.profilesFixed} profiles, cleared ${results.contradictoryFlagsFixed} stale banned flags, resolved ${results.orphanReportsResolved + results.reportsOnBannedResolved} moot reports, `+
       `removed ${results.duplicateBlacklistRemoved} duplicate blacklist entries. Errors: ${results.errors}. `+
-      `Not auto-fixed (needs a judgment call — see Diagnose Only): accounts missing/sharing a number, duplicate Google sign-in links, stale unresolved reports on active accounts.`);
+      `Not auto-fixed (needs a judgment call. See Diagnose Only): accounts missing/sharing a number, duplicate Google sign-in links, stale unresolved reports on active accounts.`);
 
   } catch(e) {
     selfHeal('SCB-ADMIN-25', e, { context: 'adminCleanFirebase' });

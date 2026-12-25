@@ -114,7 +114,7 @@ function _renderBizBotRules(){
   const rules = _bizData().botRules || [];
   const list = document.getElementById('biz-bot-rules-list');
   if(!list) return;
-  if(!rules.length){ list.innerHTML='<div style="color:var(--muted);font-size:12px;padding:4px 0">No rules yet — add one below</div>'; return; }
+  if(!rules.length){ list.innerHTML='<div style="color:var(--muted);font-size:12px;padding:4px 0">No rules yet. Add one below</div>'; return; }
   list.innerHTML = rules.map((r,i)=>`<div class="biz-bot-rule"><span class="biz-bot-kw">${esc(r.keyword||'')}</span><span class="biz-bot-reply">${esc(r.reply||'')}</span><button class="btn btn-ghost btn-sm" data-i="${i}" data-act="removeBizBotRule">×</button></div>`).join('');
 }
 function addBizBotRule(){
@@ -140,7 +140,7 @@ function saveBizBot(){
   _saveBiz({botEnabled: rules.length > 0, botWelcome: welcome});
   closeModal('biz-bot-modal');
   _renderBizSettings();
-  showToast(rules.length ? 'Bot enabled' : 'No rules — bot is off', '');
+  showToast(rules.length ? 'Bot enabled' : 'No rules: bot is off', '');
 }
 
 // Auto-reply bot — called ONLY from the poll loop, never from renderMessages
@@ -498,7 +498,7 @@ function renderDashboard(){
     grid.appendChild(card);
     renderDashboardWidget(w.id);
   });
-  if(!layout.length){ grid.innerHTML='<div class="dash-widget-empty" style="grid-column:1/-1;text-align:center">No widgets — open Settings → Customize UI to add some.</div>'; }
+  if(!layout.length){ grid.innerHTML='<div class="dash-widget-empty" style="grid-column:1/-1;text-align:center">No widgets. Open Settings → Customize UI to add some.</div>'; }
 }
 function renderDashboardWidget(id){
   const body=document.getElementById('dash-body-'+id);
@@ -797,7 +797,7 @@ async function saveWeatherLocation(){
     _weatherCache=null;
     showToast('Location saved',loc.name);
     renderDashboardWidget('clock');
-  }catch(e){ if(err) err.textContent=scbErr('SCB-SET-04','That location couldn\'t be looked up — the weather service request failed.',e.message); }
+  }catch(e){ if(err) err.textContent=scbErr('SCB-SET-04','That location couldn\'t be looked up. The weather service request failed.',e.message); }
 }
 async function renderClockWeatherWidget(body){
   if(!body) return;
@@ -894,7 +894,7 @@ function renderWidgetTray(){
   if(!tray) return;
   const layout=getDashboardLayout();
   const available=Object.keys(DASHBOARD_WIDGETS).filter(id=>{ const w=layout.find(x=>x.id===id); return !w||!w.enabled; });
-  if(!available.length){ tray.innerHTML='<div class="dash-widget-empty">All widgets are placed — remove one to add something else.</div>'; return; }
+  if(!available.length){ tray.innerHTML='<div class="dash-widget-empty">All widgets are placed, remove one to add something else.</div>'; return; }
   tray.innerHTML=available.map(id=>{
     const def=DASHBOARD_WIDGETS[id];
     return '<div class="tray-item" data-id="'+esc(id)+'" onclick="addWidgetToLayout(this.dataset.id)">'+def.icon+' '+def.label+' <span style="opacity:.6">+ Add</span></div>';
