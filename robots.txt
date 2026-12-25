@@ -11,3 +11,5 @@ Disallow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://socloudybro.vercel.app/sitemap.xml
