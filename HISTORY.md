@@ -124,3 +124,4 @@ Dated notes moved out of CLAUDE.md. Search, do not read whole. Newer lines overr
 
 - Dec 25 2026: long dashes rewritten in app text (and `core.txt` keys); all comments removed from `worker/worker.js` (tokens identical), so tests must slice it on code, never on comment text.
 - Worker `2026-12-25-server-2fa-3` DEPLOYED Dec 25 2026 with the owner's approval (live hash equalled the merged `worker/worker.js`, 17 bindings kept, live login check passed on the second run; the first failed only on friends still "loading" on phone). Rollback = version id `f26e9458-e310-44b9-9cdb-67305aa1d4ee` (`2026-12-23-token-reuse-1`).
+- Google Stitch (Dec 25 2026): no connector, but `https://stitch.googleapis.com/mcp` answers JSON-RPC `tools/call` from cloud sessions (key saved on the environment). `generate_screen_from_text` draws; fetch results with `download_file`. Used for the contact-panel and avatar button layout; SCB project `6134488226420943527`.
