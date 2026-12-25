@@ -651,6 +651,16 @@ async function isDeviceOrIPBlacklisted(email){
 
 // -- SETUP ---------------------------------------------------------------------
 let _numberCheckTimer=null;
+// Asks the server which of these numbers are free. null means it could not say
+// (not deployed yet, offline, limit reached): the caller then reads the list itself.
+async function _freeNumbers(numbers){
+  const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'number-free'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({numbers}),signal:ctl.signal});
+    const d=r.ok?await r.json():null;
+    return d&&Array.isArray(d.free)?new Set(d.free):null;
+  }catch(e){ return null; }finally{ clearTimeout(timer); }
+}
 async function checkNumberAvailability(val){
   clearTimeout(_numberCheckTimer);
   const hint=document.getElementById('setup-number-hint');
@@ -666,26 +676,33 @@ async function checkNumberAvailability(val){
   hint.style.color='var(--muted)';
   _numberCheckTimer=setTimeout(async()=>{
     try{
-      const users=await getUsers();
-      const taken=users.some(u=>u.number===num);
-      // ADMIN_NUMBER is always reserved; plus any numbers stored after a nuclear reset
-      let reserved=[];
-      try{
-        const rsnap=await fbdb.ref('admin_site/reserved_numbers').get();
-        reserved=rsnap.val()||[];
-      }catch(e){}
-      const isReserved=num===ADMIN_NUMBER||(Array.isArray(reserved)&&reserved.includes(num));
-      if(!taken&&!isReserved){
+      // The number typed, then its neighbours in the order they would be suggested.
+      const near=[];
+      for(let offset=1;offset<50&&near.length<11;offset++){
+        if(num+offset<=99999) near.push(num+offset);
+        if(num-offset>=1000&&near.length<11) near.push(num-offset);
+      }
+      let free=await _freeNumbers([num,...near]);
+      if(!free){
+        const users=await getUsers();
+        let reserved=[];
+        try{
+          const rsnap=await fbdb.ref('admin_site/reserved_numbers').get();
+          reserved=rsnap.val()||[];
+        }catch(e){}
+        const used=new Set([...users.map(u=>u.number),...(Array.isArray(reserved)?reserved:[]),ADMIN_NUMBER]);
+        free=new Set([num,...Array.from({length:99},(_,i)=>num-49+i).filter(n=>n>=1000&&n<=99999)].filter(n=>!used.has(n)));
+      }
+      if(free.has(num)){
         hint.textContent='✓ #'+num+' is available';
         hint.style.color='var(--success)';
       }else{
         hint.textContent='✗ #'+num+' is already taken';
         hint.style.color='var(--danger)';
-        const taken_set=new Set([...users.map(u=>u.number),...(Array.isArray(reserved)?reserved:[])]);
         const suggestions=[];
         for(let offset=1;offset<50&&suggestions.length<4;offset++){
-          if(num+offset<=99999&&!taken_set.has(num+offset)) suggestions.push(num+offset);
-          if(num-offset>=1000&&!taken_set.has(num-offset)) suggestions.push(num-offset);
+          if(free.has(num+offset)) suggestions.push(num+offset);
+          if(free.has(num-offset)) suggestions.push(num-offset);
         }
         if(suggestions.length){
           suggestBox.style.display='flex';

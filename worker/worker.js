@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-23-token-reuse-1';
+const WORKER_VERSION = '2026-12-25-number-free-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -133,6 +133,9 @@ export default {
         return await handleCspReport(req, env, corsHeaders);
       }
 
+      if (path === '/number-free' && req.method === 'POST') {
+        return await handleNumberFree(req, env, corsHeaders);
+      }
       if (path === '/login-lookup' && req.method === 'POST') {
         return await handleLoginLookup(req, env, corsHeaders);
       }
@@ -1600,6 +1603,25 @@ async function handleLockdown(req, env, corsHeaders, action) {
 // Finds the account number for an email, so the app no longer needs every email in the public user list.
 // Step 1 of moving email out of `users` (see EMAIL_DOB_PLAN.md). Works while the email is still in `users`
 // and after it has moved to `users_private`. Same answer shape for "no such email", and limited per IP.
+// Sign-up's "is this number free?", so the app never has to download the account list.
+// Answers only about the numbers asked for. A deleted or reserved number is not free.
+const NUMBER_CHECKS_PER_HOUR = 120;
+async function handleNumberFree(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const asked = body && body.numbers;
+  if (!Array.isArray(asked) || !asked.length || asked.length > 12 || !asked.every(n => Number.isInteger(n) && n >= 1000 && n <= 99999)) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'number_free', callerIp(req), NUMBER_CHECKS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  try {
+    const reserved = Object.values((await readJson(env, accessToken, 'admin_site/reserved_numbers')) || {}).map(Number);
+    const free = [];
+    await Promise.all(asked.map(async n => {
+      if (String(n) === OWNER_NUMBER || reserved.includes(n)) return;
+      if (!(await readJson(env, accessToken, `users/${n}`))) free.push(n);
+    }));
+    return jsonResp({ ok: true, free: asked.filter(n => free.includes(n)) }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
 const LOGIN_LOOKUPS_PER_HOUR = 30;
 async function handleLoginLookup(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }

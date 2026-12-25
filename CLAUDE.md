@@ -181,6 +181,8 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 - **Security scan (Dec 25 2026).** `scripts/local-test/security-scan.test.js` is the Gauntlet's vulnerability check (in full-check and as a `gauntlet.js` row). Known gaps print WARN. When newer rules are published, change `LIVE` in it.
 
+- **Hiding the account list from visitors (started Dec 25 2026, user approved the build).** Goal: `users` readable only by signed-in accounts. Each pre-login read of the list moves to a Worker answer, with the old read as fallback until the Worker is deployed (needs "do it"). Done: sign-up's number hint (`POST /number-free`, `_freeNumbers`). Left: `submitSetup` (number and email), `submitLogin`, Google sign-in, passkeys, recovery, launch with an expired session, parental consent; then the rules candidate, and only then remove fallbacks.
+
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
 2. **Silent Firebase denial** — listener fires with `null` snap. Always check `snap.exists()` + add error callback.
