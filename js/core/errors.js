@@ -342,7 +342,7 @@ const SCB_ERROR_CODES = {
   'SCB-ADMIN-24': {area:'Admin tools', meaning:'Failed to push Firebase Realtime Database rules via the rules proxy Worker'},
   'SCB-ADMIN-25': {area:'Admin tools', meaning:'Firebase data cleanup operation failed'},
   'SCB-ADMIN-26': {area:'Admin tools', meaning:'Firebase diagnosis scan failed'},
-  'SCB-SIGNUP-CAP': {area:'Sign-up', meaning:'Captcha answer missing or incorrect — the security puzzle must be solved to create an account'},
+  'SCB-SIGNUP-CAP': {area:'Sign-up', meaning:'Captcha answer missing or incorrect. The security puzzle must be solved to create an account'},
 };
 // Format a user-facing error string. `code` is an SCB-* key above, `message` is
 // the plain-English sentence, `detail` is optional raw technical context (an
@@ -385,7 +385,7 @@ const SCB_RECOVERY_STRATEGIES = {
     // risks a duplicate send against whatever partial state was left behind.
     maxRetries: 0,
     instructionIfUnrecoverable: (err) => isConfigFailure(err)
-      ? 'Messages can\'t be sent right now — the server is rejecting writes. This looks like a site configuration problem, not something retrying fixes. The site owner has been notified.'
+      ? 'Messages can\'t be sent right now. The server is rejecting writes. This looks like a site configuration problem, not something retrying fixes. The site owner has been notified.'
       : 'Your message couldn\'t be sent ('+(err&&err.message||'unknown error')+').',
   },
   'SCB-MSG-04': { extends: 'SCB-MSG-18' }, // sendFileMsg — same shape
@@ -393,7 +393,7 @@ const SCB_RECOVERY_STRATEGIES = {
   'SCB-MSG-01': { // opening a chat failed to load its messages
     maxRetries: 1,
     instructionIfUnrecoverable: (err) => isConfigFailure(err)
-      ? 'This chat can\'t load right now — the server is rejecting reads. This looks like a site configuration problem, not something retrying fixes. The site owner has been notified.'
+      ? 'This chat can\'t load right now. The server is rejecting reads. This looks like a site configuration problem, not something retrying fixes. The site owner has been notified.'
       : 'This chat couldn\'t load. Check your connection and try opening it again.',
   },
 
@@ -402,7 +402,7 @@ const SCB_RECOVERY_STRATEGIES = {
     instructionIfUnrecoverable: (err) => ({
       NotAllowedError:  'Camera/microphone access was blocked. Click the camera/lock icon in your address bar, allow access, then try again.',
       NotFoundError:    'No camera or microphone was found on this device.',
-      NotReadableError: 'Your camera/microphone is already in use by another app — close it and try again.',
+      NotReadableError: 'Your camera/microphone is already in use by another app. Close it and try again.',
     }[err&&err.name] || ('Camera/microphone access failed'+(err&&err.name?' ('+err.name+')':'')+'.')),
   },
   'SCB-CALL-02':  { extends: 'SCB-GETUSERMEDIA' },
@@ -424,7 +424,7 @@ const SCB_RECOVERY_STRATEGIES = {
         // Cloud Storage upload errors (storage/unauthorized etc.) and wiped
         // ALL of localStorage — session, PIN, prefs, cached keys — for an
         // unrelated file-upload permission problem.
-        try{ localStorage.clear(); return 'Local storage was full or corrupted and has been cleared — you may need to log in again.'; }
+        try{ localStorage.clear(); return 'Local storage was full or corrupted and has been cleared. You may need to log in again.'; }
         catch(e2){ /* fall through to generic message below */ }
       }
       // selfHeal() itself separately detects isConfigFailure(err) right after
@@ -475,7 +475,7 @@ async function selfHeal(code, err, opts = {}) {
   const strategy = _resolveRecoveryStrategy(code);
   const fn = retryFn || strategy.retry;
   const willRetry = !!fn && strategy.maxRetries > 0 && !isUnretryable(err);
-  if (!silent && willRetry) showToast('🔧 Self-Healing', 'Attempting to auto-fix — please wait…');
+  if (!silent && willRetry) showToast('🔧 Self-Healing', 'Attempting to auto-fix. Please wait…');
   let healed = false, note = '';
   const msgOf = e => (e && e.message) || String(e || '');
 
@@ -496,7 +496,7 @@ async function selfHeal(code, err, opts = {}) {
           _selfHealNotifiedFor[context||code] = true;
           notifyAdminByEmail('SoCloudyBro: '+(context||code)+' is failing',
             'Code: '+code+'\nContext: '+(context||'(none)')+'\nError: '+msgOf(err)+'\nUser: #'+((me&&me.number)||'unknown')+'\nTime: '+new Date().toISOString()+
-            '\n\nThis looks like a configuration/permission problem — retries can\'t fix it.');
+            '\n\nThis looks like a configuration/permission problem, retries can\'t fix it.');
         }
       }
     }

@@ -418,7 +418,7 @@ function _paintExperimentalStrip(){
   let el=document.getElementById('scb-exp-strip');
   if(isExperimentalMode()){
     if(!el&&document.body){
-      el=_th('div',{id:'scb-exp-strip',role:'status'},'🧪 Experimental mode — test session on this browser only');
+      el=_th('div',{id:'scb-exp-strip',role:'status'},'🧪 Experimental mode: test session on this browser only');
       document.body.appendChild(el);
     }
   }else if(el) el.remove();

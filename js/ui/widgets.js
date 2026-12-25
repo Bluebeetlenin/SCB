@@ -190,7 +190,7 @@ function startConvoRealtime(){
     _scbConvoWatchCb=_scbConvoWatchRef.on('value',(snap)=>_scbOnConvoRaw(snap.val()||{}),(err)=>{ console.warn('realtime convo watch error', err); });
   }catch(e){
     _scbConvoWatchRef=null;
-    console.warn('realtime convo watch unavailable — falling back to polling only', e);
+    console.warn('realtime convo watch unavailable, falling back to polling only', e);
   }
 }
 function stopConvoRealtime(){
@@ -519,7 +519,7 @@ function _cwOpenInvite(mode){
     extra.appendChild(btn);
   }else{
     h.textContent = 'Add someone to this call';
-    note.textContent = 'A 1:1 call can\'t take a third person — it is signalled over a ' +
+    note.textContent = 'A 1:1 call can\'t take a third person. It is signalled over a ' +
       'path derived from just the two numbers, so nobody else can join it. ' +
       'Pick someone below to move everyone into a Meetings room instead: they and ' +
       (_cwOtherName() || 'the other person') + ' both get the code, then this call hangs up and the room opens.';
@@ -588,7 +588,7 @@ async function _cwInviteToMeeting(c){
   try{
     await _cwPostMessage(c, '🎥 Join my meeting on SoCloudyBro: ' + meetingLink(code));
     showToast('Invite sent', (dec(c.name)||'Contact') + ' got the code ' + code + '.');
-  }catch(e){ showToast('Invite failed', scbErr('SCB-GRP-30','That invite couldn\'t be sent — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Invite failed', scbErr('SCB-GRP-30','That invite couldn\'t be sent. The server rejected the write.',(e.message||''))); }
 }
 async function _cwAnnounceVoiceChannel(){
   closeModal('cw-invite-modal');
@@ -601,9 +601,9 @@ async function _cwAnnounceVoiceChannel(){
   if(!conv || !voiceChannelActive){ showToast('Nothing to share',scbErr('SCB-GRP-31','Couldn\'t find the group this channel belongs to.')); return; }
   try{
     await _cwPostMessage({key:conv.key, type:'group', members:(conv.members||conv.participants||[]), name:conv.name},
-      '📣 I\'m in ' + (voiceChannelActive.label||'the voice channel') + ' — tap it in the channel bar to join me.');
+      '📣 I\'m in ' + (voiceChannelActive.label||'the voice channel') + '. Tap it in the channel bar to join me.');
     showToast('Posted','Everyone in the group can see it.');
-  }catch(e){ showToast('Couldn\'t post', scbErr('SCB-GRP-32','That couldn\'t be posted to the group — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Couldn\'t post', scbErr('SCB-GRP-32','That couldn\'t be posted to the group. The server rejected the write.',(e.message||''))); }
 }
 async function _cwUpgradeDmToMeeting(c){
   closeModal('cw-invite-modal');

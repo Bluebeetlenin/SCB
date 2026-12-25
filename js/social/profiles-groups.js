@@ -338,7 +338,7 @@ async function deleteContact() {
   try {
     await saveConvos(); // actually persist the removal to Firebase, not just local state
   } catch (e) {
-    showToast('Delete may not have fully synced', scbErr('SCB-MSG-14','Chat removed locally, but saving to the server failed — check your connection.'));
+    showToast('Delete may not have fully synced', scbErr('SCB-MSG-14','Chat removed locally, but saving to the server failed. Check your connection.'));
   }
   activeConvo = null;
   hideAll();
@@ -615,7 +615,7 @@ async function submitAddGroupMembers(){
   if(me.number!==ADMIN_NUMBER){
     const soFar=_groupInviteHourlyCount();
     if(soFar+nums.length>GROUP_INVITE_HOURLY_LIMIT){
-      err.textContent=scbErr('SCB-GRP-46','You\'ve added/invited too many people recently ('+soFar+'/'+GROUP_INVITE_HOURLY_LIMIT+' this hour) — try again later.');
+      err.textContent=scbErr('SCB-GRP-46','You\'ve added/invited too many people recently ('+soFar+'/'+GROUP_INVITE_HOURLY_LIMIT+' this hour). Try again later.');
       return;
     }
   }
@@ -625,7 +625,7 @@ async function submitAddGroupMembers(){
   const privacyBlocked=nums.filter(n=>!canAddToGroup(n));
   const privacyAllowedNums=nums.filter(n=>canAddToGroup(n));
   nums.length=0; nums.push(...privacyAllowedNums);
-  if(!nums.length){ err.textContent=scbErr('SCB-GRP-49','None of those contacts can be added — their privacy settings don\'t allow it.'); return; }
+  if(!nums.length){ err.textContent=scbErr('SCB-GRP-49','None of those contacts can be added. Their privacy settings don\'t allow it.'); return; }
   try{
     const failed=[];
     for(const n of nums){ if(!await addMemberToGroupKey(conv,n)) failed.push(n); }
@@ -639,17 +639,17 @@ async function submitAddGroupMembers(){
     added.forEach(n=>{ const u=lookupUser(n); _addSystemMessage(conv,(dec(u&&u.name)||('#'+n))+' was added to the group'); });
     await saveConvos();
     closeModal('add-group-member-modal');
-    const privacyNote=privacyBlocked.length?(' ('+privacyBlocked.length+' other contact'+(privacyBlocked.length===1?'':'s')+' couldn\'t be added — their privacy settings don\'t allow it.)'):'';
+    const privacyNote=privacyBlocked.length?(' ('+privacyBlocked.length+' other contact'+(privacyBlocked.length===1?'':'s')+' couldn\'t be added. Their privacy settings don\'t allow it.)'):'';
     if(failed.length&&added.length){
-      showToast('Some members added',scbErr('SCB-GRP-44','Added '+added.length+', but couldn\'t securely add '+failed.length+' (no key exchange with them yet) — ask them to message you first, then retry.'+privacyNote));
+      showToast('Some members added',scbErr('SCB-GRP-44','Added '+added.length+', but couldn\'t securely add '+failed.length+' (no key exchange with them yet). Ask them to message you first, then retry.'+privacyNote));
     } else if(failed.length){
-      err.textContent=scbErr('SCB-GRP-44','Couldn\'t securely add those contacts — no key exchange with them yet. Ask them to message you first, then retry.'+privacyNote);
+      err.textContent=scbErr('SCB-GRP-44','Couldn\'t securely add those contacts. No key exchange with them yet. Ask them to message you first, then retry.'+privacyNote);
       return;
     } else {
       showToast('Members added',privacyNote.trim());
     }
     openGroupPanel();
-  }catch(e){ err.textContent=scbErr('SCB-GRP-16','Those members couldn\'t be added — the server rejected the write.',e.message); }
+  }catch(e){ err.textContent=scbErr('SCB-GRP-16','Those members couldn\'t be added. The server rejected the write.',e.message); }
 }
 async function leaveGroup() {
   if (!confirm('Leave this group?')) return;
@@ -673,7 +673,7 @@ function copyServerInviteCode(){
   if(!conv||!conv.inviteCode) return;
   navigator.clipboard.writeText(conv.inviteCode).then(
     ()=>showToast('Copied','Invite code copied to clipboard.'),
-    ()=>showToast('Copy failed',scbErr('SCB-GRP-31','Couldn\'t copy — copy it manually instead.'))
+    ()=>showToast('Copy failed',scbErr('SCB-GRP-31','Couldn\'t copy: copy it manually instead.'))
   );
 }
 async function regenerateServerInviteCode(){
@@ -690,7 +690,7 @@ async function regenerateServerInviteCode(){
   conv.inviteExpiry=expiryEl?parseInt(expiryEl.value)||0:0;
   conv.inviteMaxUses=maxUsesEl?parseInt(maxUsesEl.value)||0:0;
   try{ await saveConvos(); _syncInviteIndex(conv,_oldInviteCode); openGroupPanel(); showToast('New invite code','The old code no longer works.'); }
-  catch(e){ showToast('Failed',scbErr('SCB-GRP-33','That code couldn\'t be regenerated — the server rejected the write.',(e.message||''))); }
+  catch(e){ showToast('Failed',scbErr('SCB-GRP-33','That code couldn\'t be regenerated. The server rejected the write.',(e.message||''))); }
 }
 function openJoinServer(){
   if(!me){ showToast('Set up first',scbErr('SCB-GRP-34','Finish setting up your account before joining a server.')); return; }
@@ -730,7 +730,7 @@ async function submitJoinServer(){
   const members=conv.participants||conv.members||[];
   if(members.includes(me.number)){ err.textContent=scbErr('SCB-GRP-37','You\'re already a member of that server.'); return; }
   if(!Array.isArray(conv.joinRequests)) conv.joinRequests=[];
-  if(conv.joinRequests.some(r=>r.number===me.number)){ err.textContent=scbErr('SCB-GRP-38','You\'ve already requested to join — waiting on an admin to approve.'); return; }
+  if(conv.joinRequests.some(r=>r.number===me.number)){ err.textContent=scbErr('SCB-GRP-38','You\'ve already requested to join, waiting on an admin to approve.'); return; }
   conv.joinRequests.push({number:me.number,name:me.name||('#'+me.number),time:Date.now()});
   if(typeof conv.inviteUsed==='number') conv.inviteUsed++;
   else if(conv.inviteMaxUses) conv.inviteUsed=1;
@@ -746,7 +746,7 @@ async function submitJoinServer(){
     else await fbdb.ref('conversations/'+conv.key+'/joinRequests').set(conv.joinRequests);
     closeModal('join-server-modal');
     showToast('Request sent','An admin needs to approve your request to join "'+(conv.name||'that server')+'".');
-  }catch(e){ err.textContent=scbErr('SCB-GRP-39','That request couldn\'t be sent — the server rejected the write.',(e.message||'')); }
+  }catch(e){ err.textContent=scbErr('SCB-GRP-39','That request couldn\'t be sent. The server rejected the write.',(e.message||'')); }
 }
 // Approving is what actually grants E2E access: only the approving admin's
 // browser has the server's group key (getGroupAesKey() inside
@@ -760,7 +760,7 @@ async function approveJoinRequest(num){
   try{
     const wrapped=await addMemberToGroupKey(conv,num);
     if(!wrapped){
-      showToast('Can\'t approve yet',scbErr('SCB-GRP-41','Couldn\'t securely add this person — no key exchange with them yet. Ask them to DM you first, then approve again.'));
+      showToast('Can\'t approve yet',scbErr('SCB-GRP-41','Couldn\'t securely add this person. No key exchange with them yet. Ask them to DM you first, then approve again.'));
       return;
     }
     const existing=new Set((conv.participants||conv.members||[]).map(Number));
@@ -774,7 +774,7 @@ async function approveJoinRequest(num){
     await saveConvos();
     openGroupPanel();
     showToast('Member approved','');
-  }catch(e){ showToast('Failed',scbErr('SCB-GRP-41','That request couldn\'t be approved — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Failed',scbErr('SCB-GRP-41','That request couldn\'t be approved. The server rejected the write.',(e.message||''))); }
 }
 /* ===== QUARANTINE NEW MEMBERS (security feature 29/32) =====
    When enabled for a group, a member added while it's on has their
@@ -788,7 +788,7 @@ async function toggleGroupQuarantine(on){
   if(!conv||!isGroupAdmin()) return;
   conv.quarantineNewMembers=!!on;
   try{ await saveConvos(); showToast(on?'Quarantine enabled':'Quarantine disabled',on?'New members\' messages will be held for mod approval.':''); }
-  catch(e){ showToast('Failed',scbErr('SCB-GRP-47','Couldn\'t save that setting — the server rejected the write.',(e.message||''))); }
+  catch(e){ showToast('Failed',scbErr('SCB-GRP-47','Couldn\'t save that setting. The server rejected the write.',(e.message||''))); }
 }
 // Called wherever a member is actually admitted to a group — adds them to
 // the pending-approval list only if quarantine is currently on.
@@ -810,7 +810,7 @@ async function approveQuarantinedMember(num){
     if(activeConvo&&activeConvo.key===conv.key) renderMessages(conv.messages);
     openGroupPanel();
     showToast('Member approved','Their messages are now visible to everyone.');
-  }catch(e){ showToast('Failed',scbErr('SCB-GRP-48','Couldn\'t save that approval — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Failed',scbErr('SCB-GRP-48','Couldn\'t save that approval. The server rejected the write.',(e.message||''))); }
 }
 async function denyJoinRequest(num){
   const conv=getActiveConvoObj();
@@ -818,7 +818,7 @@ async function denyJoinRequest(num){
   if(!(conv.admins&&conv.admins.includes(me.number))){ showToast('Admins only',scbErr('SCB-GRP-42','Only server admins can deny join requests.')); return; }
   conv.joinRequests=(conv.joinRequests||[]).filter(r=>r.number!==num);
   try{ await saveConvos(); openGroupPanel(); }
-  catch(e){ showToast('Failed',scbErr('SCB-GRP-43','That couldn\'t be saved — the server rejected the write.',(e.message||''))); }
+  catch(e){ showToast('Failed',scbErr('SCB-GRP-43','That couldn\'t be saved. The server rejected the write.',(e.message||''))); }
 }
 
 // Member context menu
@@ -882,7 +882,7 @@ async function _removeMemberFromConv(conv, num) {
     const remaining = (conv.members && conv.members.length ? conv.members : conv.participants) || [];
     if (remaining.length) {
       const ok = await rotateGroupKey(conv, remaining);
-      if (!ok) console.warn('Group key rotation after member removal failed — group key unchanged (likely missing a remaining member\'s public key); the removed member may still be able to decrypt new messages until this is retried.');
+      if (!ok) console.warn('Group key rotation after member removal failed, group key unchanged (likely missing a remaining member\'s public key); the removed member may still be able to decrypt new messages until this is retried.');
     }
   }
 }
@@ -1238,7 +1238,7 @@ async function openGrantBadgeModal(number){
     let m=document.getElementById('badge-grant-modal');
     if(!m){
       m=document.createElement('div');m.className='overlay';m.id='badge-grant-modal';
-      m.innerHTML='<div class="modal" style="max-width:380px"><div class="modal-header"><h2>🏅 Badges — <span id="badge-grant-who"></span></h2></div><div class="modal-body" id="badge-grant-body"></div></div>';
+      m.innerHTML='<div class="modal" style="max-width:380px"><div class="modal-header"><h2>🏅 Badges: <span id="badge-grant-who"></span></h2></div><div class="modal-body" id="badge-grant-body"></div></div>';
       m.addEventListener('click',e=>{if(e.target===m)closeModal('badge-grant-modal');});
       document.body.appendChild(m);
     }
@@ -1273,7 +1273,7 @@ async function grantGlobalBadge(number){
     _logAdminAction('grant_badge','#'+number+': '+name).catch(()=>{});
     showToast('Granted',name+' granted to #'+number+'.');
     openGrantBadgeModal(number);
-  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-29','That badge couldn\'t be saved — the server rejected the write.',e.message)); }
+  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-29','That badge couldn\'t be saved. The server rejected the write.',e.message)); }
 }
 async function revokeGlobalBadge(number,index){
   if(!requirePermission('badges_grant')) return;
@@ -1285,7 +1285,7 @@ async function revokeGlobalBadge(number,index){
     await saveUsers(users);
     _logAdminAction('revoke_badge','#'+number+': '+((removed&&removed.name)||'')).catch(()=>{});
     openGrantBadgeModal(number);
-  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-30','That badge couldn\'t be revoked — the server rejected the write.',e.message)); }
+  }catch(e){ showToast('Failed',scbErr('SCB-ADMIN-30','That badge couldn\'t be revoked. The server rejected the write.',e.message)); }
 }
 
 

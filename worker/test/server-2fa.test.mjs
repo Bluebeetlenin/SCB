@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
 const src = readFileSync(new URL('../worker.js', import.meta.url), 'utf8');
 const { createHash } = await import('node:crypto');
-const part = src.slice(src.indexOf('async function checkTwoFactor'), src.indexOf('// The account record can only be written'));
+const part = src.slice(src.indexOf('async function checkTwoFactor'), src.indexOf('async function addPrivatePassword'));
 const check = new Function('sha256Hex', 'totpMatchStep', 'fetch', 'dbBaseUrl', part + '; return checkTwoFactor;')(
   async s => createHash('sha256').update(s).digest('hex'), async (s, c) => (c === '123456' ? 10 : null),
   async () => new Response('null'), () => 'https://db');

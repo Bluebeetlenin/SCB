@@ -27,8 +27,8 @@ function updateDNDUI(){
   if(!btn||!sub) return;
   btn.checked = dndEnabled;
   sub.textContent = dndEnabled
-    ? "On — notifications are silenced. You can turn this off anytime."
-    : "Off — you'll get notifications as normal";
+    ? "On: notifications are silenced. You can turn this off anytime."
+    : "Off. You'll get notifications as normal";
 }
 
 function saveQuietHours(){
@@ -461,8 +461,8 @@ function setConnectionStatus(ok,err){
   _connectionIssueShown=true;
   const denied=err&&err.code==='PERMISSION_DENIED';
   showConnectionBanner(denied
-    ? scbErr('SCB-SYS-01','Can\'t reach messages — Firebase is rejecting requests (check your database rules are published).')
-    : scbErr('SCB-SYS-02','Connection issue — messages may be delayed until this clears up.'));
+    ? scbErr('SCB-SYS-01','Can\'t reach messages: Firebase is rejecting requests (check your database rules are published).')
+    : scbErr('SCB-SYS-02','Connection issue: messages may be delayed until this clears up.'));
 }
 function showConnectionBanner(text){
   const banner=_bannerRow('conn-issue-banner');

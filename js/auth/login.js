@@ -390,12 +390,12 @@ function renderTrustedDevicesList(){
 
 // -- FIRST-RUN TUTORIAL ------------------------------------------------------
 const TUTORIAL_STEPS=[
-  {icon:'💬',title:'Welcome to SoCloudyBro!',body:'This quick tour covers the basics — feel free to skip if you\'d rather explore on your own.'},
+  {icon:'💬',title:'Welcome to SoCloudyBro!',body:'This quick tour covers the basics, feel free to skip if you\'d rather explore on your own.'},
   {icon:'👋',title:'Start a chat',body:'Tap the message icon in the sidebar to start a new conversation with anyone by their number.'},
-  {icon:'👥',title:'Groups',body:'Create a group to chat with several people at once — you can even import members from a CSV file.'},
+  {icon:'👥',title:'Groups',body:'Create a group to chat with several people at once. You can even import members from a CSV file.'},
   {icon:'🎙️',title:'Voice & calls',body:'Call a contact directly, or join a group voice channel to hang out with friends live.'},
   {icon:'🔒',title:'Your security',body:'Set up a passkey, two-factor authentication, or security questions any time in Settings.'},
-  {icon:'🚀',title:'You\'re all set!',body:'That\'s the basics — enjoy SoCloudyBro!'}
+  {icon:'🚀',title:'You\'re all set!',body:'That\'s the basics: enjoy SoCloudyBro!'}
 ];
 let _tutorialStepIdx=0;
 function shouldShowTutorial(){ return !localStorage.getItem('cc_tutorial_done'); }
@@ -507,17 +507,17 @@ async function saveSecurityQuestions(){
     updateSecQStatusUI();
     if(typeof checkSecuritySetupNudge==='function') checkSecuritySetupNudge();
     showToast('Security questions saved','You can use these to recover your account.');
-  }catch(e){ err.textContent=scbErr('SCB-RECOV-03','Your security questions couldn\'t be saved — the server rejected the update.',e.message); }
+  }catch(e){ err.textContent=scbErr('SCB-RECOV-03','Your security questions couldn\'t be saved. The server rejected the update.',e.message); }
 }
 function updateSecQStatusUI(){
   const sub=document.getElementById('secq-status-text');
   const btn=document.getElementById('secq-btn-text');
   if(!sub||!btn) return;
   if(me&&Array.isArray(me.secQuestions)&&me.secQuestions.length===2){
-    sub.textContent='Set — you can use these to recover your account';
+    sub.textContent='Set. You can use these to recover your account';
     btn.textContent='Change';
   }else{
-    sub.textContent='Not set — the only way to recover your account if you forget your password';
+    sub.textContent='Not set. The only way to recover your account if you forget your password';
     btn.textContent='Set Up';
   }
 }
@@ -547,7 +547,7 @@ async function recoverSubmitStep(){
       const u=asked ? (asked.exists ? {secQuestions:asked.questions&&asked.questions.map(q=>({q}))} : undefined)
         : (await getUsers()).find(x=>x.number===num);
       if(!u){ err.textContent=scbErr('SCB-RECOV-05','No account found with that number.'); return; }
-      if(!Array.isArray(u.secQuestions)||u.secQuestions.length!==2){ err.textContent=scbErr('SCB-RECOV-06','This account has no security questions set up — recovery isn\'t available.'); return; }
+      if(!Array.isArray(u.secQuestions)||u.secQuestions.length!==2){ err.textContent=scbErr('SCB-RECOV-06','This account has no security questions set up, recovery isn\'t available.'); return; }
       _recoverState={number:num,server:!!asked,secQuestions:u.secQuestions,totpEnabled:u.totpEnabled,totpSecret:u.totpSecret,trustedDevices:u.trustedDevices};
       document.getElementById('recover-q1-label').textContent=SECQ_LABELS[u.secQuestions[0].q]||u.secQuestions[0].q;
       document.getElementById('recover-q2-label').textContent=SECQ_LABELS[u.secQuestions[1].q]||u.secQuestions[1].q;
@@ -558,7 +558,7 @@ async function recoverSubmitStep(){
       document.getElementById('recover-step-questions').style.display='block';
       document.getElementById('recover-account-sub').textContent='Answer both questions correctly to continue.';
       document.getElementById('recover-step-btn').textContent='Verify';
-    }catch(e){ err.textContent=scbErr('SCB-RECOV-07','That account number couldn\'t be looked up — the server request failed.',e.message); }
+    }catch(e){ err.textContent=scbErr('SCB-RECOV-07','That account number couldn\'t be looked up. The server request failed.',e.message); }
   }else if(_recoverState.needCode&&!_recoverState.verified){
     // Step 2b: two-factor code. Only reached when this account has 2FA on - the
     // two security answers alone are no longer enough to mint a session for it
@@ -592,7 +592,7 @@ async function recoverSubmitStep(){
       document.getElementById('recover-account-sub').textContent='Choose a new password.';
       document.getElementById('recover-step-btn').textContent='Reset Password';
       if(isBackup) showToast('Backup code used','It cannot be used again. Make new codes in Settings → Two-Factor Authentication.');
-    }catch(e){ err.textContent=scbErr('SCB-RECOV-16','Your code couldn\'t be checked — the server request failed.',e.message); }
+    }catch(e){ err.textContent=scbErr('SCB-RECOV-16','Your code couldn\'t be checked. The server request failed.',e.message); }
   }else if(!_recoverState.verified){
     // Step 2: verify both answers
     const err=document.getElementById('recover-answers-error'); err.textContent='';
@@ -656,7 +656,7 @@ async function recoverSubmitStep(){
       document.getElementById('recover-newpass-error').textContent='';
       document.getElementById('recover-account-sub').textContent='Choose a new password.';
       document.getElementById('recover-step-btn').textContent='Reset Password';
-    }catch(e){ err.textContent=scbErr('SCB-RECOV-09','Your recovery answers couldn\'t be checked — the server request failed.',e.message); }
+    }catch(e){ err.textContent=scbErr('SCB-RECOV-09','Your recovery answers couldn\'t be checked. The server request failed.',e.message); }
   }else{
     // Step 3: set the new password
     const err=document.getElementById('recover-newpass-error'); err.textContent='';
@@ -696,7 +696,7 @@ async function recoverSubmitStep(){
       closeModal('recover-account-modal');
       showToast('Password reset','You can now log in with your new password.');
       _recoverState=null;
-    }catch(e){ _loginRawPwd=null; err.textContent=scbErr('SCB-RECOV-11','Your new password couldn\'t be saved — the server rejected the update.',e.message); }
+    }catch(e){ _loginRawPwd=null; err.textContent=scbErr('SCB-RECOV-11','Your new password couldn\'t be saved. The server rejected the update.',e.message); }
   }
 }
 
@@ -797,7 +797,7 @@ async function makeBackupCodes(){
   if(!me||!me.totpEnabled) return;
   const codes=generateBackupCodes();
   try{ await saveBackupCodes(codes); }
-  catch(e){ showToast('Backup codes not saved',scbErr('SCB-SEC-23','Backup codes couldn\'t be saved — the server rejected the update.',(e&&e.message)||'')); return; }
+  catch(e){ showToast('Backup codes not saved',scbErr('SCB-SEC-23','Backup codes couldn\'t be saved. The server rejected the update.',(e&&e.message)||'')); return; }
   showBackupCodes(codes);
 }
 function onNewBackupCodesClick(){
@@ -812,7 +812,7 @@ async function refreshBackupCodesCount(){
   try{
     const snap=await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/backupCodes').get();
     const n=snap.exists()?Object.keys(snap.val()||{}).length:0;
-    sub.textContent=n?(n+' unused — each works once, if you lose your authenticator app'):'None left — make new ones so you can get in if you lose your app';
+    sub.textContent=n?(n+' unused: each works once, if you lose your authenticator app'):'None left. Make new ones so you can get in if you lose your app';
   }catch(e){ sub.textContent='One-time codes for if you lose your authenticator app'; }
 }
 function openTotpSetup(){
@@ -833,7 +833,7 @@ async function confirmTotpSetup(){
   err.textContent='';
   if(!/^\d{6}$/.test(code)){ err.textContent=scbErr('SCB-SEC-07','Enter the 6-digit code.'); return; }
   const ok=await verifyTotpCode(_pendingTotpSecret,code);
-  if(!ok){ err.textContent=scbErr('SCB-SEC-08','Incorrect code — check the app and try again.'); return; }
+  if(!ok){ err.textContent=scbErr('SCB-SEC-08','Incorrect code. Check the app and try again.'); return; }
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
@@ -851,7 +851,7 @@ async function confirmTotpSetup(){
     closeModal('totp-setup-modal');
     showToast('2FA enabled','You will be asked for a code on future logins.');
     makeBackupCodes();
-  }catch(e){ err.textContent=scbErr('SCB-SEC-09','Two-factor authentication couldn\'t be enabled — the server rejected the update.',e.message); }
+  }catch(e){ err.textContent=scbErr('SCB-SEC-09','Two-factor authentication couldn\'t be enabled. The server rejected the update.',e.message); }
 }
 async function disableTotp(){
   try{
@@ -864,15 +864,15 @@ async function disableTotp(){
     me.totpEnabled=false; saveStorage();
     updateTotpStatusUI();
     showToast('2FA disabled','');
-  }catch(e){ showToast('Failed',scbErr('SCB-SEC-10','Two-factor authentication couldn\'t be turned off — the server rejected the change.',(e.message||''))); }
+  }catch(e){ showToast('Failed',scbErr('SCB-SEC-10','Two-factor authentication couldn\'t be turned off. The server rejected the change.',(e.message||''))); }
 }
 function updateTotpStatusUI(){
   const sub=document.getElementById('totp-status-text');
   const btn=document.getElementById('totp-btn-text');
   const nudge=document.getElementById('totp-nudge-badge');
   if(!sub||!btn) return;
-  if(me&&me.totpEnabled){ sub.textContent='On — an authenticator app code is required at login'; btn.textContent='Disable'; if(nudge) nudge.style.display='none'; }
-  else{ sub.textContent='Off — use an authenticator app for an extra login step'; btn.textContent='Enable'; if(nudge) nudge.style.display='inline-block'; }
+  if(me&&me.totpEnabled){ sub.textContent='On: an authenticator app code is required at login'; btn.textContent='Disable'; if(nudge) nudge.style.display='none'; }
+  else{ sub.textContent='Off. Use an authenticator app for an extra login step'; btn.textContent='Enable'; if(nudge) nudge.style.display='inline-block'; }
   refreshBackupCodesCount();
 }
 function toggleCompactSidebar(on){
@@ -1070,7 +1070,7 @@ async function submitLogin() {
   } catch(e) {
     _loginRawPwd = null; // clear sensitive credential on any error path
     selfHeal('SCB-AUTH-15', e, { context: 'finishLogin' });
-    err.textContent = scbErr('SCB-AUTH-15','Log-in couldn\'t be completed — the server rejected or failed the sign-in request.',e.message);
+    err.textContent = scbErr('SCB-AUTH-15','Log-in couldn\'t be completed. The server rejected or failed the sign-in request.',e.message);
   } finally {
     btn.disabled = false; btn.textContent = 'Log In ↗';
   }
@@ -1102,7 +1102,7 @@ async function scbFindUserByEmail(users,email){
 let _pendingEmailSetup=null;
 async function submitLoginSetEmail(){
   const err=document.getElementById('login-set-email-error'); err.textContent='';
-  if(!_pendingEmailSetup){ err.textContent=scbErr('SCB-AUTH-16','Session expired — log in again.'); return; }
+  if(!_pendingEmailSetup){ err.textContent=scbErr('SCB-AUTH-16','Session expired. Log in again.'); return; }
   const email=document.getElementById('login-set-email-input').value.trim().toLowerCase();
   if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = scbErr('SCB-AUTH-17','Enter a valid email address.'); return; }
   try{
@@ -1121,11 +1121,11 @@ async function submitLoginSetEmail(){
     _scbMintTotp=code||null;
     try{ await finishLogin(user, pwdToStore); }
     finally{ _scbMintTotp=null; }
-  }catch(e){ err.textContent=scbErr('SCB-AUTH-19','Your email address couldn\'t be saved — the server rejected the update.',e.message); }
+  }catch(e){ err.textContent=scbErr('SCB-AUTH-19','Your email address couldn\'t be saved. The server rejected the update.',e.message); }
 }
 async function submit2faCode(){
   const err=document.getElementById('login-2fa-error'); err.textContent='';
-  if(!pending2fa){ err.textContent=scbErr('SCB-AUTH-20','Session expired — log in again.'); return; }
+  if(!pending2fa){ err.textContent=scbErr('SCB-AUTH-20','Session expired. Log in again.'); return; }
   const entered=document.getElementById('login-2fa-code').value.trim();
   const isBackup=!/^\d{6}$/.test(entered)&&looksLikeBackupCode(entered);
   if(!isBackup&&!/^\d{6}$/.test(entered)){ err.textContent=scbErr('SCB-AUTH-21','Enter the 6-digit code, or a backup code.'); return; }
@@ -1208,7 +1208,7 @@ async function submit2faCode(){
     finally{ _scbMintTotp=null; }
     pending2fa=null;
     if(isBackup) showToast('Backup code used','It cannot be used again. Make new codes in Settings → Two-Factor Authentication.');
-  }catch(e){ err.textContent=scbErr('SCB-AUTH-23','Your two-factor code couldn\'t be checked — the server request failed.',e.message); }
+  }catch(e){ err.textContent=scbErr('SCB-AUTH-23','Your two-factor code couldn\'t be checked. The server request failed.',e.message); }
   finally{ btn.disabled=false; btn.textContent='Verify ↗'; }
 }
 async function finishLogin(user, pwdToStore){
@@ -1346,7 +1346,7 @@ async function registerPasskey(){
     }});
     if(!cred) return;
     const spki=cred.response.getPublicKey&&cred.response.getPublicKey();
-    if(!spki){ showToast('Not supported','This device didn\'t return a usable public key — passkey not added.'); return; }
+    if(!spki){ showToast('Not supported','This device didn\'t return a usable public key, passkey not added.'); return; }
     const entry={ id:_b64url(cred.rawId), publicKeySpki:_b64(spki), name:(navigator.platform||'Device'), createdAt:Date.now() };
     const list=await _readOwnPasskeys();
     list.push(entry);
@@ -1611,7 +1611,7 @@ async function confirmAccountDeletion(pin,pinInputs){
   try{
     // Instant deletion — no cooldown
     await performScheduledAccountDeletion();
-  }catch(e){ err.textContent=scbErr('SCB-SEC-14','Your account deletion failed — the server rejected the request.',(e.message||'')); }
+  }catch(e){ err.textContent=scbErr('SCB-SEC-14','Your account deletion failed. The server rejected the request.',(e.message||'')); }
 }
 async function cancelAccountDeletion(){
   try{
@@ -1623,7 +1623,7 @@ async function cancelAccountDeletion(){
     saveStorage();
     updateDeleteAccountBanner();
     showToast('Deletion cancelled','Your account is safe.');
-  }catch(e){ showToast('Failed',scbErr('SCB-SEC-15','Your scheduled account deletion couldn\'t be cancelled — the server rejected the change.',(e.message||''))); }
+  }catch(e){ showToast('Failed',scbErr('SCB-SEC-15','Your scheduled account deletion couldn\'t be cancelled. The server rejected the change.',(e.message||''))); }
 }
 function updateDeleteAccountBanner(){
   const sub=document.getElementById('delete-account-sub');
@@ -1765,7 +1765,7 @@ function checkLockPin(pin,inputs){
       hideLockScreen();
       openModal('setup-modal');
       if(typeof switchAuthTab==='function') switchAuthTab('login');
-      showToast('Please log in',scbErr('SCB-SEC-21','Your session expired — log in again to continue.'));
+      showToast('Please log in',scbErr('SCB-SEC-21','Your session expired. Log in again to continue.'));
       clearPinInputs(inputs);
       return;
     }

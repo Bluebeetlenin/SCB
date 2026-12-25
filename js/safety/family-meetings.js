@@ -72,7 +72,7 @@ async function checkFirebasePing(){
     const snap=await _withFirebaseTimeout(fbdb.ref(UPDATES_BIN).limitToFirst(1).get(),'Firebase ping',8000);
     const ms=Date.now()-t0;
     void snap;
-    return {state: ms<1500?'green':'yellow', msg:'Connected — responded in '+ms+' ms'};
+    return {state: ms<1500?'green':'yellow', msg:'Connected: responded in '+ms+' ms'};
   }catch(e){
     return {state:'red', msg:'Cannot reach Firebase: '+((e&&e.message)||'unknown error')};
   }
@@ -91,7 +91,7 @@ async function checkMessaging(){
     return {state: ms<2500?'green':'yellow', msg:(ms<2500?'Sending and receiving normally':'Reachable but slow')+' — '+ms+' ms'};
   }catch(e){
     const cfg=isConfigFailure(e);
-    return {state:'red', msg:cfg?'Rejected by Firebase rules — the site owner needs to check the database rules':'Unreachable: '+((e&&e.message)||'network error')};
+    return {state:'red', msg:cfg?'Rejected by Firebase rules. The site owner needs to check the database rules':'Unreachable: '+((e&&e.message)||'network error')};
   }
 }
 function checkCallSubsystem(){
@@ -99,9 +99,9 @@ function checkCallSubsystem(){
   const hasRTC=typeof RTCPeerConnection!=='undefined';
   const hasScreen=!!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
   const secure=window.isSecureContext!==false;
-  if(!hasRTC) return {state:'red', msg:'WebRTC is not available in this browser — calls and meetings can\'t run'};
+  if(!hasRTC) return {state:'red', msg:'WebRTC is not available in this browser, calls and meetings can\'t run'};
   if(!hasMedia) return {state:'red', msg:'Camera/microphone API unavailable'+(secure?'':' (page is not on HTTPS)')};
-  if(!secure) return {state:'yellow', msg:'Available, but this page isn\'t on HTTPS — browsers will block camera/mic'};
+  if(!secure) return {state:'yellow', msg:'Available, but this page isn\'t on HTTPS: browsers will block camera/mic'};
   if(!hasScreen) return {state:'yellow', msg:'Voice and video OK; screen sharing is not supported on this browser'};
   return {state:'green', msg:'Camera, microphone, screen share and peer connections all available'};
 }
@@ -113,22 +113,22 @@ function checkCallSubsystem(){
 // that path needs nothing external.
 async function checkMeetingsLiveKit(){
   if(!LIVEKIT_URL && !LIVEKIT_TOKEN_ENDPOINT){
-    return {state:'green', msg:'LiveKit not configured — meetings run on the built-in mesh fallback (up to '+MAX_MEETING_PARTICIPANTS+' people)'};
+    return {state:'green', msg:'LiveKit not configured: meetings run on the built-in mesh fallback (up to '+MAX_MEETING_PARTICIPANTS+' people)'};
   }
   if(!LIVEKIT_URL || !LIVEKIT_TOKEN_ENDPOINT){
-    return {state:'yellow', msg:'LiveKit only partly configured (need both LIVEKIT_URL and LIVEKIT_TOKEN_ENDPOINT) — meetings fall back to the mesh'};
+    return {state:'yellow', msg:'LiveKit only partly configured (need both LIVEKIT_URL and LIVEKIT_TOKEN_ENDPOINT), meetings fall back to the mesh'};
   }
-  if(!getLiveKitSdk()) return {state:'yellow', msg:'The livekit-client script never loaded — meetings will silently fall back to the mesh'};
+  if(!getLiveKitSdk()) return {state:'yellow', msg:'The livekit-client script never loaded, meetings will silently fall back to the mesh'};
   const t0=Date.now();
   try{
     const res=await scbProxyFetch(LIVEKIT_TOKEN_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:'scb-diagnostics-check',identity:String((typeof me!=='undefined'&&me&&me.number)||'diagnostics'),name:'Diagnostics'})});
     const ms=Date.now()-t0;
-    if(!res.ok) return {state:'red', msg:'Token proxy responded with '+res.status+' — meetings will fall back to the mesh'};
+    if(!res.ok) return {state:'red', msg:'Token proxy responded with '+res.status+', meetings will fall back to the mesh'};
     let data={}; try{ data=await res.json(); }catch(e){}
-    if(data.status!=='ok'||!data.token) return {state:'red', msg:'Token proxy reachable but did not return a valid token — meetings will fall back to the mesh'};
+    if(data.status!=='ok'||!data.token) return {state:'red', msg:'Token proxy reachable but did not return a valid token, meetings will fall back to the mesh'};
     return {state: ms<2500?'green':'yellow', msg:'LiveKit SDK loaded, token proxy reachable — '+ms+' ms'};
   }catch(e){
-    return {state:'red', msg:'Token proxy unreachable: '+((e&&e.message)||'network error')+' — meetings will fall back to the mesh'};
+    return {state:'red', msg:'Token proxy unreachable: '+((e&&e.message)||'network error')+', meetings will fall back to the mesh'};
   }
 }
 async function checkWeatherSource(){
@@ -147,7 +147,7 @@ async function checkAdminPanelStatus(){
   // exactly "can we read that node". A non-admin being refused is expected and
   // is not an outage.
   if(!me) return {state:'yellow', msg:'Not signed in'};
-  if(me.number!==ADMIN_NUMBER) return {state:'green', msg:'Not applicable — this account isn\'t an admin'};
+  if(me.number!==ADMIN_NUMBER) return {state:'green', msg:'Not applicable. This account isn\'t an admin'};
   try{
     // _origGetBin is the raw, unwrapped getBin() — same unguarded-hang risk
     // as the two checks above, bypassing even the withRetry() wrapper below.
@@ -162,7 +162,7 @@ async function checkE2EEncryption(){
   if(!me) return {state:'yellow', msg:'Not signed in'};
   try{
     const kp=await ensureE2EKeypair();
-    if(!kp||!_myPubJwk) return {state:'red', msg:'No local encryption keypair on this device — messages can\'t be encrypted'};
+    if(!kp||!_myPubJwk) return {state:'red', msg:'No local encryption keypair on this device, messages can\'t be encrypted'};
     // Compare the local public key against Firebase's canonical copy. A
     // mismatch here is exactly the bug class that caused messages to stay
     // encrypted/undecryptable after a device's local key went stale — this
@@ -171,14 +171,14 @@ async function checkE2EEncryption(){
     const snap=await _withFirebaseTimeout(fbdb.ref(USERS_BIN+'/'+me.number+'/pubkey').get(),'E2E key check',8000);
     const cloudPub=snap.exists()?snap.val():null;
     if(!cloudPub) return {state:'yellow', msg:'Local keypair ready, but not yet published to Firebase'};
-    if(cloudPub!==_myPubJwk) return {state:'red', msg:'Local encryption key doesn\'t match Firebase\'s copy — messages may fail to decrypt until this resolves (try reloading)'};
+    if(cloudPub!==_myPubJwk) return {state:'red', msg:'Local encryption key doesn\'t match Firebase\'s copy: messages may fail to decrypt until this resolves (try reloading)'};
     // Round-trip sanity check with a throwaway AES-GCM key, independent of
     // any contact — this catches a broken Web Crypto implementation rather
     // than a specific contact's key.
     const testKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
     const wrapped=await aesEnc(testKey,'scb-diagnostic-ping');
     const back=wrapped?await aesDec(testKey,wrapped):null;
-    if(back!=='scb-diagnostic-ping') return {state:'red', msg:'Encrypt/decrypt round-trip failed — Web Crypto may be unavailable in this browser'};
+    if(back!=='scb-diagnostic-ping') return {state:'red', msg:'Encrypt/decrypt round-trip failed: Web Crypto may be unavailable in this browser'};
     return {state:'green', msg:'Local key matches Firebase, and encrypt/decrypt round-trip succeeded'};
   }catch(e){
     return {state:'red', msg:'Encryption check failed: '+((e&&e.message)||'error')};
@@ -219,15 +219,15 @@ async function checkRulesWorker(){
     try{ res=await fetch(VERIFY_OTP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge:'x',code:'000000'}),...(ctl?{signal:ctl.signal}:{})}); }
     finally{ if(timer) clearTimeout(timer); }
     const ms=Date.now()-t0;
-    if(res.status>=500) return {state:'red', msg:'The login/sign-up server returned an error (HTTP '+res.status+', '+ms+'ms) — sign-in and account recovery may be affected'};
-    return {state: ms<1500?'green':'yellow', msg:'Connected — responded in '+ms+' ms'};
+    if(res.status>=500) return {state:'red', msg:'The login/sign-up server returned an error (HTTP '+res.status+', '+ms+'ms). Sign-in and account recovery may be affected'};
+    return {state: ms<1500?'green':'yellow', msg:'Connected: responded in '+ms+' ms'};
   }catch(e){
     return {state:'red', msg:'Cannot reach the login/sign-up server: '+((e&&e.message)||'unknown error')};
   }
 }
 function checkConnectionMode(){
   if(typeof _sdkConnBad==='undefined') return {state:'yellow', msg:'Connection-mode tracking unavailable'};
-  if(_sdkConnBad) return {state:'yellow', msg:'Reads are on the REST fallback — the live WebSocket connection looks blocked. Writes still go straight over the WebSocket and aren\'t covered by this fallback, so they may still be degraded even though reads work.'};
+  if(_sdkConnBad) return {state:'yellow', msg:'Reads are on the REST fallback. The live WebSocket connection looks blocked. Writes still go straight over the WebSocket and aren\'t covered by this fallback, so they may still be degraded even though reads work.'};
   return {state:'green', msg:'Normal WebSocket connection'};
 }
 async function checkGroupKeyHealth(){
@@ -239,7 +239,7 @@ async function checkGroupKeyHealth(){
     let broken=0;
     for(const c of groups){ if(!(await getGroupAesKey(c))) broken++; }
     if(!broken) return {state:'green', msg:'Group key decrypts correctly in all '+groups.length+' group'+(groups.length===1?'':'s')};
-    return {state:'red', msg:broken+' of '+groups.length+' group'+(groups.length===1?'':'s')+' can\'t decrypt their key on this device — messages there may be unreadable here'};
+    return {state:'red', msg:broken+' of '+groups.length+' group'+(groups.length===1?'':'s')+' can\'t decrypt their key on this device, messages there may be unreadable here'};
   }catch(e){
     return {state:'red', msg:'Group key check failed: '+((e&&e.message)||'error')};
   }
@@ -442,7 +442,7 @@ async function setRestrictionFlag(number, flag, value){
     await fbdb.ref(USERS_BIN+'/'+number+'/restrictions/'+flag).set(!!value);
     showToast('Saved', (value?'Restriction on':'Restriction off')+' for #'+number);
     return true;
-  }catch(e){ showToast('Couldn\'t save', scbErr('SCB-FAM-09','That restriction couldn\'t be saved — the server rejected the write.',(e.message||'error'))); return false; }
+  }catch(e){ showToast('Couldn\'t save', scbErr('SCB-FAM-09','That restriction couldn\'t be saved. The server rejected the write.',(e.message||'error'))); return false; }
 }
 let _scbChildNoPwd=null;
 async function createChildProfile(){
@@ -495,7 +495,7 @@ async function createChildProfile(){
     document.getElementById('scb-child-birthdate').value='';
     showToast('Child profile created','#'+num+' can now sign in with that password.');
     renderManagedAccounts();
-  }catch(e){ err.textContent=scbErr('SCB-FAM-16','That child profile couldn\'t be created — the server rejected the write.',(e.message||'failed')); }
+  }catch(e){ err.textContent=scbErr('SCB-FAM-16','That child profile couldn\'t be created. The server rejected the write.',(e.message||'failed')); }
   finally{ if(btn) btn.disabled=false; }
 }
 // -- Minor side: link / unlink a parent account ------------------------------
@@ -554,7 +554,7 @@ async function submitLinkParent(){
     closeModal('scb-link-parent-modal');
     showToast('Parent linked','#'+pnum+' can now see and manage restrictions on your account.');
     updateFeatureSettingsUI();
-  }catch(e){ err.textContent=scbErr('SCB-FAM-25','The parent link couldn\'t be saved — the server rejected the write.',(e.message||'failed')); }
+  }catch(e){ err.textContent=scbErr('SCB-FAM-25','The parent link couldn\'t be saved. The server rejected the write.',(e.message||'failed')); }
 }
 async function submitUnlinkParent(){
   const err=document.getElementById('scb-unlink-error'); err.textContent='';
@@ -574,7 +574,7 @@ async function submitUnlinkParent(){
     closeModal('scb-link-parent-modal');
     showToast('Parent unlinked','Restrictions on your account have been cleared.');
     updateFeatureSettingsUI();
-  }catch(e){ err.textContent=scbErr('SCB-FAM-29','The parent link couldn\'t be removed — the server rejected the write.',(e.message||'failed')); }
+  }catch(e){ err.textContent=scbErr('SCB-FAM-29','The parent link couldn\'t be removed. The server rejected the write.',(e.message||'failed')); }
 }
 // Turning 18 ends the link automatically — checked once per login.
 async function checkParentLinkExpiry(){
@@ -813,7 +813,7 @@ async function connectToMeetingRoom(meetingId, localStream){
     try{
       return await connectToLiveKitRoom(meetingId, localStream);
     }catch(e){
-      console.warn('[meetings] LiveKit join failed — falling back to mesh WebRTC:', e);
+      console.warn('[meetings] LiveKit join failed, falling back to mesh WebRTC:', e);
       try{ if(meetingState && meetingState.lkRoom) meetingState.lkRoom.disconnect(); }catch(e2){}
       // A half-finished LiveKit join may already have attached the Firebase
       // chat listener; detach it so the mesh attempt doesn't end up with two.
@@ -830,7 +830,7 @@ async function connectToMeetingRoom(meetingId, localStream){
       if(_roomOpts.lkOnly) throw e;
     }
   }else if(LIVEKIT_URL || LIVEKIT_TOKEN_ENDPOINT){
-    console.warn('[meetings] LiveKit is only partly configured (need LIVEKIT_URL, LIVEKIT_TOKEN_ENDPOINT and the SDK) — using mesh WebRTC.');
+    console.warn('[meetings] LiveKit is only partly configured (need LIVEKIT_URL, LIVEKIT_TOKEN_ENDPOINT and the SDK), using mesh WebRTC.');
   }
   return connectToMeshRoom(meetingId, localStream);
 }
@@ -1042,7 +1042,7 @@ async function joinMeeting(meetingId, opts={}){
       // RTCPeerConnections / a ghost presence record / live listeners behind it.
       leaveMeeting();
       stream.getTracks().forEach(t=>t.stop());
-      showToast('Couldn\'t join', scbErr('SCB-MEET-06','You couldn\'t join that meeting — connecting to the meeting room failed.',(e.message||'error')));
+      showToast('Couldn\'t join', scbErr('SCB-MEET-06','You couldn\'t join that meeting, connecting to the meeting room failed.',(e.message||'error')));
     }
   }finally{ _joiningMeeting=false; _roomOpts={}; }
 }
@@ -1421,7 +1421,7 @@ scbFeatureCSS.textContent = `
 .scb-color-input::-webkit-color-swatch-wrapper{padding:2px}
 .scb-color-input::-webkit-color-swatch{border:none;border-radius:5px}
 .scb-color-input::-moz-color-swatch{border:none;border-radius:5px}
-/* Small section heading inside a modal body — matches .settings-section h3. */
+/* Small section heading inside a modal body, matches .settings-section h3. */
 .scb-subhead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
   color:var(--muted);margin:18px 0 8px}
 /* Keep the language dropdown to its content width instead of stretching the
@@ -1460,7 +1460,7 @@ scbFeatureCSS.textContent = `
 #scb-meeting-controls{display:flex;gap:8px;justify-content:center;padding:12px;border-top:1px solid var(--border);
   background:var(--surface);flex-wrap:wrap;flex-shrink:0;
   padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-/* Narrow screens keep the meeting chat — it stacks under the tiles instead of
+/* Narrow screens keep the meeting chat. It stacks under the tiles instead of
    disappearing, which is what the old max-width rule used to do. */
 @media(max-width:760px){
   #scb-meeting-main{flex-direction:column}

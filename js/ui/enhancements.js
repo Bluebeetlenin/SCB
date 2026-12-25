@@ -307,7 +307,7 @@ async function msgSelectDelete(){
   try{
     await saveConvos();
   }catch(e){
-    showToast('Delete failed',scbErr('SCB-MSG-26','Those messages couldn\'t be deleted — the server rejected the write.',(e.message||'')));
+    showToast('Delete failed',scbErr('SCB-MSG-26','Those messages couldn\'t be deleted. The server rejected the write.',(e.message||'')));
   }
   lastMsgHash='';
   renderMessages(c.messages);
@@ -374,7 +374,8 @@ const CHANGELOG_VERSION='2026.12.25';
 const CHANGELOG=[
   {version:'2026.12.25',items:[
     {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'},
-    {icon:'file',error:'Links to the site showed no icon or description',fix:'Shared links and browser tabs now do'}
+    {icon:'file',error:'Links to the site showed no icon or description',fix:'Shared links and browser tabs now do'},
+    {icon:'file',error:'Many messages were strung together with long dashes',fix:'They now read as plain sentences'}
   ]},
   {version:'2026.12.24',items:[
     {icon:'phone',error:'Video calls came in silently',fix:'They now ring, and the card says when a call has ended'},
@@ -485,14 +486,14 @@ function injectFeatureSettings(){
   '<div class="settings-section" id="scb-accessibility-section" data-settings-tab="looks" style="display:none">'+
     '<h3>Accessibility</h3>'+
     '<div class="settings-row">'+
-      '<div class="settings-row-main"><div class="settings-row-label" data-i18n="large_text">Simplified, larger text</div><div class="settings-row-sub">Bigger text and roomier buttons throughout. Optional — off unless you turn it on.</div></div>'+
+      '<div class="settings-row-main"><div class="settings-row-label" data-i18n="large_text">Simplified, larger text</div><div class="settings-row-sub">Bigger text and roomier buttons throughout. Optional: off unless you turn it on.</div></div>'+
       '<div class="settings-row-actions"><label class="switch"><input type="checkbox" id="scb-large-text-toggle"><span class="switch-slider"></span></label></div>'+
     '</div>'+
   '</div>'+
   '<div class="settings-section" data-settings-tab="privacy">'+
     '<h3>Game Status</h3>'+
     '<div class="settings-row">'+
-      '<div class="settings-row-main"><div class="settings-row-label">Show what contacts are playing</div><div class="settings-row-sub">If a contact has linked a Syntax Account (Cube Leap, Jumpa, Ultimo Chess), show a "🎮 Playing…" pill on their profile. Read-only — nothing about you is shared by this setting.</div></div>'+
+      '<div class="settings-row-main"><div class="settings-row-label">Show what contacts are playing</div><div class="settings-row-sub">If a contact has linked a Syntax Account (Cube Leap, Jumpa, Ultimo Chess), show a "🎮 Playing…" pill on their profile. Read-only. Nothing about you is shared by this setting.</div></div>'+
       '<div class="settings-row-actions"><label class="switch"><input type="checkbox" id="scb-now-playing-toggle"><span class="switch-slider"></span></label></div>'+
     '</div>'+
   '</div>'+
@@ -583,7 +584,7 @@ function injectFeatureSettings(){
   '<div class="settings-section" data-settings-tab="more">'+
     '<h3 data-i18n="meetings">Meetings</h3>'+
     '<div class="settings-row" style="cursor:pointer" id="scb-meetings-row">'+
-      '<div class="settings-row-main"><div class="settings-row-label" data-i18n="start_meeting">Start Meeting</div><div class="settings-row-sub">Video, voice, screen share and chat — up to '+effectiveMaxParticipants()+' people per room</div></div>'+
+      '<div class="settings-row-main"><div class="settings-row-label" data-i18n="start_meeting">Start Meeting</div><div class="settings-row-sub">Video, voice, screen share and chat, up to '+effectiveMaxParticipants()+' people per room</div></div>'+
       '<div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="scb-meetings-btn" data-i18n="open">Open</button></div>'+
     '</div>'+
   '</div>'+
@@ -727,9 +728,9 @@ function injectFeatureModals(){
       '<h4>1. Treat people well</h4>'+
       '<p>Talk to people the way you\'d want to be talked to. Disagreeing is fine; insults, mocking, pile-ons and deliberately trying to upset someone are not. If someone asks you to stop messaging them, stop.</p>'+
       '<h4>2. No harassment, hate or threats</h4>'+
-      '<p>Never post content that attacks or demeans someone for who they are — race, ethnicity, religion, disability, gender, sexual orientation, age or nationality. Threats of violence, encouraging self-harm, stalking, doxxing (posting someone\'s address, school, workplace or phone number) and sexual harassment all result in immediate removal.</p>'+
+      '<p>Never post content that attacks or demeans someone for who they are, race, ethnicity, religion, disability, gender, sexual orientation, age or nationality. Threats of violence, encouraging self-harm, stalking, doxxing (posting someone\'s address, school, workplace or phone number) and sexual harassment all result in immediate removal.</p>'+
       '<h4>3. No spam, scams or phishing</h4>'+
-      '<p>Don\'t send bulk unsolicited messages, chain messages, referral spam or fake giveaways. Never ask anyone for their password, login code, PIN, gift-card codes, crypto wallet details or payment information — no legitimate person will. SoCloudyBro staff will never ask for your password.</p>'+
+      '<p>Don\'t send bulk unsolicited messages, chain messages, referral spam or fake giveaways. Never ask anyone for their password, login code, PIN, gift-card codes, crypto wallet details or payment information. No legitimate person will. SoCloudyBro staff will never ask for your password.</p>'+
       '<p>Messages that look like scams get an automatic warning banner. That warning is a hint, not a guarantee: judge for yourself, and when in doubt, don\'t click.</p>'+
       '<h4>4. Age-appropriate content in mixed spaces</h4>'+
       '<p>SoCloudyBro is used by children, teenagers and adults, often in the same group. Keep content in any group you don\'t control to what you\'d be comfortable with a 10-year-old reading. No sexual content, graphic violence, gore, drugs or alcohol promotion in mixed groups. Sexual content involving minors is never permitted anywhere, will be removed and will be reported.</p>'+
@@ -744,10 +745,10 @@ function injectFeatureModals(){
         '<li>Open the chat, tap <b>⋯ → 🚩 Report</b>, and describe what happened.</li>'+
         '<li>Block the person from the same menu if you don\'t want further contact.</li>'+
         '<li>Reports go to the moderation team and include the account number involved.</li>'+
-        '<li>If someone is in immediate danger, contact your local emergency services first — we can\'t respond to emergencies.</li>'+
+        '<li>If someone is in immediate danger, contact your local emergency services first. We can\'t respond to emergencies.</li>'+
       '</ul>'+
       '<h4>9. What happens when rules are broken</h4>'+
-      '<p>Depending on severity and history: a warning, removal of the content, a temporary restriction on messaging or groups, or a permanent ban of the account. Serious cases — threats, sexual content involving minors, fraud — skip straight to a ban. Bans apply to the person, not just the account number.</p>'+
+      '<p>Depending on severity and history: a warning, removal of the content, a temporary restriction on messaging or groups, or a permanent ban of the account. Serious cases: threats, sexual content involving minors, fraud, skip straight to a ban. Bans apply to the person, not just the account number.</p>'+
       '<h4>10. Appeals</h4>'+
       '<p>If you think a decision was wrong, submit a report explaining why and it will be reviewed by a moderator who wasn\'t involved in the original decision.</p>'+
     '</div>'+
@@ -776,7 +777,7 @@ function injectFeatureModals(){
     '<div class="modal-body" style="padding-bottom:14px">'+
       '<div id="scb-link-form">'+
         '<div class="field"><label>Parent\'s account number</label><input type="number" id="scb-link-parent-number" min="1000" max="99999"/></div>'+
-        '<div class="field"><label>Parent\'s account password</label><div class="pwd-field-wrap"><input type="password" id="scb-link-parent-password"/><button type="button" class="pwd-toggle-btn" id="scb-link-parent-pwd-toggle" tabindex="-1" aria-label="Show password">👁️</button></div><div class="field-hint">Your parent enters this themselves — it proves it\'s really them and is never stored.</div></div>'+
+        '<div class="field"><label>Parent\'s account password</label><div class="pwd-field-wrap"><input type="password" id="scb-link-parent-password"/><button type="button" class="pwd-toggle-btn" id="scb-link-parent-pwd-toggle" tabindex="-1" aria-label="Show password">👁️</button></div><div class="field-hint">Your parent enters this themselves. It proves it\'s really them and is never stored.</div></div>'+
         '<div class="field"><label>Choose a parental PIN</label><input type="text" id="scb-link-pin" inputmode="numeric" maxlength="8" placeholder="4–8 digits"/><div class="field-hint">Separate from your password. You\'ll need it to unlink later.</div></div>'+
         '<div class="error-text" id="scb-link-error"></div>'+
         '<button class="btn btn-full" id="scb-link-submit">Link parent</button>'+
@@ -797,7 +798,7 @@ function injectFeatureModals(){
     '<div class="modal-header"><h2>🎮 Connect Syntax Account</h2><p>Sign in to the Syntax Account you use in Cube Leap, Jumpa! and Ultimo Chess to link it to this SoCloudyBro account.</p></div>'+
     '<div class="modal-body" style="padding-bottom:14px">'+
       '<div class="field"><label>Syntax Account number</label><input type="number" id="scb-syntax-number" placeholder="e.g. 4821" min="1000" max="99999"/>'+
-        '<div class="field-hint">1000–99999. This is a separate number from your SoCloudyBro number — it may or may not be the same digits.</div></div>'+
+        '<div class="field-hint">1000–99999. This is a separate number from your SoCloudyBro number. It may or may not be the same digits.</div></div>'+
       '<div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="scb-syntax-password" placeholder="Your Syntax Account password"/><button type="button" class="pwd-toggle-btn" id="scb-syntax-pwd-toggle" tabindex="-1" aria-label="Show password">👁️</button></div></div>'+
       '<div class="error-text" id="scb-syntax-link-error"></div>'+
       '<button class="btn btn-full" id="scb-syntax-link-submit">Connect ↗</button>'+

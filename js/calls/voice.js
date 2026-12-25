@@ -51,7 +51,7 @@ async function changeChannelIcon(id){
   if(val===null) return;
   ch.emoji=val.trim().slice(0,4)||null;
   try{ await saveConvos(); renderChannelBar(conv); }
-  catch(e){ showToast('Failed',scbErr('SCB-GRP-04','That channel change couldn\'t be saved — the server rejected the write.',(e.message||''))); }
+  catch(e){ showToast('Failed',scbErr('SCB-GRP-04','That channel change couldn\'t be saved. The server rejected the write.',(e.message||''))); }
 }
 function switchChannel(id){
   const conv=getActiveConvoObj();
@@ -91,7 +91,7 @@ async function submitAddChannel(){
     renderChannelBar(conv);
     if(type==='text') switchChannel(id);
     refreshVoiceParticipantCounts(conv);
-  }catch(e){ err.textContent=scbErr('SCB-GRP-08','That channel couldn\'t be created — the server rejected the write.',e.message); }
+  }catch(e){ err.textContent=scbErr('SCB-GRP-08','That channel couldn\'t be created. The server rejected the write.',e.message); }
 }
 async function renameChannelPrompt(id){
   if(!isGroupAdmin()) return;
@@ -103,7 +103,7 @@ async function renameChannelPrompt(id){
   if(!name||!name.trim()) return;
   ch.name=name.trim();
   try{ await saveConvos(); renderChannelBar(conv); }
-  catch(e){ showToast('Rename failed',scbErr('SCB-GRP-09','That channel couldn\'t be renamed — the server rejected the write.',(e.message||''))); }
+  catch(e){ showToast('Rename failed',scbErr('SCB-GRP-09','That channel couldn\'t be renamed. The server rejected the write.',(e.message||''))); }
 }
 async function deleteChannelConfirm(id){
   if(!isGroupAdmin()) return;
@@ -119,7 +119,7 @@ async function deleteChannelConfirm(id){
     if(activeChannelId===id) activeChannelId=pickDefaultChannel(conv);
     renderChannelBar(conv);
     lastMsgHash=''; renderMessages(conv.messages);
-  }catch(e){ showToast('Delete failed',scbErr('SCB-GRP-10','That channel couldn\'t be deleted — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Delete failed',scbErr('SCB-GRP-10','That channel couldn\'t be deleted. The server rejected the write.',(e.message||''))); }
 }
 async function moveChannel(id,dir){
   if(!isGroupAdmin()) return;
@@ -132,7 +132,7 @@ async function moveChannel(id,dir){
   const a=chans[idx], b=chans[swapIdx];
   const tmp=a.order; a.order=b.order; b.order=tmp;
   try{ await saveConvos(); renderChannelBar(conv); }
-  catch(e){ showToast('Reorder failed',scbErr('SCB-GRP-11','The channel order couldn\'t be saved — the server rejected the write.',(e.message||''))); }
+  catch(e){ showToast('Reorder failed',scbErr('SCB-GRP-11','The channel order couldn\'t be saved. The server rejected the write.',(e.message||''))); }
 }
 
 // -- VOICE CHANNELS (WebRTC mesh, signaled over Firebase) -----------------------
@@ -389,7 +389,7 @@ function ensureVoicePeer(path,otherNum){
       showToast('Call quality issue','Reconnecting…');
     } else if(s==='disconnected'){
       // give 8 s for auto-recovery before notifying
-      setTimeout(()=>{ if(pc.iceConnectionState==='disconnected') showToast('Call interrupted','Connection dropped — waiting to recover…'); },8000);
+      setTimeout(()=>{ if(pc.iceConnectionState==='disconnected') showToast('Call interrupted','Connection dropped: waiting to recover…'); },8000);
     }
   };
   pc.ontrack=e=>{
@@ -594,7 +594,7 @@ async function startDirectCall(contact){
     // call, to every user in the app, until someone called them again.
     try{ cRef.onDisconnect().remove(); }catch(e2){}
   }catch(e){
-    showToast('Call failed',scbErr('SCB-CALL-07','That call couldn\'t be started.',e.code==='PERMISSION_DENIED'?'Firebase is blocking the "calls" path — check your Realtime Database rules.':(e.message||'')));
+    showToast('Call failed',scbErr('SCB-CALL-07','That call couldn\'t be started.',e.code==='PERMISSION_DENIED'?'Firebase is blocking the "calls" path. Check your Realtime Database rules.':(e.message||'')));
     return;
   }
   _outgoingCallPairKey=pairKey; _outgoingCallRef=cRef; _outgoingCallContact=contact;
@@ -628,7 +628,7 @@ async function startDirectCall(contact){
   },err=>{
     console.warn('outgoing call listener error',err);
     closeModal('outgoing-call-modal'); cleanupOutgoingWatcher();
-    showToast('Call failed','Could not watch the call — check your connection.');
+    showToast('Call failed','Could not watch the call. Check your connection.');
   });
   // Firebase's onDisconnect() only clears the record once it notices the
   // other side's connection is actually gone, which can take a while (or
@@ -705,7 +705,7 @@ function watchIncomingCalls(){
     if(_numbersInActiveCall.size||prevSize) renderSidebar();
   },err=>{
     console.error('watchIncomingCalls permission/error:',err);
-    showToast('Calls unavailable',scbErr('SCB-CALL-08','Firebase is blocking the "calls" path — check your Realtime Database rules.'));
+    showToast('Calls unavailable',scbErr('SCB-CALL-08','Firebase is blocking the "calls" path. Check your Realtime Database rules.'));
   });
   _globalCallsRef=ref;
 }

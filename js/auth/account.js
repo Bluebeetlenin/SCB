@@ -49,7 +49,7 @@ function lockChatToggle(){
   }else{
     lockedChats[key]=true;saveStorage();
     document.getElementById('lock-chat-btn').innerHTML="<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>";
-    showToast('Chat locked','This chat is now protected — unlock with your PIN.');
+    showToast('Chat locked','This chat is now protected, unlock with your PIN.');
   }
 }
 function checkChatLockPin(pin,inputs){
@@ -394,7 +394,7 @@ function initEmailVerifyGoogleButton(){
     if(note){ note.textContent=text; note.style.display='block'; }
   }
   if(!googleSignInConfigured()){
-    showNote('Google sign-in isn\'t set up on this site yet — contact the admin to get your account verified another way.');
+    showNote('Google sign-in isn\'t set up on this site yet. Contact the admin to get your account verified another way.');
     return;
   }
   const _origin=location.origin;
@@ -405,7 +405,7 @@ function initEmailVerifyGoogleButton(){
     return;
   }
   whenGoogleIdentityReady(ready=>{
-    if(!ready){ showNote('Google sign-in couldn\'t load — check your connection and reload the page.'); return; }
+    if(!ready){ showNote('Google sign-in couldn\'t load. Check your connection and reload the page.'); return; }
     if(h) h.style.display='flex';
     if(fb) fb.style.display='none';
     if(note) note.style.display='none';
@@ -420,7 +420,7 @@ async function checkEmailVerifyStatus(){
       me.emailVerified=true; saveStorage();
       location.reload();
     } else {
-      showToast('Not verified yet','Your email isn\'t confirmed yet — send and enter the code above (or use Google) to verify.');
+      showToast('Not verified yet','Your email isn\'t confirmed yet: send and enter the code above (or use Google) to verify.');
     }
   }catch(e){ showToast('Couldn\'t check',scbErr('SCB-SEC-23','Your verification status couldn\'t be checked.',(e.message||'Try again in a moment.'))); }
 }
@@ -529,7 +529,7 @@ async function approveChildAccount(childNumber){
     showToast('Approved',`${dec(u.name)} can now use SoCloudyBro.`);
     await checkPendingChildApprovals();
     if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
-  }catch(e){ showToast('Approval failed',scbErr('SCB-FAM-03','That account couldn\'t be approved — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Approval failed',scbErr('SCB-FAM-03','That account couldn\'t be approved. The server rejected the write.',(e.message||''))); }
 }
 async function denyChildAccount(childNumber){
   if(!confirm('Deny this account? They will not be able to use SoCloudyBro with this signup.')) return;
@@ -549,7 +549,7 @@ async function denyChildAccount(childNumber){
     showToast('Denied','');
     await checkPendingChildApprovals();
     if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
-  }catch(e){ showToast('Failed',scbErr('SCB-FAM-04','That account couldn\'t be denied — the server rejected the write.',(e.message||''))); }
+  }catch(e){ showToast('Failed',scbErr('SCB-FAM-04','That account couldn\'t be denied. The server rejected the write.',(e.message||''))); }
 }
 function calcAge(birthdateStr){
   const b = new Date(birthdateStr);
@@ -765,7 +765,7 @@ async function submitSetup(){
   let parentEmail='';
   if(needsParentalConsent){
     parentEmail=document.getElementById('setup-parent-email').value.trim().toLowerCase();
-    if(!parentEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)){err.textContent=scbErr('SCB-SIGNUP-09','Enter a valid parent/guardian email — accounts under 18 need one.');return;}
+    if(!parentEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)){err.textContent=scbErr('SCB-SIGNUP-09','Enter a valid parent/guardian email, accounts under 18 need one.');return;}
     if(parentEmail===email){err.textContent=scbErr('SCB-SIGNUP-10','Parent/guardian email must be different from your own email.');return;}
   }
 
@@ -835,7 +835,7 @@ async function submitSetup(){
         : bootstrap.reason==='google' ? scbErr('SCB-SIGNUP-14','That Google account is already linked to a SoCloudyBro account. Switch to Log In and use "Sign in with Google".')
         : bootstrap.taken
         ? scbErr('SCB-SIGNUP-12', `#${num} is taken. Try another.`)
-        : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created — the server rejected the sign-up.');
+        : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created. The server rejected the sign-up.');
       return;
     }
     if(bootstrap.ok) me.createdAt = bootstrap.createdAt;
@@ -849,7 +849,7 @@ async function submitSetup(){
     // If the Worker is down or rejects the proof, registerOrUpdate() would run
     // anonymously against an already-existing record → PERMISSION_DENIED. Make
     // the failure explicit so the error is actionable rather than opaque.
-    if(!upgraded) throw new Error('Could not verify your identity with the server — please try again.');
+    if(!upgraded) throw new Error('Could not verify your identity with the server. Please try again.');
     // Write the full record now that we have custom auth.
     await registerOrUpdate();
     _pendingGoogleSignup=null;
@@ -858,7 +858,7 @@ async function submitSetup(){
   }catch(e){
     _loginRawPwd = null; // clear sensitive credential on any error path
     selfHeal('SCB-SIGNUP-15', e, { context: 'signUp' });
-    err.textContent=scbErr('SCB-SIGNUP-15','Your account couldn\'t be created — the server rejected the sign-up.',e.message);
+    err.textContent=scbErr('SCB-SIGNUP-15','Your account couldn\'t be created. The server rejected the sign-up.',e.message);
   }
   finally{btn.disabled=false;btn.textContent='Get Started ↗';}
 }

@@ -11,7 +11,7 @@ function renderSidebar(){
     return false;
   });
   if(searchQ){items=items.filter(c=>c.name.toLowerCase().includes(searchQ.toLowerCase())||(c.number&&String(c.number).includes(searchQ)));}
-  if(!items.length){list.innerHTML=`<div class="section-empty">${currentTab==='archived'?'No archived chats.':currentTab==='groups'?'No groups yet.':currentTab==='servers'?'No servers yet — create one or join with an invite code.':'No contacts yet.'}</div>`;return;}
+  if(!items.length){list.innerHTML=`<div class="section-empty">${currentTab==='archived'?'No archived chats.':currentTab==='groups'?'No groups yet.':currentTab==='servers'?'No servers yet: create one or join with an invite code.':'No contacts yet.'}</div>`;return;}
   items.forEach(c=>{ 
     const key=c.key||dmKey(me.number,c.number);
     const isActive=activeConvo&&activeConvo.key===key;
@@ -353,7 +353,7 @@ async function submitAdd(){
     const c={type:'dm',number:num,name:dec(user.name),bio:dec(user.bio||''),avatar:user.avatar||'',key:'dm_'+[me.number,num].sort((a,b)=>a-b).join('_')};
     delete removedContacts[c.key]; acceptedRequests[c.key]=true;
     contacts.push(c);saveStorage();renderSidebar();renderDashboardWidget('online');closeModal('add-modal');openChat(c);
-  }catch(e){err.textContent=scbErr('SCB-CONT-06','That contact couldn\'t be added — the server request failed.',e.message);}
+  }catch(e){err.textContent=scbErr('SCB-CONT-06','That contact couldn\'t be added. The server request failed.',e.message);}
 }
 
 // -- NEW GROUP -----------------------------------------------------------------
@@ -374,7 +374,7 @@ function openNewGroup(preselectContact,asServer){
   const sel=document.getElementById('selected-members');sel.innerHTML='';
   const dmContacts=knownContacts().filter(c=>c.type!=='group'&&!c.isSelf);
   if(!dmContacts.length){
-    pick.innerHTML='<div style="font-size:12px;color:var(--muted)">No saved contacts yet — use "Add by number" above.</div>';
+    pick.innerHTML='<div style="font-size:12px;color:var(--muted)">No saved contacts yet. Use "Add by number" above.</div>';
   }else{
     dmContacts.forEach(c=>{
       const row=document.createElement('div');row.className='sb-item';row.style.borderRadius='var(--r-xs)';row.style.cursor='pointer';
@@ -509,17 +509,17 @@ async function submitNewGroup(){
   // allow being added to a group, same as submitAddGroupMembers().
   const _privacyBlockedNew=memberNums.filter(n=>!canAddToGroup(n));
   const allowedMemberNums=memberNums.filter(n=>canAddToGroup(n));
-  if(!allowedMemberNums.length){err.textContent=scbErr('SCB-GRP-49','None of those contacts can be added — their privacy settings don\'t allow it.');return;}
+  if(!allowedMemberNums.length){err.textContent=scbErr('SCB-GRP-49','None of those contacts can be added. Their privacy settings don\'t allow it.');return;}
   // Security feature 28/32 — same hourly invite throttle submitAddGroupMembers() uses.
   if(me.number!==ADMIN_NUMBER){
     const soFar=_groupInviteHourlyCount();
     if(soFar+allowedMemberNums.length>GROUP_INVITE_HOURLY_LIMIT){
-      err.textContent=scbErr('SCB-GRP-46','You\'ve added/invited too many people recently ('+soFar+'/'+GROUP_INVITE_HOURLY_LIMIT+' this hour) — try again later.');
+      err.textContent=scbErr('SCB-GRP-46','You\'ve added/invited too many people recently ('+soFar+'/'+GROUP_INVITE_HOURLY_LIMIT+' this hour). Try again later.');
       return;
     }
   }
   _recordGroupInvites(allowedMemberNums.length);
-  if(_privacyBlockedNew.length) showToast('Some contacts skipped',_privacyBlockedNew.length+' contact'+(_privacyBlockedNew.length===1?'':'s')+' couldn\'t be added — their privacy settings don\'t allow it.');
+  if(_privacyBlockedNew.length) showToast('Some contacts skipped',_privacyBlockedNew.length+' contact'+(_privacyBlockedNew.length===1?'':'s')+' couldn\'t be added. Their privacy settings don\'t allow it.');
   const allMembers=[me.number,...allowedMemberNums];
   const key='grp_'+Date.now();
   const g={type:'group',key,name,info,avatar:tempGroupAvatar||'',members:allMembers,isServer};
@@ -739,7 +739,7 @@ function scanUrlRisk(rawUrl){
   if(host.startsWith('xn--')||host.includes('.xn--')) reasons.push('punycode domain (can visually impersonate other letters)');
   const tld=host.split('.').pop();
   if(RISKY_TLDS.includes(tld)) reasons.push('uses a ".'+tld+'" domain often abused for scam links');
-  if(URL_SHORTENERS.includes(host)) reasons.push('shortened link — the real destination is hidden');
+  if(URL_SHORTENERS.includes(host)) reasons.push('shortened link. The real destination is hidden');
   for(const b of IMPERSONATION_BRANDS){
     // A real subdomain of the brand's actual domain (accounts.google.com,
     // checkout.paypal.com, www.chase.com, ...) is legitimate, not an
@@ -912,7 +912,7 @@ function gifImgFail(img,url){
   if(!wrap||wrap.dataset.gifFailed) return;
   wrap.dataset.gifFailed='1';
   const safeUrl=esc(normalizeGifUrl(url));
-  wrap.innerHTML='<a href="'+safeUrl+'" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 22px;color:var(--muted);font-size:11px;text-decoration:none;border:1px dashed var(--border2);border-radius:10px"><span style="font-size:20px">🖼️</span>GIF unavailable — open ↗</a>';
+  wrap.innerHTML='<a href="'+safeUrl+'" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 22px;color:var(--muted);font-size:11px;text-decoration:none;border:1px dashed var(--border2);border-radius:10px"><span style="font-size:20px">🖼️</span>GIF unavailable. Open ↗</a>';
 }
 // The same GIF search again within 10 minutes is answered from memory (up to 20
 // searches, gone on reload). Only good answers are kept.
@@ -940,7 +940,7 @@ async function loadTrendingGifs(){
 }
 function gifLoadFailed(reason){
   const grid=document.getElementById('gif-grid');
-  const msg=reason==='network error' ? 'Couldn\'t reach GIF search — check your connection.' : 'GIF search is temporarily unavailable'+(reason?' ('+esc(reason)+')':'')+'.';
+  const msg=reason==='network error' ? 'Couldn\'t reach GIF search. Check your connection.' : 'GIF search is temporarily unavailable'+(reason?' ('+esc(reason)+')':'')+'.';
   grid.innerHTML='<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:12px;padding:14px;text-align:center">'
     +'<span>'+msg+'</span>'
     +'<span class="btn btn-ghost btn-sm" style="cursor:pointer" onclick="loadTrendingGifs()">Retry</span></div>';
@@ -1056,7 +1056,7 @@ function uploadAndSendFile(file){
   };
   xhr.onerror=function(){
     hideUploadProgress();
-    showToast('Upload failed',scbErr('SCB-FILE-05','Your file upload failed — check your connection.'));
+    showToast('Upload failed',scbErr('SCB-FILE-05','Your file upload failed. Check your connection.'));
   };
   xhr.send(fd);
 }
@@ -1074,7 +1074,7 @@ async function sendFileMsg(fileMeta){
     if(!c){ c={key,participants:activeConvo.members||[me.number,activeConvo.number],messages:[]}; convosCache.push(c); }
     if(!isConvoMemberOf(c, activeConvo.type==='group')){
       console.error('Blocked file send into a conversation the signed-in account is not a member of',{convoKey:key,me:me.number});
-      showToast('Could not send',scbErr('SCB-MSG-03','This chat is no longer open correctly — please reopen it from your chat list.'));
+      showToast('Could not send',scbErr('SCB-MSG-03','This chat is no longer open correctly. Please reopen it from your chat list.'));
       return;
     }
     const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:me.number,time:Date.now(),seen:[]};

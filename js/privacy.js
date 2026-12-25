@@ -28,7 +28,7 @@ function updateZeroRetentionUI(){
   const tog=document.getElementById('zero-retention-toggle');
   const sub=document.getElementById('zero-retention-sub');
   if(!tog||!sub) return;
-  sub.textContent=tog.checked?'On — your new messages are deleted from Firebase about '+Math.round(ZERO_RETENTION_MS/1000)+'s after sending':'Off — messages are kept in Firebase as normal';
+  sub.textContent=tog.checked?'On. Your new messages are deleted from Firebase about '+Math.round(ZERO_RETENTION_MS/1000)+'s after sending':'Off: messages are kept in Firebase as normal';
 }
 
 /* ===== COMPACT MODE ===== */
@@ -38,7 +38,7 @@ function toggleCompactMode(){
   const btn=document.getElementById('compact-mode-btn');
   const sub=document.getElementById('compact-mode-sub');
   if(btn) btn.checked=on;
-  if(sub) sub.textContent=on?'On — messages are tightly spaced':'Off — messages have a comfortable amount of spacing';
+  if(sub) sub.textContent=on?'On: messages are tightly spaced':'Off: messages have a comfortable amount of spacing';
 }
 function _initCompactMode(){
   try{
@@ -47,7 +47,7 @@ function _initCompactMode(){
       const btn=document.getElementById('compact-mode-btn');
       const sub=document.getElementById('compact-mode-sub');
       if(btn) btn.checked=true;
-      if(sub) sub.textContent='On — messages are tightly spaced';
+      if(sub) sub.textContent='On: messages are tightly spaced';
     }
   }catch{}
 }
@@ -58,7 +58,7 @@ function toggleFocusMode(){
   _focusModeOn=!_focusModeOn;
   document.body.classList.toggle('focus-mode',_focusModeOn);
   const btn=document.getElementById('focus-mode-btn');
-  if(btn) btn.title=_focusModeOn?'Exit focus mode (show sidebar)':'Focus mode — hide sidebar';
+  if(btn) btn.title=_focusModeOn?'Exit focus mode (show sidebar)':'Focus mode: hide sidebar';
 }
 
 /* ===== KEYBOARD SHORTCUTS MODAL ===== */
@@ -373,9 +373,9 @@ function renderComplianceNotice(countryCode){
     <h3 style="margin:0 0 6px;font-size:15px">Your data rights</h3>
     <p style="font-size:12px;color:var(--muted);margin:0 0 12px">Based on your approximate location (${esc(countryCode||'your region')}), you have rights over your data under local privacy law. SoCloudyBro supports these directly:</p>
     <ul style="font-size:12px;color:var(--text2);margin:0 0 16px;padding-left:20px;line-height:1.6">
-      <li><b>Right to access/export</b> — download an encrypted copy of all your data in Settings.</li>
-      <li><b>Right to erasure</b> — delete your account any time, or set it to self-destruct automatically after a period of inactivity.</li>
-      <li><b>Right to object</b> — control what others can see about you in Settings &gt; Privacy.</li>
+      <li><b>Right to access/export</b>, download an encrypted copy of all your data in Settings.</li>
+      <li><b>Right to erasure</b>, delete your account any time, or set it to self-destruct automatically after a period of inactivity.</li>
+      <li><b>Right to object</b>, control what others can see about you in Settings &gt; Privacy.</li>
     </ul>
     <div style="display:flex;gap:8px">
       <button class="btn btn-ghost btn-sm" style="flex:1" id="compliance-notice-dismiss">Dismiss</button>
@@ -418,7 +418,7 @@ function showRiskyLoginChallenge(country){
     dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:380px;box-shadow:var(--shadow-lg)">
       <div style="font-size:28px;margin-bottom:8px">🌍</div>
       <h3 style="margin:0 0 6px;font-size:15px">New sign-in location</h3>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 16px">This sign-in looks like it's coming from ${country?esc(country):'an unfamiliar location'} — somewhere this account hasn't signed in from recently. If this is you, continue below. If it isn't, cancel and change your password.</p>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 16px">This sign-in looks like it's coming from ${country?esc(country):'an unfamiliar location'}, somewhere this account hasn't signed in from recently. If this is you, continue below. If it isn't, cancel and change your password.</p>
       <div style="display:flex;gap:8px">
         <button class="btn btn-ghost btn-sm" style="flex:1" id="risky-login-cancel">Cancel</button>
         <button class="btn btn-sm" style="flex:1" id="risky-login-continue">Yes, continue</button>
@@ -488,7 +488,7 @@ async function saveSelfDestructMonths(months){
   if(!me) return;
   me.selfDestructMonths=parseInt(months)||0;
   saveStorage();
-  try{ await registerOrUpdate(); }catch(e){ showToast('Failed to save',scbErr('SCB-SEC-30','That setting couldn\'t be saved — the server rejected the write.',(e.message||''))); }
+  try{ await registerOrUpdate(); }catch(e){ showToast('Failed to save',scbErr('SCB-SEC-30','That setting couldn\'t be saved. The server rejected the write.',(e.message||''))); }
 }
 const SELF_DESTRUCT_SWEEP_INTERVAL_MS=24*60*60*1000; // run the sweep at most once/day
 async function _sweepSelfDestructAccounts(){
@@ -552,7 +552,7 @@ function openSelfDestructedLog(){
         <h3 style="margin:0;font-size:15px">💀 Self-Destructed Accounts</h3>
         <button class="btn btn-ghost btn-sm" onclick="this.closest('div[style*=fixed]').remove()">✕</button>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">This log is permanent and cannot be edited or erased. This app has no backend and has never recorded real IP addresses — banning here blocks the account number, the only identity this log actually has.</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">This log is permanent and cannot be edited or erased. This app has no backend and has never recorded real IP addresses, banning here blocks the account number, the only identity this log actually has.</div>
       ${rows}
     </div>`;
     document.body.appendChild(dlg);
@@ -648,7 +648,7 @@ function renderSecurityScore(){
   numEl.textContent=score;
   labelEl.textContent='Security score';
   const missing=checks.filter(c=>!c.ok).map(c=>c.label);
-  if(score>=90){ iconEl.textContent='🛡'; subEl.textContent='Excellent — all major protections active'; }
+  if(score>=90){ iconEl.textContent='🛡'; subEl.textContent='Excellent: all major protections active'; }
   else if(score>=60){ iconEl.textContent='🔒'; subEl.textContent='Good'+( missing.length?'. Missing: '+missing.join(', '):''); }
   else if(score>=30){ iconEl.textContent='⚠️'; subEl.textContent='Fair. Enable: '+missing.join(', '); }
   else{ iconEl.textContent='🔓'; subEl.textContent='Weak. Enable: '+missing.slice(0,3).join(', '); }
@@ -707,7 +707,7 @@ async function exportE2EKey(){
   txt.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:16px';
   txt.innerHTML='<div style="background:var(--surface);border-radius:14px;padding:20px;max-width:480px;width:100%">'
     +'<div style="font-weight:700;margin-bottom:8px;font-size:15px">🔑 Your Decryption Key</div>'
-    +'<p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">This key lets any device read your messages. Keep it private — treat it like a password.</p>'
+    +'<p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">This key lets any device read your messages. Keep it private: treat it like a password.</p>'
     +'<textarea readonly onclick="this.select()" style="width:100%;height:100px;font-size:11px;font-family:monospace;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);resize:none;box-sizing:border-box">'+bundle+'</textarea>'
     +'<div style="display:flex;gap:8px;margin-top:12px"><button data-act="copyCloseDlg" style="flex:1;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px;font-size:13px;font-weight:600;cursor:pointer">Copy & Close</button><button data-act="closeDlg" style="background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--text)">Close</button></div>'
     +'</div>';
@@ -725,7 +725,7 @@ async function importE2EKey(){
     const privJwk=JSON.parse(bundle.priv);
     const pubJwk=JSON.parse(bundle.pub);
     const pk=await crypto.subtle.importKey('jwk',privJwk,{name:'ECDH',namedCurve:'P-256'},true,['deriveKey','deriveBits']);
-    if(!pk){ showToast('Invalid key','Could not load this key — it may be corrupted.'); return; }
+    if(!pk){ showToast('Invalid key','Could not load this key. It may be corrupted.'); return; }
     localStorage.setItem('cc_e2e_priv_'+me.number,bundle.priv);
     localStorage.setItem('cc_e2e_pub_'+me.number,bundle.pub);
     window._myKeyPair=null; window._myPubJwk=null;
@@ -786,7 +786,7 @@ function _showLastLoginNotif(_afterTour){
 
 /* ===== ENCRYPTED EXPORT ===== */
 async function exportAllDataEncrypted(){
-  const pwd=prompt('Enter a password to encrypt your export:\n(You will need this to decrypt it later — there is no recovery.)');
+  const pwd=prompt('Enter a password to encrypt your export:\n(You will need this to decrypt it later. There is no recovery.)');
   if(!pwd||!pwd.trim()){ return; }
   if(pwd.length<6){ showToast('Too short','Use at least 6 characters for the export password.'); return; }
   const btn=document.querySelector('[onclick="exportAllDataEncrypted()"]');
@@ -822,7 +822,7 @@ async function exportAllDataEncrypted(){
     let off=0;out.set(magic,off);off+=magic.length;out.set(salt,off);off+=salt.length;out.set(iv,off);off+=iv.length;out.set(new Uint8Array(ct),off);
     const blob=new Blob([out],{type:'application/octet-stream'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scb-export-'+window.me.number+'-'+Date.now()+'.scbenc';document.body.appendChild(a);a.click();a.remove();
-    showToast('Encrypted export ready','Saved as .scbenc — keep your password safe, there is no recovery.');
+    showToast('Encrypted export ready','Saved as .scbenc. Keep your password safe, there is no recovery.');
   }catch(e){ showToast('Export failed',scbErr('SCB-SEC-21','Encrypted export failed.',(e.message||''))); }
   finally{ if(btn){ btn.disabled=false; btn.textContent='🔒 Encrypted'; } }
 }
@@ -965,7 +965,7 @@ async function _checkContactKeyChange(number,pubkeyStr){
 }
 function _flagContactKeyChanged(number){
   try{ sessionStorage.setItem('cc_key_changed_'+number,'1'); }catch(e){}
-  if(typeof showToast==='function') showToast('⚠️ Encryption key changed','A contact\'s security key changed — verify their safety number before trusting new messages.');
+  if(typeof showToast==='function') showToast('⚠️ Encryption key changed','A contact\'s security key changed, verify their safety number before trusting new messages.');
   if(typeof _logSecurityEvent==='function') _logSecurityEvent('key_change_warning','Key changed for contact #'+number).catch(()=>{});
   renderKeyChangeBanner(number);
 }
@@ -1158,7 +1158,7 @@ document.addEventListener('keyup',function(e){
    ============================================================================= */
 // These must be globals — referenced by openChat and updateOnlineStatus above
 const CLOUDY_NUMBER='00000';
-const CLOUDY_CONTACT={type:'dm',number:CLOUDY_NUMBER,name:'Cloudy',avatar:'__cloudy__',bio:'Your AI assistant — chat, call, or schedule anything.',key:'dm_00000_cloudy',_isCloudy:true};
+const CLOUDY_CONTACT={type:'dm',number:CLOUDY_NUMBER,name:'Cloudy',avatar:'__cloudy__',bio:'Your AI assistant: chat, call, or schedule anything.',key:'dm_00000_cloudy',_isCloudy:true};
 
 (function(){
 
@@ -1476,7 +1476,7 @@ function _cloudyChatReply(userText){
   }
   // fun fact
   if(/\bfun fact\b|\btell me a fact\b/.test(t)){
-    const facts=["A group of flamingos is called a 'flamboyance'.","Octopuses have three hearts.","Honey never spoils — archaeologists have found edible honey in ancient Egyptian tombs.","Bananas are berries, but strawberries aren't.","The first computer 'bug' was an actual moth found in a relay in 1947."];
+    const facts=["A group of flamingos is called a 'flamboyance'.","Octopuses have three hearts.","Honey never spoils: archaeologists have found edible honey in ancient Egyptian tombs.","Bananas are berries, but strawberries aren't.","The first computer 'bug' was an actual moth found in a relay in 1947."];
     return '💡 '+facts[Math.floor(Math.random()*facts.length)];
   }
 
@@ -1500,7 +1500,7 @@ function _cloudyChatReply(userText){
 
   // fallback — contextual + name-aware, never the exact same line twice in a row
   const fallbacks=[
-    "Not sure what you meant — try \"message Jamie saying hi\" or \"call Sam\".",
+    "Not sure what you meant. Try \"message Jamie saying hi\" or \"call Sam\".",
     "You can also use slash commands like /call, /remind, or /poll.",
     "Type 'help' to see what I can do.",
   ];
@@ -1513,7 +1513,7 @@ function _cloudyGreet(){
   const tod=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
   const mem=_cloudyMemGet();
   const who=mem.name?`, ${mem.name}`:'';
-  return `${tod}${who}! ☁️ Message or call someone, open a chat, set a reminder, switch themes, or do quick math — what do you need?`;
+  return `${tod}${who}! ☁️ Message or call someone, open a chat, set a reminder, switch themes, or do quick math, what do you need?`;
 }
 
 async function _sendToCloudyChat(text){

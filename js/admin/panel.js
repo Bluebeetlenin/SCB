@@ -63,7 +63,7 @@ async function adminBan(num){
     showToast('User banned','#'+num+' has been banned.');
   }catch(e){
     selfHeal('SCB-ADMIN-04', e, { context: 'adminBan' });
-    showToast('Ban failed',scbErr('SCB-ADMIN-04','That user couldn\'t be banned — the server rejected the write.',(e.message||'')));return;
+    showToast('Ban failed',scbErr('SCB-ADMIN-04','That user couldn\'t be banned. The server rejected the write.',(e.message||'')));return;
   }
   closeModal('admin-panel-modal');
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
@@ -79,7 +79,7 @@ async function adminUnban(num){
     showToast('User unbanned','#'+num+' can use the app again.');
   }catch(e){
     selfHeal('SCB-ADMIN-05', e, { context: 'adminUnban' });
-    showToast('Unban failed',scbErr('SCB-ADMIN-05','That user couldn\'t be unbanned — the server rejected the write.',(e.message||'')));return;
+    showToast('Unban failed',scbErr('SCB-ADMIN-05','That user couldn\'t be unbanned. The server rejected the write.',(e.message||'')));return;
   }
   closeModal('admin-panel-modal');
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
@@ -105,13 +105,13 @@ async function adminShadowMute(num){
     showToast('User shadow-muted','#'+num+'\'s messages will no longer be delivered to anyone else.');
   }catch(e){
     selfHeal('SCB-ADMIN-27', e, { context: 'adminShadowMute' });
-    showToast('Failed',scbErr('SCB-ADMIN-27','That user couldn\'t be shadow-muted — the server rejected the write.',(e.message||'')));return;
+    showToast('Failed',scbErr('SCB-ADMIN-27','That user couldn\'t be shadow-muted. The server rejected the write.',(e.message||'')));return;
   }
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
 }
 async function adminShadowMuteForHours(num,hours){
   if(!requirePermission('users_ban')) return;
-  if(!confirm('Shadow-mute user #'+num+' for '+hours+' hour(s)? It lifts automatically — no need to come back and undo it.')) return;
+  if(!confirm('Shadow-mute user #'+num+' for '+hours+' hour(s)? It lifts automatically. No need to come back and undo it.')) return;
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===num);
@@ -124,7 +124,7 @@ async function adminShadowMuteForHours(num,hours){
     showToast('Temporarily muted','#'+num+' is shadow-muted for '+hours+' hour(s), lifts automatically.');
   }catch(e){
     selfHeal('SCB-ADMIN-31', e, { context: 'adminShadowMuteForHours' });
-    showToast('Failed',scbErr('SCB-ADMIN-31','That user couldn\'t be shadow-muted — the server rejected the write.',(e.message||'')));return;
+    showToast('Failed',scbErr('SCB-ADMIN-31','That user couldn\'t be shadow-muted. The server rejected the write.',(e.message||'')));return;
   }
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
 }
@@ -140,7 +140,7 @@ async function adminUnshadowMute(num){
     showToast('Shadow-mute lifted','#'+num+'\'s messages deliver normally again.');
   }catch(e){
     selfHeal('SCB-ADMIN-28', e, { context: 'adminUnshadowMute' });
-    showToast('Failed',scbErr('SCB-ADMIN-28','That couldn\'t be undone — the server rejected the write.',(e.message||'')));return;
+    showToast('Failed',scbErr('SCB-ADMIN-28','That couldn\'t be undone. The server rejected the write.',(e.message||'')));return;
   }
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
 }
@@ -158,7 +158,7 @@ async function adminVerify(num){
     showToast('User verified','#'+num+' now has a verified badge.');
   }catch(e){
     selfHeal('SCB-ADMIN-07', e, { context: 'adminVerify' });
-    showToast('Verify failed',scbErr('SCB-ADMIN-07','That user couldn\'t be verified — the server rejected the write.',(e.message||'')));return;
+    showToast('Verify failed',scbErr('SCB-ADMIN-07','That user couldn\'t be verified. The server rejected the write.',(e.message||'')));return;
   }
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
   renderSidebar();
@@ -173,7 +173,7 @@ async function adminUnverify(num){
     showToast('Verification removed','');
   }catch(e){
     selfHeal('SCB-ADMIN-08', e, { context: 'adminUnverify' });
-    showToast('Failed',scbErr('SCB-ADMIN-08','That user\'s verified badge couldn\'t be removed — the server rejected the write.',(e.message||'')));return;
+    showToast('Failed',scbErr('SCB-ADMIN-08','That user\'s verified badge couldn\'t be removed. The server rejected the write.',(e.message||'')));return;
   }
   if(document.getElementById('admin-dashboard-modal').classList.contains('visible')) renderAdminUsersTab();
   renderSidebar();
@@ -218,7 +218,7 @@ function adminResetAccount(num){
   const who=document.getElementById('admin-reset-who');
   if(who) who.textContent=nm+' (#'+num+')';
   const line=document.getElementById('admin-reset-summary');
-  if(line) line.textContent='This clears '+nm+'\'s profile — name, bio, status, avatar and theme colours — and gives them a completely fresh start. Their message history, chats and groups stay exactly as they are, and so do their password, email, account age, blocked list and any connected Google or Syntax account.';
+  if(line) line.textContent='This clears '+nm+'\'s profile: name, bio, status, avatar and theme colours, and gives them a completely fresh start. Their message history, chats and groups stay exactly as they are, and so do their password, email, account age, blocked list and any connected Google or Syntax account.';
   const k=document.getElementById('admin-reset-keys'); if(k) k.checked=false;
   const p=document.getElementById('admin-reset-pwd'); if(p) p.checked=false;
   const m=document.getElementById('admin-reset-mfa'); if(m) m.checked=false;
@@ -296,7 +296,7 @@ async function submitAdminResetAccount(){
     try{ renderSidebar(); }catch(e){}
   }catch(e){
     selfHeal('SCB-ADMIN-11', e, { context: 'submitAdminResetAccount' });
-    if(err) err.textContent=scbErr('SCB-ADMIN-11','That account couldn\'t be reset — the server rejected the write.',(e.message||'unknown error'));
+    if(err) err.textContent=scbErr('SCB-ADMIN-11','That account couldn\'t be reset. The server rejected the write.',(e.message||'unknown error'));
   }finally{
     if(btn){ btn.disabled=false; btn.textContent='Reset account'; }
   }
@@ -617,7 +617,7 @@ async function adminNuclearReset(){
   // Second confirmation — type to confirm
   const typed=prompt('Type DELETE EVERYTHING to confirm the wipe:');
   if(typed!=='DELETE EVERYTHING'){
-    showToast('Cancelled','Nuclear reset cancelled — nothing was deleted.');
+    showToast('Cancelled','Nuclear reset cancelled. Nothing was deleted.');
     return;
   }
   showToast('Wiping…','Deleting all Firebase data except your account…');
@@ -674,7 +674,7 @@ async function adminNuclearReset(){
     renderAdminOverviewTab();
     try{ renderSidebar(); }catch(e){}
   }catch(e){
-    showToast('Error',scbErr('SCB-ADMIN-99','Nuclear reset failed — some data may remain.',(e&&e.message)||''));
+    showToast('Error',scbErr('SCB-ADMIN-99','Nuclear reset failed. Some data may remain.',(e&&e.message)||''));
   }
 }
 
@@ -807,7 +807,7 @@ async function submitFeedback(){
     closeModal('feedback-modal');
     showToast('Thank you!',_feedbackType==='rate'?'Your rating has been recorded.':_feedbackType==='bug'?'Bug report submitted.':'Feedback sent successfully.');
   }catch(e){
-    showToast('Error','Could not send — please try again.');
+    showToast('Error','Could not send. Please try again.');
   }
   btn.disabled=false;btn.textContent='Send';
 }
@@ -892,7 +892,7 @@ function openPermissionEditor(userNum,userName,currentPerms,currentRoleTag){
   const permsArr=Array.isArray(currentPerms)?currentPerms:[];
   const roleTagField=`
     <div style="margin-bottom:14px">
-      <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;margin-bottom:4px">Role tag <span style="font-weight:400;text-transform:none">(shown next to their name, any text — e.g. "Support", "General Manager (France)", "Tester 7")</span></label>
+      <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;margin-bottom:4px">Role tag <span style="font-weight:400;text-transform:none">(shown next to their name, any text, e.g. "Support", "General Manager (France)", "Tester 7")</span></label>
       <input type="text" id="perm-role-tag" value="${esc(currentRoleTag||'')}" placeholder="e.g. Assistant Head Admin" maxlength="60">
     </div>
     <div style="margin-bottom:14px">
@@ -920,7 +920,7 @@ function openPermissionEditor(userNum,userName,currentPerms,currentRoleTag){
     <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
       Granting admin panel access to <b style="color:var(--text)">${esc(userName)}</b> (#${userNum}). Full admin (you) always has all permissions. This is the complete list of permissions that can be delegated.
     </div>
-    <div style="font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:10px">⚠️ Nuclear Reset, the Firebase Rules Manager, and Data Cleanup can never be granted — those stay restricted to the primary admin account no matter what's checked below.</div>
+    <div style="font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:10px">⚠️ Nuclear Reset, the Firebase Rules Manager, and Data Cleanup can never be granted, those stay restricted to the primary admin account no matter what's checked below.</div>
     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px">Quick role</div>
     <div id="perm-roles" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${ADMIN_ROLES.map(r=>`<button type="button" class="btn btn-ghost btn-sm" data-role="${r.id}">${r.label}</button>`).join('')}</div>
     ${roleTagField}
@@ -1243,7 +1243,7 @@ function showSiteUpdateBanner(ver,note){
   const bar=_bannerRow('site-update-banner');
   bar.style.background='var(--accent)';
   const totalSecs=8; let secs=totalSecs;
-  bar.innerHTML='<span class="tbr-text">🚀 Update available'+(note?' — '+esc(note):'')+' — applying in <b id="sub-countdown">'+secs+'s</b></span>'+
+  bar.innerHTML='<span class="tbr-text">🚀 Update available'+(note?' — '+esc(note):'')+', applying in <b id="sub-countdown">'+secs+'s</b></span>'+
     '<button id="sub-apply" class="tbr-btn tbr-btn-ghost">Apply now</button>'+
     '<button id="sub-dismiss" class="tbr-dismiss">✕</button>'+
     '<div class="tbr-progress"><span class="tbr-progress-fill" id="sub-progress-fill" style="width:100%"></span></div>';
@@ -1351,7 +1351,7 @@ async function sendAdminWeeklyDigest(btn){
     if(statusEl) statusEl.textContent=new Date().toLocaleString();
     showToast('Digest sent','Check the admin inbox.');
   }catch(e){
-    showToast('Failed to send digest',scbErr('SCB-ADMIN-14','The weekly digest couldn\'t be sent — the email service rejected the request.',(e.message||'')));
+    showToast('Failed to send digest',scbErr('SCB-ADMIN-14','The weekly digest couldn\'t be sent. The email service rejected the request.',(e.message||'')));
   }finally{
     if(btn){ btn.disabled=false; btn.textContent='Send weekly digest now'; }
   }
@@ -1418,7 +1418,7 @@ async function _logAdminAction(action,detail){
 }
 async function exportEncryptedAuditLog(){
   if(me.number!==ADMIN_NUMBER){ showToast('Admins only',''); return; }
-  const pwd=prompt('Enter a password to encrypt this audit log export:\n(You will need this to decrypt it later — there is no recovery.)');
+  const pwd=prompt('Enter a password to encrypt this audit log export:\n(You will need this to decrypt it later. There is no recovery.)');
   if(!pwd||!pwd.trim()) return;
   if(pwd.length<6){ showToast('Too short','Use at least 6 characters.'); return; }
   try{
@@ -1440,7 +1440,7 @@ async function exportEncryptedAuditLog(){
     let off=0;out.set(magic,off);off+=magic.length;out.set(salt,off);off+=salt.length;out.set(iv,off);off+=iv.length;out.set(new Uint8Array(ct),off);
     const blob=new Blob([out],{type:'application/octet-stream'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scb-audit-log-'+Date.now()+'.scbenc';document.body.appendChild(a);a.click();a.remove();
-    showToast('Encrypted audit log ready','Saved as .scbenc — keep your password safe, there is no recovery.');
+    showToast('Encrypted audit log ready','Saved as .scbenc. Keep your password safe, there is no recovery.');
   }catch(e){ showToast('Export failed',scbErr('SCB-SEC-31','Encrypted audit log export failed.',(e.message||''))); }
 }
 function exportModerationLogCsv(){
@@ -1459,7 +1459,7 @@ function exportModerationLogCsv(){
       a.href=URL.createObjectURL(blob);
       a.download=`moderation_log_${Date.now()}.csv`;
       a.click();
-    }catch(e){ showToast('Export failed',scbErr('SCB-ADMIN-16','The reports export couldn\'t be built — reading or downloading the data failed.',(e.message||''))); }
+    }catch(e){ showToast('Export failed',scbErr('SCB-ADMIN-16','The reports export couldn\'t be built: reading or downloading the data failed.',(e.message||''))); }
   })();
 }
 async function renderAdminOverviewTab(){
@@ -1500,7 +1500,7 @@ async function renderAdminOverviewTab(){
 
     body.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:11px;color:var(--muted)">Live snapshot — refreshes each time you open this tab</div>
+        <div style="font-size:11px;color:var(--muted)">Live snapshot: refreshes each time you open this tab</div>
         <button class="btn btn-ghost btn-sm" onclick="renderAdminOverviewTab()">↻ Refresh</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px">
@@ -1545,7 +1545,7 @@ function renderAdminOwnerToolsTab(){
   const body=document.getElementById('admin-dashboard-body');
   if(me.number!==ADMIN_NUMBER){ if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Owner only.</div>'; return; }
   body.innerHTML=`
-    <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Visible only to the account that owns this deployment (#${ADMIN_NUMBER}) — not delegated admins.</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Visible only to the account that owns this deployment (#${ADMIN_NUMBER}). Not delegated admins.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
       <button class="btn btn-ghost btn-sm" onclick="openSelfDestructedLog()">💀 Self-destructed accounts</button>
       <button class="btn btn-ghost btn-sm" onclick="exportEncryptedAuditLog()">🔒 Export encrypted audit log</button>
@@ -1555,7 +1555,7 @@ function renderAdminOwnerToolsTab(){
     <h4 style="margin:0 0 6px;font-size:13px;font-weight:600">🧾 Recent Admin Actions</h4>
     <div id="admin-audit-log-list" style="max-height:200px;overflow-y:auto;margin-bottom:18px;font-size:12px"></div>
     <h4 style="margin:0 0 6px;font-size:13px;font-weight:600">🚩 Feature Flags</h4>
-    <p style="font-size:11px;color:var(--muted);margin:0 0 10px">Toggle named behaviors on/off instantly — no Vercel redeploy needed. Only features explicitly built to check a flag respond to it; this doesn't retroactively gate everything in the app.</p>
+    <p style="font-size:11px;color:var(--muted);margin:0 0 10px">Toggle named behaviors on/off instantly. No Vercel redeploy needed. Only features explicitly built to check a flag respond to it; this doesn't retroactively gate everything in the app.</p>
     <div id="admin-feature-flags-list" style="margin-bottom:8px"></div>
     <div style="display:flex;gap:6px;margin-bottom:18px">
       <input type="text" id="admin-new-flag-key" placeholder="new_flag_key" style="flex:1">
@@ -1565,7 +1565,7 @@ function renderAdminOwnerToolsTab(){
     <p style="font-size:11px;color:var(--muted);margin:0 0 10px">Choose how long a ban lasts. Each ban can have its own length, or lift it now.</p>
     <div id="admin-bans-section" style="margin-bottom:18px"></div>
     <details>
-      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--danger);padding:8px 0;user-select:none">⚠️ Danger Zone — destructive database tools (click to expand)</summary>
+      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--danger);padding:8px 0;user-select:none">⚠️ Danger Zone: destructive database tools (click to expand)</summary>
     <div id="admin-rules-section" style="margin-top:16px;">
       <h4 style="margin:0 0 8px;font-size:13px;font-weight:600">Firebase Rules Manager</h4>
       <textarea id="admin-rules-input" placeholder="Paste Firebase Realtime Database rules JSON here..."
@@ -1584,7 +1584,7 @@ function renderAdminOwnerToolsTab(){
       <p style="margin:10px 0 0;font-size:11px;color:#888;">One-off data moves are commands now: Testing tab, type <b>tidy</b>.</p>
     </div>
     <div style="margin-top:16px;padding:14px;border:2px solid var(--danger);border-radius:var(--r-sm);background:rgba(220,50,50,0.07)">
-      <h4 style="margin:0 0 6px;color:var(--danger);font-size:13px">☢️ Nuclear Reset — Danger Zone</h4>
+      <h4 style="margin:0 0 6px;color:var(--danger);font-size:13px">☢️ Nuclear Reset: Danger Zone</h4>
       <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Permanently wipes <b>everything</b> from Firebase: all users, messages, conversations, groups, feedback, reports. The app returns to a blank state. <b>This cannot be undone.</b></p>
       <button class="btn btn-danger btn-sm" onclick="adminNuclearReset()">☢️ Wipe Everything &amp; Start Fresh</button>
     </div>
