@@ -61,7 +61,7 @@
 .lp-hero,.lp-section{max-width:1120px;margin:0 auto;padding-left:24px;padding-right:24px}
 .lp-hero{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:64px 56px 96px}
 .lp-hero h1{margin:0 0 20px;font-size:clamp(40px,6vw,76px);line-height:1.02;letter-spacing:-.045em;font-weight:400;color:var(--lp-ink);text-wrap:balance}
-.lp-grad{background:linear-gradient(100deg,var(--lp-accent),#4b86c4 55%,#a2508f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-grad{color:var(--lp-accent)}
 .lp-hero-text>p{margin:0 0 30px;max-width:460px;font-size:17px;line-height:1.6;color:var(--lp-ink2);text-wrap:pretty}
 .lp-actions{display:flex;flex-wrap:wrap;gap:10px}
 .lp-actions.centre{justify-content:center;margin-top:28px}

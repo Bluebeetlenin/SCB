@@ -773,17 +773,21 @@ async function submitSetup(){
   try{
     const banned=await isDeviceOrIPBlacklisted(email);
     if(banned){err.textContent=scbErr('SCB-SIGNUP-11',banned==='limited'?'Too many attempts. Try again later.':'Sign-up is not available on this device.');return;}
-    const users=await getUsers();
+    // A server that answers this also checks number, reserved list, email and Google account at sign-up,
+    // so the account list is only downloaded while it doesn't answer.
+    const serverFree=await _freeNumbers([num]);
+    if(serverFree && !serverFree.has(num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is taken. Try another.`);return;}
+    const users=serverFree?[]:await getUsers();
     if(users.find(u=>u.number===num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is taken. Try another.`);return;}
     // Block reserved/privileged numbers — ADMIN_NUMBER is always reserved,
     // plus any numbers stored in admin_site/reserved_numbers after a nuclear reset
     if(num===ADMIN_NUMBER){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is reserved and cannot be registered.`);return;}
-    try{
+    if(!serverFree) try{
       const rsnap=await fbdb.ref('admin_site/reserved_numbers').get();
       const reserved=rsnap.val()||[];
       if(Array.isArray(reserved)&&reserved.includes(num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is reserved and cannot be registered.`);return;}
     }catch(e){}
-    if(typeof scbFindUserByEmail==='function' ? await scbFindUserByEmail(users,email) : users.find(u=>(u.email||'').toLowerCase()===email)){err.textContent=scbErr('SCB-SIGNUP-13','An account with that email already exists.');return;}
+    if(!serverFree && (typeof scbFindUserByEmail==='function' ? await scbFindUserByEmail(users,email) : users.find(u=>(u.email||'').toLowerCase()===email))){err.textContent=scbErr('SCB-SIGNUP-13','An account with that email already exists.');return;}
     // Re-checked here, not just in handleGoogleCredentialResponse(), because the
     // form can sit open for a while: another device could have linked this same
     // Google account in between. Without this, two SoCloudyBro accounts could
@@ -820,14 +824,16 @@ async function submitSetup(){
     // claims the number atomically (ETag compare-and-swap), so a second
     // signup racing for the same number loses cleanly instead of either
     // side silently overwriting the other.
-    const bootstrap = await _signupBootstrap(num, me.pwd);
+    const bootstrap = await _signupBootstrap(num, me.pwd, {email, googleSub:_pendingGoogleSignup?_pendingGoogleSignup.sub:''});
     if(bootstrap.missing){
       // The live Worker doesn't have the route yet: write as before, so sign-up
       // keeps working. Remove once the Worker is deployed.
       await fbdb.ref(USERS_BIN+'/'+num).set({number:num, createdAt:me.createdAt});
       await fbdb.ref(USERS_PRIVATE+'/'+num+'/pwd').set(me.pwd);
     } else if(!bootstrap.ok){
-      err.textContent = bootstrap.taken
+      err.textContent = bootstrap.reason==='email' ? scbErr('SCB-SIGNUP-13','An account with that email already exists.')
+        : bootstrap.reason==='google' ? scbErr('SCB-SIGNUP-14','That Google account is already linked to a SoCloudyBro account. Switch to Log In and use "Sign in with Google".')
+        : bootstrap.taken
         ? scbErr('SCB-SIGNUP-12', `#${num} is taken. Try another.`)
         : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created — the server rejected the sign-up.');
       return;

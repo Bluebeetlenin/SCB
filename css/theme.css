@@ -547,7 +547,7 @@
 }
 
 /* ── Dashboard Welcome Banner ── */
-#welcome-banner{display:flex;width:100%;flex-shrink:0;margin-bottom:4px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r-card)}
+#welcome-banner{display:flex;width:100%;flex-shrink:0;margin-bottom:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card)}
 #welcome-banner-content{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;width:100%;padding:18px 22px}
 .welcome-copy{min-width:0}
 #welcome-greeting{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:var(--text)}

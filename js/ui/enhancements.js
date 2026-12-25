@@ -373,7 +373,8 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.25';
 const CHANGELOG=[
   {version:'2026.12.25',items:[
-    {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'}
+    {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'},
+    {icon:'file',error:'Links to the site showed no icon or description',fix:'Shared links and browser tabs now do'}
   ]},
   {version:'2026.12.24',items:[
     {icon:'phone',error:'Video calls came in silently',fix:'They now ring, and the card says when a call has ended'},

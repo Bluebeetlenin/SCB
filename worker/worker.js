@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-25-number-free-1';
+const WORKER_VERSION = '2026-12-25-signup-check-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -755,6 +755,14 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   const reserved = await readJson(env, accessToken, 'admin_site/reserved_numbers');
   if (Object.values(reserved || {}).map(Number).includes(Number(number))) {
     return jsonResp({ error: 'That number is reserved.' }, 409, corsHeaders);
+  }
+  // One account per email and per Google account, checked here so the app need not download the account list.
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 254), googleSub = String(body.googleSub || '').slice(0, 64);
+  if (email || googleSub) {
+    const all = usersFromRaw(await readJson(env, accessToken, 'users'));
+    const privs = email ? Object.values((await readJson(env, accessToken, 'users_private')) || {}) : [];
+    if (email && all.concat(privs).some(u => u && String(u.email || '').trim().toLowerCase() === email)) return jsonResp({ error: 'That email already has an account.', reason: 'email' }, 409, corsHeaders);
+    if (googleSub && all.some(u => u && u.googleSub === googleSub)) return jsonResp({ error: 'That Google account is already linked.', reason: 'google' }, 409, corsHeaders);
   }
   const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   const read = await fetch(userUrl, { headers: { 'X-Firebase-ETag': 'true' } });
