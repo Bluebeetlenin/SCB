@@ -262,7 +262,9 @@ async function renderAdminGroupsTab(){
   body.innerHTML='<div style="padding:10px;color:var(--muted)">Loading groups…</div>';
   try{
     if(!convosCache) await getConvos();
-    const groups=(convosCache||[]).filter(c=>c.type==='group'||(c.key&&c.key.startsWith('grp_')));
+    // With the chat index on, the cache holds only the admin's own chats.
+    const all=isFeatureEnabled('convo_index',false)?Object.values(await getBin(CONVOS_BIN)).filter(c=>c&&c.key):(convosCache||[]);
+    const groups=all.filter(c=>c.type==='group'||(c.key&&c.key.startsWith('grp_')));
     if(!groups.length){ body.innerHTML='<div style="padding:10px;color:var(--muted)">No groups yet.</div>'; return; }
     body.innerHTML=groups.map(g=>{
       const name=esc(g.name||g.key);
@@ -1333,8 +1335,24 @@ async function adminBackfillMemberSets(){
     if (Object.keys(patches).length > 0) {
       await fbdb.ref('/').update(patches);
     }
+    // Each person's own chat list, and the invite codes, which member-only
+    // reading depends on. Owner only: nobody else may write every list.
+    let lists='';
+    if(me.number===ADMIN_NUMBER){
+      const idx={}, codes={};
+      for(const c of Object.values(convoData)){
+        if(!c||!c.key) continue;
+        _convoRoster(c).forEach(n=>{ idx[n+'/'+c.key]=true; });
+        if(c.isServer&&c.inviteCode) codes[c.inviteCode]=_inviteEntry(c);
+      }
+      try{
+        if(Object.keys(idx).length) await fbdb.ref(USER_CONVOS_BIN).update(idx);
+        if(Object.keys(codes).length) await fbdb.ref(INVITE_CODES_BIN).update(codes);
+        lists=` Chat lists: ${Object.keys(idx).length} entries. Invite codes: ${Object.keys(codes).length}.`;
+      }catch(e){ results.errors++; lists=' Chat lists were refused: publish the chat index rules first.'; }
+    }
     showToast('✅ Backfill Complete',
-      `Added a member index to ${results.updated} conversation(s). ${results.skipped} already had one or had no members. Errors: ${results.errors}`);
+      `Added a member index to ${results.updated} conversation(s). ${results.skipped} already had one or had no members. Errors: ${results.errors}.${lists}`);
   } catch(e) {
     selfHeal('SCB-ADMIN-28', e, { context: 'adminBackfillMemberSets' });
     showToast('❌ Backfill Failed', scbErr('SCB-ADMIN-28', 'Conversation member-index backfill failed', e.message));

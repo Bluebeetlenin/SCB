@@ -66,5 +66,26 @@ await p.evaluate(()=>__fake.db.conversations.dm_1111_2222.messages&&0);
 await p.evaluate(()=>fbdb.ref('conversations/dm_1111_2222/messages/m2').set({sender:2222,text:'enc:new',time:2})); await p.waitForTimeout(400);
 ok(await p.evaluate(()=>{const c=convosCache.find(x=>x.key==='dm_1111_2222');return !!c&&JSON.stringify(c.messages).includes('enc:new');}),'new message appears in her cache');
 ok(!(await p.evaluate(()=>__fake.log.some(x=>x.op==='listen'&&x.path==='/conversations'))),'no whole-tree listener was attached');
+console.log('8. member-only rules, a new person with no chats: empty list, not an error');
+const lock=p=>p.evaluate(()=>{ __fake.deny.push(/^\/?conversations\/?$/); });
+p=await fresh(base,true); await lock(p);
+ok(await p.evaluate(()=>getConvos().then(l=>l.length===0,()=>false)),'loads an empty chat list');
+await p.evaluate(()=>{ window.netOnline=true; startConvoRealtime(); }); await p.waitForTimeout(300);
+ok(await p.evaluate(()=>!!_scbIdxListRef&&!_scbConvoWatchRef),'watches their own list, not the whole tree');
+await p.evaluate(async()=>{ await fbdb.ref('user_convos/1111/dm_1111_2222').set(true); }); await p.waitForTimeout(500);
+ok(await p.evaluate(()=>convosCache.some(c=>c.key==='dm_1111_2222')),'a first chat then appears live');
+ok(await p.evaluate(()=>!_sdkConnBad),'a refused read is not treated as a lost connection');
+
+console.log('9. member-only rules, a network failure: an error, never an empty chat list');
+p=await fresh({...base,'user_convos/1111/dm_1111_2222':true},true); await lock(p);
+await p.evaluate(()=>{ const real=_fbReadWithFallback; _fbReadWithFallback=async(path,l)=>{ if(path.startsWith('conversations/')) throw new Error('boom'); return real(path,l); }; });
+ok(await p.evaluate(()=>getConvos().then(()=>false,()=>true)),'getConvos fails loudly');
+
+console.log('10. owner backfill fills every list and the invite codes');
+p=await fresh({...base,'conversations/srv':{key:'srv',type:'group',isServer:true,name:'S',inviteCode:'ABC234',participants:[3333,2222]}},true);
+await p.evaluate(async()=>{ window.me={number:ADMIN_NUMBER,name:'Owner',adminAccess:{level:'owner'}}; await adminBackfillMemberSets(); });
+ok(await p.evaluate(()=>!!__fake.get('user_convos/3333/srv')&&!!__fake.get('user_convos/1111/dm_1111_2222')&&!!__fake.get('user_convos/3333/dm_2222_3333')),'every member listed');
+ok(await p.evaluate(()=>(__fake.get('invite_codes/ABC234')||{}).key==='srv'),'invite code listed');
+ok(await p.evaluate(()=>!!__fake.get('conversations/srv/memberSet/3333')),'member set added');
 console.log(failed?`\n${failed} FAILED`:'\nall passed'); await b.close(); process.exit(failed?1:0);
 })();

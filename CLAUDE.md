@@ -177,6 +177,10 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 - **Rules published (Dec 24 2026, owner reports publishing `DATABASE_RULES_CANDIDATE_FRIENDS.json`).** Treat FRIENDS as the live rule set: friends is on, and meetings can only be read one code at a time. Undo = paste `DATABASE_RULES_CANDIDATE_ROLES.json`. Claude has not read the console. Older "FRIENDS not published" lines are out of date; SIGNUPLOCK and PWDLOCK are still not published.
 
+- **Member-only chats prepared (Dec 25 2026, NOT published, flag still off).** Two stages, `DATABASE_RULES_CANDIDATE_CONVOINDEX.json` then `..._CONVO.json`, both built from FRIENDS; order in `DATABASE_RULES_PLAN.md` ("Member-only chats"). The older CONVO draft was built from READS and would have undone newer locks. SIGNUPLOCK/PWDLOCK must be rebuilt on CONVO before pasting them after stage 1. Any new read of the whole `conversations` tree must be admin-only or use the chat index. Tests: `rules-candidate-convo.test.js`, `convo-index.test.js`.
+
+- **Security scan (Dec 25 2026).** `scripts/local-test/security-scan.test.js` is the Gauntlet's vulnerability check (in full-check and as a `gauntlet.js` row). Known gaps print WARN. When newer rules are published, change `LIVE` in it.
+
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
 2. **Silent Firebase denial** — listener fires with `null` snap. Always check `snap.exists()` + add error callback.

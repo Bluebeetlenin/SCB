@@ -122,6 +122,9 @@ The Cross-browser workflow runs cross-video, lang-sweep --quick and a11y-sweep -
 ## What can never be checked in the cloud (say so every time)
 Real Google sign-in, real email delivery, real iPhone camera hardware, a physical phone, database-rules rollout (needs the owner's "do it"). Covered automatically now: real LiveKit media and the logged-in live check (GitHub runner), Android Chrome camera (Layer 9), languages, accessibility, visual diff, every feature area (Layer 5 walkthrough).
 
+## Security vulnerability check (every run)
+`node scripts/local-test/security-scan.test.js` (also in full-check, and its own row in `gauntlet.js`): headers and CSP, risky code, unpinned outside scripts, hostile text drawn in the app, and attacks on the published database rules (fake data, emulator). WARN lines are known gaps: list them in the report, never call them fixed. FAIL is a new hole: report it plainly, do not explore it further. Publishing newer rules: change `LIVE` in that file. It does not cover the Workers (see `worker/test/`), live infrastructure or a penetration test.
+
 ## Report (short, no filler)
 1. One line: PASS or N problems, and which layers ran.
 2. A table: problem · where (file:line or screen) · how to reproduce · severity · app bug or test bug.
