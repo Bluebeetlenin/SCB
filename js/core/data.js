@@ -397,6 +397,8 @@ async function _fbReadWithFallback(path,label){
       _sdkConnBad=false;
       return snap.exists()?snap.val():null;
     }catch(e){
+      // A refused chat read is an answer, not a broken connection.
+      if(/^conversations(\/|$)/.test(path)&&_isDenied(e)) throw e;
       _sdkConnBad=true; _sdkConnCheckedAt=Date.now();
       try{ return await _fetchFirebaseRest(path); }
       catch{ throw e; } // REST failed too — surface the SDK's original error, it's the more informative one
@@ -1107,7 +1109,8 @@ function _normalizeConvo(c){
 // holds everyone's chats). Gated by the 'convo_index' feature flag, off by
 // default. See DATABASE_RULES_PLAN.md.
 const USER_CONVOS_BIN='user_convos';
-let _convoIndexActive=false, _convoIndexBackfilled=false;
+let _convoIndexActive=false, _convoIndexBackfilled=false, _convoIndexEmpty=false;
+const _isDenied=e=>/permission.?denied/i.test(String(e&&e.code)+' '+String(e&&e.message));
 function _convoRoster(c){
   if(!c) return [];
   const out=new Set();
@@ -1118,11 +1121,12 @@ function _convoRoster(c){
 }
 // Returns {<key>:convo} for this user's own chats, or null to use the full read.
 async function _loadOwnConvosViaIndex(){
+  _convoIndexEmpty=false;
   if(!me||!isFeatureEnabled('convo_index',false)) return null;
   try{
     const idx=await _fbReadWithFallback(USER_CONVOS_BIN+'/'+me.number,'Loading chat list');
     const keys=idx?Object.keys(idx).filter(k=>idx[k]):[];
-    if(!keys.length) return null; // no index yet
+    if(!keys.length){ _convoIndexEmpty=true; return null; } // no index yet
     const raw={};
     const results=await Promise.allSettled(keys.map(k=>_fbReadWithFallback(CONVOS_BIN+'/'+k,'Loading chat')));
     for(const [i,res] of results.entries()){
@@ -1209,9 +1213,18 @@ async function getConvos(){
   // With the 'convo_index' flag on, load only this user's own chats. Anything
   // unexpected returns null and the whole-tree read below runs as before.
   const viaIndex=await _loadOwnConvosViaIndex();
-  _convoIndexActive=!!viaIndex;
-  const val=viaIndex||await _fbReadWithFallback(CONVOS_BIN,'Loading conversations');
-  if(!viaIndex) _backfillConvoIndexOnce(val);
+  let val=viaIndex, indexed=!!viaIndex;
+  if(!val){
+    try{ val=await _fbReadWithFallback(CONVOS_BIN,'Loading conversations'); }
+    catch(e){
+      // Member-only rules refuse the whole tree. With an empty list of their
+      // own that just means this person has no chats yet.
+      if(!(_convoIndexEmpty&&_isDenied(e))) throw e;
+      val={}; indexed=true;
+    }
+  }
+  _convoIndexActive=indexed;
+  if(!indexed) _backfillConvoIndexOnce(val);
   let rawArr=[];
   if(val){
     if(val.conversations!==undefined){

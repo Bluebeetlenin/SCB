@@ -83,7 +83,10 @@ async function checkMessaging(){
     // Deliberately a shallow read (one child, limited) rather than the whole
     // conversations blob — this is a reachability probe, not a data load.
     // See checkFirebasePing() above for why this is time-bounded.
-    await _withFirebaseTimeout(fbdb.ref(CONVOS_BIN).limitToFirst(1).get(),'Messaging check',8000);
+    // With the chat index on, only admins may read the whole tree, so probe
+    // the person's own chat list instead.
+    const probe=(me&&isFeatureEnabled('convo_index',false))?fbdb.ref(USER_CONVOS_BIN+'/'+me.number):fbdb.ref(CONVOS_BIN).limitToFirst(1);
+    await _withFirebaseTimeout(probe.get(),'Messaging check',8000);
     const ms=Date.now()-t0;
     return {state: ms<2500?'green':'yellow', msg:(ms<2500?'Sending and receiving normally':'Reachable but slow')+' — '+ms+' ms'};
   }catch(e){

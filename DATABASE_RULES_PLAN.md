@@ -7,7 +7,7 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 | Piece | Switch | Tests |
 |-------|--------|-------|
 | Load only a user's own chats | `convo_index` feature flag | `node scripts/local-test/convo-index.test.js` |
-| Rules candidate to scope `conversations` read to members only, closing the whole-tree read any signed-in session has today (found Dec 21 2026) | `DATABASE_RULES_CANDIDATE_CONVO.json`, built by `node scripts/build-candidate-convo-rules.js` from the current live-reads candidate | `node scripts/local-test/rules-candidate-convo.test.js` (emulator). NOT published — needs `convo_index` on and memberSet backfilled everywhere first (see Order below), then Steve's "do it" |
+| Member-only chat reading, two stages built from the live rules (Dec 25 2026) | `DATABASE_RULES_CANDIDATE_CONVOINDEX.json` (adds the chat index, takes nothing away), then `DATABASE_RULES_CANDIDATE_CONVO.json` (members and admins only); `node scripts/build-candidate-convo-rules.js` | `node scripts/local-test/rules-candidate-convo.test.js` (emulator). NOT published: follow "Member-only chats" below |
 | Rules candidate: the admin branch of `users/$uid.write` can no longer touch `adminAccess` or `pwd`, closing a self-escalation-to-owner / owner-password-takeover hole any admin level has today (found Dec 21 2026) | `DATABASE_RULES_CANDIDATE_ADMIN.json`, built by `node scripts/build-candidate-admin-rules.js` from the live-reads candidate | `node scripts/local-test/rules-candidate-admin.test.js` (emulator). NOT published — no migration needed, just Steve's "do it" |
 | Rules candidate: a plain anonymous session (no sign-up) can no longer read `conversations`, `calls`, `voice`, `races`, `syntax_meetings`, `feedback`, `invites`, `leaderboards`, `presence`, `user_stats`, `read_receipts` or `updates` (found Dec 21 2026) | `DATABASE_RULES_CANDIDATE_NOANON.json`, built by `node scripts/build-candidate-noanon-rules.js`, chained from `CANDIDATE_ADMIN.json` | `node scripts/local-test/rules-candidate-noanon.test.js` (emulator). NOT published — no migration needed, just Steve's "do it". Does not touch `users`/`admin_site` (still need an anonymous read for sign-up and the update banner) or scope `conversations` to members (that's `CANDIDATE_CONVO` above) |
 | Account sign-up bootstrap (number + password hash) moved from a direct anonymous client write to a Worker route with its own admin access, closing a hole where anyone could squat any free number ahead of its real owner (found Dec 21 2026) | Worker `POST /signup/bootstrap`, version `2026-12-21-signup-bootstrap-1` — built, NOT deployed | `node worker/test/signup-bootstrap.test.mjs`. Client already calls it (`_signupBootstrap()` in `js/core/encryption.js`, called from `signUp()` in `js/auth/account.js`) — the old client-writable rule exceptions on `users/$uid` and `users_private/$uid` stay in the rules for now (removing them is a separate, later rules step, once the Worker route is live and confirmed working) |
@@ -34,6 +34,23 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 5. Only then change the database rules (a separate, reviewed step).
 
 Never turn `private_secrets` on before step 3.
+
+## Member-only chats
+
+Closes: any signed-in account can read every chat. Each step needs the owner's "do it". Stop if a step misbehaves.
+
+1. Ship the app change and let every device reload (older pages do not fill the index).
+2. Console: paste `DATABASE_RULES_CANDIDATE_CONVOINDEX.json`, Publish. Nothing changes for users.
+3. Owner, Admin → Testing: `tidy member-index`. The message must end with chat list and invite code counts and "Errors: 0".
+4. Admin dashboard → feature flags: add `convo_index` and tick it (devices pick it up when they reload). Check: open a chat, make a group, join a server by code.
+5. Run `tidy member-index` again after a day.
+6. Console: paste `DATABASE_RULES_CANDIDATE_CONVO.json`, Publish. Check as a normal user and as a new account.
+
+Undo: step 6, paste CONVOINDEX again; step 4, turn the flag off (only while the tree is still readable); step 2, paste `DATABASE_RULES_CANDIDATE_FRIENDS.json`.
+
+Warning: `SIGNUPLOCK` and `PWDLOCK` are built from FRIENDS. Pasting either after step 2 would undo these stages; rebuild them on top of CONVO first.
+
+Still readable afterwards: chats with no member set, and every chat for the owner and admins whose permissions cover reports, groups, overview or exports.
 
 ## Step 0: harden what needs no migration (Dec 18 2026)
 
