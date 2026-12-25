@@ -199,7 +199,23 @@ const SCB_QUICK_TESTS = [
   { name:'Passkeys supported on this device', run:async()=>window.PublicKeyCredential?{pass:true,detail:'WebAuthn available'}:{pass:true,warn:true,detail:'not available here'} },
   { name:'Microphone and camera APIs', run:async()=>{
       const ok=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-      return ok?{pass:true,detail:'getUserMedia available (permission not requested)'}:{pass:true,warn:true,detail:'not available (needs https)'}; } }
+      return ok?{pass:true,detail:'getUserMedia available (permission not requested)'}:{pass:true,warn:true,detail:'not available (needs https)'}; } },
+  { name:'Friends list reachable', run:async()=>{
+      const s=typeof friendsState==='function'?friendsState():'missing';
+      if(s==='on') return {pass:true,detail:'on'};
+      return s==='loading'?{pass:true,warn:true,detail:'still loading; run again'}:{pass:false,detail:'friends is '+s}; } },
+  { name:'Stream and video call rules', run:async()=>{
+      if(typeof liveAllowedIn!=='function') return {pass:false,detail:'call functions missing'};
+      const group={type:'group'}, server={type:'group',isServer:true}, dm={type:'dm',number:-1};
+      const ok=liveAllowedIn(group,'stream')&&liveAllowedIn(server,'stream')&&!liveAllowedIn(dm,'stream')&&!liveAllowedIn(server,'video')&&LIVE_KINDS.video.max===30&&LIVE_KINDS.stream.max===50;
+      return ok?{pass:true,detail:'streams: groups and servers, 50; video calls: DMs and groups, 30'}:{pass:false,detail:'a call rule or limit differs'}; } },
+  { name:'Screen sharing on this device', run:async()=>canShareScreen()?{pass:true,detail:'available'}:{pass:true,warn:true,detail:'not on this device; Flip camera is offered instead'} },
+  { name:'Holiday looks', run:async()=>{
+      const o=scbOccasionFor(new Date(2026,11,25));
+      return o&&o.id==='christmas'?{pass:true,detail:'25 December picks Christmas'}:{pass:false,detail:'wrong look for 25 December'}; } },
+  { name:'3D avatar builds', run:async()=>{
+      const n=buildAvatarParts(avatarConfig(null)).length;
+      return n>0?{pass:true,detail:n+' parts (nothing saved)'}:{pass:false,detail:'no parts'}; } }
 ];
 
 window.__scbCspHits = window.__scbCspHits || [];
