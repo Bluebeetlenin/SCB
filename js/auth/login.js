@@ -543,11 +543,12 @@ async function recoverSubmitStep(){
     const num=parseInt(document.getElementById('recover-number-input').value);
     if(!num){ err.textContent=scbErr('SCB-RECOV-04','Enter a valid account number.'); return; }
     try{
-      const users=await getUsers();
-      const u=users.find(x=>x.number===num);
+      const asked=await _recoveryQuestions(num);
+      const u=asked ? (asked.exists ? {secQuestions:asked.questions&&asked.questions.map(q=>({q}))} : undefined)
+        : (await getUsers()).find(x=>x.number===num);
       if(!u){ err.textContent=scbErr('SCB-RECOV-05','No account found with that number.'); return; }
       if(!Array.isArray(u.secQuestions)||u.secQuestions.length!==2){ err.textContent=scbErr('SCB-RECOV-06','This account has no security questions set up — recovery isn\'t available.'); return; }
-      _recoverState={number:num,secQuestions:u.secQuestions,totpEnabled:u.totpEnabled,totpSecret:u.totpSecret,trustedDevices:u.trustedDevices};
+      _recoverState={number:num,server:!!asked,secQuestions:u.secQuestions,totpEnabled:u.totpEnabled,totpSecret:u.totpSecret,trustedDevices:u.trustedDevices};
       document.getElementById('recover-q1-label').textContent=SECQ_LABELS[u.secQuestions[0].q]||u.secQuestions[0].q;
       document.getElementById('recover-q2-label').textContent=SECQ_LABELS[u.secQuestions[1].q]||u.secQuestions[1].q;
       document.getElementById('recover-a1-input').value='';
@@ -578,7 +579,7 @@ async function recoverSubmitStep(){
       if(isBackup) _scbMintBackup=entered; else _scbMintTotp=entered;
       let ok;
       try{
-        ok=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:_recoverState.answers})
+        ok=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:_recoverState.answers,check2fa:true})
           && (_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
       }finally{ _scbMintTotp=null; _scbMintBackup=null; }
       if(!ok){ _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-15','Incorrect code.'); return; }
@@ -604,8 +605,9 @@ async function recoverSubmitStep(){
     const a1=document.getElementById('recover-a1-input').value;
     const a2=document.getElementById('recover-a2-input').value;
     try{
-      const ok1=await verifyPassword(normalizeSecAnswer(a1),_recoverState.secQuestions[0].hash);
-      const ok2=await verifyPassword(normalizeSecAnswer(a2),_recoverState.secQuestions[1].hash);
+      // With a server that sends the questions, it also checks the answers: the hashes never reach this device.
+      const ok1=_recoverState.server||await verifyPassword(normalizeSecAnswer(a1),_recoverState.secQuestions[0].hash);
+      const ok2=_recoverState.server||await verifyPassword(normalizeSecAnswer(a2),_recoverState.secQuestions[1].hash);
       if(!ok1||!ok2){ _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-08','One or both answers are incorrect.'); return; }
       // The check above is a fast local pre-check (same public-read hashes
       // anyone could read anyway) — the thing that actually authorizes the
@@ -620,7 +622,7 @@ async function recoverSubmitStep(){
       // Worker enforces, decided here first so "wrong answers" and "need a
       // code" never get confused with each other (both would otherwise come
       // back from the Worker as the same plain failure).
-      const need2fa=_totpRequired({totpEnabled:_recoverState.totpEnabled,totpSecret:_recoverState.totpSecret})
+      const need2fa=!_recoverState.server&&_totpRequired({totpEnabled:_recoverState.totpEnabled,totpSecret:_recoverState.totpSecret})
         &&!(await isThisDeviceTrusted({number:_recoverState.number,trustedDevices:_recoverState.trustedDevices}));
       if(need2fa){
         _recoverState.needCode=true;
@@ -633,7 +635,18 @@ async function recoverSubmitStep(){
         document.getElementById('recover-step-btn').textContent='Verify Code';
         return;
       }
-      const upgraded=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:[a1,a2]});
+      const upgraded=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:[a1,a2],check2fa:true});
+      const serverAsks2fa=!upgraded&&_lastMintNeed2fa;
+      if(serverAsks2fa){
+        _recoverState.needCode=true; _recoverState.answers=[a1,a2];
+        document.getElementById('recover-step-questions').style.display='none';
+        document.getElementById('recover-step-2fa').style.display='block';
+        document.getElementById('recover-2fa-code-input').value='';
+        document.getElementById('recover-2fa-error').textContent='';
+        document.getElementById('recover-account-sub').textContent='Enter your two-factor code to continue.';
+        document.getElementById('recover-step-btn').textContent='Verify Code';
+        return;
+      }
       if(!upgraded){ _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-12','Your answers couldn\'t be verified by the server. Check your connection and try again.'); return; }
       _clearLoginRateLimit(recoverKey);
       _recoverState.verified=true;
@@ -1004,7 +1017,9 @@ async function submitLogin() {
     // every OTHER login path (such as passkeys) that reaches it
     // directly; re-running it here for password logins is a harmless no-op
     // if it already succeeded.
-    const serverVerified = await _tryUpgradeToCustomAuth(user.number, {password:pwd});
+    // check2fa: the server says whether a code is needed, using the secret and trusted devices it holds.
+    const serverVerified = await _tryUpgradeToCustomAuth(user.number, {password:pwd, check2fa:true});
+    const serverAsks2fa = !serverVerified && _lastMintNeed2fa;
     if(typeof scbHydrateUserPrivate==='function') await scbHydrateUserPrivate(user);
     let pwdToStore = user.pwd || '';
     if(pwdToStore.indexOf('v3$')!==0){
@@ -1032,7 +1047,7 @@ async function submitLogin() {
     // 2FA comes first, even when no email is on file yet: the add-email step
     // must not let anyone past the code. submit2faCode() shows the add-email
     // screen afterwards when pending2fa.needEmail is set.
-    if(_totpRequired(user) && (loginRisk.risky || !(await isThisDeviceTrusted(user)))){
+    if(serverAsks2fa || (_totpRequired(user) && (loginRisk.risky || !(await isThisDeviceTrusted(user))))){
       pending2fa = { user, pwdToStore, needEmail: !user.email };
       _pendingEmailSetup = null;
       document.getElementById('login-2fa-code').value = '';
@@ -1059,6 +1074,15 @@ async function submitLogin() {
   } finally {
     btn.disabled = false; btn.textContent = 'Log In ↗';
   }
+}
+// The two recovery questions an account chose, from the server. null while the server can't say.
+async function _recoveryQuestions(number){
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'recovery/questions'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number}),signal:ctl.signal});
+    const j=r.ok?await r.json():null;
+    return j&&j.ok?j:null;
+  }catch(e){ return null; }finally{ clearTimeout(timer); }
 }
 // Finds an account number from an email through the Worker, so login keeps working when emails are no longer
 // in the public user list (EMAIL_DOB_PLAN.md, step 1). Returns a number, or null when unknown or on any failure.
@@ -1130,21 +1154,20 @@ async function submit2faCode(){
           if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
         }
       }finally{ _scbMintBackup=null; }
-    }else if(pending2fa.user.totpSecret){
-      ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
     }else{
-      // The secret is not on this device: only the Worker can check the code.
-      // Ask it now, and refuse unless it says it really checked.
-      _scbMintTotp=entered; _lastMintTwoFa=null;
+      // The server checks the code. Only while it doesn't (an older server) is the code checked here.
+      _scbMintTotp=entered; _lastMintTwoFa=null; _lastMintNeed2fa=false;
       try{
-        const proof=_loginRawPwd?{password:_loginRawPwd}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:null);
-        ok=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof)&&(_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
-        // A code works once. This one is spent and the device is already signed
-        // in, so finishLogin() must not ask the Worker again with the same code.
-        if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
-        else{
-          // Refused, but the Worker may already have handed this device an account
-          // session (it does when it isn't enforcing 2FA). Drop it: back to anonymous.
+        const proof=_loginRawPwd?{password:_loginRawPwd,check2fa:true}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential,check2fa:true}:null);
+        const minted=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof);
+        ok=minted&&_lastMintTwoFa==='verified';
+        if(!ok&&!_lastMintNeed2fa&&pending2fa.user.totpSecret) ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
+        else if(!ok) ok=minted&&_lastMintTwoFa==='trusted';
+        // A code works once. This one is spent, so finishLogin() must not send it again.
+        if(ok&&minted) _scbCodeSpentFor=String(pending2fa.user.number);
+        if(!ok){
+          // Refused, but the server may already have handed this device an account
+          // session (it does when it isn't checking). Drop it: back to anonymous.
           const cu=firebase.auth&&firebase.auth().currentUser;
           if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
         }

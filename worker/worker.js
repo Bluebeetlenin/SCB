@@ -40,7 +40,7 @@ const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.goo
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
 // Shown by GET /health so the Admin Testing tab can tell which Worker is live.
-const WORKER_VERSION = '2026-12-25-signup-check-2';
+const WORKER_VERSION = '2026-12-25-server-2fa-3';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -133,6 +133,9 @@ export default {
         return await handleCspReport(req, env, corsHeaders);
       }
 
+      if (path === '/recovery/questions' && req.method === 'POST') {
+        return await handleRecoveryQuestions(req, env, corsHeaders);
+      }
       if (path === '/number-free' && req.method === 'POST') {
         return await handleNumberFree(req, env, corsHeaders);
       }
@@ -270,7 +273,8 @@ async function handleMintToken(req, env, corsHeaders) {
   // that has no secret of its own can refuse a sign-in the Worker never checked.
   let twoFaState = 'off';
   // A backup code is always checked when one is sent, even if enforcement is off.
-  if (env.ENFORCE_2FA === '1' || (typeof body.backupCode === 'string' && body.backupCode)) {
+  // The app asks for the check itself (check2fa), so it needs neither the secret nor the trusted-device list.
+  if (env.ENFORCE_2FA === '1' || body.check2fa === true || (typeof body.backupCode === 'string' && body.backupCode)) {
     const twoFa = await checkTwoFactor(user, number, body, env, accessToken);
     twoFaState = !twoFa.required ? 'not-required' : (twoFa.via === 'trusted' ? 'trusted' : 'verified');
     if (twoFa.required && !twoFa.ok) {
@@ -678,7 +682,8 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   }
   if (!secret || typeof secret !== 'string') return { required: false, ok: true };
   const token = body.trustedDeviceToken;
-  if (typeof token === 'string' && token && Array.isArray(user.trustedDevices)) {
+  // A code the person typed is checked even on a trusted device: the app asks for one after an unusual sign-in.
+  if (!(body.check2fa === true && body.totpCode) && typeof token === 'string' && token && Array.isArray(user.trustedDevices)) {
     const hash = await sha256Hex(token);
     if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true, via: 'trusted' };
   }
@@ -1614,6 +1619,17 @@ async function handleLockdown(req, env, corsHeaders, action) {
 // Sign-up's "is this number free?", so the app never has to download the account list.
 // Answers only about the numbers asked for. A deleted or reserved number is not free.
 const NUMBER_CHECKS_PER_HOUR = 120;
+// Which two questions an account chose, never the answers or their hashes. The answers are checked by /mint-token.
+async function handleRecoveryQuestions(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const n = body && body.number;
+  if (!Number.isInteger(n) || n < 1000 || n > 99999) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'recovery_questions', callerIp(req), 30))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  const user = await readJson(env, accessToken, `users/${n}`);
+  const qs = user && !user.deleted && !user.banned && Array.isArray(user.secQuestions) && user.secQuestions.length === 2 ? user.secQuestions.map(q => String((q && q.q) || '')) : null;
+  return jsonResp({ ok: true, exists: !!(user && !user.deleted), questions: qs }, 200, corsHeaders);
+}
 async function handleNumberFree(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
   const asked = body && body.numbers;
