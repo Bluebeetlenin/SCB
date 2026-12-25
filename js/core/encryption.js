@@ -202,6 +202,8 @@ async function _signupBootstrap(number, pwdHash, extra){
     return {ok:false};
   }finally{ if(timer) clearTimeout(timer); }
 }
+// True when the server refused the last sign-in for want of a (right) two-factor code.
+let _lastMintNeed2fa=false;
 async function _tryUpgradeToCustomAuth(number, proof){
   if(!number || !proof || !(proof.password||proof.googleCredential||proof.passkeyAssertion||proof.secAnswers) || !MINT_TOKEN_ENDPOINT) return false;
   try{
@@ -216,11 +218,12 @@ async function _tryUpgradeToCustomAuth(number, proof){
         // The 2FA code (only set for the moment right after the user typed it)
         // and this device's trusted-device token. The Worker checks both when
         // it enforces 2FA; undefined values are dropped by JSON.stringify.
-        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number)}),
+        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number), check2fa:proof.check2fa||undefined}),
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }
-    if(!res.ok) return false;
+    _lastMintNeed2fa=false;
+    if(!res.ok){ const why=await res.json().catch(()=>null); _lastMintNeed2fa=!!(why&&why.need2fa); return false; }
     const data = await res.json().catch(()=>null);
     _lastMintTwoFa=(data&&data.twoFa)||null;
     if(!data || !data.token) return false;

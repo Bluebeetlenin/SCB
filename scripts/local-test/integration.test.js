@@ -76,8 +76,14 @@ ok(r.fin===0&&r.err&&r.anon===true,'the same code a second time is refused (one 
 console.log('LOGIN WITH 2FA when the Worker is NOT enforcing (the app must refuse, not let anyone in)');
 p=await scenario({}); 
 await p.evaluate(async secret=>{ const hash=await hashPasswordV3('hunter2pass'); __fake.seed({'users/1111':{number:1111,email:'a@x.com',totpEnabled:true,createdAt:Date.now()},'users_private/1111':{pwd:hash,totpSecret:secret}}); await firebase.auth().signInAnonymously(); _featureFlagsCache={private_secrets:true}; window.__fin=0; window.finishLogin=async()=>{ window.__fin++; }; },SECRET);
-r=await attempt(await p.evaluate(async secret=>totpCodeAt(secret,Math.floor(Date.now()/1000/30)),SECRET));
-ok(r.fin===0&&r.err&&r.anon===true,'enforcement off + secret hidden: refused (fails closed) '+JSON.stringify(r));
+r=await attempt('000000');
+ok(r.fin===0&&r.err&&r.anon===true,'enforcement off, app asks for the check: a wrong code is refused');
+r=await attempt(await code());
+ok(r.fin===1&&r.twoFa==='verified','enforcement off, app asks for the check: the server still checks the right code '+JSON.stringify(r));
+// A server from before check2fa ignores the flag.
+await p.evaluate(async()=>{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); const f=window.fetch; window.fetch=(u,i)=>{ if(String(u).includes('mint-token')){ const b=JSON.parse(i.body); delete b.check2fa; i={...i,body:JSON.stringify(b)}; } return f(u,i); }; });
+r=await attempt(await code());
+ok(r.fin===0&&r.err&&r.anon===true,'old server, enforcement off + secret hidden: refused (fails closed) '+JSON.stringify(r));
 
 console.log('PARENT APPROVAL, parent email only in the owner-only area (private_parent_email on)');
 p=await scenario({});

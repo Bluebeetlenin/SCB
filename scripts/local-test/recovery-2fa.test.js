@@ -62,7 +62,7 @@ ok(r.afterAnswers.btnText==='Verify Code','the button now asks to verify the cod
 ok(r.afterAnswers.mintCallsSoFar===0,'no session is minted just from the two correct answers - that used to be the whole bug');
 ok(r.afterWrongCode.error&&!r.afterWrongCode.newpassVisible&&!r.afterWrongCode.verified,'a wrong code is refused and nothing is unlocked');
 ok(r.afterRightCode.newpassVisible&&r.afterRightCode.verified&&r.afterRightCode.btnText==='Reset Password','the right code finally unlocks the new-password step');
-ok(r.mintProofTypes.every(t=>t==='secAnswers'),'every mint attempt used the security answers, never a password');
+ok(r.mintProofTypes.every(t=>t==='check2fa,secAnswers'),'every mint attempt used the security answers, never a password');
 ok(errs.length===0,'no script errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
 await b.close();
 console.log(failed?('\n'+failed+' FAILED'):'\nall passed');
