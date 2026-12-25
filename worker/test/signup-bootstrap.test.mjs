@@ -79,4 +79,11 @@ ok(r.status === 409 && !db.users[9600], 'a reserved number is refused');
 for (const n of [2015, 999, '12ab', 123456]) { r = await call({ number: n, pwdHash: 'h' }); ok(r.status === 409, 'refuses number ' + n); }
 reset(); for (let i = 0; i < 11; i++) r = await call({ number: 9700 + i, pwdHash: 'h' });
 ok(r.status === 429 && !db.users[9710], 'the 11th sign-up from one address in an hour is refused');
+reset({ 1200: { number: 1200, googleSub: 'g1' } }); db.users_private[1200] = { email: 'a@b.com' };
+r = await call({ number: 9800, pwdHash: 'h', email: 'A@b.com' });
+ok(r.status === 409 && r.body.reason === 'email' && !db.users[9800], 'an email that has an account is refused');
+r = await call({ number: 9801, pwdHash: 'h', email: 'new@b.com', googleSub: 'g1' });
+ok(r.status === 409 && r.body.reason === 'google' && !db.users[9801], 'a Google account already linked is refused');
+r = await call({ number: 9802, pwdHash: 'h', email: 'new@b.com', googleSub: 'g2' });
+ok(r.status === 200, 'a new email and Google account sign up');
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

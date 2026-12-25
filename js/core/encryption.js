@@ -184,19 +184,19 @@ function _scbTrustedDeviceToken(number){
 // number was already claimed (by a real signup or, before this existed, a
 // squatter) — the caller should send the person back to pick a different
 // number rather than retry. Any other failure returns {ok:false}.
-async function _signupBootstrap(number, pwdHash){
+async function _signupBootstrap(number, pwdHash, extra){
   if(!number || !pwdHash || !SIGNUP_BOOTSTRAP_ENDPOINT) return {ok:false};
   const ctl = (typeof AbortController!=='undefined') ? new AbortController() : null;
   const timer = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 20000) : null;
   try{
     const res = await fetch(SIGNUP_BOOTSTRAP_ENDPOINT, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({number, pwdHash}),
+      body: JSON.stringify({number, pwdHash, ...(extra||{})}),
       ...(ctl?{signal:ctl.signal}:{}),
     });
     const data = await res.json().catch(()=>null);
     if(res.ok && data && data.ok) return {ok:true, createdAt:data.createdAt};
-    return {ok:false, taken: res.status===409, missing: res.status===404};
+    return {ok:false, taken: res.status===409, reason: data&&data.reason, missing: res.status===404};
   }catch(e){
     console.warn('[auth] signup bootstrap failed:', e.message);
     return {ok:false};
