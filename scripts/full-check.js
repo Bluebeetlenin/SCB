@@ -8,6 +8,9 @@ const { spawnSync } = require('child_process');
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');
 const quick = process.argv.includes('--quick');
+const verbose = process.argv.includes('--verbose');
+// --changed: only the tests that name a changed file or one of its functions.
+const onlyChanged = process.argv.includes('--changed');
 const results = [];
 
 function run(name, cmd, args, opts = {}) {
@@ -141,18 +144,24 @@ inline('Every data-act has a handler, and every dialog that is opened exists', (
 });
 
 // 5. CSP, the existing validator, and every test file
+const changed = !onlyChanged ? [] : require('child_process').execSync('git diff --name-only origin/scb/main; git ls-files --others --exclude-standard', { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+const needles = changed.filter(f => /^(js|css|worker|scripts)\//.test(f) && fs.existsSync(path.join(root, f))).flatMap(f => [path.basename(f), ...(f.startsWith('js/') ? [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^(?:async )?function (\w{6,})/gm)].map(m => m[1]) : [])]);
+// Always run with --changed: the guards, the security tests and one sweep of each main area.
+const CORE = /^(guards|exposure|secret-scan|security-scan|security-regress|content-guard|reaction-xss|public-pii-guard|smoke|walkthrough|ui-crawl|features|features-logic|integration|devices|convo-index|modal-stack|rules|rules-attack)\.test\./;
+const wanted = (f, dir) => !onlyChanged || CORE.test(f) || changed.includes(dir + '/' + f) || needles.some(n => fs.readFileSync(path.join(root, dir, f), 'utf8').includes(n));
 run('CSP hashes match vercel.json', 'python3', ['scripts/csp_check.py', 'repo']);
 for (const f of fs.readdirSync(path.join(root, 'scripts/local-test')).filter(f => f.endsWith('.test.js')).sort()) {
   if (quick && !/integration|devices|convo-index/.test(f)) continue;
+  if (!wanted(f, 'scripts/local-test')) continue;
   run('local-test/' + f, 'node', ['scripts/local-test/' + f], { timeout: 300000 });
 }
-for (const f of fs.readdirSync(path.join(root, 'worker/test')).filter(f => f.endsWith('.mjs')).sort()) run('worker/test/' + f, 'node', ['worker/test/' + f]);
+for (const f of fs.readdirSync(path.join(root, 'worker/test')).filter(f => f.endsWith('.mjs') && wanted(f, 'worker/test')).sort()) run('worker/test/' + f, 'node', ['worker/test/' + f]);
 
 // Report
 let failed = 0;
-console.log('\nSCB full check' + (quick ? ' (quick)' : '') + '\n');
+console.log('\nSCB full check' + (quick ? ' (quick)' : '') + (onlyChanged ? ' (changed only)' : '') + '\n');
 for (const r of results) {
-  console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + '  (' + (r.ms / 1000).toFixed(1) + 's)');
+  if (!r.ok || verbose) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + '  (' + (r.ms / 1000).toFixed(1) + 's)');
   if (!r.ok) { failed++; console.log(r.out.split('\n').slice(-25).map(l => '     ' + l).join('\n')); }
 }
 console.log('\n' + (results.length - failed) + '/' + results.length + ' passed' + (failed ? ', ' + failed + ' FAILED' : ''));
