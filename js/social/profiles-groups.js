@@ -402,7 +402,8 @@ function openGroupPanel() {
     }
   }
   const joinReqSection=document.getElementById('gp-join-requests-section');
-  const joinRequests=(conv.joinRequests||[]);
+  // Anyone signed in can write a join request, so only a real account number counts.
+  const joinRequests=(conv.joinRequests||[]).filter(r=>r&&Number.isInteger(r.number));
   joinReqSection.style.display = (isServer && isAdmin && joinRequests.length) ? 'block' : 'none';
   if(isServer && isAdmin && joinRequests.length){
     document.getElementById('gp-join-requests-list').innerHTML = joinRequests.map(r=>{
@@ -467,8 +468,8 @@ function openGroupPanel() {
   rolesEl.innerHTML = roles.length ? roles.sort((a, b) => a.priority - b.priority).map(r =>
     '<div style="padding:6px 8px;background:var(--surface2);border-radius:6px;margin-bottom:4px">' +
     '<div style="display:flex;align-items:center;gap:8px">' +
-    '<span>' + (r.icon || '\uD83C\uDFF7') + '</span><span style="font-size:13px;font-weight:500">' + esc(r.name) + '</span>' +
-    '<span style="font-size:11px;color:var(--muted);margin-left:auto">P' + r.priority + '</span>' +
+    '<span>' + esc(r.icon || '\uD83C\uDFF7') + '</span><span style="font-size:13px;font-weight:500">' + esc(r.name) + '</span>' +
+    '<span style="font-size:11px;color:var(--muted);margin-left:auto">P' + esc(String(r.priority)) + '</span>' +
     '<button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px" data-id="' + esc(r.id) + '" onclick="deleteRole(this.dataset.id)">×</button></div>' +
     (r.desc ? '<div style="font-size:11px;color:var(--muted);margin-top:2px;padding-left:24px">' + esc(r.desc) + '</div>' : '') +
     '</div>'
@@ -769,9 +770,13 @@ async function approveJoinRequest(num){
     conv.participants=merged; conv.members=merged;
     conv.joinRequests=(conv.joinRequests||[]).filter(r=>r.number!==num);
     _maybeQuarantineNewMember(conv,num);
+    // Counted here: someone asking to join can't write the chat, so their own
+    // count was never saved and "max uses" never ran out.
+    conv.inviteUsed=(Number(conv.inviteUsed)||0)+1;
     const joinedUser=lookupUser(num);
     _addSystemMessage(conv,(dec(joinedUser&&joinedUser.name)||('#'+num))+' joined the '+(conv.isServer?'server':'group'));
     await saveConvos();
+    _syncInviteIndex(conv);
     openGroupPanel();
     showToast('Member approved','');
   }catch(e){ showToast('Failed',scbErr('SCB-GRP-41','That request couldn\'t be approved. The server rejected the write.',(e.message||''))); }
@@ -939,8 +944,8 @@ async function memberCtxAction(action) {
     const list = document.getElementById('assign-role-list');
     list.innerHTML = roles.map(r =>
       '<div class="sb-item" style="border-radius:var(--r-xs);cursor:pointer" data-id="' + esc(r.id) + '" data-number="' + num + '" onclick="assignRole(this.dataset.id,this.dataset.number)">' +
-      '<span style="font-size:18px">' + r.icon + '</span>' +
-      '<div><div style="font-size:13px;font-weight:500">' + esc(r.name) + '</div><div style="font-size:11px;color:var(--muted)">Priority ' + r.priority + '</div></div></div>'
+      '<span style="font-size:18px">' + esc(r.icon) + '</span>' +
+      '<div><div style="font-size:13px;font-weight:500">' + esc(r.name) + '</div><div style="font-size:11px;color:var(--muted)">Priority ' + esc(String(r.priority)) + '</div></div></div>'
     ).join('');
     openModal('assign-role-modal');
   }
