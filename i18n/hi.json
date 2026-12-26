@@ -681,5 +681,11 @@
  "This device can't share its screen. Flip the camera to show what's around you.": "यह डिवाइस अपनी स्क्रीन साझा नहीं कर सकता। आसपास दिखाने के लिए कैमरा पलटें।",
  "Art by Twemoji and game-icons.net (CC BY)": "चित्र: Twemoji और game-icons.net (CC BY)",
  "The front page was slow to open on phones": "फ़ोन पर पहला पेज धीरे खुलता था",
- "It now loads less before you need it": "अब ज़रूरत से पहले कम लोड होता है"
+ "It now loads less before you need it": "अब ज़रूरत से पहले कम लोड होता है",
+ "Animated emoji had stopped moving": "एनिमेटेड इमोजी हिलना बंद हो गए थे",
+ "They move again": "वे फिर से हिलते हैं",
+ "Some of the assistant buttons only gave an error": "सहायक के कुछ बटन सिर्फ़ गड़बड़ी दिखाते थे",
+ "They now ask for what they need": "अब वे ज़रूरी जानकारी पूछते हैं",
+ "The phone emoji was hard to see in dark mode": "डार्क मोड में फ़ोन इमोजी मुश्किल से दिखता था",
+ "It is now lighter": "अब वह हल्का है"
 }

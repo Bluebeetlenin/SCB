@@ -681,3 +681,9 @@
 680|Hình của Twemoji và game-icons.net (CC BY)
 681|Trang đầu mở chậm trên điện thoại
 682|Giờ tải ít hơn trước khi bạn cần
+683|Biểu tượng cảm xúc động đã ngừng chuyển động
+684|Chúng đã chuyển động trở lại
+685|Một số nút của trợ lý chỉ báo lỗi
+686|Giờ chúng hỏi thông tin còn thiếu
+687|Biểu tượng điện thoại khó thấy ở chế độ tối
+688|Giờ đã sáng hơn

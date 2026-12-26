@@ -681,5 +681,11 @@
  "This device can't share its screen. Flip the camera to show what's around you.": "Este dispositivo no puede compartir su pantalla. Gira la cámara para mostrar lo que te rodea.",
  "Art by Twemoji and game-icons.net (CC BY)": "Arte de Twemoji y game-icons.net (CC BY)",
  "The front page was slow to open on phones": "La portada tardaba en abrirse en el móvil",
- "It now loads less before you need it": "Ahora carga menos antes de que lo necesites"
+ "It now loads less before you need it": "Ahora carga menos antes de que lo necesites",
+ "Animated emoji had stopped moving": "Los emojis animados habían dejado de moverse",
+ "They move again": "Ya vuelven a moverse",
+ "Some of the assistant buttons only gave an error": "Algunos botones del asistente solo daban un error",
+ "They now ask for what they need": "Ahora preguntan lo que necesitan",
+ "The phone emoji was hard to see in dark mode": "El emoji del teléfono apenas se veía en modo oscuro",
+ "It is now lighter": "Ahora es más claro"
 }

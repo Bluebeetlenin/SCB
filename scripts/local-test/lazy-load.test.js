@@ -26,5 +26,17 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
   ok(await p.evaluate(() => loadLiveKitSdk()) === false, 'a failed library load is reported');
   ok(await p.evaluate(() => loadLiveKitSdk()) === true, 'and it can be tried again');
   ok(errs.length === 0, 'no uncaught errors' + (errs[0] ? ': ' + errs[0] : ''));
+  // A blocked bot check (ad blocker, no network) must not be asked for over and over.
+  const q = await b.newPage({ viewport: { width: 390, height: 844 } }); let asks = 0;
+  await s.install(q, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/' });
+  await q.route(/challenges\.cloudflare\.com/, r => { asks++; r.abort(); });
+  await q.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await q.waitForTimeout(1500);
+  await q.evaluate(() => document.getElementById('lp-getstarted-btn').click()); await q.waitForTimeout(2000);
+  ok(asks === 1, 'a blocked bot check is asked for once, not in a loop (' + asks + ')');
+  await q.evaluate(() => switchAuthTab('login')); await q.waitForTimeout(300);
+  await q.evaluate(() => switchAuthTab('signup')); await q.waitForTimeout(1000);
+  ok(asks === 2, 'coming back to sign-up tries again (' + asks + ')');
+  await q.evaluate(() => submitSetup()); await q.waitForTimeout(1000);
+  ok(asks === 3, 'pressing Create account tries again (' + asks + ')');
   await b.close(); console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);
 })();

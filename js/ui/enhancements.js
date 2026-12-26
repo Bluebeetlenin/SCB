@@ -374,6 +374,9 @@ const CHANGELOG_VERSION='2026.12.26';
 const CHANGELOG=[
   {version:'2026.12.26',items:[
     {icon:'phone',error:'The front page was slow to open on phones',fix:'It now loads less before you need it'},
+    {icon:'file',error:'Animated emoji had stopped moving',fix:'They move again'},
+    {icon:'file',error:'Some of the assistant buttons only gave an error',fix:'They now ask for what they need'},
+    {icon:'file',error:'The phone emoji was hard to see in dark mode',fix:'It is now lighter'},
   ]},
   {version:'2026.12.25',items:[
     {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'},

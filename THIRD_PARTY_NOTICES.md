@@ -35,7 +35,8 @@ other contributors, packaged by Iconify.
 
 Graphics licensed under Creative Commons Attribution 4.0 International
 (https://creativecommons.org/licenses/by/4.0/). Changes: each picture was saved
-as its own SVG file.
+as its own SVG file, and the dark fill of the telephone receiver (`1f4de.svg`)
+and the plus sign (`2795.svg`) was lightened so they show on a dark background.
 
 ## Fluent Emoji
 

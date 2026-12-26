@@ -681,5 +681,11 @@
  "This device can't share its screen. Flip the camera to show what's around you.": "ఈ పరికరం తన స్క్రీన్‌ను పంచుకోలేదు. చుట్టుపక్కల చూపడానికి కెమెరా మార్చండి.",
  "Art by Twemoji and game-icons.net (CC BY)": "చిత్రాలు: Twemoji, game-icons.net (CC BY)",
  "The front page was slow to open on phones": "ఫోన్లలో మొదటి పేజీ నెమ్మదిగా తెరుచుకునేది",
- "It now loads less before you need it": "ఇప్పుడు అవసరానికి ముందు తక్కువ లోడ్ అవుతుంది"
+ "It now loads less before you need it": "ఇప్పుడు అవసరానికి ముందు తక్కువ లోడ్ అవుతుంది",
+ "Animated emoji had stopped moving": "యానిమేటెడ్ ఎమోజీలు కదలడం ఆగిపోయాయి",
+ "They move again": "అవి మళ్లీ కదులుతున్నాయి",
+ "Some of the assistant buttons only gave an error": "సహాయకుడి కొన్ని బటన్లు లోపం మాత్రమే చూపించేవి",
+ "They now ask for what they need": "ఇప్పుడు అవి కావలసినది అడుగుతాయి",
+ "The phone emoji was hard to see in dark mode": "డార్క్ మోడ్‌లో ఫోన్ ఎమోజీ సరిగ్గా కనిపించేది కాదు",
+ "It is now lighter": "ఇప్పుడు అది లేతగా ఉంది"
 }

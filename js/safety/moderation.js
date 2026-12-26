@@ -14,18 +14,26 @@ function resetTurnstile(){
   _turnstileToken = null;
   if(window.turnstile) turnstile.reset('#scb-turnstile');
 }
-// The check is over 1 MB, so it is fetched only once the sign-up form is on screen.
+// The check is over 1 MB, so it is fetched only once the sign-up form is on screen. A blocked or
+// failed load is not repeated by itself: it is tried again on return to the form or on Create account.
+let _loadBotCheck = function(){};
 (function(){
   const form=document.getElementById('signup-view');
   if(!form || location.search.indexOf('test=1')!==-1) return;
-  const load=()=>{
+  let asked=false, away=true;
+  _loadBotCheck=()=>{
+    if(asked || window.turnstile) return;
+    asked=true;
     const tag=document.createElement('script');
     tag.src='https://challenges.cloudflare.com/turnstile/v0/api.js'; tag.async=true;
-    tag.onerror=()=>{ tag.remove(); seen.observe(form); };
+    tag.onerror=()=>{ tag.remove(); asked=false; };
     document.head.appendChild(tag);
   };
-  const seen=new IntersectionObserver(list=>{ if(list.some(e=>e.isIntersecting)){ seen.disconnect(); load(); } });
-  seen.observe(form);
+  new IntersectionObserver(list=>{
+    const shown=list[list.length-1].isIntersecting;
+    if(shown && away) _loadBotCheck();
+    away=!shown;
+  }).observe(form);
 })();
 
 // ---- Spam / bot detector ----------------------------------------------------
@@ -298,6 +306,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const signupView = document.getElementById('signup-view');
     if(!signupView || signupView.style.display !== 'none'){
       if(!_turnstileToken){
+        _loadBotCheck();
         if(err) err.textContent = scbErr('SCB-SIGNUP-CAP','Please complete the security check.');
         return;
       }

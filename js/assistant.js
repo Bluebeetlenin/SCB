@@ -584,7 +584,7 @@ async function cloudySetReminder(whenStr,text){
   if(!parsed){ showToast('Cloudy 🤔',scbErr('SCB-ASST-27','I couldn\'t understand that time. Try "in 10 minutes", "tomorrow at 3pm", or "every friday at 8pm".')); cloudySpeak('I could not understand that time.'); return; }
   if(!convosCache) await getConvos();
   const c=convosCache.find(x=>x&&x.key===activeConvo.key);
-  if(!c) return;
+  if(!c){ showToast('Cloudy',scbErr('SCB-ASST-26','Open a chat first.')); return; }
   if(!c.reminders) c.reminders=[];
   c.reminders.push({
     id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),

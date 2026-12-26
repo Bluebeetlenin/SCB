@@ -681,3 +681,9 @@
 680|Illustrations de Twemoji et game-icons.net (CC BY)
 681|La page d’accueil était lente à s’ouvrir sur téléphone
 682|Elle charge maintenant moins avant d’en avoir besoin
+683|Les emojis animés ne bougeaient plus
+684|Ils bougent à nouveau
+685|Certains boutons de l'assistant ne donnaient qu'une erreur
+686|Ils demandent maintenant ce qui leur manque
+687|L'emoji téléphone se voyait mal en mode sombre
+688|Il est maintenant plus clair

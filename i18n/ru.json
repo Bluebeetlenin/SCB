@@ -681,5 +681,11 @@
  "This device can't share its screen. Flip the camera to show what's around you.": "Это устройство не может показать свой экран. Переключите камеру, чтобы показать, что вокруг.",
  "Art by Twemoji and game-icons.net (CC BY)": "Графика: Twemoji и game-icons.net (CC BY)",
  "The front page was slow to open on phones": "Главная страница долго открывалась на телефоне",
- "It now loads less before you need it": "Теперь до нужного момента грузится меньше"
+ "It now loads less before you need it": "Теперь до нужного момента грузится меньше",
+ "Animated emoji had stopped moving": "Анимированные эмодзи перестали двигаться",
+ "They move again": "Они снова двигаются",
+ "Some of the assistant buttons only gave an error": "Некоторые кнопки помощника только выдавали ошибку",
+ "They now ask for what they need": "Теперь они спрашивают, что нужно",
+ "The phone emoji was hard to see in dark mode": "Эмодзи телефона было плохо видно в тёмной теме",
+ "It is now lighter": "Теперь он светлее"
 }

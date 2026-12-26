@@ -681,3 +681,9 @@
 680|Grafiken von Twemoji und game-icons.net (CC BY)
 681|Die Startseite öffnete auf Handys langsam
 682|Sie lädt jetzt weniger, bevor du es brauchst
+683|Animierte Emojis bewegten sich nicht mehr
+684|Sie bewegen sich wieder
+685|Einige Tasten des Assistenten zeigten nur einen Fehler
+686|Jetzt fragen sie nach, was fehlt
+687|Das Telefon-Emoji war im dunklen Modus schwer zu sehen
+688|Es ist jetzt heller

@@ -1404,7 +1404,17 @@ function _cloudyStripPoliteness(text){
 // forward any showToast a call doesn't recognize as its own captured response
 // to the real function instead of silently discarding it.
 let _cloudyRouteQueue=Promise.resolve();
+// The suggestion buttons (and the same words typed) name no person, time or word yet: ask for it.
+const _CLOUDY_ASKS=[
+  [/^(?:call|phone|ring)(?: someone| somebody)?$/i,'Who should I call? Say "call" and their name.'],
+  [/^(?:send|write)(?: a| someone a)? message(?: to someone)?$/i,'Who is it for, and what should it say? For example: message Sam saying I\'m running late.'],
+  [/^(?:set|add|make)(?: a)? reminder$|^remind me$/i,'Open the chat it belongs in, then say something like: remind me in 10 minutes to stretch.'],
+  [/^search$/i,'What should I look for? Say "search" and a word.']
+];
 function _cloudyTryRouteAction(text){
+  const bare=_cloudyStripPoliteness(text).replace(/[.!?]+$/,'').trim();
+  const ask=_CLOUDY_ASKS.find(a=>a[0].test(bare));
+  if(ask) return Promise.resolve(ask[1]);
   const run=()=>new Promise(resolve=>{
     if(typeof handleCloudyTranscript!=='function'){ resolve(null); return; }
     const stripped=_cloudyStripPoliteness(text);
