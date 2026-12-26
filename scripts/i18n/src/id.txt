@@ -678,3 +678,4 @@
 677|Tidak bisa beralih
 678|Perangkat ini tidak punya kamera lain.
 679|Perangkat ini tidak bisa membagikan layarnya. Balik kamera untuk menunjukkan sekitar Anda.
+680|Gambar dari Twemoji dan game-icons.net (CC BY)

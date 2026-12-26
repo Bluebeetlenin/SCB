@@ -26,3 +26,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Twemoji
+
+The emoji pictures in `emoji/` are from Twemoji
+(https://github.com/jdecked/twemoji), originally created by Twitter, Inc. and
+other contributors, packaged by Iconify.
+
+Graphics licensed under Creative Commons Attribution 4.0 International
+(https://creativecommons.org/licenses/by/4.0/). Changes: each picture was saved
+as its own SVG file.
+
+## game-icons.net
+
+The profile pictures are made from icons by Lorc, Delapouite and the other
+authors at https://game-icons.net, packaged by Iconify.
+
+Licensed under Creative Commons Attribution 3.0
+(https://creativecommons.org/licenses/by/3.0/). Changes: recoloured and placed
+on coloured circles.

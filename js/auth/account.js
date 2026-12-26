@@ -90,49 +90,27 @@ function closeChatLockOverlay(){
 }
 // -- AVATAR --------------------------------------------------------------------
 const PRESET_AVATARS=[
-  // Gradient letter avatars
-  {type:'gradient',bg:'linear-gradient(135deg,#0078d4,#6264a0)',label:'🔵'},
-  {type:'gradient',bg:'linear-gradient(135deg,#ca5010,#fbbf24)',label:'🟠'},
-  {type:'gradient',bg:'linear-gradient(135deg,#13a10e,#00b4d8)',label:'🟢'},
-  {type:'gradient',bg:'linear-gradient(135deg,#d13438,#a78bfa)',label:'🔴'},
-  {type:'gradient',bg:'linear-gradient(135deg,#6264a0,#00b4d8)',label:'🟣'},
-  {type:'gradient',bg:'linear-gradient(135deg,#e91e63,#ff9800)',label:'🌸'},
-  {type:'gradient',bg:'linear-gradient(135deg,#009688,#4caf50)',label:'🌿'},
-  {type:'gradient',bg:'linear-gradient(135deg,#ff5722,#ff9800)',label:'🔶'},
-  // Animals
-  {type:'emoji',emoji:'🦊'},{type:'emoji',emoji:'🐼'},{type:'emoji',emoji:'🦁'},
-  {type:'emoji',emoji:'🐧'},{type:'emoji',emoji:'🦋'},{type:'emoji',emoji:'🐉'},
-  {type:'emoji',emoji:'🐶'},{type:'emoji',emoji:'🐱'},{type:'emoji',emoji:'🐻'},
-  {type:'emoji',emoji:'🦄'},{type:'emoji',emoji:'🦅'},{type:'emoji',emoji:'🦋'},
-  {type:'emoji',emoji:'🐙'},{type:'emoji',emoji:'🦈'},{type:'emoji',emoji:'🐺'},
-  {type:'emoji',emoji:'🦊'},{type:'emoji',emoji:'🐢'},{type:'emoji',emoji:'🦜'},
-  {type:'emoji',emoji:'🐸'},{type:'emoji',emoji:'🦁'},{type:'emoji',emoji:'🐯'},
-  // Space & tech
-  {type:'emoji',emoji:'🤖'},{type:'emoji',emoji:'👾'},{type:'emoji',emoji:'🎃'},
-  {type:'emoji',emoji:'🚀'},{type:'emoji',emoji:'🛸'},{type:'emoji',emoji:'🌍'},
-  {type:'emoji',emoji:'🌙'},{type:'emoji',emoji:'☀️'},{type:'emoji',emoji:'⭐'},
-  {type:'emoji',emoji:'🔭'},{type:'emoji',emoji:'💫'},{type:'emoji',emoji:'🌌'},
-  // Fire & energy
-  {type:'emoji',emoji:'🔥'},{type:'emoji',emoji:'⚡'},{type:'emoji',emoji:'🌟'},
-  {type:'emoji',emoji:'💥'},{type:'emoji',emoji:'🌈'},{type:'emoji',emoji:'❄️'},
-  // Fun & activities
-  {type:'emoji',emoji:'🎮'},{type:'emoji',emoji:'🎵'},{type:'emoji',emoji:'🎨'},
-  {type:'emoji',emoji:'🏆'},{type:'emoji',emoji:'⚽'},{type:'emoji',emoji:'🎸'},
-  {type:'emoji',emoji:'🎯'},{type:'emoji',emoji:'🎲'},{type:'emoji',emoji:'🎭'},
-  {type:'emoji',emoji:'🎬'},{type:'emoji',emoji:'🎤'},{type:'emoji',emoji:'🎧'},
-  // Food & nature
-  {type:'emoji',emoji:'🌸'},{type:'emoji',emoji:'🌺'},{type:'emoji',emoji:'🌻'},
-  {type:'emoji',emoji:'🌴'},{type:'emoji',emoji:'🍀'},{type:'emoji',emoji:'🍁'},
-  {type:'emoji',emoji:'🍕'},{type:'emoji',emoji:'🍦'},{type:'emoji',emoji:'🌮'},
-  // Faces & people
-  {type:'emoji',emoji:'😎'},{type:'emoji',emoji:'🥷'},{type:'emoji',emoji:'🧙'},
-  {type:'emoji',emoji:'🧜'},{type:'emoji',emoji:'🦸'},{type:'emoji',emoji:'🤡'},
-  {type:'emoji',emoji:'👻'},{type:'emoji',emoji:'💀'},{type:'emoji',emoji:'🤠'},
-  // Objects & symbols
-  {type:'emoji',emoji:'💎'},{type:'emoji',emoji:'👑'},{type:'emoji',emoji:'🔮'},
-  {type:'emoji',emoji:'⚔️'},{type:'emoji',emoji:'🛡️'},{type:'emoji',emoji:'🗡️'},
-  {type:'emoji',emoji:'🔑'},{type:'emoji',emoji:'💣'},{type:'emoji',emoji:'🧲'},
+  // Gradient letter avatars (your initial on a colour)
+  {type:'gradient',bg:'linear-gradient(135deg,#0078d4,#6264a0)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#ca5010,#fbbf24)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#13a10e,#00b4d8)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#d13438,#a78bfa)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#6264a0,#00b4d8)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#e91e63,#ff9800)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#009688,#4caf50)'},
+  {type:'gradient',bg:'linear-gradient(135deg,#ff5722,#ff9800)'},
+  // Drawn profile pictures (js/auth/avatar-art.js)
+  ...Object.keys(SCB_AVATAR_ART).map(id=>({type:'art',id})),
 ];
+const avatarArtUrl=id=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SCB_AVATAR_ART[id]);
+function paintPresetAvatar(div,p){
+  if(p.type==='gradient'){ // shows the initial the picture will carry
+    div.style.background=p.bg;div.style.color='#fff';div.style.fontWeight='700';
+    div.textContent=((typeof me!=='undefined'&&me&&me.name)||'A').charAt(0).toUpperCase();return;
+  }
+  div.style.background='center/cover url("'+avatarArtUrl(p.id)+'")';
+  div.setAttribute('role','button');div.setAttribute('aria-label',p.id.replace('_',' '));
+}
 function openGroupAvatarEdit(){
   avatarTarget = 'group-edit';
   document.getElementById('avatar-modal-title').textContent = 'Change Group Icon';
@@ -140,8 +118,7 @@ function openGroupAvatarEdit(){
   presets.innerHTML = '';
   PRESET_AVATARS.forEach((p, i) => {
     const div = document.createElement('div'); div.className = 'preset-av';
-    if (p.type === 'gradient') { div.style.background = p.bg; div.textContent = p.label; }
-    else { div.textContent = p.emoji; div.style.background = 'var(--surface2)'; div.style.fontSize = '26px'; }
+    paintPresetAvatar(div, p);
     div.onclick = () => selectPresetAvatar(p, i);
     presets.appendChild(div);
   });
@@ -157,8 +134,7 @@ function openAvatarEditor(forSetup=false,forGroup=false){
   presets.innerHTML='';
   PRESET_AVATARS.forEach((p,i)=>{
     const div=document.createElement('div');div.className='preset-av';
-    if(p.type==='gradient'){div.style.background=p.bg;div.textContent=p.label;}
-    else{div.textContent=p.emoji;div.style.background='var(--surface2)';div.style.fontSize='26px';}
+    paintPresetAvatar(div,p);
     div.onclick=()=>selectPresetAvatar(p,i);
     presets.appendChild(div);
   });
@@ -167,24 +143,26 @@ function openAvatarEditor(forSetup=false,forGroup=false){
 function avatarToDataUrl(p,name='?'){
   const c=document.createElement('canvas');c.width=80;c.height=80;
   const ctx=c.getContext('2d');
-  if(p.type==='gradient'){
-    const g=ctx.createLinearGradient(0,0,80,80);
-    const parts=p.bg.match(/#[0-9a-f]{6}/gi);
-    if(parts&&parts.length>=2){g.addColorStop(0,parts[0]);g.addColorStop(1,parts[1]);}
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(40,40,40,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font='bold 32px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText((name||'?').charAt(0).toUpperCase(),40,42);
-  }else{
-    ctx.fillStyle='#23272e';ctx.beginPath();ctx.arc(40,40,40,0,Math.PI*2);ctx.fill();
-    ctx.font='40px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.emoji,40,44);
-  }
+  const g=ctx.createLinearGradient(0,0,80,80);
+  const parts=p.bg.match(/#[0-9a-f]{6}/gi);
+  if(parts&&parts.length>=2){g.addColorStop(0,parts[0]);g.addColorStop(1,parts[1]);}
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(40,40,40,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 32px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText((name||'?').charAt(0).toUpperCase(),40,42);
   return c.toDataURL('image/png');
 }
 function selectPresetAvatar(p,i){
   const name=(avatarTarget==='group')?(document.getElementById('grp-name').value||'G'):(avatarTarget==='group-edit')?(activeConvo?activeConvo.name||'G':'G'):(me?me.name:'?');
-  const url=avatarToDataUrl(p,name);
-  applyAvatar(url);
-  document.querySelectorAll('.preset-av').forEach((el,j)=>el.classList.toggle('selected',j===i));
+  const mark=()=>document.querySelectorAll('.preset-av').forEach((el,j)=>el.classList.toggle('selected',j===i));
+  if(p.type!=='art'){applyAvatar(avatarToDataUrl(p,name));mark();return;}
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=160;c.height=160;
+    const ctx=c.getContext('2d');ctx.beginPath();ctx.arc(80,80,80,0,Math.PI*2);ctx.clip();ctx.drawImage(img,0,0,160,160);
+    applyAvatar(c.toDataURL('image/png'));mark();
+  };
+  img.onerror=()=>showToast('Profile picture','That picture could not be loaded. Try another.');
+  img.src=avatarArtUrl(p.id);
 }
 function uploadAvatar(input){
   const file=input.files[0];if(!file)return;

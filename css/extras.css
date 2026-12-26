@@ -164,3 +164,5 @@
 /* Our own emoji drawings; the real character is kept inside, unseen. */
 scb-e{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;background:center/contain no-repeat;pointer-events:none}
 scb-t{font-size:0}
+.settings-credit{text-align:center;font-size:12px;margin:8px 0 16px}
+.settings-credit a{color:var(--muted)}
