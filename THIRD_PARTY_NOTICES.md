@@ -39,7 +39,7 @@ as its own SVG file.
 
 ## Fluent Emoji
 
-The profile pictures are made from the high-contrast style of Fluent Emoji
+Most profile pictures are made from the high-contrast style of Fluent Emoji
 (https://github.com/microsoft/fluentui-emoji), packaged by Iconify. Changes:
 recoloured and placed on coloured circles.
 
@@ -64,3 +64,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## game-icons.net
+
+Some profile pictures are icons by Lorc, Delapouite and the other authors at
+https://game-icons.net, packaged by Iconify. Licensed under Creative Commons
+Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/). Changes:
+recoloured, resized and placed on coloured circles.
+
+## Material Design Icons and Phosphor
+
+Some profile pictures are icons from Material Design Icons by Pictogrammers
+(https://pictogrammers.com/library/mdi/, Apache License 2.0,
+https://www.apache.org/licenses/LICENSE-2.0) and from Phosphor
+(https://phosphoricons.com, MIT License, Copyright (c) 2023 Phosphor Icons, on
+the same terms as the MIT text above). Changes: recoloured, resized and placed
+on coloured circles.

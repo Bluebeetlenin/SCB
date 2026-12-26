@@ -678,4 +678,4 @@ Locked chat
 Couldn't switch
 This device has no other camera to use.
 This device can't share its screen. Flip the camera to show what's around you.
-Emoji by Twemoji (CC BY 4.0)
+Art by Twemoji and game-icons.net (CC BY)

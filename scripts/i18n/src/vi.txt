@@ -678,4 +678,4 @@
 677|Không thể chuyển
 678|Thiết bị này không có camera khác.
 679|Thiết bị này không thể chia sẻ màn hình. Hãy đổi camera để cho xem xung quanh bạn.
-680|Emoji của Twemoji (CC BY 4.0)
+680|Hình của Twemoji và game-icons.net (CC BY)
