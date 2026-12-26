@@ -36,6 +36,7 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 Never turn `private_secrets` on before step 3.
 
 ## Hidden account list (Dec 26 2026)
+DONE: published Dec 26. Visitor reads of `users` answer 401; the live login check passed.
 1. Merge the app change (it works under the old rules too).
 2. DONE Dec 26: Worker `2026-12-26-hidden-accounts-1` is live (`/health` shows it).
 3. Console: paste `DATABASE_RULES_CANDIDATE_HIDELIST.json`, Publish.
