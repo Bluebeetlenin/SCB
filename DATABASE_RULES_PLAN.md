@@ -37,7 +37,7 @@ Never turn `private_secrets` on before step 3.
 
 ## Hidden account list (Dec 26 2026)
 1. Merge the app change (it works under the old rules too).
-2. Deploy the Worker, version `2026-12-26-hidden-accounts-1` (`/health` shows it). Do not paste before this: Google sign-in needs `/google-lookup`.
+2. DONE Dec 26: Worker `2026-12-26-hidden-accounts-1` is live (`/health` shows it).
 3. Console: paste `DATABASE_RULES_CANDIDATE_HIDELIST.json`, Publish.
 4. Check in a private window: log in by number, by email, with Google, and with a 2FA account. Signed out, `users.json` must be refused.
 
