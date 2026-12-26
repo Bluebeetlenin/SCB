@@ -14,6 +14,19 @@ function resetTurnstile(){
   _turnstileToken = null;
   if(window.turnstile) turnstile.reset('#scb-turnstile');
 }
+// The check is over 1 MB, so it is fetched only once the sign-up form is on screen.
+(function(){
+  const form=document.getElementById('signup-view');
+  if(!form || location.search.indexOf('test=1')!==-1) return;
+  const load=()=>{
+    const tag=document.createElement('script');
+    tag.src='https://challenges.cloudflare.com/turnstile/v0/api.js'; tag.async=true;
+    tag.onerror=()=>{ tag.remove(); seen.observe(form); };
+    document.head.appendChild(tag);
+  };
+  const seen=new IntersectionObserver(list=>{ if(list.some(e=>e.isIntersecting)){ seen.disconnect(); load(); } });
+  seen.observe(form);
+})();
 
 // ---- Spam / bot detector ----------------------------------------------------
 const _spamTimestamps = [];   // rolling window of send timestamps

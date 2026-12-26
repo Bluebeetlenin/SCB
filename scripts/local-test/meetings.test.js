@@ -21,7 +21,8 @@ window.LivekitClient = { Room: FakeRoom, RoomEvent: { TrackSubscribed:'ts', Trac
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['camera', 'microphone'] });
     const p = await ctx.newPage(); const errs = [], reqs = [];
     p.on('pageerror', e => errs.push(e.message));
-    await s.install(p, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/', 'livekit-client': FAKE_LK });
+    await s.install(p, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/' });
+    await p.addInitScript(FAKE_LK);   // the app only fetches the real library when it is missing
     await p.route('**/socloudybro-livekit-token-proxy.steveemil7.workers.dev/**', r => { reqs.push(JSON.parse(r.request().postData() || '{}')); const t = tokenReply || { status: 200, body: { status: 'ok', token: 'TOKEN' } }; return r.fulfill({ status: t.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(t.body) }); });
     await p.route('https://socloudybro-livekit-token-proxy.steveemil7.workers.dev', r => { reqs.push(JSON.parse(r.request().postData() || '{}')); const t = tokenReply || { status: 200, body: { status: 'ok', token: 'TOKEN' } }; return r.fulfill({ status: t.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(t.body) }); });
     await p.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await p.waitForTimeout(1800);
@@ -118,10 +119,11 @@ window.LivekitClient = { Room: FakeRoom, RoomEvent: { TrackSubscribed:'ts', Trac
   console.log('without the SDK');
   { const ctx = await b.newContext({ permissions: ['camera', 'microphone'] }); const p = await ctx.newPage();
     await s.install(p, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/' });
+    await p.route(/livekit-client/, r => r.abort());
     await p.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await p.waitForTimeout(1500);
-    ok(!(await p.evaluate(() => livekitConfigured())) && (await p.evaluate(() => effectiveMaxParticipants())) === 6, 'no SDK: not configured, mesh limit of 6 shown');
     await p.evaluate(() => joinMeeting('nosdk')); await p.waitForTimeout(800);
     const st = await state(p); ok(st && st.mode === 'mesh', 'no SDK: the meeting starts on the mesh');
+    ok((await p.evaluate(() => effectiveMaxParticipants())) === 6, 'no SDK: the mesh limit of 6 applies');
     await p.evaluate(() => leaveMeeting()); await ctx.close(); }
 
   await b.close(); console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

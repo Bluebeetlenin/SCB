@@ -679,5 +679,7 @@
  "Couldn't switch": "ما قدرناش نبدّل",
  "This device has no other camera to use.": "الجهاز ده مفيهوش كاميرا تانية.",
  "This device can't share its screen. Flip the camera to show what's around you.": "الجهاز ده ما يقدرش يشارك الشاشة. اقلب الكاميرا عشان توري اللي حواليك.",
- "Art by Twemoji and game-icons.net (CC BY)": "الرسوم من Twemoji و game-icons.net (CC BY)"
+ "Art by Twemoji and game-icons.net (CC BY)": "الرسوم من Twemoji و game-icons.net (CC BY)",
+ "The front page was slow to open on phones": "الصفحة الأولى كانت بطيئة على الموبايل",
+ "It now loads less before you need it": "دلوقتي بتحمّل أقل قبل ما تحتاجه"
 }

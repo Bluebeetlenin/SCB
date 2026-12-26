@@ -679,3 +679,5 @@
 678|Thiết bị này không có camera khác.
 679|Thiết bị này không thể chia sẻ màn hình. Hãy đổi camera để cho xem xung quanh bạn.
 680|Hình của Twemoji và game-icons.net (CC BY)
+681|Trang đầu mở chậm trên điện thoại
+682|Giờ tải ít hơn trước khi bạn cần

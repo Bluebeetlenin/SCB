@@ -679,5 +679,7 @@
  "Couldn't switch": "बदला नहीं जा सका",
  "This device has no other camera to use.": "इस डिवाइस में दूसरा कैमरा नहीं है।",
  "This device can't share its screen. Flip the camera to show what's around you.": "यह डिवाइस अपनी स्क्रीन साझा नहीं कर सकता। आसपास दिखाने के लिए कैमरा पलटें।",
- "Art by Twemoji and game-icons.net (CC BY)": "चित्र: Twemoji और game-icons.net (CC BY)"
+ "Art by Twemoji and game-icons.net (CC BY)": "चित्र: Twemoji और game-icons.net (CC BY)",
+ "The front page was slow to open on phones": "फ़ोन पर पहला पेज धीरे खुलता था",
+ "It now loads less before you need it": "अब ज़रूरत से पहले कम लोड होता है"
 }

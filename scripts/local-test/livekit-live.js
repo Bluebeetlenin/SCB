@@ -81,14 +81,15 @@ async function signIn() {
     ok(hostOk(cs, lkHost, 'wss') || /wss:\/\/\*\.livekit\.cloud/.test(cs) || /\*\.livekit\.cloud/.test(cs), 'connect-src allows the LiveKit websocket (' + lkHost + ')');
     ok(cs.includes(proxyHost) || /\*\.workers\.dev/.test(cs), 'connect-src allows the token proxy');
     ok(/cdn\.jsdelivr\.net/.test(dir('script-src')), 'script-src allows the LiveKit SDK from jsdelivr');
-    ok(/livekit-client@[\d.]+\/dist\/livekit-client\.umd\.min\.js"[^>]*integrity="sha384-/.test(page.body), 'the SDK script is pinned to an exact version with an integrity hash');
+    const lkSrc = fs.readFileSync(path.join(root, 'js/safety/family-meetings.js'), 'utf8');
+    ok(/LIVEKIT_SDK_URL='[^']*livekit-client@[\d.]+\/dist\/livekit-client\.umd\.min\.js'/.test(lkSrc) && /LIVEKIT_SDK_SRI='sha384-/.test(lkSrc), 'the SDK script is pinned to an exact version with an integrity hash');
     ok(/microphone=\(self\)|microphone=\*|microphone=\(\)/.test(page.headers['permissions-policy'] || 'microphone=(self)') && !/camera=\(\)/.test(page.headers['permissions-policy'] || ''), 'the Permissions-Policy does not block camera or microphone');
   } catch (e) { ok(false, 'the live page could not be read: ' + e.message); }
 
   console.log('\ntwo people in one real room');
   const b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   try {
-    const sdkTag = (fs.readFileSync(path.join(root, 'SoCloudyBro.html'), 'utf8').match(/https:\/\/cdn\.jsdelivr\.net\/npm\/livekit-client@[\d.]+\/dist\/livekit-client\.umd\.min\.js/) || [])[0];
+    const sdkTag = (fs.readFileSync(path.join(root, 'js/safety/family-meetings.js'), 'utf8').match(/https:\/\/cdn\.jsdelivr\.net\/npm\/livekit-client@[\d.]+\/dist\/livekit-client\.umd\.min\.js/) || [])[0];
     const mk = async name => {
       const ctx = await b.newContext({ permissions: ['camera', 'microphone'] }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.route('https://audit.local/', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>audit</title><script src="' + sdkTag + '"></script>' }));

@@ -679,5 +679,7 @@
  "Couldn't switch": "మార్చలేకపోయాము",
  "This device has no other camera to use.": "ఈ పరికరంలో మరో కెమెరా లేదు.",
  "This device can't share its screen. Flip the camera to show what's around you.": "ఈ పరికరం తన స్క్రీన్‌ను పంచుకోలేదు. చుట్టుపక్కల చూపడానికి కెమెరా మార్చండి.",
- "Art by Twemoji and game-icons.net (CC BY)": "చిత్రాలు: Twemoji, game-icons.net (CC BY)"
+ "Art by Twemoji and game-icons.net (CC BY)": "చిత్రాలు: Twemoji, game-icons.net (CC BY)",
+ "The front page was slow to open on phones": "ఫోన్లలో మొదటి పేజీ నెమ్మదిగా తెరుచుకునేది",
+ "It now loads less before you need it": "ఇప్పుడు అవసరానికి ముందు తక్కువ లోడ్ అవుతుంది"
 }

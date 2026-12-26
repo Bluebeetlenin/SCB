@@ -679,3 +679,5 @@
 678|Cet appareil n’a pas d’autre caméra.
 679|Cet appareil ne peut pas partager son écran. Changez de caméra pour montrer ce qui vous entoure.
 680|Illustrations de Twemoji et game-icons.net (CC BY)
+681|La page d’accueil était lente à s’ouvrir sur téléphone
+682|Elle charge maintenant moins avant d’en avoir besoin
