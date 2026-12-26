@@ -679,5 +679,7 @@
  "Couldn't switch": "Changement impossible",
  "This device has no other camera to use.": "Cet appareil n’a pas d’autre caméra.",
  "This device can't share its screen. Flip the camera to show what's around you.": "Cet appareil ne peut pas partager son écran. Changez de caméra pour montrer ce qui vous entoure.",
- "Art by Twemoji and game-icons.net (CC BY)": "Illustrations de Twemoji et game-icons.net (CC BY)"
+ "Art by Twemoji and game-icons.net (CC BY)": "Illustrations de Twemoji et game-icons.net (CC BY)",
+ "The front page was slow to open on phones": "La page d’accueil était lente à s’ouvrir sur téléphone",
+ "It now loads less before you need it": "Elle charge maintenant moins avant d’en avoir besoin"
 }

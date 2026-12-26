@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://socloudybro.vercel.app/images/landing/hero.webp"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Commissioner:wght@400..800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Commissioner:wght@400..800&display=swap" rel="stylesheet" media="print" id="scb-fonts"/>
 <link rel="preconnect" href="https://www.gstatic.com"/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
 <link rel="dns-prefetch" href="https://syntaxgroup-default-rtdb.europe-west1.firebasedatabase.app"/>
@@ -29,7 +29,6 @@
      that same block (the google-verify-proxy/ Worker); while that is empty the
      UI says so out loud instead of implying verification. -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script>if(location.search.indexOf('test=1')===-1){document.write('<scr'+'ipt src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer><\/scr'+'ipt>');}</script>
 <!-- Syntax Account SDK (the shared account system behind Cube Leap, Jumpa! and
      Ultimo Chess). Used by Settings → Connected Accounts to let someone link an
      existing Syntax Account to this SoCloudyBro account, which is what makes the
@@ -1001,7 +1000,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </nav>
   </footer>
 </div>
-<script src="/js/landing.js?v=d90b48ba84"></script>
+<script src="/js/landing.js?v=1896776270"></script>
 
 <!-- PRIVACY POLICY MODAL -->
 <div class="overlay" id="privacy-modal" style="display:none">
@@ -2688,13 +2687,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js" integrity="sha384-fXPb0uemoXlFCqQMtM0MOAv7FM0LsMegbR6x22q7lfnohaCNmTQzgA8BTrR8WqGx" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js" integrity="sha384-I6aFwEp+2h4APt6+0RW32Ej4KnvuY3aO+maGRYNKNZtt2W2Hz/pEiyd+VJSm9QvQ" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" integrity="sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1" crossorigin="anonymous"></script>
-<!-- LiveKit browser client (UMD build). Used only when LIVEKIT_URL and
-     LIVEKIT_TOKEN_ENDPOINT are configured further down; if this script fails to
-     load, meetings fall back to the built-in small-mesh WebRTC path, so a
-     missing/blocked CDN degrades rather than breaks. The UMD bundle exposes the
-     global `LivekitClient` (note the lowercase k). Pinned to an exact version
-     (was a floating @2 tag) + SRI, same rationale as above. -->
-<script defer src="https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js" integrity="sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy" crossorigin="anonymous"></script>
+<!-- The LiveKit call library is loaded when a call starts: loadLiveKitSdk() in js/safety/family-meetings.js. -->
 <script src="/js/core/config.js?v=2da04a5a1b"></script>
 <script src="/js/core/errors.js?v=0684aa4fa8"></script>
 <script src="/js/core/diagnostics.js?v=1636f5bd2f"></script>
@@ -2715,9 +2708,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/admin/tools.js?v=a06a1c59a7"></script>
 <script src="/js/admin/testing.js?v=11c32fe288"></script>
 <script src="/js/assistant.js?v=e328a18162"></script>
-<script src="/js/safety/moderation.js?v=5e1ecf0189"></script>
-<script src="/js/safety/family-meetings.js?v=f3f1b96ad3"></script>
-<script src="/js/ui/enhancements.js?v=8b57e2fc0c"></script>
+<script src="/js/safety/moderation.js?v=2220f4f5f7"></script>
+<script src="/js/safety/family-meetings.js?v=e0ce8d6a31"></script>
+<script src="/js/ui/enhancements.js?v=be6c77c1c0"></script>
 <script src="/js/auth/sign-in.js?v=7a6927bf9d"></script>
 <script src="/js/ui/widgets.js?v=e59b3b136a"></script>
 

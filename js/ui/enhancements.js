@@ -370,8 +370,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.25';
+const CHANGELOG_VERSION='2026.12.26';
 const CHANGELOG=[
+  {version:'2026.12.26',items:[
+    {icon:'phone',error:'The front page was slow to open on phones',fix:'It now loads less before you need it'},
+  ]},
   {version:'2026.12.25',items:[
     {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'},
     {icon:'file',error:'Links to the site showed no icon or description',fix:'Shared links and browser tabs now do'},

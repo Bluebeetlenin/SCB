@@ -118,7 +118,7 @@ async function checkMeetingsLiveKit(){
   if(!LIVEKIT_URL || !LIVEKIT_TOKEN_ENDPOINT){
     return {state:'yellow', msg:'LiveKit only partly configured (need both LIVEKIT_URL and LIVEKIT_TOKEN_ENDPOINT), meetings fall back to the mesh'};
   }
-  if(!getLiveKitSdk()) return {state:'yellow', msg:'The livekit-client script never loaded, meetings will silently fall back to the mesh'};
+  if(!await loadLiveKitSdk()) return {state:'yellow', msg:'The livekit-client script never loaded, meetings will silently fall back to the mesh'};
   const t0=Date.now();
   try{
     const res=await scbProxyFetch(LIVEKIT_TOKEN_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:'scb-diagnostics-check',identity:String((typeof me!=='undefined'&&me&&me.number)||'diagnostics'),name:'Diagnostics'})});
@@ -663,11 +663,28 @@ function startMeetingForActiveGroup(){
 }
 
 // ---- Transport selection ----------------------------------------------------
+// The library is about 120 KB, so it is fetched the first time it is needed, not on every page.
+// Pinned to an exact version with its integrity hash; a failed load can be tried again.
+const LIVEKIT_SDK_URL='https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js';
+const LIVEKIT_SDK_SRI='sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy';
+let _lkSdkLoading=null;
+function loadLiveKitSdk(){
+  if(getLiveKitSdk()) return Promise.resolve(true);
+  if(!_lkSdkLoading) _lkSdkLoading=new Promise(resolve=>{
+    const tag=document.createElement('script');
+    const done=()=>{ clearTimeout(limit); const ok=!!getLiveKitSdk(); if(!ok){ _lkSdkLoading=null; tag.remove(); } resolve(ok); };
+    const limit=setTimeout(done, 15000);
+    tag.src=LIVEKIT_SDK_URL; tag.integrity=LIVEKIT_SDK_SRI; tag.crossOrigin='anonymous';
+    tag.onload=done; tag.onerror=done;
+    document.head.appendChild(tag);
+  });
+  return _lkSdkLoading;
+}
 // The LiveKit SDK's UMD bundle publishes the global `LivekitClient`; the other
 // spellings are checked too so a different bundle version can't silently break
 // the feature (we just fall back to mesh if none are present).
 function getLiveKitSdk(){ return window.LivekitClient || window.LiveKit || window.livekit || null; }
-function livekitConfigured(){ return !!(LIVEKIT_URL && LIVEKIT_TOKEN_ENDPOINT && getLiveKitSdk()); }
+function livekitConfigured(){ return !!(LIVEKIT_URL && LIVEKIT_TOKEN_ENDPOINT); }
 // What the UI should advertise: the real cap for whichever transport is in use.
 function effectiveMaxParticipants(){
   if(meetingState&&meetingState.max) return meetingState.max;
@@ -709,6 +726,7 @@ function lkPeerEntry(participant){
 let _roomOpts={};
 const peerIdOf = key => String(key).replace(/:screen$/,'');
 async function connectToLiveKitRoom(meetingId, localStream){
+  await loadLiveKitSdk();
   const LK = getLiveKitSdk();
   if(!LK) throw new Error('LiveKit SDK did not load');
   // The token proxy validates room/identity against ^[A-Za-z0-9_-]{1,64}$.
@@ -830,7 +848,7 @@ async function connectToMeetingRoom(meetingId, localStream){
       if(_roomOpts.lkOnly) throw e;
     }
   }else if(LIVEKIT_URL || LIVEKIT_TOKEN_ENDPOINT){
-    console.warn('[meetings] LiveKit is only partly configured (need LIVEKIT_URL, LIVEKIT_TOKEN_ENDPOINT and the SDK), using mesh WebRTC.');
+    console.warn('[meetings] LiveKit is only partly configured (need LIVEKIT_URL and LIVEKIT_TOKEN_ENDPOINT), using mesh WebRTC.');
   }
   return connectToMeshRoom(meetingId, localStream);
 }

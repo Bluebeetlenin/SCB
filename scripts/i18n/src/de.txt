@@ -679,3 +679,5 @@
 678|Dieses Gerät hat keine andere Kamera.
 679|Dieses Gerät kann seinen Bildschirm nicht teilen. Wechsle die Kamera, um deine Umgebung zu zeigen.
 680|Grafiken von Twemoji und game-icons.net (CC BY)
+681|Die Startseite öffnete auf Handys langsam
+682|Sie lädt jetzt weniger, bevor du es brauchst
