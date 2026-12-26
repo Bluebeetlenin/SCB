@@ -35,6 +35,14 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 
 Never turn `private_secrets` on before step 3.
 
+## Hidden account list (Dec 26 2026)
+1. Merge the app change (it works under the old rules too).
+2. Deploy the Worker, version `2026-12-26-hidden-accounts-1` (`/health` shows it). Do not paste before this: Google sign-in needs `/google-lookup`.
+3. Console: paste `DATABASE_RULES_CANDIDATE_HIDELIST.json`, Publish.
+4. Check in a private window: log in by number, by email, with Google, and with a 2FA account. Signed out, `users.json` must be refused.
+
+Undo: paste `DATABASE_RULES_CANDIDATE_FRIENDS.json`. In the member-only chats steps below, the undo for step 2 is now HIDELIST, not FRIENDS.
+
 ## Member-only chats
 
 Closes: any signed-in account can read every chat. Each step needs the owner's "do it". Stop if a step misbehaves.
