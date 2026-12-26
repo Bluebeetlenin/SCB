@@ -16,9 +16,13 @@ const RULES = ['color-contrast', 'label', 'button-name', 'link-name', 'image-alt
     await p.evaluate(s => { try { localStorage.setItem('cc_secq_prompted_1111', '1'); localStorage.setItem('scb_theme', s); if (typeof setTheme === 'function') setTheme(s); } catch (e) {} }, scheme);
     await p.addScriptTag({ content: axeSrc });
     const ids = await p.evaluate(() => [...document.querySelectorAll('.overlay')].map(o => o.id).filter(Boolean));
-    const run = async (where) => {
-      const r = await p.evaluate(async rules => { const res = await axe.run(document, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] });
+    const look = () => p.evaluate(async rules => { const res = await axe.run(document, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] });
         return res.violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, ex: (v.nodes[0].target || []).join(' ').slice(0, 70) + (v.id === 'button-name' ? ' ' + v.nodes[0].html.slice(0, 160) : '') + (v.id === 'color-contrast' ? (() => { const d = (v.nodes[0].any[0] || {}).data || {}; return ' ' + d.fgColor + ' on ' + d.bgColor + ' = ' + d.contrastRatio + ' (needs ' + d.expectedContrastRatio + ')'; })() : '') })); }, RULES).catch(() => []);
+    // The sidebar redraws on its own, so a single pass can flag a row that was replaced while it was being read.
+    // A finding counts only when a second pass, a moment later, still sees it.
+    const run = async (where) => {
+      let r = await look();
+      if (r.length) { await p.waitForTimeout(400); const again = new Set((await look()).map(v => v.id)); r = r.filter(v => again.has(v.id)); }
       for (const v of r) { const k = v.id + '|' + where; if (!found[k]) found[k] = { ...v, where, seen: [scheme + '/' + vpName] }; else if (!found[k].seen.includes(scheme + '/' + vpName)) found[k].seen.push(scheme + '/' + vpName); }
     };
     await run('home');
