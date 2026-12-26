@@ -681,3 +681,9 @@ This device can't share its screen. Flip the camera to show what's around you.
 Art by Twemoji and game-icons.net (CC BY)
 The front page was slow to open on phones
 It now loads less before you need it
+Animated emoji had stopped moving
+They move again
+Some of the assistant buttons only gave an error
+They now ask for what they need
+The phone emoji was hard to see in dark mode
+It is now lighter

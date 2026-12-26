@@ -681,3 +681,9 @@
 680|Arte de Twemoji y game-icons.net (CC BY)
 681|La portada tardaba en abrirse en el móvil
 682|Ahora carga menos antes de que lo necesites
+683|Los emojis animados habían dejado de moverse
+684|Ya vuelven a moverse
+685|Algunos botones del asistente solo daban un error
+686|Ahora preguntan lo que necesitan
+687|El emoji del teléfono apenas se veía en modo oscuro
+688|Ahora es más claro

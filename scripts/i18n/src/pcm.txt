@@ -681,3 +681,9 @@
 680|Art na from Twemoji and game-icons.net (CC BY)
 681|Front page dey slow to open for phone
 682|Now e dey load small before you need am
+683|Emoji wey dey move don stop to move
+684|Dem dey move again
+685|Some assistant button dey only bring error
+686|Now dem dey ask for wetin dem need
+687|Phone emoji hard to see for dark mode
+688|E don bright pass now

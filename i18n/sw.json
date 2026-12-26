@@ -681,5 +681,11 @@
  "This device can't share its screen. Flip the camera to show what's around you.": "Kifaa hiki hakiwezi kushiriki skrini yake. Geuza kamera uonyeshe kilicho karibu nawe.",
  "Art by Twemoji and game-icons.net (CC BY)": "Sanaa kutoka Twemoji na game-icons.net (CC BY)",
  "The front page was slow to open on phones": "Ukurasa wa mwanzo ulikuwa mzito kufunguka kwenye simu",
- "It now loads less before you need it": "Sasa unapakia kidogo kabla ya kuhitaji"
+ "It now loads less before you need it": "Sasa unapakia kidogo kabla ya kuhitaji",
+ "Animated emoji had stopped moving": "Emoji zenye mwendo ziliacha kusogea",
+ "They move again": "Zinasogea tena",
+ "Some of the assistant buttons only gave an error": "Baadhi ya vitufe vya msaidizi vilileta hitilafu tu",
+ "They now ask for what they need": "Sasa vinauliza kinachohitajika",
+ "The phone emoji was hard to see in dark mode": "Emoji ya simu ilikuwa vigumu kuonekana katika hali ya giza",
+ "It is now lighter": "Sasa ni angavu zaidi"
 }

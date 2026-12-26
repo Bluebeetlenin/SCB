@@ -22,6 +22,27 @@ ok(!unsafe.length,'no drawing can run code or load anything '+unsafe.slice(0,5).
   ok(r.late===2&&r.lt==='ok ❤️‍🔥 ✅','text added later is drawn, joined emoji included');
   ok(r.t===0,'typing boxes are left alone');
   ok(r.u===0,'an emoji we have not drawn is left alone');
+  // Drawn emoji still move, whichever of the two scripts gets there first.
+  const fun=fs.readFileSync(path.join(root,'js/chat/fun-emoji.js'),'utf8');
+  for(const artFirst of [true,false]){
+    const q=await b.newPage();
+    await q.setContent('<body><div id="messages-wrap"></div></body>');
+    for(const code of artFirst?[js,fun]:[fun,js]) await q.addScriptTag({content:code});
+    await q.evaluate(()=>{document.getElementById('messages-wrap').innerHTML='<div class="bubble">party 🎉 ❤️ ✅</div>';});
+    await q.waitForTimeout(100);
+    const m=await q.evaluate(()=>{
+      const moving=()=>[...document.querySelectorAll('.bubble .fx-emoji')];
+      const on=moving().length, drawn=document.querySelectorAll('.bubble scb-e').length;
+      toggleEmojiMotion(false);
+      const off=moving().length, kept=document.querySelectorAll('.bubble scb-e').length;
+      toggleEmojiMotion(true);
+      return {on,drawn,off,kept,again:moving().length,text:document.querySelector('.bubble').textContent};
+    });
+    const order=artFirst?'drawn first':'wrapped first';
+    ok(m.drawn===3&&m.on===2,'drawn emoji still move ('+order+') '+JSON.stringify(m));
+    ok(m.off===0&&m.kept===3&&m.again===2&&m.text==='party 🎉 ❤️ ✅','the switch stops them and keeps the drawings ('+order+')');
+    await q.close();
+  }
   await b.close();
   console.log(failed?failed+' FAILED':'all passed');process.exit(failed?1:0);
 })();
