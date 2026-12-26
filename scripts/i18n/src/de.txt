@@ -678,4 +678,4 @@
 677|Wechsel nicht möglich
 678|Dieses Gerät hat keine andere Kamera.
 679|Dieses Gerät kann seinen Bildschirm nicht teilen. Wechsle die Kamera, um deine Umgebung zu zeigen.
-680|Grafiken von Twemoji und game-icons.net (CC BY)
+680|Emojis von Twemoji (CC BY 4.0)

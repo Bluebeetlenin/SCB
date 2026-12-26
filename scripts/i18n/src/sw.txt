@@ -678,4 +678,4 @@
 677|Imeshindikana kubadilisha
 678|Kifaa hiki hakina kamera nyingine.
 679|Kifaa hiki hakiwezi kushiriki skrini yake. Geuza kamera uonyeshe kilicho karibu nawe.
-680|Sanaa kutoka Twemoji na game-icons.net (CC BY)
+680|Emoji kutoka Twemoji (CC BY 4.0)

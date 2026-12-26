@@ -678,4 +678,4 @@
 677|No se pudo cambiar
 678|Este dispositivo no tiene otra cámara.
 679|Este dispositivo no puede compartir su pantalla. Gira la cámara para mostrar lo que te rodea.
-680|Arte de Twemoji y game-icons.net (CC BY)
+680|Emojis de Twemoji (CC BY 4.0)

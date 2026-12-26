@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'../../js/auth/avatar-art.js'),'utf8');
 let failed=0;const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m);if(!c)failed++;};
 const art=new Function(src+';return SCB_AVATAR_ART;')(),names=Object.keys(art);
-const bad=/<(script|foreignObject|image|iframe|a|style|animate|set)\b|\son[a-z]+\s*=|href\s*=|url\(|javascript:/i;
+const bad=/<(script|foreignObject|image|iframe|a|style|animate|set)\b|\son[a-z]+\s*=|(href|src)\s*=\s*["'](?!#)|url\(\s*["']?(?!#)|<!ENTITY|javascript:/i;
 ok(names.length>=30,'there are '+names.length+' pictures');
 ok(names.every(n=>art[n].startsWith('<svg xmlns=')&&!bad.test(art[n])),'none can run code or load anything');
 (async()=>{

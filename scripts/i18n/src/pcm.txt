@@ -678,4 +678,4 @@
 677|E no fit change
 678|Dis device no get anoda camera.
 679|Dis device no fit share e screen. Turn di camera make you show wetin dey around you.
-680|Art na from Twemoji and game-icons.net (CC BY)
+680|Emoji na from Twemoji (CC BY 4.0)
