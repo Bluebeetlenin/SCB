@@ -204,6 +204,8 @@ async function _signupBootstrap(number, pwdHash, extra){
 }
 // True when the server refused the last sign-in for want of a (right) two-factor code.
 let _lastMintNeed2fa=false;
+// The server's answer when it refused (0 when it gave none).
+let _lastMintStatus=0;
 async function _tryUpgradeToCustomAuth(number, proof){
   if(!number || !proof || !(proof.password||proof.googleCredential||proof.passkeyAssertion||proof.secAnswers) || !MINT_TOKEN_ENDPOINT) return false;
   try{
@@ -212,7 +214,7 @@ async function _tryUpgradeToCustomAuth(number, proof){
     let res;
     try{
       const prepared = await _prepareProof(number, proof, ctl?ctl.signal:undefined);
-      if(!prepared.proof) return false;
+      if(!prepared.proof){ _lastMintStatus=prepared.status||0; return false; }
       res = await fetch(MINT_TOKEN_ENDPOINT, {
         method:'POST', headers:{'Content-Type':'application/json'},
         // The 2FA code (only set for the moment right after the user typed it)
@@ -222,7 +224,7 @@ async function _tryUpgradeToCustomAuth(number, proof){
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }
-    _lastMintNeed2fa=false;
+    _lastMintNeed2fa=false; _lastMintStatus=res.ok?0:res.status;
     if(!res.ok){ const why=await res.json().catch(()=>null); _lastMintNeed2fa=!!(why&&why.need2fa); return false; }
     const data = await res.json().catch(()=>null);
     _lastMintTwoFa=(data&&data.twoFa)||null;

@@ -397,8 +397,8 @@ async function _fbReadWithFallback(path,label){
       _sdkConnBad=false;
       return snap.exists()?snap.val():null;
     }catch(e){
-      // A refused chat read is an answer, not a broken connection.
-      if(/^conversations(\/|$)/.test(path)&&_isDenied(e)) throw e;
+      // A refused chat or account read is an answer, not a broken connection.
+      if(/^(conversations|users)(\/|$)/.test(path)&&_isDenied(e)) throw e;
       _sdkConnBad=true; _sdkConnCheckedAt=Date.now();
       try{ return await _fetchFirebaseRest(path); }
       catch{ throw e; } // REST failed too — surface the SDK's original error, it's the more informative one
@@ -804,6 +804,13 @@ async function scbSavePrivateEmail(number,email){
 // True only when the server answered and there is clearly no account for this number: a direct read
 // worked, the record is missing or has no number (a leftover with only prefs), and the account list
 // loaded with other accounts in it. An offline or failed read is never "missing".
+// A saved login whose server session has lapsed can no longer read accounts: it has to sign in again.
+async function scbSessionLapsed(number){
+  const cu=firebase.auth&&firebase.auth().currentUser;
+  if(!number||!cu||!cu.isAnonymous) return false;
+  try{ await _withFirebaseTimeout(fbdb.ref('users/'+number).get(),'Session check',8000); return false; }
+  catch(e){ return _isDenied(e); }
+}
 async function scbAccountMissing(number,users){
   try{
     if(!number||!Array.isArray(users)||!users.some(x=>x&&x.number!==number)) return false;

@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-25-plain-text-4';
+const WORKER_VERSION = '2026-12-26-hidden-accounts-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -109,6 +109,9 @@ export default {
       }
       if (path === '/number-free' && req.method === 'POST') {
         return await handleNumberFree(req, env, corsHeaders);
+      }
+      if (path === '/google-lookup' && req.method === 'POST') {
+        return await handleGoogleLookup(req, env, corsHeaders);
       }
       if (path === '/login-lookup' && req.method === 'POST') {
         return await handleLoginLookup(req, env, corsHeaders);
@@ -1454,6 +1457,20 @@ async function handleLoginLookup(req, env, corsHeaders) {
       const n = Object.keys(privs).find(k => privs[k] && String(privs[k].email || '').trim().toLowerCase() === email);
       if (n) hit = { number: Number(n) };
     }
+    return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
+// Which account a verified Google sign-in belongs to, so the app can sign in before reading accounts.
+async function handleGoogleLookup(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'google_lookup', callerIp(req), LOGIN_LOOKUPS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  let claims;
+  try { claims = await verifyGoogleIdToken(String((body && body.credential) || '')); }
+  catch (e) { return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders); }
+  try {
+    const users = usersFromRaw(await readJson(env, accessToken, 'users'));
+    const hit = users.find(u => u.googleSub && u.googleSub === claims.sub);
     return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
