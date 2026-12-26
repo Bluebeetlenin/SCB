@@ -26,7 +26,7 @@ function scbEmojiSpan(text, move){
 function scbAnimateEmoji(root){
   if(!root || !scbEmojiMotionOn()) return;
   const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode:n=>n.parentElement && !n.parentElement.closest('.fx-emoji,.quick-react-row,code,pre,textarea,a') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    acceptNode:n=>n.parentElement && !n.parentElement.closest('scb-e,.fx-emoji,.quick-react-row,code,pre,textarea,a') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
   });
   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(node=>{

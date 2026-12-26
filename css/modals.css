@@ -111,6 +111,14 @@
 .modal-footer .btn.btn-danger{background:var(--danger);color:#fff}
 .modal-footer .btn:not(.btn-ghost):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 
+/* Contact panel: five actions in two even rows. */
+#contact-panel-overlay .modal-footer{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#contact-panel-overlay .modal-footer .btn{grid-column:span 2;width:100%;min-width:0;padding:0 8px}
+#contact-panel-overlay .modal-footer .btn:not(.btn-ghost){grid-column:span 3;order:3}
+#contact-panel-overlay .modal-footer .btn.btn-danger{order:2}
+/* Avatar: both choices the same width and height. */
+#avatar-modal .modal-body .btn-full{display:flex;align-items:center;justify-content:center;min-height:40px}
+
 /* ── 8 · SIZES (desktop) ──
    Default is 440px. Text-heavy dialogs get room to read; a few are tuned. */
 @media (min-width:641px){

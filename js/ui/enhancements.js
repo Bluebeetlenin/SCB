@@ -375,7 +375,10 @@ const CHANGELOG=[
   {version:'2026.12.25',items:[
     {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'},
     {icon:'file',error:'Links to the site showed no icon or description',fix:'Shared links and browser tabs now do'},
-    {icon:'file',error:'Many messages were strung together with long dashes',fix:'They now read as plain sentences'}
+    {icon:'file',error:'Many messages were strung together with long dashes',fix:'They now read as plain sentences'},
+    {icon:'file',error:'Some dialog buttons wrapped or had uneven widths',fix:'Contact and avatar buttons now line up'},
+    {icon:'file',error:'Emoji looked different on every device',fix:'They now look the same everywhere'},
+    {icon:'file',error:'Profile pictures were just emojis',fix:'A new set of pictures to pick from'}
   ]},
   {version:'2026.12.24',items:[
     {icon:'phone',error:'Video calls came in silently',fix:'They now ring, and the card says when a call has ended'},
