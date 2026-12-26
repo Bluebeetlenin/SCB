@@ -80,3 +80,9 @@ https://www.apache.org/licenses/LICENSE-2.0) and from Phosphor
 (https://phosphoricons.com, MIT License, Copyright (c) 2023 Phosphor Icons, on
 the same terms as the MIT text above). Changes: recoloured, resized and placed
 on coloured circles.
+
+## Tabler Icons
+
+The theatre profile picture is from Tabler Icons (https://tabler.io/icons, MIT
+License, Copyright (c) 2020-2024 Pawel Kuna, on the same terms as the MIT text
+above). Changes: recoloured, resized and placed on a coloured circle.
