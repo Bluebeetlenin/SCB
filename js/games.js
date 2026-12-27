@@ -83,7 +83,24 @@ function pickOpponentPrompt(){
 function gameMsgOf(msgId){
   if(!convosCache||!activeConvo) return null;
   const c=convosCache.find(x=>x&&x.key===activeConvo.key);
-  return c?c.messages.find(x=>x.id===msgId):null;
+  const m=c?c.messages.find(x=>x.id===msgId):null;
+  if(m&&m.game) fixGame(m.game);
+  return m;
+}
+// The database drops empty lists and objects (and a board of empty squares),
+// so a saved game comes back with those fields missing. Put them back.
+function fixGame(g){
+  const list=v=>Array.isArray(v)?v:Object.values(v||{});
+  g.players=list(g.players);
+  if(g.type==='tictactoe') g.board=Array.from({length:9},(_,i)=>(g.board||{})[i]||null);
+  else if(g.type==='hangman'){ g.guessed=list(g.guessed); g.winnerIds=list(g.winnerIds); }
+  else if(g.type==='trivia'){ g.scores=g.scores||{}; g.answered=g.answered||{}; g.questionOrder=list(g.questionOrder); }
+  else if(g.type==='typingrace') g.finishTimes=g.finishTimes||{};
+  else if(g.type==='werewolf'){
+    g.roles=g.roles||{}; g.alive=g.alive||{}; g.log=list(g.log);
+    g.night=g.night||{}; g.night.wolfTargets=g.night.wolfTargets||{};
+    g.day=g.day||{}; g.day.votes=g.day.votes||{};
+  }
 }
 async function saveGame(){
   lastMsgHash='';
@@ -130,6 +147,7 @@ async function startGameFromLobby(msgId){
   await saveGame();
 }
 function renderGame(game,msgId,body){
+  fixGame(game);
   const def=GAME_DEFS[game.type];
   if(def&&def.needsLobby&&game.phase==='lobby'){ body.appendChild(renderLobby(game,msgId,def)); return; }
   if(game.type==='tictactoe') return renderTicTacToe(game,msgId,body);

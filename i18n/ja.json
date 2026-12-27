@@ -689,5 +689,7 @@
  "The phone emoji was hard to see in dark mode": "ダークモードで電話の絵文字が見えにくくなっていました",
  "It is now lighter": "明るくしました",
  "The GIF and emoji panel covered most of the chat": "GIFと絵文字のパネルがチャットの大部分を隠していました",
- "It is now a small box in the corner": "角の小さな枠になりました"
+ "It is now a small box in the corner": "角の小さな枠になりました",
+ "Some games showed an error instead of the game": "一部のゲームがエラー表示になっていました",
+ "They open properly again": "正しく開くようになりました"
 }

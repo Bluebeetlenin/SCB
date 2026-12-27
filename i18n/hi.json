@@ -689,5 +689,7 @@
  "The phone emoji was hard to see in dark mode": "डार्क मोड में फ़ोन इमोजी मुश्किल से दिखता था",
  "It is now lighter": "अब वह हल्का है",
  "The GIF and emoji panel covered most of the chat": "GIF और इमोजी पैनल चैट का ज़्यादातर हिस्सा ढक लेता था",
- "It is now a small box in the corner": "अब यह कोने में एक छोटा बॉक्स है"
+ "It is now a small box in the corner": "अब यह कोने में एक छोटा बॉक्स है",
+ "Some games showed an error instead of the game": "कुछ गेम खेल की जगह त्रुटि दिखाते थे",
+ "They open properly again": "अब वे फिर से ठीक खुलते हैं"
 }

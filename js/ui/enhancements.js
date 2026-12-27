@@ -374,6 +374,7 @@ const CHANGELOG_VERSION='2026.12.27';
 const CHANGELOG=[
   {version:'2026.12.27',items:[
     {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},
+    {icon:'chat',error:'Some games showed an error instead of the game',fix:'They open properly again'},
   ]},
   {version:'2026.12.26',items:[
     {icon:'phone',error:'The front page was slow to open on phones',fix:'It now loads less before you need it'},

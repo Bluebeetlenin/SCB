@@ -689,5 +689,7 @@
  "The phone emoji was hard to see in dark mode": "L'emoji téléphone se voyait mal en mode sombre",
  "It is now lighter": "Il est maintenant plus clair",
  "The GIF and emoji panel covered most of the chat": "Le panneau des GIF et emojis couvrait presque toute la discussion",
- "It is now a small box in the corner": "C’est maintenant un petit cadre dans le coin"
+ "It is now a small box in the corner": "C’est maintenant un petit cadre dans le coin",
+ "Some games showed an error instead of the game": "Certains jeux affichaient une erreur au lieu du jeu",
+ "They open properly again": "Ils s’ouvrent à nouveau correctement"
 }

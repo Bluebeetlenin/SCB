@@ -689,3 +689,5 @@
 688|Il est maintenant plus clair
 689|Le panneau des GIF et emojis couvrait presque toute la discussion
 690|C’est maintenant un petit cadre dans le coin
+691|Certains jeux affichaient une erreur au lieu du jeu
+692|Ils s’ouvrent à nouveau correctement

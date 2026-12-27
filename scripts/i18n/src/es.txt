@@ -689,3 +689,5 @@
 688|Ahora es más claro
 689|El panel de GIF y emojis tapaba casi todo el chat
 690|Ahora es un cuadro pequeño en la esquina
+691|Algunos juegos mostraban un error en vez del juego
+692|Vuelven a abrirse bien

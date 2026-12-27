@@ -689,3 +689,5 @@
 688|E don bright pass now
 689|Di GIF and emoji box dey cover most of di chat
 690|Now na small box for di corner
+691|Some games dey show error instead of di game
+692|Dem dey open well again
