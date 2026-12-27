@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "ファイルスキャンの表示でチャットが煩雑でした",
  "Files stay blurred until checked": "確認が終わるまでファイルはぼかされます",
  "GIF search had stopped working": "GIF検索が使えなくなっていました",
- "GIFs now come from Klipy": "GIFはKlipyから届くようになりました"
+ "GIFs now come from Klipy": "GIFはKlipyから届くようになりました",
+ "Most GIF results were hidden off to the side": "GIFの多くが横に隠れていました",
+ "Scroll down to see them all": "下にスクロールするとすべて見られます",
+ "Opening a shared file asked about an external link": "共有ファイルを開くと外部リンクの確認が出ていました",
+ "Files from your chats open straight away": "チャットのファイルはすぐに開きます"
 }

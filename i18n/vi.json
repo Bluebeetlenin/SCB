@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "Thông báo quét tệp làm rối cuộc trò chuyện",
  "Files stay blurred until checked": "Tệp được làm mờ cho đến khi kiểm tra xong",
  "GIF search had stopped working": "Tìm kiếm GIF đã ngừng hoạt động",
- "GIFs now come from Klipy": "GIF giờ lấy từ Klipy"
+ "GIFs now come from Klipy": "GIF giờ lấy từ Klipy",
+ "Most GIF results were hidden off to the side": "Phần lớn ảnh GIF bị ẩn sang một bên",
+ "Scroll down to see them all": "Cuộn xuống để xem tất cả",
+ "Opening a shared file asked about an external link": "Mở tệp được chia sẻ lại hỏi về liên kết bên ngoài",
+ "Files from your chats open straight away": "Tệp trong trò chuyện nay mở ngay"
 }

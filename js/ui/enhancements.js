@@ -381,6 +381,8 @@ const CHANGELOG=[
     {icon:'sliders',error:'Games and GIFs looked plain',fix:'They have a cleaner look'},
     {icon:'file',error:'File scan messages cluttered your chats',fix:'Files stay blurred until checked'},
     {icon:'chat',error:'GIF search had stopped working',fix:'GIFs now come from Klipy'},
+    {icon:'chat',error:'Most GIF results were hidden off to the side',fix:'Scroll down to see them all'},
+    {icon:'file',error:'Opening a shared file asked about an external link',fix:'Files from your chats open straight away'},
   ]},
   {version:'2026.12.26',items:[
     {icon:'phone',error:'The front page was slow to open on phones',fix:'It now loads less before you need it'},

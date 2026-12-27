@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "फाइल तपासणीच्या संदेशांनी चॅट भरत असे",
  "Files stay blurred until checked": "तपासणी होईपर्यंत फाइल्स धूसर राहतात",
  "GIF search had stopped working": "GIF शोध बंद पडला होता",
- "GIFs now come from Klipy": "आता GIF Klipy वरून येतात"
+ "GIFs now come from Klipy": "आता GIF Klipy वरून येतात",
+ "Most GIF results were hidden off to the side": "बहुतेक GIF बाजूला लपलेले होते",
+ "Scroll down to see them all": "सर्व पाहण्यासाठी खाली स्क्रोल करा",
+ "Opening a shared file asked about an external link": "शेअर केलेली फाइल उघडताना बाह्य लिंकचा प्रश्न येत असे",
+ "Files from your chats open straight away": "चॅटमधील फाइल्स आता थेट उघडतात"
 }

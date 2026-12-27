@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "Сообщения о проверке файлов засоряли чаты",
  "Files stay blurred until checked": "Файлы размыты, пока не пройдут проверку",
  "GIF search had stopped working": "Поиск GIF перестал работать",
- "GIFs now come from Klipy": "Теперь GIF берутся из Klipy"
+ "GIFs now come from Klipy": "Теперь GIF берутся из Klipy",
+ "Most GIF results were hidden off to the side": "Большинство GIF было скрыто сбоку",
+ "Scroll down to see them all": "Прокрутите вниз, чтобы увидеть все",
+ "Opening a shared file asked about an external link": "При открытии файла появлялось предупреждение о ссылке",
+ "Files from your chats open straight away": "Файлы из чатов открываются сразу"
 }

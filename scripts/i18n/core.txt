@@ -707,3 +707,7 @@ File scan messages cluttered your chats
 Files stay blurred until checked
 GIF search had stopped working
 GIFs now come from Klipy
+Most GIF results were hidden off to the side
+Scroll down to see them all
+Opening a shared file asked about an external link
+Files from your chats open straight away

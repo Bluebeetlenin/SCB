@@ -707,3 +707,7 @@
 706|Dateien bleiben bis zur Prüfung unscharf
 707|Die GIF-Suche funktionierte nicht mehr
 708|GIFs kommen jetzt von Klipy
+709|Die meisten GIF-Treffer waren seitlich versteckt
+710|Scrolle nach unten, um alle zu sehen
+711|Beim Öffnen geteilter Dateien kam eine Link-Warnung
+712|Dateien aus deinen Chats öffnen sich direkt

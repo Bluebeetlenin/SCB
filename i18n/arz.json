@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "رسايل فحص الملفات كانت بتزحم الشات",
  "Files stay blurred until checked": "الملفات بتفضل مغبشة لحد ما تتفحص",
  "GIF search had stopped working": "البحث عن الـGIF كان وقف",
- "GIFs now come from Klipy": "الـGIF دلوقتي جاية من Klipy"
+ "GIFs now come from Klipy": "الـGIF دلوقتي جاية من Klipy",
+ "Most GIF results were hidden off to the side": "أغلب نتايج الـGIF كانت مستخبية على الجنب",
+ "Scroll down to see them all": "انزل لتحت تشوفها كلها",
+ "Opening a shared file asked about an external link": "فتح ملف متشارك كان بيسأل عن لينك خارجي",
+ "Files from your chats open straight away": "ملفات الشات بتفتح على طول"
 }

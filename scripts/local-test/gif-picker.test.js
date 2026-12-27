@@ -17,6 +17,18 @@ let failed = 0; const ok = (c, m, extra) => { console.log((c ? '  PASS ' : '  FA
     const a = await measure('ltr');
     ok(a.w <= 340 && a.h <= 321, name + ': no bigger than 340 by 320', a);
     ok(Math.abs(a.left - 8) < 2 && a.above && a.top >= 0 && a.attr, name + ': sits in the corner above the message box, all of it on screen', a);
+    // Many GIFs must scroll down, never spill into extra columns off to the side.
+    await measure('ltr');
+    const g = await p.evaluate(async () => {
+      const svg = h => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="' + h + '"><rect width="200" height="' + h + '" fill="red"/></svg>');
+      renderGifs(Array.from({ length: 12 }, (_, i) => ({ images: { fixed_height_small: { url: svg(120 + i * 10) } } })));
+      await new Promise(r => setTimeout(r, 600));
+      const grid = document.getElementById('gif-grid'), box = grid.getBoundingClientRect();
+      const inside = [...grid.querySelectorAll('img')].filter(i => i.getBoundingClientRect().right <= box.right + 1).length;
+      const down = grid.scrollHeight > grid.clientHeight; grid.style.scrollBehavior = 'auto'; grid.scrollTop = grid.scrollHeight;
+      return { inside, sideways: grid.scrollWidth - grid.clientWidth, down, lastSeen: grid.querySelector('img:last-of-type') && grid.scrollTop > 0 };
+    });
+    ok(g.inside === 12 && g.sideways <= 0 && g.down && g.lastSeen, name + ': all 12 GIFs are in two columns that scroll down', g);
     const r = await measure('rtl');
     ok(Math.abs(r.right - 8) < 2 && r.w <= 340, name + ': right-hand corner in right-to-left', r);
     ok(errs.length === 0, name + ': no errors' + (errs[0] ? ': ' + errs[0] : ''));
