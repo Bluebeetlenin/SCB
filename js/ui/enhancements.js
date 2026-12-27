@@ -370,8 +370,12 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.27';
+const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
+  {version:'2026.12.28',items:[
+    {icon:'phone',error:'Some calls did not ring',fix:'Calls ring again after a missed one, or if your clock is wrong'},
+    {icon:'phone',error:'Answering a cancelled call left you alone in it',fix:'It now just says the call ended'}
+  ]},
   {version:'2026.12.27',items:[
     {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},
     {icon:'chat',error:'Some games showed an error instead of the game',fix:'They open properly again'},

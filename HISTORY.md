@@ -142,3 +142,6 @@ Built, not live until the owner deploys the Worker and pastes the rules. The app
 - Received files are blurred with a spinner while scanned (`.scb-scanning`); flagged ones stay covered (`.scb-flagged`). Test `file-scan-cover.test.js`.
 - Word filter matches disguised spellings (`badWordPattern`). Test `word-filter.test.js`.
 - GIF search: the Worker uses Klipy (`api.klipy.com/v2`, Tenor-style) when `KLIPY_KEY` or `GIF_SCB` is set, else GIPHY. Route stays `/giphy`. Needs a Worker deploy (`2026-12-27-klipy-gifs-1`). Klipy keys start at 100 requests an hour until production access is granted. Test `klipy-gifs.test.mjs`.
+
+## Dec 28 2026: quick call ring and answer
+- Call records are timed with `callNow()` (server clock). `_seenIncomingCalls` forgets calls that are no longer listed. Accept and Decline use a transaction that only changes a `ringing` record, never `update()`. Test `calls-answer.test.js`.
