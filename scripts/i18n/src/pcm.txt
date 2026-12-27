@@ -697,3 +697,13 @@
 696|Guess
 697|No be di word
 698|Try again.
+699|Di whole chat dey blink when message land
+700|Now na only di new message dey move
+701|Some bad words dey pass di filter
+702|We don block di disguise spelling too
+703|Games and GIF look plain
+704|Now dem look clean pass
+705|File scan message dey choke your chat
+706|File go dey blur till dem check am
+707|GIF search don stop to work
+708|GIF dey come from Klipy now

@@ -697,3 +697,13 @@
 696|Adivinhar
 697|Não é a palavra
 698|Tente novamente.
+699|A conversa toda piscava quando chegava uma mensagem
+700|Agora só a mensagem nova se mexe
+701|Alguns palavrões passavam pelo filtro
+702|Grafias disfarçadas também são bloqueadas
+703|Os jogos e GIF tinham um visual simples
+704|Agora têm um visual mais limpo
+705|Os avisos de verificação enchiam as conversas
+706|Os arquivos ficam desfocados até a verificação
+707|A busca de GIF tinha parado de funcionar
+708|Os GIF agora vêm do Klipy

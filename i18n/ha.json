@@ -697,5 +697,15 @@
  "Join to guess": "Shiga don zato",
  "Guess": "Yi zato",
  "Not the word": "Ba wannan kalmar ba ce",
- "Try again.": "Sake gwadawa."
+ "Try again.": "Sake gwadawa.",
+ "The whole chat flickered when a message arrived": "Duk hirar tana ƙyalƙyali idan saƙo ya iso",
+ "Only the new message moves now": "Yanzu sabon saƙon ne kawai yake motsi",
+ "Some swear words slipped past the filter": "Wasu kalaman batsa suna wuce tacewa",
+ "Disguised spellings are blocked too": "Yanzu ana toshe rubutun da aka ɓoye ma",
+ "Games and GIFs looked plain": "Wasanni da GIF ba su da kyan gani",
+ "They have a cleaner look": "Yanzu sun fi tsabta",
+ "File scan messages cluttered your chats": "Saƙonnin duba fayil sun cika hirarka",
+ "Files stay blurred until checked": "Fayiloli suna zama dusashe har sai an duba",
+ "GIF search had stopped working": "Neman GIF ya daina aiki",
+ "GIFs now come from Klipy": "Yanzu GIF suna zuwa daga Klipy"
 }

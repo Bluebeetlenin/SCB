@@ -158,3 +158,8 @@
   #chat-header .header-actions{gap:0 !important}
   #chat-header .header-actions .icon-btn{min-width:32px !important;width:32px !important;padding:4px !important}
 }
+/* A received file is covered while it is being checked (and stays covered if flagged). */
+.msg-row.them .bubble.scb-scanning,.msg-row.them .bubble.scb-flagged{position:relative;min-width:120px;min-height:64px}
+.msg-row.them .bubble.scb-scanning>:not(.quick-react-row),
+.msg-row.them .bubble.scb-flagged>:not(.quick-react-row):not(.scb-file-scan-note){filter:blur(12px);pointer-events:none;user-select:none}
+.msg-row.them .bubble.scb-scanning::after{content:'';position:absolute;top:50%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:spin .8s linear infinite}

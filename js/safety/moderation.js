@@ -1107,6 +1107,7 @@ async function scanFileForThreatsCached(target){
 // Every non-image/audio file bubble shows a scan notice once; result is cached in
 // localStorage so re-opening the chat never re-scans.
 const _origRenderFileBubble = renderFileBubble;
+const _scbScanSeen = new Map();
 renderFileBubble = function(bubble, fileData){
   _origRenderFileBubble(bubble, fileData);
   try{
@@ -1123,17 +1124,24 @@ renderFileBubble = function(bubble, fileData){
     if(bubble.querySelector('.scb-file-scan-note')) return;
     const note=document.createElement('div');
     note.className='scb-file-scan-note';
-    bubble.appendChild(note);
-    if(!VIRUS_SCAN_API_ENDPOINT){
-      note.textContent=scbErr('SCB-SCAN-01','⚠️ Automatic scanning isn\'t configured yet. Only download files from people you trust.');
-      return;
-    }
+    // Shown only when there is something to say; a clean file needs no words.
+    const done=r=>{
+      bubble.classList.remove('scb-scanning'); bubble.removeAttribute('aria-busy');
+      if(r.status==='clean'||r.status==='submitted') return;
+      // A file flagged as malicious stays covered and can't be opened.
+      if(r.status==='malicious') bubble.classList.add('scb-flagged');
+      note.textContent=_scanNoteText(r);
+      bubble.appendChild(note);
+    };
+    if(!VIRUS_SCAN_API_ENDPOINT){ done({status:'unconfigured'}); return; }
     const target=(fileData&&(fileData.url||fileData.blob))||null;
-    if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); return; }
-    note.textContent='⏳ Scanning for threats…';
+    if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); bubble.appendChild(note); return; }
+    // Known from an earlier draw of this chat: apply at once, without a flash.
+    if(_scbScanSeen.has(target)){ done(_scbScanSeen.get(target)); return; }
+    bubble.classList.add('scb-scanning'); bubble.setAttribute('aria-busy','true');
     scanFileForThreatsCached(target)
-      .then(r=>{ note.textContent=_scanNoteText(r); })
-      .catch(()=>{ note.textContent=scbErr('SCB-SCAN-06','⚠️ Scan unavailable. Only download files from people you trust.'); });
+      .then(r=>{ r=r||{status:'error'}; if(_SCB_SCAN_FINAL_STATES.has(r.status)) _scbScanSeen.set(target,r); done(r); })
+      .catch(()=>done({status:'error'}));
   }catch(e){ console.warn('file scan notice failed', e); }
 };
 

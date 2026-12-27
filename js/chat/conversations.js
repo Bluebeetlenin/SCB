@@ -840,7 +840,7 @@ function switchGifPickerTab(tab){
   if(credit) credit.style.display = tab==='gifs' ? '' : 'none';
   if(search){
     search.style.display = '';
-    search.placeholder = tab==='emoji' ? 'Search emoji…' : 'Search GIFs…';
+    search.placeholder = tab==='emoji' ? 'Search emoji…' : 'Search KLIPY';
     search.value='';
   }
   document.getElementById('gif-picker')._activeTab=tab;
@@ -919,6 +919,13 @@ function gifImgFail(img,url){
 // The same GIF search again within 10 minutes is answered from memory (up to 20
 // searches, gone on reload). Only good answers are kept.
 const _gifCache=new Map();
+// Say whose GIFs these are: Klipy asks for its name in the search box.
+function showGifProvider(provider){
+  const klipy=provider==='klipy';
+  const note=document.getElementById('gif-attribution'); if(note) note.textContent='Powered by '+(klipy?'KLIPY':'GIPHY');
+  const box=document.getElementById('gif-search');
+  if(box&&(document.getElementById('gif-picker')?._activeTab||'gifs')==='gifs') box.placeholder=klipy?'Search KLIPY':'Search GIFs…';
+}
 async function _fetchGifs(query){
   const hit=_gifCache.get(query);
   if(hit&&Date.now()-hit.at<600000) return hit.data;
@@ -929,6 +936,7 @@ async function _fetchGifs(query){
   _gifCache.delete(query);
   if(_gifCache.size>=20) _gifCache.delete(_gifCache.keys().next().value);
   _gifCache.set(query,{at:Date.now(),data:d});
+  showGifProvider(d.provider);
   return d;
 }
 async function loadTrendingGifs(){

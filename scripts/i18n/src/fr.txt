@@ -697,3 +697,13 @@
 696|Deviner
 697|Ce n’est pas le mot
 698|Réessayez.
+699|Toute la discussion clignotait à l’arrivée d’un message
+700|Seul le nouveau message bouge désormais
+701|Certains gros mots passaient le filtre
+702|Les orthographes déguisées sont aussi bloquées
+703|Les jeux et les GIF étaient ternes
+704|Ils ont une allure plus nette
+705|Les messages d’analyse encombraient vos discussions
+706|Les fichiers restent floutés jusqu’à vérification
+707|La recherche de GIF ne fonctionnait plus
+708|Les GIF viennent maintenant de Klipy

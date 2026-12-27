@@ -116,6 +116,15 @@ function renderMessages(msgs) {
   }
   const wrap = document.getElementById('messages-wrap');
   const atBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 100;
+  // Redrawing the same chat: remember what was already on screen, so only new
+  // messages animate and loaded GIFs are moved across instead of reloading.
+  const _sameChat = !!activeConvo && wrap.dataset.drawn === activeConvo.key + '|' + (activeChannelId || '');
+  const _oldIds = new Set(), _oldGifs = new Map(), _oldTop = wrap.scrollTop;
+  if (_sameChat) {
+    wrap.querySelectorAll('[data-msg-id]').forEach(r => _oldIds.add(r.getAttribute('data-msg-id')));
+    wrap.querySelectorAll('.gif-bubble img').forEach(i => { if (i.complete && i.naturalWidth) _oldGifs.set(i.closest('[data-msg-id]')?.getAttribute('data-msg-id') + '|' + i.dataset.gifSrc, i); });
+  }
+  wrap.dataset.drawn = activeConvo ? activeConvo.key + '|' + (activeChannelId || '') : '';
   wrap.innerHTML = '';
   if (!msgs || !msgs.length) {
     wrap.innerHTML = '<div id="chat-empty"><div class="icon">\uD83D\uDCAC</div><div class="empty-title">No messages yet</div><div class="empty-sub">Send the first message and say hello!</div></div>';
@@ -272,6 +281,7 @@ function renderMessages(msgs) {
     }
     const row = document.createElement('div'); row.className = 'msg-row ' + (isMe ? 'me' : 'them') + (m.mentions && me && m.mentions.includes(me.number) ? ' mentioned-msg' : '');
     row.setAttribute('data-msg-id', m.id);
+    row.dataset.from = m.from; row.dataset.time = m.time;
     if (activeConvo && activeConvo.type === 'group' && !isMe) {
       const u = lookupUser(m.from) || {};
       const avDiv = document.createElement('div'); avDiv.className = 'msg-avatar';
@@ -417,7 +427,19 @@ function renderMessages(msgs) {
     }
     }catch(e){ console.error('Failed to render message',m.id,e); const errDiv=document.createElement('div'); errDiv.style.cssText='font-size:11px;color:var(--danger);padding:4px 12px'; errDiv.textContent=scbErr('SCB-MSG-15','⚠️ One message in this chat couldn\'t be displayed.',(e.message||'')); wrap.appendChild(errDiv); }
   });
+  wrap.querySelectorAll('[data-msg-id]').forEach(row => {
+    const id = row.getAttribute('data-msg-id');
+    if (_sameChat && !_oldIds.has(id)) row.classList.add('msg-new');
+    const img = row.querySelector('.gif-bubble img'), old = img && _oldGifs.get(id + '|' + img.dataset.gifSrc);
+    if (old) img.replaceWith(old);
+    // Messages from one person within three minutes read as one group.
+    const prev = row.previousElementSibling;
+    if (prev && prev.dataset.from && prev.dataset.from === row.dataset.from && row.dataset.time - prev.dataset.time < 180000) {
+      prev.classList.add('run-next'); row.classList.add('run-prev');
+    }
+  });
   if (atBottom) wrap.scrollTop = wrap.scrollHeight;
+  else if (_sameChat) wrap.scrollTop = _oldTop;
   if (activeConvo && convosCache) renderPinnedBanner(convosCache.find(x=>x&&x.key === activeConvo.key));
   if (typeof _updateJumpToBottomBtn === 'function') _updateJumpToBottomBtn();
   // Keep an open thread panel live — it's driven by the same convosCache
@@ -928,14 +950,25 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── POLL/REACTION CSS ─────────────────────────────────────────────────────────
 const extraCSS = document.createElement('style');
 extraCSS.textContent = `
-.game-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:200px;max-width:240px}
-.game-title{font-size:13px;font-weight:600;margin-bottom:4px}
-.game-status{font-size:12px;color:var(--muted);margin-bottom:10px}
-.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.game-cell{aspect-ratio:1;border:1px solid var(--border2);border-radius:8px;background:var(--surface);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);transition:background .15s}
-.game-cell:not(:disabled):hover{background:var(--surface2)}
+.game-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;width:264px;max-width:100%;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.game-title{font-size:14px;font-weight:700;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.game-status{font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.4}
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.game-cell{aspect-ratio:1;border:1px solid var(--border);border-radius:12px;background:var(--surface2);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);transition:background .15s,transform .1s,border-color .15s}
+.game-cell:not(:disabled):hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
+.game-cell:not(:disabled):active{transform:scale(.94)}
 .game-cell:disabled{cursor:default}
-.game-cell.filled{color:var(--accent)}
+.game-cell.filled{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface2))}
+.game-cell.filled.mark-o{color:#e8763a;background:color-mix(in srgb,#e8763a 12%,var(--surface2))}
+.game-cell.win{border-color:currentColor;border-width:2px}
+.hm-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hm-keys .game-cell{aspect-ratio:auto;min-height:30px;font-size:12px;border-radius:8px;padding:0}
+.hm-keys .game-cell:disabled{opacity:.35}
+.hm-gallows{display:block;width:92px;height:92px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;color:var(--text)}
+.hm-gallows .hm-post{opacity:.35}
+.hm-word{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px}
+.hm-word span{width:24px;height:30px;border-bottom:3px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--text)}
+.hm-word span.gap{border-color:transparent;width:10px}
 #chat-header-name:hover{text-decoration:underline;text-underline-offset:3px}
 `;
 document.head.appendChild(extraCSS);

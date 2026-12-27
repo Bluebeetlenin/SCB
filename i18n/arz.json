@@ -697,5 +697,15 @@
  "Join to guess": "انضم وخمّن",
  "Guess": "خمّن",
  "Not the word": "مش دي الكلمة",
- "Try again.": "جرّب تاني."
+ "Try again.": "جرّب تاني.",
+ "The whole chat flickered when a message arrived": "الشات كله كان بيرمش لما توصل رسالة",
+ "Only the new message moves now": "دلوقتي الرسالة الجديدة بس اللي بتتحرك",
+ "Some swear words slipped past the filter": "شوية شتايم كانت بتعدّي من الفلتر",
+ "Disguised spellings are blocked too": "الكتابة المتخفية بقت محجوبة كمان",
+ "Games and GIFs looked plain": "الألعاب والـGIF كان شكلها عادي",
+ "They have a cleaner look": "بقى شكلها أنضف",
+ "File scan messages cluttered your chats": "رسايل فحص الملفات كانت بتزحم الشات",
+ "Files stay blurred until checked": "الملفات بتفضل مغبشة لحد ما تتفحص",
+ "GIF search had stopped working": "البحث عن الـGIF كان وقف",
+ "GIFs now come from Klipy": "الـGIF دلوقتي جاية من Klipy"
 }

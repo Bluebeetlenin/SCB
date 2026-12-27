@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-26-hidden-accounts-1';
+const WORKER_VERSION = '2026-12-27-klipy-gifs-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -738,13 +738,16 @@ async function handleGiphy(req, env, corsHeaders) {
   if (!await takeSlot(env, 'giphy_ip', clientIp(req), 120, HOUR_MS)) {
     return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   }
-  if (!env.GIPHY_KEY) {
-    return jsonResp({ error: 'Giphy not configured' }, 500, corsHeaders);
+  // The Klipy key was saved as GIF_SCB. Without one, GIPHY is used.
+  const klipyKey = env.KLIPY_KEY || env.GIF_SCB;
+  if (!klipyKey && !env.GIPHY_KEY) {
+    return jsonResp({ error: 'GIF search not configured' }, 500, corsHeaders);
   }
   const url = new URL(req.url);
   const endpoint = url.searchParams.get('endpoint') === 'search' ? 'search' : 'trending';
   const q = (url.searchParams.get('q') || '').slice(0, 200);
   const limit = Math.min(parseInt(url.searchParams.get('limit') || '12', 10) || 12, 50);
+  if (klipyKey) return klipyGifs(klipyKey, endpoint, q, limit, corsHeaders);
   const giphyUrl = new URL(`https://api.giphy.com/v1/gifs/${endpoint}`);
   giphyUrl.searchParams.set('api_key', env.GIPHY_KEY);
   giphyUrl.searchParams.set('limit', String(limit));
@@ -757,6 +760,29 @@ async function handleGiphy(req, env, corsHeaders) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok) return jsonResp({ error: 'Giphy error' }, 502, corsHeaders);
   return jsonResp(data, 200, corsHeaders);
+}
+
+// Klipy's Tenor-style API, answered in the shape the app already reads.
+// Nothing about the person searching is passed on.
+async function klipyGifs(key, endpoint, q, limit, corsHeaders) {
+  const url = new URL('https://api.klipy.com/v2/' + (endpoint === 'search' && q ? 'search' : 'featured'));
+  url.searchParams.set('key', key);
+  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('contentfilter', 'high');
+  url.searchParams.set('media_filter', 'gif,tinygif');
+  if (endpoint === 'search' && q) url.searchParams.set('q', q);
+  let r;
+  try { r = await fetch(url.toString()); } catch (e) {
+    return jsonResp({ error: 'Could not reach Klipy' }, 502, corsHeaders);
+  }
+  const body = await r.json().catch(() => null);
+  if (!r.ok || !body || !Array.isArray(body.results)) return jsonResp({ error: 'Klipy error' }, 502, corsHeaders);
+  const data = body.results.map(item => {
+    const f = (item && item.media_formats) || {};
+    const small = f.tinygif || f.gif, full = f.gif || f.tinygif;
+    return small && small.url ? { images: { fixed_height_small: { url: small.url }, original: { url: full.url } } } : null;
+  }).filter(Boolean);
+  return jsonResp({ provider: 'klipy', data }, 200, corsHeaders);
 }
 
 async function handleCspReport(req, env, corsHeaders) {

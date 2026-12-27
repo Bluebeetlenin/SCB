@@ -697,3 +697,13 @@
 696|Đoán
 697|Không phải từ đó
 698|Hãy thử lại.
+699|Cả cuộc trò chuyện nhấp nháy khi có tin nhắn đến
+700|Giờ chỉ tin nhắn mới chuyển động
+701|Một số từ tục lọt qua bộ lọc
+702|Cách viết ngụy trang cũng bị chặn
+703|Trò chơi và GIF trông đơn điệu
+704|Giờ trông gọn gàng hơn
+705|Thông báo quét tệp làm rối cuộc trò chuyện
+706|Tệp được làm mờ cho đến khi kiểm tra xong
+707|Tìm kiếm GIF đã ngừng hoạt động
+708|GIF giờ lấy từ Klipy
