@@ -691,3 +691,9 @@
 690|Yanzu ƙaramin akwati ne a kusurwa
 691|Wasu wasanni suna nuna kuskure maimakon wasan
 692|Yanzu suna buɗewa daidai
+693|Wasan Hangman bai ba da alama ba kuma amsawa da wuya
+694|Yanzu yana nuna haruffan alama da akwatin amsa
+695|Shiga don zato
+696|Yi zato
+697|Ba wannan kalmar ba ce
+698|Sake gwadawa.

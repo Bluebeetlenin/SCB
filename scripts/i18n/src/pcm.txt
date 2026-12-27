@@ -691,3 +691,9 @@
 690|Now na small box for di corner
 691|Some games dey show error instead of di game
 692|Dem dey open well again
+693|Hangman no dey give clue and e hard to answer
+694|Now e dey show clue letters and get answer box
+695|Join make you guess
+696|Guess
+697|No be di word
+698|Try again.

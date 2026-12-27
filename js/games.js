@@ -52,7 +52,7 @@ async function pickGame(type){
   }else if(type==='hangman'){
     const word=prompt('Secret word for others to guess (letters only, kept hidden from them):');
     if(!word||!/^[a-zA-Z ]{2,20}$/.test(word.trim())){ showToast('Cancelled',scbErr('SCB-GAME-02','Enter a word of letters only.')); return; }
-    game={type,id:'g_'+Date.now().toString(36),phase:'lobby',hostId:me.number,setterId:me.number,word:word.trim().toUpperCase(),players:[me.number],guessed:[],wrong:0,maxWrong:6,winnerIds:[]};
+    game={type,id:'g_'+Date.now().toString(36),phase:'lobby',hostId:me.number,setterId:me.number,word:word.trim().toUpperCase(),players:[me.number],guessed:hangmanClues(word.trim().toUpperCase()),wrong:0,maxWrong:6,winnerIds:[]};
   }else if(type==='trivia'){
     game={type,id:'g_'+Date.now().toString(36),phase:'lobby',hostId:me.number,players:[me.number],scores:{},questionOrder:shuffledTriviaOrder(),roundIdx:-1,answered:{},revealed:false};
   }else if(type==='typingrace'){
@@ -225,6 +225,37 @@ function renderTicTacToe(game,msgId,body){
 
 
 // -- Hangman ---------------------------------------------------------------
+// Letters shown from the start: one, or two for longer words, never the whole word.
+function hangmanClues(word){
+  const letters=[...new Set(word.replace(/ /g,''))];
+  const n=Math.min(letters.length-1,letters.length>=6?2:1);
+  const out=[];
+  while(out.length<n) out.push(letters.splice(Math.floor(Math.random()*letters.length),1)[0]);
+  return out;
+}
+// Late arrivals can still play: joining stays open while the word is unsolved.
+async function joinHangman(msgId){
+  const m=gameMsgOf(msgId); if(!m||!m.game||m.game.type!=='hangman') return;
+  const g=m.game;
+  if(gameHasPlayer(g,me.number)) return;
+  if(g.players.length>=GAME_DEFS.hangman.maxPlayers){ showToast('Game is full',scbErr('SCB-GAME-05','This game takes at most '+GAME_DEFS.hangman.maxPlayers+' players.')); return; }
+  g.players.push(me.number);
+  await saveGame();
+}
+// What someone typed: one letter is a letter guess, anything longer is the answer.
+const hangmanDrafts={};
+async function guessHangmanWord(msgId,text){
+  const guess=String(text||'').trim().toUpperCase().replace(/ +/g,' ');
+  if(!/^[A-Z ]+$/.test(guess)) return;
+  delete hangmanDrafts[msgId];
+  if(guess.length===1) return guessHangmanLetter(msgId,guess);
+  const m=gameMsgOf(msgId); if(!m||!m.game) return;
+  const g=m.game;
+  if(g.phase!=='playing'||g.setterId===me.number||g.winnerIds.length||g.wrong>=g.maxWrong||!gameHasPlayer(g,me.number)) return;
+  if(guess===g.word){ g.guessed=[...new Set([...g.guessed,...g.word.replace(/ /g,'')])]; g.winnerIds=[me.number]; }
+  else{ g.wrong++; showToast('Not the word','Try again.'); }
+  await saveGame();
+}
 const HANGMAN_STAGES=['🙂','😕','😟','😨','😰','💀','⚰️'];
 async function guessHangmanLetter(msgId,letter){
   const m=gameMsgOf(msgId); if(!m||!m.game) return;
@@ -262,7 +293,19 @@ function renderHangman(game,msgId,body){
   else if(lost) sub.textContent='Out of guesses. The word was '+word;
   else sub.textContent=(game.wrong||0)+'/'+(game.maxWrong||6)+' wrong guesses';
   card.appendChild(sub);
-  if(me.number!==game.setterId&&!won&&!lost){
+  if(me.number!==game.setterId&&!won&&!lost&&!gameHasPlayer(game,me.number)){
+    const jb=document.createElement('button'); jb.className='btn btn-sm'; jb.textContent='Join to guess'; jb.onclick=()=>joinHangman(msgId);
+    card.appendChild(jb);
+  }else if(me.number!==game.setterId&&!won&&!lost){
+    const row=document.createElement('form'); row.style.cssText='display:flex;gap:6px;margin-bottom:8px';
+    const input=document.createElement('input'); input.type='text'; input.className='hangman-answer';
+    input.placeholder='Your answer'; input.setAttribute('aria-label','Your answer'); input.autocomplete='off'; input.maxLength=20;
+    input.style.cssText='flex:1;min-width:0;font-size:16px;padding:6px 10px';
+    input.value=hangmanDrafts[msgId]||''; input.oninput=()=>{ hangmanDrafts[msgId]=input.value; };
+    input.onkeydown=e=>e.stopPropagation();
+    const send=document.createElement('button'); send.type='submit'; send.className='btn btn-sm'; send.textContent='Guess'; send.style.cssText='width:auto;flex:0 0 auto';
+    row.onsubmit=e=>{ e.preventDefault(); guessHangmanWord(msgId,input.value); };
+    row.appendChild(input); row.appendChild(send); card.appendChild(row);
     const grid=document.createElement('div'); grid.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:3px';
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l=>{
       const btn=document.createElement('button'); btn.className='game-cell'; btn.style.cssText='min-height:26px;font-size:11px';

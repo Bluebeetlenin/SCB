@@ -691,3 +691,9 @@ The GIF and emoji panel covered most of the chat
 It is now a small box in the corner
 Some games showed an error instead of the game
 They open properly again
+Hangman gave no clues and was hard to answer
+It shows clue letters and has an answer box
+Join to guess
+Guess
+Not the word
+Try again.

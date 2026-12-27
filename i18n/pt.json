@@ -691,5 +691,11 @@
  "The GIF and emoji panel covered most of the chat": "O painel de GIF e emojis tapava quase toda a conversa",
  "It is now a small box in the corner": "Agora é uma caixa pequena no canto",
  "Some games showed an error instead of the game": "Alguns jogos mostravam um erro em vez do jogo",
- "They open properly again": "Voltaram a abrir corretamente"
+ "They open properly again": "Voltaram a abrir corretamente",
+ "Hangman gave no clues and was hard to answer": "A forca não dava pistas e era difícil responder",
+ "It shows clue letters and has an answer box": "Mostra letras de pista e tem uma caixa de resposta",
+ "Join to guess": "Entrar para adivinhar",
+ "Guess": "Adivinhar",
+ "Not the word": "Não é a palavra",
+ "Try again.": "Tente novamente."
 }

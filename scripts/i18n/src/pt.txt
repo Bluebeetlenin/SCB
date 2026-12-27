@@ -691,3 +691,9 @@
 690|Agora é uma caixa pequena no canto
 691|Alguns jogos mostravam um erro em vez do jogo
 692|Voltaram a abrir corretamente
+693|A forca não dava pistas e era difícil responder
+694|Mostra letras de pista e tem uma caixa de resposta
+695|Entrar para adivinhar
+696|Adivinhar
+697|Não é a palavra
+698|Tente novamente.

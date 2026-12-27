@@ -691,5 +691,11 @@
  "The GIF and emoji panel covered most of the chat": "Панель GIF и эмодзи закрывала почти весь чат",
  "It is now a small box in the corner": "Теперь это небольшое окно в углу",
  "Some games showed an error instead of the game": "Некоторые игры показывали ошибку вместо игры",
- "They open properly again": "Теперь они снова открываются правильно"
+ "They open properly again": "Теперь они снова открываются правильно",
+ "Hangman gave no clues and was hard to answer": "В «Виселице» не было подсказок и было трудно отвечать",
+ "It shows clue letters and has an answer box": "Теперь есть буквы-подсказки и поле для ответа",
+ "Join to guess": "Присоединиться и угадать",
+ "Guess": "Угадать",
+ "Not the word": "Это не то слово",
+ "Try again.": "Попробуйте ещё раз."
 }

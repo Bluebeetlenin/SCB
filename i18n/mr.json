@@ -691,5 +691,11 @@
  "The GIF and emoji panel covered most of the chat": "GIF आणि इमोजी पॅनेल चॅटचा बराचसा भाग झाकत होते",
  "It is now a small box in the corner": "आता ते कोपऱ्यातील एक छोटी चौकट आहे",
  "Some games showed an error instead of the game": "काही गेम खेळाऐवजी त्रुटी दाखवत होते",
- "They open properly again": "आता ते पुन्हा नीट उघडतात"
+ "They open properly again": "आता ते पुन्हा नीट उघडतात",
+ "Hangman gave no clues and was hard to answer": "हँगमनमध्ये संकेत नव्हते आणि उत्तर देणे अवघड होते",
+ "It shows clue letters and has an answer box": "आता संकेत अक्षरे आणि उत्तराची चौकट आहे",
+ "Join to guess": "ओळखण्यासाठी सामील व्हा",
+ "Guess": "ओळखा",
+ "Not the word": "हा शब्द नाही",
+ "Try again.": "पुन्हा प्रयत्न करा."
 }

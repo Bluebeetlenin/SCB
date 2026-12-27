@@ -691,3 +691,9 @@
 690|Sasa ni kisanduku kidogo kwenye kona
 691|Baadhi ya michezo ilionyesha hitilafu badala ya mchezo
 692|Sasa inafunguka vizuri tena
+693|Hangman haikutoa vidokezo na ilikuwa vigumu kujibu
+694|Sasa inaonyesha herufi za kidokezo na kisanduku cha jibu
+695|Jiunge ubashiri
+696|Bashiri
+697|Si neno hilo
+698|Jaribu tena.
