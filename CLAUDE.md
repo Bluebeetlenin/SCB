@@ -178,6 +178,7 @@ Do not implement any of the above until Steve explicitly says SCB is ready.
 
 ## User preferences (Steve)
 - Push immediately after every commit — never leave things unpushed.
+- Before committing any new or changed text (app wording, docs, notes, comments, commit and PR text), run the `humanizer:humanizer` skill on it.
 - Stay in the same chat session, don't start fresh.
 - Fix issues AND improvements in the same session.
 - Fill gaps without asking (tests, the Testing tab's checklist and quick checks, changelog, these notes, stale wording), then say what was added. Still ask before anything live: deploys, database rules, flags, user data.
