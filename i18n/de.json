@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "Hinweise zum Dateiscan überfüllten deine Chats",
  "Files stay blurred until checked": "Dateien bleiben bis zur Prüfung unscharf",
  "GIF search had stopped working": "Die GIF-Suche funktionierte nicht mehr",
- "GIFs now come from Klipy": "GIFs kommen jetzt von Klipy"
+ "GIFs now come from Klipy": "GIFs kommen jetzt von Klipy",
+ "Most GIF results were hidden off to the side": "Die meisten GIF-Treffer waren seitlich versteckt",
+ "Scroll down to see them all": "Scrolle nach unten, um alle zu sehen",
+ "Opening a shared file asked about an external link": "Beim Öffnen geteilter Dateien kam eine Link-Warnung",
+ "Files from your chats open straight away": "Dateien aus deinen Chats öffnen sich direkt"
 }

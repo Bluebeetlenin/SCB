@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "Ujumbe wa ukaguzi wa faili ulijaza gumzo lako",
  "Files stay blurred until checked": "Faili hubaki na ukungu hadi zikaguliwe",
  "GIF search had stopped working": "Utafutaji wa GIF ulikuwa umeacha kufanya kazi",
- "GIFs now come from Klipy": "GIF sasa zinatoka Klipy"
+ "GIFs now come from Klipy": "GIF sasa zinatoka Klipy",
+ "Most GIF results were hidden off to the side": "GIF nyingi zilifichwa pembeni",
+ "Scroll down to see them all": "Sogeza chini uzione zote",
+ "Opening a shared file asked about an external link": "Kufungua faili iliyoshirikiwa kuliuliza kuhusu kiungo cha nje",
+ "Files from your chats open straight away": "Faili za gumzo sasa zinafunguka moja kwa moja"
 }

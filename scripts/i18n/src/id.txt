@@ -707,3 +707,7 @@
 706|File tetap buram sampai selesai diperiksa
 707|Pencarian GIF sempat tidak berfungsi
 708|GIF kini berasal dari Klipy
+709|Sebagian besar hasil GIF tersembunyi di samping
+710|Gulir ke bawah untuk melihat semuanya
+711|Membuka file bersama memunculkan peringatan tautan luar
+712|File dari obrolan kini langsung terbuka

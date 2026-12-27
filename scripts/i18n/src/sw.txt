@@ -707,3 +707,7 @@
 706|Faili hubaki na ukungu hadi zikaguliwe
 707|Utafutaji wa GIF ulikuwa umeacha kufanya kazi
 708|GIF sasa zinatoka Klipy
+709|GIF nyingi zilifichwa pembeni
+710|Sogeza chini uzione zote
+711|Kufungua faili iliyoshirikiwa kuliuliza kuhusu kiungo cha nje
+712|Faili za gumzo sasa zinafunguka moja kwa moja

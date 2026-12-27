@@ -707,3 +707,7 @@
 706|Tệp được làm mờ cho đến khi kiểm tra xong
 707|Tìm kiếm GIF đã ngừng hoạt động
 708|GIF giờ lấy từ Klipy
+709|Phần lớn ảnh GIF bị ẩn sang một bên
+710|Cuộn xuống để xem tất cả
+711|Mở tệp được chia sẻ lại hỏi về liên kết bên ngoài
+712|Tệp trong trò chuyện nay mở ngay

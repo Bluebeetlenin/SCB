@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "Pesan pemindaian file memenuhi obrolan Anda",
  "Files stay blurred until checked": "File tetap buram sampai selesai diperiksa",
  "GIF search had stopped working": "Pencarian GIF sempat tidak berfungsi",
- "GIFs now come from Klipy": "GIF kini berasal dari Klipy"
+ "GIFs now come from Klipy": "GIF kini berasal dari Klipy",
+ "Most GIF results were hidden off to the side": "Sebagian besar hasil GIF tersembunyi di samping",
+ "Scroll down to see them all": "Gulir ke bawah untuk melihat semuanya",
+ "Opening a shared file asked about an external link": "Membuka file bersama memunculkan peringatan tautan luar",
+ "Files from your chats open straight away": "File dari obrolan kini langsung terbuka"
 }

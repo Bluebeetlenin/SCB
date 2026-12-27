@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "كانت رسائل فحص الملفات تملأ محادثاتك",
  "Files stay blurred until checked": "تبقى الملفات مموهة حتى يتم فحصها",
  "GIF search had stopped working": "توقف البحث عن الصور المتحركة عن العمل",
- "GIFs now come from Klipy": "تأتي الصور المتحركة الآن من Klipy"
+ "GIFs now come from Klipy": "تأتي الصور المتحركة الآن من Klipy",
+ "Most GIF results were hidden off to the side": "كانت معظم نتائج الصور المتحركة مخفية على الجانب",
+ "Scroll down to see them all": "مرر للأسفل لرؤيتها كلها",
+ "Opening a shared file asked about an external link": "كان فتح ملف مشترك يسأل عن رابط خارجي",
+ "Files from your chats open straight away": "تفتح ملفات محادثاتك مباشرة"
 }

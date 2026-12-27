@@ -707,3 +707,7 @@
 706|File go dey blur till dem check am
 707|GIF search don stop to work
 708|GIF dey come from Klipy now
+709|Most GIF dey hide for side
+710|Scroll down make you see all
+711|To open shared file dey ask about outside link
+712|File from your chat dey open straight

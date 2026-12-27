@@ -707,5 +707,9 @@
  "File scan messages cluttered your chats": "文件扫描提示让聊天很杂乱",
  "Files stay blurred until checked": "文件在检查完成前保持模糊",
  "GIF search had stopped working": "GIF 搜索曾无法使用",
- "GIFs now come from Klipy": "GIF 现在来自 Klipy"
+ "GIFs now come from Klipy": "GIF 现在来自 Klipy",
+ "Most GIF results were hidden off to the side": "大部分 GIF 藏在侧边看不到",
+ "Scroll down to see them all": "向下滚动即可查看全部",
+ "Opening a shared file asked about an external link": "打开分享的文件时会询问外部链接",
+ "Files from your chats open straight away": "聊天中的文件现在直接打开"
 }

@@ -739,10 +739,19 @@ async function importE2EKey(){
 }
 
 /* ===== SECURE EXTERNAL LINK WARNING ===== */
+// A file shared in a chat, kept in SCB's own storage: not an outside link. A link
+// typed into a message is not one of these, even if it points to the same place.
+function isSharedFileLink(a){
+  return !!(a.matches('.file-dl')||a.querySelector('img')) && !!a.closest('#messages-wrap .bubble')
+    && a.href.startsWith('https://res.cloudinary.com/'+CLOUDINARY_CLOUD+'/');
+}
 document.addEventListener('click', function(e){
-  if(!getPrivacyPref('secureLinkWarning',true)) return;
   const a=e.target.closest('a[href]');
   if(!a) return;
+  // A received file that is still being checked, or was flagged, stays shut (keyboard too).
+  if(a.closest('.msg-row.them .scb-scanning, .msg-row.them .scb-flagged')){ e.preventDefault(); return; }
+  if(isSharedFileLink(a)) return;
+  if(!getPrivacyPref('secureLinkWarning',true)) return;
   const href=a.href||'';
   if(!href||href.startsWith('javascript')||href.startsWith('#')) return;
   try{

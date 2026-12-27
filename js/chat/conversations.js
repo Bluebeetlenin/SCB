@@ -971,6 +971,7 @@ function searchGifs(q){
 function renderGifs(gifs){
   const grid=document.getElementById('gif-grid');grid.innerHTML='';
   if(!gifs||!gifs.length){grid.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px">No GIFs found.</div>';return;}
+  const cols=document.createElement('div');cols.className='gif-cols';grid.appendChild(cols);
   gifs.forEach(g=>{
     // Collect every URL variant Giphy offers, in order of preference, and try
     // each in turn — a single broken/rate-limited link shouldn't hide the GIF.
@@ -995,7 +996,7 @@ function renderGifs(gifs){
     const sendUrl=()=>candidates[idx];
     img.onclick=()=>{sendMsg(sendUrl());document.getElementById('gif-picker').classList.remove('visible');};
     wrapper.appendChild(img);
-    grid.appendChild(wrapper);
+    cols.appendChild(wrapper);
   });
 }
 
