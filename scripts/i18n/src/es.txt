@@ -687,3 +687,5 @@
 686|Ahora preguntan lo que necesitan
 687|El emoji del teléfono apenas se veía en modo oscuro
 688|Ahora es más claro
+689|El panel de GIF y emojis tapaba casi todo el chat
+690|Ahora es un cuadro pequeño en la esquina

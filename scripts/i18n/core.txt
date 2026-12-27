@@ -687,3 +687,5 @@ Some of the assistant buttons only gave an error
 They now ask for what they need
 The phone emoji was hard to see in dark mode
 It is now lighter
+The GIF and emoji panel covered most of the chat
+It is now a small box in the corner

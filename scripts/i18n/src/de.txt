@@ -687,3 +687,5 @@
 686|Jetzt fragen sie nach, was fehlt
 687|Das Telefon-Emoji war im dunklen Modus schwer zu sehen
 688|Es ist jetzt heller
+689|Das Fenster für GIFs und Emojis verdeckte fast den ganzen Chat
+690|Es ist jetzt ein kleines Feld in der Ecke

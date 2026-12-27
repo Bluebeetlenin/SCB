@@ -687,3 +687,5 @@
 686|Giờ chúng hỏi thông tin còn thiếu
 687|Biểu tượng điện thoại khó thấy ở chế độ tối
 688|Giờ đã sáng hơn
+689|Bảng GIF và biểu tượng cảm xúc che gần hết cuộc trò chuyện
+690|Giờ nó là một ô nhỏ ở góc

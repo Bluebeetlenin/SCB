@@ -687,5 +687,7 @@
  "Some of the assistant buttons only gave an error": "সহায়কের কিছু বোতাম শুধু ত্রুটি দেখাত",
  "They now ask for what they need": "এখন সেগুলো যা দরকার তা জিজ্ঞেস করে",
  "The phone emoji was hard to see in dark mode": "ডার্ক মোডে ফোন ইমোজি দেখা কঠিন ছিল",
- "It is now lighter": "এখন এটি হালকা"
+ "It is now lighter": "এখন এটি হালকা",
+ "The GIF and emoji panel covered most of the chat": "GIF ও ইমোজি প্যানেল চ্যাটের বেশিরভাগ অংশ ঢেকে দিত",
+ "It is now a small box in the corner": "এটি এখন কোণায় একটি ছোট বাক্স"
 }

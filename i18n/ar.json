@@ -687,5 +687,7 @@
  "Some of the assistant buttons only gave an error": "بعض أزرار المساعد كانت تعرض خطأ فقط",
  "They now ask for what they need": "صارت تسأل عما تحتاج إليه",
  "The phone emoji was hard to see in dark mode": "كان رمز الهاتف صعب الرؤية في الوضع الداكن",
- "It is now lighter": "أصبح أفتح الآن"
+ "It is now lighter": "أصبح أفتح الآن",
+ "The GIF and emoji panel covered most of the chat": "كانت لوحة الصور المتحركة والرموز التعبيرية تغطي معظم المحادثة",
+ "It is now a small box in the corner": "أصبحت الآن مربعًا صغيرًا في الزاوية"
 }

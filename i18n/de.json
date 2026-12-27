@@ -687,5 +687,7 @@
  "Some of the assistant buttons only gave an error": "Einige Tasten des Assistenten zeigten nur einen Fehler",
  "They now ask for what they need": "Jetzt fragen sie nach, was fehlt",
  "The phone emoji was hard to see in dark mode": "Das Telefon-Emoji war im dunklen Modus schwer zu sehen",
- "It is now lighter": "Es ist jetzt heller"
+ "It is now lighter": "Es ist jetzt heller",
+ "The GIF and emoji panel covered most of the chat": "Das Fenster für GIFs und Emojis verdeckte fast den ganzen Chat",
+ "It is now a small box in the corner": "Es ist jetzt ein kleines Feld in der Ecke"
 }

@@ -687,3 +687,5 @@
 686|Sekarang tombol itu menanyakan yang diperlukan
 687|Emoji telepon sulit terlihat di mode gelap
 688|Sekarang lebih terang
+689|Panel GIF dan emoji menutupi sebagian besar obrolan
+690|Sekarang berupa kotak kecil di pojok

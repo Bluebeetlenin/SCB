@@ -687,3 +687,5 @@
 686|Ils demandent maintenant ce qui leur manque
 687|L'emoji téléphone se voyait mal en mode sombre
 688|Il est maintenant plus clair
+689|Le panneau des GIF et emojis couvrait presque toute la discussion
+690|C’est maintenant un petit cadre dans le coin

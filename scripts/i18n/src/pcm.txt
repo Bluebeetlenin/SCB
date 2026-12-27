@@ -687,3 +687,5 @@
 686|Now dem dey ask for wetin dem need
 687|Phone emoji hard to see for dark mode
 688|E don bright pass now
+689|Di GIF and emoji box dey cover most of di chat
+690|Now na small box for di corner
