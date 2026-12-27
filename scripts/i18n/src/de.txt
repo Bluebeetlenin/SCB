@@ -687,3 +687,13 @@
 686|Jetzt fragen sie nach, was fehlt
 687|Das Telefon-Emoji war im dunklen Modus schwer zu sehen
 688|Es ist jetzt heller
+689|Das Fenster für GIFs und Emojis verdeckte fast den ganzen Chat
+690|Es ist jetzt ein kleines Feld in der Ecke
+691|Einige Spiele zeigten statt des Spiels einen Fehler
+692|Sie öffnen sich wieder richtig
+693|Galgenmännchen gab keine Hinweise und das Antworten war schwer
+694|Es zeigt Hilfsbuchstaben und hat ein Antwortfeld
+695|Mitraten
+696|Raten
+697|Nicht das Wort
+698|Versuch es noch einmal.

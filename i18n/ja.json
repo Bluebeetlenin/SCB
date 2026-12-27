@@ -687,5 +687,15 @@
  "Some of the assistant buttons only gave an error": "アシスタントの一部のボタンはエラーになるだけでした",
  "They now ask for what they need": "必要な内容を尋ねるようになりました",
  "The phone emoji was hard to see in dark mode": "ダークモードで電話の絵文字が見えにくくなっていました",
- "It is now lighter": "明るくしました"
+ "It is now lighter": "明るくしました",
+ "The GIF and emoji panel covered most of the chat": "GIFと絵文字のパネルがチャットの大部分を隠していました",
+ "It is now a small box in the corner": "角の小さな枠になりました",
+ "Some games showed an error instead of the game": "一部のゲームがエラー表示になっていました",
+ "They open properly again": "正しく開くようになりました",
+ "Hangman gave no clues and was hard to answer": "ハングマンはヒントがなく、答えにくい状態でした",
+ "It shows clue letters and has an answer box": "ヒントの文字と解答欄が表示されます",
+ "Join to guess": "参加して当てる",
+ "Guess": "当てる",
+ "Not the word": "その単語ではありません",
+ "Try again.": "もう一度お試しください。"
 }

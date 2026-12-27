@@ -687,5 +687,15 @@
  "Some of the assistant buttons only gave an error": "सहायक के कुछ बटन सिर्फ़ गड़बड़ी दिखाते थे",
  "They now ask for what they need": "अब वे ज़रूरी जानकारी पूछते हैं",
  "The phone emoji was hard to see in dark mode": "डार्क मोड में फ़ोन इमोजी मुश्किल से दिखता था",
- "It is now lighter": "अब वह हल्का है"
+ "It is now lighter": "अब वह हल्का है",
+ "The GIF and emoji panel covered most of the chat": "GIF और इमोजी पैनल चैट का ज़्यादातर हिस्सा ढक लेता था",
+ "It is now a small box in the corner": "अब यह कोने में एक छोटा बॉक्स है",
+ "Some games showed an error instead of the game": "कुछ गेम खेल की जगह त्रुटि दिखाते थे",
+ "They open properly again": "अब वे फिर से ठीक खुलते हैं",
+ "Hangman gave no clues and was hard to answer": "हैंगमैन में कोई संकेत नहीं था और जवाब देना मुश्किल था",
+ "It shows clue letters and has an answer box": "अब संकेत अक्षर दिखते हैं और उत्तर का बॉक्स है",
+ "Join to guess": "अनुमान लगाने के लिए जुड़ें",
+ "Guess": "अनुमान लगाएँ",
+ "Not the word": "यह शब्द नहीं है",
+ "Try again.": "फिर कोशिश करें।"
 }

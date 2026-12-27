@@ -687,3 +687,13 @@
 686|Ils demandent maintenant ce qui leur manque
 687|L'emoji téléphone se voyait mal en mode sombre
 688|Il est maintenant plus clair
+689|Le panneau des GIF et emojis couvrait presque toute la discussion
+690|C’est maintenant un petit cadre dans le coin
+691|Certains jeux affichaient une erreur au lieu du jeu
+692|Ils s’ouvrent à nouveau correctement
+693|Le pendu ne donnait aucun indice et répondre était difficile
+694|Il montre des lettres indices et a un champ de réponse
+695|Rejoindre pour deviner
+696|Deviner
+697|Ce n’est pas le mot
+698|Réessayez.

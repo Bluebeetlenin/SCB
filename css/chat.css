@@ -390,7 +390,7 @@ body>a[href*="netlify.com"],body>[class*="netlify-badge"]{
 .gif-picker-tab:hover{color:var(--text)}
 .gif-picker-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 #gif-picker-pane-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 2px 6px}
-#gif-grid{display:block;columns:3;column-gap:6px;max-height:220px;overflow-y:auto}
+#gif-grid{display:block;columns:2;column-gap:6px;max-height:220px;overflow-y:auto}
 #gif-grid > div{break-inside:avoid;margin-bottom:6px;border-radius:6px;overflow:hidden;background:var(--surface2)}
 #gif-grid img{width:100%;height:auto;display:block;object-fit:cover;cursor:pointer;transition:opacity 0.15s}
 #gif-grid img:hover{opacity:0.8}

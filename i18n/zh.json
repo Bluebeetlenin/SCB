@@ -687,5 +687,15 @@
  "Some of the assistant buttons only gave an error": "助手的部分按钮只会报错",
  "They now ask for what they need": "现在会询问所需内容",
  "The phone emoji was hard to see in dark mode": "深色模式下电话表情很难看清",
- "It is now lighter": "现在颜色更浅了"
+ "It is now lighter": "现在颜色更浅了",
+ "The GIF and emoji panel covered most of the chat": "GIF 和表情面板挡住了大部分聊天内容",
+ "It is now a small box in the corner": "现在它是角落里的一个小框",
+ "Some games showed an error instead of the game": "部分游戏显示错误而不是游戏画面",
+ "They open properly again": "现在可以正常打开了",
+ "Hangman gave no clues and was hard to answer": "猜词游戏没有提示，也很难作答",
+ "It shows clue letters and has an answer box": "现在会显示提示字母，并有答题框",
+ "Join to guess": "加入猜词",
+ "Guess": "猜",
+ "Not the word": "不是这个词",
+ "Try again.": "请再试一次。"
 }

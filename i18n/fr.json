@@ -687,5 +687,15 @@
  "Some of the assistant buttons only gave an error": "Certains boutons de l'assistant ne donnaient qu'une erreur",
  "They now ask for what they need": "Ils demandent maintenant ce qui leur manque",
  "The phone emoji was hard to see in dark mode": "L'emoji téléphone se voyait mal en mode sombre",
- "It is now lighter": "Il est maintenant plus clair"
+ "It is now lighter": "Il est maintenant plus clair",
+ "The GIF and emoji panel covered most of the chat": "Le panneau des GIF et emojis couvrait presque toute la discussion",
+ "It is now a small box in the corner": "C’est maintenant un petit cadre dans le coin",
+ "Some games showed an error instead of the game": "Certains jeux affichaient une erreur au lieu du jeu",
+ "They open properly again": "Ils s’ouvrent à nouveau correctement",
+ "Hangman gave no clues and was hard to answer": "Le pendu ne donnait aucun indice et répondre était difficile",
+ "It shows clue letters and has an answer box": "Il montre des lettres indices et a un champ de réponse",
+ "Join to guess": "Rejoindre pour deviner",
+ "Guess": "Deviner",
+ "Not the word": "Ce n’est pas le mot",
+ "Try again.": "Réessayez."
 }

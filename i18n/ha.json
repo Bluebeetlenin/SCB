@@ -687,5 +687,15 @@
  "Some of the assistant buttons only gave an error": "Wasu maɓallan mataimaki kuskure kawai suke nunawa",
  "They now ask for what they need": "Yanzu suna tambayar abin da suke buƙata",
  "The phone emoji was hard to see in dark mode": "Emoji na waya da wuya a gan shi a yanayin duhu",
- "It is now lighter": "Yanzu ya fi haske"
+ "It is now lighter": "Yanzu ya fi haske",
+ "The GIF and emoji panel covered most of the chat": "Akwatin GIF da emoji yana rufe yawancin hirar",
+ "It is now a small box in the corner": "Yanzu ƙaramin akwati ne a kusurwa",
+ "Some games showed an error instead of the game": "Wasu wasanni suna nuna kuskure maimakon wasan",
+ "They open properly again": "Yanzu suna buɗewa daidai",
+ "Hangman gave no clues and was hard to answer": "Wasan Hangman bai ba da alama ba kuma amsawa da wuya",
+ "It shows clue letters and has an answer box": "Yanzu yana nuna haruffan alama da akwatin amsa",
+ "Join to guess": "Shiga don zato",
+ "Guess": "Yi zato",
+ "Not the word": "Ba wannan kalmar ba ce",
+ "Try again.": "Sake gwadawa."
 }

@@ -687,5 +687,15 @@
  "Some of the assistant buttons only gave an error": "సహాయకుడి కొన్ని బటన్లు లోపం మాత్రమే చూపించేవి",
  "They now ask for what they need": "ఇప్పుడు అవి కావలసినది అడుగుతాయి",
  "The phone emoji was hard to see in dark mode": "డార్క్ మోడ్‌లో ఫోన్ ఎమోజీ సరిగ్గా కనిపించేది కాదు",
- "It is now lighter": "ఇప్పుడు అది లేతగా ఉంది"
+ "It is now lighter": "ఇప్పుడు అది లేతగా ఉంది",
+ "The GIF and emoji panel covered most of the chat": "GIF, ఎమోజీ ప్యానెల్ చాట్‌లో చాలా భాగాన్ని కప్పేసేది",
+ "It is now a small box in the corner": "ఇప్పుడు అది మూలలో ఒక చిన్న పెట్టె",
+ "Some games showed an error instead of the game": "కొన్ని గేమ్‌లు ఆటకు బదులు లోపాన్ని చూపేవి",
+ "They open properly again": "ఇప్పుడు అవి మళ్లీ సరిగ్గా తెరుచుకుంటాయి",
+ "Hangman gave no clues and was hard to answer": "హ్యాంగ్‌మ్యాన్‌లో ఆధారాలు లేవు, జవాబివ్వడం కష్టంగా ఉండేది",
+ "It shows clue letters and has an answer box": "ఇప్పుడు ఆధార అక్షరాలు, జవాబు పెట్టె ఉన్నాయి",
+ "Join to guess": "ఊహించడానికి చేరండి",
+ "Guess": "ఊహించు",
+ "Not the word": "ఆ పదం కాదు",
+ "Try again.": "మళ్లీ ప్రయత్నించండి."
 }

@@ -811,8 +811,10 @@ function positionGifPicker(){
   const margin=8;
   const availAbove=Math.max(120,fr.top-margin);
   const pickerMaxH=Math.min(320,availAbove);
-  picker.style.left=fr.left+'px';
-  picker.style.width=fr.width+'px';
+  // A small panel in the corner above its button (the right-hand one in right-to-left languages).
+  const width=Math.min(340,fr.width-margin*2);
+  picker.style.left=(document.documentElement.dir==='rtl'?fr.right-width-margin:fr.left+margin)+'px';
+  picker.style.width=width+'px';
   picker.style.bottom=(window.innerHeight-fr.top)+'px';
   picker.style.maxHeight=pickerMaxH+'px';
   // account for the search bar + tab strip (~94px) so the content pane's

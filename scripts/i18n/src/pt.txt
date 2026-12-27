@@ -687,3 +687,13 @@
 686|Agora perguntam o que falta
 687|O emoji de telefone mal se via no modo escuro
 688|Agora está mais claro
+689|O painel de GIF e emojis tapava quase toda a conversa
+690|Agora é uma caixa pequena no canto
+691|Alguns jogos mostravam um erro em vez do jogo
+692|Voltaram a abrir corretamente
+693|A forca não dava pistas e era difícil responder
+694|Mostra letras de pista e tem uma caixa de resposta
+695|Entrar para adivinhar
+696|Adivinhar
+697|Não é a palavra
+698|Tente novamente.

@@ -687,3 +687,13 @@
 686|Giờ chúng hỏi thông tin còn thiếu
 687|Biểu tượng điện thoại khó thấy ở chế độ tối
 688|Giờ đã sáng hơn
+689|Bảng GIF và biểu tượng cảm xúc che gần hết cuộc trò chuyện
+690|Giờ nó là một ô nhỏ ở góc
+691|Một số trò chơi báo lỗi thay vì hiện trò chơi
+692|Giờ đã mở bình thường trở lại
+693|Trò treo cổ không có gợi ý và khó trả lời
+694|Giờ có chữ cái gợi ý và ô trả lời
+695|Tham gia đoán
+696|Đoán
+697|Không phải từ đó
+698|Hãy thử lại.
