@@ -697,5 +697,15 @@
  "Join to guess": "Jiunge ubashiri",
  "Guess": "Bashiri",
  "Not the word": "Si neno hilo",
- "Try again.": "Jaribu tena."
+ "Try again.": "Jaribu tena.",
+ "The whole chat flickered when a message arrived": "Gumzo lote lilimeta ujumbe ulipofika",
+ "Only the new message moves now": "Sasa ujumbe mpya tu ndio unasogea",
+ "Some swear words slipped past the filter": "Baadhi ya matusi yalipita kichujio",
+ "Disguised spellings are blocked too": "Tahajia zilizofichwa nazo zinazuiwa",
+ "Games and GIFs looked plain": "Michezo na GIF zilionekana za kawaida",
+ "They have a cleaner look": "Sasa zina mwonekano safi zaidi",
+ "File scan messages cluttered your chats": "Ujumbe wa ukaguzi wa faili ulijaza gumzo lako",
+ "Files stay blurred until checked": "Faili hubaki na ukungu hadi zikaguliwe",
+ "GIF search had stopped working": "Utafutaji wa GIF ulikuwa umeacha kufanya kazi",
+ "GIFs now come from Klipy": "GIF sasa zinatoka Klipy"
 }

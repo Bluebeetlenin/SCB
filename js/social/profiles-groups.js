@@ -17,8 +17,26 @@ function toggleTheme() {
 
 // ── BAD WORD FILTER ──────────────────────────────────────────────────────────
 // Words encoded as base64 to keep them out of plain sight
-const _bw = ['ZnVjaw==','c2hpdA==','YXNz','YmljaA==','Y3VudA==','d2hvcmU=','ZGljaw==','cHVzc3k=','YmFzdGFyZA==','ZmFnZ290','cmV0YXJk','Y29jaw==','dHdhdA==','Y3JhcA==','cGlzcw==','c2x1dA==','ZG91Y2hlYmFn','YXNzaG9sZQ==','bW90aGVyZnVja2Vy','c29ub2ZhYml0Y2g='];
+const _bw = ['ZnVjaw==','c2hpdA==','YXNz','Yml0Y2g=','Y3VudA==','d2hvcmU=','ZGljaw==','cHVzc3k=','YmFzdGFyZA==','ZmFnZ290','cmV0YXJk','Y29jaw==','dHdhdA==','Y3JhcA==','cGlzcw==','c2x1dA==','ZG91Y2hlYmFn','YXNzaG9sZQ==','bW90aGVyZnVja2Vy','c29ub2ZhYml0Y2g=','YnVsbHNoaXQ=','ZHVtYmFzcw==','amFja2Fzcw==','d2Fua2Vy','Ym9sbG9ja3M='];
 const BAD_WORDS = _bw.map(w => atob(w));
+// One word, however it is dressed up: f*ck, sh1t, fuuuck, f.u.c.k, f u c k and
+// endings such as -ing or -ed. It must still stand alone, so "class", "assess",
+// "cockpit" and "Scunthorpe" are left as they are.
+const _bwLook = { a:'a@4', e:'e3', i:'i1!*', o:'o0', s:'s$5', u:'u*' };
+const _bwPatterns = {};
+function badWordPattern(word) {
+  if (_bwPatterns[word]) return _bwPatterns[word];
+  const esc = c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const plain = /^[a-z]+$/i.test(word);
+  let body, end = '';
+  if (plain) {
+    const letters = [...word.toLowerCase()].map(c => _bwLook[c] ? '[' + _bwLook[c] + ']' : c);
+    // Either spaced out letter by letter, or run together (dots and dashes allowed).
+    body = '(?:' + letters.join(' ') + '|' + letters.map(l => l + '+').join('[._\\-]*') + ')';
+    end = '(?:s|es|ies|ed|er|ers|ing|in|y|ty|head)?';
+  } else body = esc(word);
+  return (_bwPatterns[word] = new RegExp('(?<![\\p{L}\\p{N}])' + body + end + '(?![\\p{L}\\p{N}])', 'giu'));
+}
 function filterBadWords(text) {
   if (!text) return text;
   let out = text;
@@ -26,21 +44,7 @@ function filterBadWords(text) {
   const conv = activeConvo && convosCache ? convosCache.find(x=>x&&x.key===activeConvo.key) : null;
   const customWords = (conv && conv.autoModWords) || [];
   const allWords = BAD_WORDS.concat(customWords.filter(w=>w&&w.trim()));
-  allWords.forEach(w => {
-    // Word-boundary match, not a bare substring search — without this, any
-    // bad word that's also a substring of an innocent one gets falsely
-    // censored (the classic "Scunthorpe problem": "ass" inside "wassap",
-    // "hell" inside "hello", "cock" inside "cockpit", etc). \b only works
-    // reliably around plain word characters, which is what BAD_WORDS entries
-    // are; a bad word containing punctuation/spaces still gets escaped and
-    // matched as-is, just without the extra boundary guard on that side.
-    const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const boundary = /^[A-Za-z0-9_]/;
-    const left = boundary.test(w[0]) ? '\\b' : '';
-    const right = boundary.test(w[w.length-1]) ? '\\b' : '';
-    const re = new RegExp(left+escaped+right, 'gi');
-    out = out.replace(re, m => '#'.repeat(m.length));
-  });
+  allWords.forEach(w => { out = out.replace(badWordPattern(w), m => '#'.repeat(m.length)); });
   return out;
 }
 async function saveWelcomeRules(){

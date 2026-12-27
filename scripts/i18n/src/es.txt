@@ -697,3 +697,13 @@
 696|Adivinar
 697|No es la palabra
 698|Inténtalo de nuevo.
+699|Todo el chat parpadeaba al llegar un mensaje
+700|Ahora solo se mueve el mensaje nuevo
+701|Algunas palabrotas se colaban por el filtro
+702|También se bloquean las grafías disfrazadas
+703|Los juegos y GIF se veían sosos
+704|Ahora tienen un aspecto más limpio
+705|Los avisos de análisis llenaban tus chats
+706|Los archivos se ven borrosos hasta revisarse
+707|La búsqueda de GIF había dejado de funcionar
+708|Los GIF ahora vienen de Klipy

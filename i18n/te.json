@@ -697,5 +697,15 @@
  "Join to guess": "ఊహించడానికి చేరండి",
  "Guess": "ఊహించు",
  "Not the word": "ఆ పదం కాదు",
- "Try again.": "మళ్లీ ప్రయత్నించండి."
+ "Try again.": "మళ్లీ ప్రయత్నించండి.",
+ "The whole chat flickered when a message arrived": "సందేశం వచ్చినప్పుడు చాట్ మొత్తం మినుకుమనేది",
+ "Only the new message moves now": "ఇప్పుడు కొత్త సందేశం మాత్రమే కదులుతుంది",
+ "Some swear words slipped past the filter": "కొన్ని బూతు పదాలు ఫిల్టర్‌ను దాటేవి",
+ "Disguised spellings are blocked too": "మారువేష స్పెల్లింగ్‌లు కూడా నిరోధించబడతాయి",
+ "Games and GIFs looked plain": "గేమ్‌లు, GIFలు సాదాగా ఉండేవి",
+ "They have a cleaner look": "ఇప్పుడు అవి మరింత చక్కగా ఉన్నాయి",
+ "File scan messages cluttered your chats": "ఫైల్ స్కాన్ సందేశాలు చాట్‌ను నింపేవి",
+ "Files stay blurred until checked": "తనిఖీ అయ్యే వరకు ఫైల్‌లు మసకగా ఉంటాయి",
+ "GIF search had stopped working": "GIF శోధన పనిచేయడం ఆగిపోయింది",
+ "GIFs now come from Klipy": "ఇప్పుడు GIFలు Klipy నుండి వస్తాయి"
 }

@@ -697,3 +697,13 @@ Join to guess
 Guess
 Not the word
 Try again.
+The whole chat flickered when a message arrived
+Only the new message moves now
+Some swear words slipped past the filter
+Disguised spellings are blocked too
+Games and GIFs looked plain
+They have a cleaner look
+File scan messages cluttered your chats
+Files stay blurred until checked
+GIF search had stopped working
+GIFs now come from Klipy

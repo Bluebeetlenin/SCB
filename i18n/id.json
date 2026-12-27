@@ -697,5 +697,15 @@
  "Join to guess": "Gabung untuk menebak",
  "Guess": "Tebak",
  "Not the word": "Bukan kata itu",
- "Try again.": "Coba lagi."
+ "Try again.": "Coba lagi.",
+ "The whole chat flickered when a message arrived": "Seluruh obrolan berkedip saat pesan masuk",
+ "Only the new message moves now": "Kini hanya pesan baru yang bergerak",
+ "Some swear words slipped past the filter": "Beberapa kata kasar lolos dari filter",
+ "Disguised spellings are blocked too": "Ejaan yang disamarkan juga diblokir",
+ "Games and GIFs looked plain": "Game dan GIF terlihat polos",
+ "They have a cleaner look": "Kini tampilannya lebih rapi",
+ "File scan messages cluttered your chats": "Pesan pemindaian file memenuhi obrolan Anda",
+ "Files stay blurred until checked": "File tetap buram sampai selesai diperiksa",
+ "GIF search had stopped working": "Pencarian GIF sempat tidak berfungsi",
+ "GIFs now come from Klipy": "GIF kini berasal dari Klipy"
 }

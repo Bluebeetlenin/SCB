@@ -697,5 +697,15 @@
  "Join to guess": "অনুমান করতে যোগ দিন",
  "Guess": "অনুমান করুন",
  "Not the word": "এটি সেই শব্দ নয়",
- "Try again.": "আবার চেষ্টা করুন।"
+ "Try again.": "আবার চেষ্টা করুন।",
+ "The whole chat flickered when a message arrived": "বার্তা এলে পুরো চ্যাট কেঁপে উঠত",
+ "Only the new message moves now": "এখন শুধু নতুন বার্তাটি নড়ে",
+ "Some swear words slipped past the filter": "কিছু গালি ফিল্টার এড়িয়ে যেত",
+ "Disguised spellings are blocked too": "ছদ্ম বানানও এখন আটকানো হয়",
+ "Games and GIFs looked plain": "গেম ও GIF সাদামাটা দেখাত",
+ "They have a cleaner look": "এখন দেখতে আরও পরিচ্ছন্ন",
+ "File scan messages cluttered your chats": "ফাইল স্ক্যানের বার্তায় চ্যাট ভরে যেত",
+ "Files stay blurred until checked": "যাচাই না হওয়া পর্যন্ত ফাইল ঝাপসা থাকে",
+ "GIF search had stopped working": "GIF খোঁজা বন্ধ হয়ে গিয়েছিল",
+ "GIFs now come from Klipy": "GIF এখন Klipy থেকে আসে"
 }

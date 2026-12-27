@@ -697,5 +697,15 @@
  "Join to guess": "Присоединиться и угадать",
  "Guess": "Угадать",
  "Not the word": "Это не то слово",
- "Try again.": "Попробуйте ещё раз."
+ "Try again.": "Попробуйте ещё раз.",
+ "The whole chat flickered when a message arrived": "При новом сообщении мигал весь чат",
+ "Only the new message moves now": "Теперь движется только новое сообщение",
+ "Some swear words slipped past the filter": "Некоторые ругательства проходили через фильтр",
+ "Disguised spellings are blocked too": "Замаскированные написания тоже блокируются",
+ "Games and GIFs looked plain": "Игры и GIF выглядели блёкло",
+ "They have a cleaner look": "Теперь они выглядят аккуратнее",
+ "File scan messages cluttered your chats": "Сообщения о проверке файлов засоряли чаты",
+ "Files stay blurred until checked": "Файлы размыты, пока не пройдут проверку",
+ "GIF search had stopped working": "Поиск GIF перестал работать",
+ "GIFs now come from Klipy": "Теперь GIF берутся из Klipy"
 }

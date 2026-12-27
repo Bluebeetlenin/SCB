@@ -697,5 +697,15 @@
  "Join to guess": "ओळखण्यासाठी सामील व्हा",
  "Guess": "ओळखा",
  "Not the word": "हा शब्द नाही",
- "Try again.": "पुन्हा प्रयत्न करा."
+ "Try again.": "पुन्हा प्रयत्न करा.",
+ "The whole chat flickered when a message arrived": "संदेश आल्यावर संपूर्ण चॅट लुकलुकत असे",
+ "Only the new message moves now": "आता फक्त नवीन संदेश हलतो",
+ "Some swear words slipped past the filter": "काही शिव्या फिल्टरमधून निसटत होत्या",
+ "Disguised spellings are blocked too": "बदललेली स्पेलिंगही आता अडवली जातात",
+ "Games and GIFs looked plain": "गेम आणि GIF साधे दिसत होते",
+ "They have a cleaner look": "आता त्यांचे रूप अधिक नीटनेटके आहे",
+ "File scan messages cluttered your chats": "फाइल तपासणीच्या संदेशांनी चॅट भरत असे",
+ "Files stay blurred until checked": "तपासणी होईपर्यंत फाइल्स धूसर राहतात",
+ "GIF search had stopped working": "GIF शोध बंद पडला होता",
+ "GIFs now come from Klipy": "आता GIF Klipy वरून येतात"
 }

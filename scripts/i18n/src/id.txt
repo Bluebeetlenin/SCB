@@ -697,3 +697,13 @@
 696|Tebak
 697|Bukan kata itu
 698|Coba lagi.
+699|Seluruh obrolan berkedip saat pesan masuk
+700|Kini hanya pesan baru yang bergerak
+701|Beberapa kata kasar lolos dari filter
+702|Ejaan yang disamarkan juga diblokir
+703|Game dan GIF terlihat polos
+704|Kini tampilannya lebih rapi
+705|Pesan pemindaian file memenuhi obrolan Anda
+706|File tetap buram sampai selesai diperiksa
+707|Pencarian GIF sempat tidak berfungsi
+708|GIF kini berasal dari Klipy

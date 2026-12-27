@@ -697,5 +697,15 @@
  "Join to guess": "Join make you guess",
  "Guess": "Guess",
  "Not the word": "No be di word",
- "Try again.": "Try again."
+ "Try again.": "Try again.",
+ "The whole chat flickered when a message arrived": "Di whole chat dey blink when message land",
+ "Only the new message moves now": "Now na only di new message dey move",
+ "Some swear words slipped past the filter": "Some bad words dey pass di filter",
+ "Disguised spellings are blocked too": "We don block di disguise spelling too",
+ "Games and GIFs looked plain": "Games and GIF look plain",
+ "They have a cleaner look": "Now dem look clean pass",
+ "File scan messages cluttered your chats": "File scan message dey choke your chat",
+ "Files stay blurred until checked": "File go dey blur till dem check am",
+ "GIF search had stopped working": "GIF search don stop to work",
+ "GIFs now come from Klipy": "GIF dey come from Klipy now"
 }

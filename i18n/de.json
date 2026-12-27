@@ -697,5 +697,15 @@
  "Join to guess": "Mitraten",
  "Guess": "Raten",
  "Not the word": "Nicht das Wort",
- "Try again.": "Versuch es noch einmal."
+ "Try again.": "Versuch es noch einmal.",
+ "The whole chat flickered when a message arrived": "Beim Eintreffen einer Nachricht flackerte der ganze Chat",
+ "Only the new message moves now": "Jetzt bewegt sich nur die neue Nachricht",
+ "Some swear words slipped past the filter": "Einige Schimpfwörter kamen durch den Filter",
+ "Disguised spellings are blocked too": "Auch verschleierte Schreibweisen werden blockiert",
+ "Games and GIFs looked plain": "Spiele und GIFs sahen schlicht aus",
+ "They have a cleaner look": "Sie sehen jetzt aufgeräumter aus",
+ "File scan messages cluttered your chats": "Hinweise zum Dateiscan überfüllten deine Chats",
+ "Files stay blurred until checked": "Dateien bleiben bis zur Prüfung unscharf",
+ "GIF search had stopped working": "Die GIF-Suche funktionierte nicht mehr",
+ "GIFs now come from Klipy": "GIFs kommen jetzt von Klipy"
 }

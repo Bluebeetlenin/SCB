@@ -697,5 +697,15 @@
  "Join to guess": "Tham gia đoán",
  "Guess": "Đoán",
  "Not the word": "Không phải từ đó",
- "Try again.": "Hãy thử lại."
+ "Try again.": "Hãy thử lại.",
+ "The whole chat flickered when a message arrived": "Cả cuộc trò chuyện nhấp nháy khi có tin nhắn đến",
+ "Only the new message moves now": "Giờ chỉ tin nhắn mới chuyển động",
+ "Some swear words slipped past the filter": "Một số từ tục lọt qua bộ lọc",
+ "Disguised spellings are blocked too": "Cách viết ngụy trang cũng bị chặn",
+ "Games and GIFs looked plain": "Trò chơi và GIF trông đơn điệu",
+ "They have a cleaner look": "Giờ trông gọn gàng hơn",
+ "File scan messages cluttered your chats": "Thông báo quét tệp làm rối cuộc trò chuyện",
+ "Files stay blurred until checked": "Tệp được làm mờ cho đến khi kiểm tra xong",
+ "GIF search had stopped working": "Tìm kiếm GIF đã ngừng hoạt động",
+ "GIFs now come from Klipy": "GIF giờ lấy từ Klipy"
 }

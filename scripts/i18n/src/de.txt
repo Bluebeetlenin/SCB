@@ -697,3 +697,13 @@
 696|Raten
 697|Nicht das Wort
 698|Versuch es noch einmal.
+699|Beim Eintreffen einer Nachricht flackerte der ganze Chat
+700|Jetzt bewegt sich nur die neue Nachricht
+701|Einige Schimpfwörter kamen durch den Filter
+702|Auch verschleierte Schreibweisen werden blockiert
+703|Spiele und GIFs sahen schlicht aus
+704|Sie sehen jetzt aufgeräumter aus
+705|Hinweise zum Dateiscan überfüllten deine Chats
+706|Dateien bleiben bis zur Prüfung unscharf
+707|Die GIF-Suche funktionierte nicht mehr
+708|GIFs kommen jetzt von Klipy
