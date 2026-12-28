@@ -373,6 +373,7 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
   {version:'2026.12.28',items:[
+    {icon:'lock',error:'A lost or shared device stayed signed in',fix:'Settings now has Sign Out Everywhere'},
     {icon:'wrench',error:'Retrying a failed event could create it twice',fix:'A failed event is now removed first'},
     {icon:'wrench',error:'Search showed words the chat hides',fix:'Search uses the same word filter'},
     {icon:'lock',error:'Shared files were stored unlocked',fix:'Files up to 10 MB are now encrypted before upload'},

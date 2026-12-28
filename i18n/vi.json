@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "Tệp trong trò chuyện nay mở ngay",
  "Some changes can't be saved on this device. Free up storage space.": "Một số thay đổi không lưu được trên thiết bị này. Hãy giải phóng dung lượng.",
  "Full device storage broke the theme switch and Settings": "Bộ nhớ đầy làm hỏng nút đổi giao diện và Cài đặt",
- "Both work, and you are told what can't be saved": "Cả hai đã hoạt động, và bạn được báo phần không lưu được"
+ "Both work, and you are told what can't be saved": "Cả hai đã hoạt động, và bạn được báo phần không lưu được",
+ "Sign Out Everywhere": "Đăng xuất mọi nơi",
+ "End your sessions on all devices, including this one": "Kết thúc phiên của bạn trên mọi thiết bị, kể cả thiết bị này",
+ "Sign Out All": "Đăng xuất tất cả"
 }

@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "聊天中的文件现在直接打开",
  "Some changes can't be saved on this device. Free up storage space.": "部分更改无法保存在此设备上。请释放存储空间。",
  "Full device storage broke the theme switch and Settings": "设备存储已满时，主题切换和设置会出错",
- "Both work, and you are told what can't be saved": "现在两者都能用，无法保存时会提示你"
+ "Both work, and you are told what can't be saved": "现在两者都能用，无法保存时会提示你",
+ "Sign Out Everywhere": "退出所有设备",
+ "End your sessions on all devices, including this one": "结束你在所有设备上的会话，包括本设备",
+ "Sign Out All": "全部退出"
 }

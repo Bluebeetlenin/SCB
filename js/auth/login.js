@@ -33,6 +33,7 @@ async function init(){
   loadStorage();
   _initCompactMode();
   _initScheduledMsgs();
+  if(typeof scbWatchSession==='function') scbWatchSession();
   loadFeatureFlags(); // best-effort, non-blocking — isFeatureEnabled() falls back to its default if this hasn't resolved yet
   // Dismiss splash — Firebase has settled and storage is loaded; the rest of
   // init (landing page, login modal, or launch) runs without the splash overlay.
@@ -1118,7 +1119,7 @@ async function scbSignInFirst(number, proof){
 }
 async function scbDropSession(){
   const cu=firebase.auth&&firebase.auth().currentUser;
-  if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
+  if(cu&&!cu.isAnonymous){ try{ await scbQuietSignOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
 }
 // The code screen before the account record can be read: only the number is known until the code is accepted.
 function _askLogin2fa(number){
@@ -1212,7 +1213,7 @@ async function submit2faCode(){
         if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
         else{
           const cu=firebase.auth&&firebase.auth().currentUser;
-          if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
+          if(cu&&!cu.isAnonymous){ try{ await scbQuietSignOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
         }
       }finally{ _scbMintBackup=null; }
     }else{
@@ -1230,7 +1231,7 @@ async function submit2faCode(){
           // Refused, but the server may already have handed this device an account
           // session (it does when it isn't checking). Drop it: back to anonymous.
           const cu=firebase.auth&&firebase.auth().currentUser;
-          if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
+          if(cu&&!cu.isAnonymous){ try{ await scbQuietSignOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
         }
       }finally{ _scbMintTotp=null; }
     }
@@ -1769,8 +1770,8 @@ async function performScheduledAccountDeletion(){
 }
 
 // -- LOGOUT --------------------------------------------------------------------
-function logOut(){
-  if(!confirm('Log out of SoCloudyBro?')) return;
+function logOut(asked){
+  if(asked!==true&&!confirm('Log out of SoCloudyBro?')) return;
   try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch{}
   try{ if(typeof leaveMeeting==='function') leaveMeeting(); }catch{}
   try{ if(typeof stopConvoRealtime==='function') stopConvoRealtime(); }catch{}
@@ -1870,7 +1871,7 @@ function lockForgotPin(){
     hideLockScreen();
     me=null;
     localStorage.removeItem('cc_me');
-    try{ firebase.auth().signOut().then(()=>firebase.auth().signInAnonymously()).catch(()=>{}); }catch(e){}
+    try{ scbQuietSignOut().then(()=>firebase.auth().signInAnonymously()).catch(()=>{}); }catch(e){}
     openModal('setup-modal');
     if(typeof switchAuthTab==='function') switchAuthTab('login');
   }

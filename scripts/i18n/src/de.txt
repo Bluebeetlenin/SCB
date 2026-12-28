@@ -714,3 +714,6 @@
 713|Einige Änderungen lassen sich auf diesem Gerät nicht speichern. Gib Speicherplatz frei.
 714|Bei vollem Speicher gingen Design-Wechsel und Einstellungen nicht
 715|Beides funktioniert, und du erfährst, was nicht gespeichert wird
+716|Überall abmelden
+717|Beende deine Sitzungen auf allen Geräten, auch auf diesem
+718|Alle abmelden

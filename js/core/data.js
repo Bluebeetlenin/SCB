@@ -693,6 +693,7 @@ function restorePin(number){
 // The database keeps its own sign-in. End it before reloading, or the next person at this
 // device could still read the account from the browser. `first` gets a moment to finish.
 async function scbEndSession(first){
+  window._scbEndingSession=true;
   const soon=ms=>new Promise(r=>setTimeout(r,ms));
   try{ await Promise.race([first, soon(2500)]); }catch(e){}
   try{ await Promise.race([firebase.auth().signOut(), soon(2500)]); }catch(e){}
@@ -715,6 +716,28 @@ async function scbFreshSignIn(){
   }catch(e){ return true; }
   showToast('Sign in again first','For your safety, sign out and back in, then make this change within 15 minutes.');
   return false;
+}
+// The app's own sign-outs, so the watcher below does not mistake them for a remote one.
+async function scbQuietSignOut(){
+  window._scbQuiet=(window._scbQuiet||0)+1;
+  try{ await firebase.auth().signOut(); }finally{ window._scbQuiet--; }
+}
+// A session ended from another device stops renewing, and the database sign-in then drops.
+// Follow it, so this device does not go on showing the account.
+function scbWatchSession(){
+  if(!window.firebase||!firebase.auth) return;
+  let had=false;
+  firebase.auth().onAuthStateChanged(u=>{
+    if(u&&!u.isAnonymous){ had=true; return; }
+    if(!u&&window._scbQuiet){ had=false; return; }
+    if(had&&!u&&!window._scbEndingSession&&typeof me!=='undefined'&&me&&me.number){ had=false; forceLocalLogout(); }
+  }, ()=>{});
+}
+async function signOutEverywhere(){
+  if(!confirm('Sign out of every device, including this one?\n\nYou will need to sign in again here. Other devices are signed out within an hour.')) return;
+  const r=await _parentWorker('sessions/revoke',{});
+  if(!r.ok){ showToast('Sign out everywhere', r.error||'Could not sign out. Please try again.'); return; }
+  logOut(true);
 }
 // Security feature 19/32: remote wipe. Unlike forceLocalLogout() above,
 // this deliberately does NOT preserve the local E2E keys — the whole point

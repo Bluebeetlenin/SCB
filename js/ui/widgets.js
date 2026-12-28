@@ -931,6 +931,7 @@ document.addEventListener('click', function(e){
   if(!t) return;
   const d = t.dataset;
   switch(d.act){
+    case 'signOutEverywhere': signOutEverywhere(); break;
     case 'backupCodesCopy': copyBackupCodes(); break;
     case 'backupCodesDownload': downloadBackupCodes(); break;
     case 'backupCodesDone': closeBackupCodes(); break;

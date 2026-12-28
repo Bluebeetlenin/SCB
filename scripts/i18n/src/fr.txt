@@ -714,3 +714,6 @@
 713|Certaines modifications ne peuvent pas être enregistrées sur cet appareil. Libérez de l’espace.
 714|Un stockage plein bloquait le changement de thème et les réglages
 715|Les deux fonctionnent, et vous savez ce qui n’est pas enregistré
+716|Se déconnecter partout
+717|Fermez vos sessions sur tous les appareils, y compris celui-ci
+718|Tout déconnecter

@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "チャットのファイルはすぐに開きます",
  "Some changes can't be saved on this device. Free up storage space.": "一部の変更はこの端末に保存できません。空き容量を増やしてください。",
  "Full device storage broke the theme switch and Settings": "端末の容量がいっぱいだと、テーマ切替と設定が動きませんでした",
- "Both work, and you are told what can't be saved": "どちらも動くようになり、保存できない場合はお知らせします"
+ "Both work, and you are told what can't be saved": "どちらも動くようになり、保存できない場合はお知らせします",
+ "Sign Out Everywhere": "すべての端末からサインアウト",
+ "End your sessions on all devices, including this one": "この端末を含むすべての端末のセッションを終了します",
+ "Sign Out All": "すべてサインアウト"
 }

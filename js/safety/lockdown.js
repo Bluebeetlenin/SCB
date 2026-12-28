@@ -48,6 +48,7 @@ function scbApplyLockdown(st){
   if(wasIn){
     try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch(e){}
     try{ clearLocalSessionPreservingE2EKeys(); }catch(e){}
+    window._scbEndingSession=true;
     Promise.resolve().then(()=>{ try{ return firebase.auth().signOut(); }catch(e){} }).catch(()=>{}).then(()=>{ try{ location.reload(); }catch(e){} });
   }
 }

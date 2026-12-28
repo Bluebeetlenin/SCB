@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "Os arquivos das conversas abrem direto",
  "Some changes can't be saved on this device. Free up storage space.": "Algumas alterações não podem ser salvas neste dispositivo. Libere espaço.",
  "Full device storage broke the theme switch and Settings": "Armazenamento cheio quebrava a troca de tema e as Configurações",
- "Both work, and you are told what can't be saved": "Os dois funcionam, e avisamos o que não pode ser salvo"
+ "Both work, and you are told what can't be saved": "Os dois funcionam, e avisamos o que não pode ser salvo",
+ "Sign Out Everywhere": "Sair de Todos os Lugares",
+ "End your sessions on all devices, including this one": "Encerre suas sessões em todos os dispositivos, inclusive neste",
+ "Sign Out All": "Sair de Todos"
 }
