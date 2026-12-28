@@ -912,13 +912,10 @@ async function adminPushRules() {
   if (!ta || !ta.value.trim()) { showToast('Enter rules JSON first', 'The text area above is empty.'); return; }
   if(!confirm('Publish these database rules?\n\nThey take effect for everyone at once. The current rules are saved first.')) return;
   const rules=ta.value;
+  const devKey=await devKeyAsk('Type your developer key to publish these rules.');
+  if(!devKey){ _rulesStatus('Not published.'); return; }
   _rulesStatus('Publishing…');
-  let r=await _rulesCall({action:'publish',rules});
-  if(!r.ok&&r.data&&r.data.needKey){
-    const key=prompt('Publish key');
-    if(!key){ _rulesStatus('Not published.'); return; }
-    r=await _rulesCall({action:'publish',rules,key});
-  }
+  const r=await _rulesCall({action:'publish',rules,devKey});
   if(!r.ok){ _rulesStatus('Not published. '+r.error); showToast('Not published',r.error); return; }
   _rulesStatus('Published '+new Date().toLocaleString()+'.');
   showToast('Rules published','They are live now.');

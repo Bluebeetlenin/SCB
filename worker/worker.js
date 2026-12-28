@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-28-rules-1';
+const WORKER_VERSION = '2026-12-28-devkey-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -146,6 +146,10 @@ export default {
 
       if (path === '/admin/rules' && req.method === 'POST') {
         return await handleAdminRules(req, env, corsHeaders);
+      }
+
+      if (path === '/admin/devkey' && req.method === 'POST') {
+        return await handleDevKey(req, env, corsHeaders);
       }
 
       if (path === '/claude-deploy' && req.method === 'POST') {
@@ -1351,9 +1355,73 @@ async function putJson(env, accessToken, path, value) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (!r.ok) throw new Error('write failed: ' + path);
 }
+// Developer keys: a 10 digit code an admin is shown once and types before anything destructive.
+// Only a keyed hash is stored, in a node no browser can read. Ten wrong tries an hour, then wait.
+const DEVKEY_TRIES = 10;
+async function devKeyHash(env, salt, code) { return _hex(await _hmac(env.SERVICE_ACCOUNT_JSON, salt + ':' + code)); }
+function newDevKey() {
+  let out = '';
+  while (out.length < 10) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 250 && out.length < 10) out += b % 10;
+  return out;
+}
+async function mayHaveDevKey(env, accessToken, number) {
+  if (number === OWNER_NUMBER) return true;
+  const a = await readJson(env, accessToken, `users/${number}/adminAccess`);
+  if (!a || (a.expiresAt && Date.now() >= a.expiresAt)) return false;
+  return Object.values(a.permissions || {}).includes('dev_key');
+}
+// null when the code is right, otherwise { error, status, ... } to send back.
+async function checkDevKey(env, accessToken, number, code) {
+  const rec = await readJson(env, accessToken, `dev_keys/${number}`);
+  if (!rec) return { status: 403, error: 'Create your developer key first', noKey: true };
+  const slot = `dev_key_tries/${number}/${Math.floor(Date.now() / 3600000)}`;
+  const count = async by => {
+    const r = await fetch(`${dbBaseUrl(env)}/${slot}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': { increment: by } }) });
+    if (!r.ok) throw new Error('could not count the try');
+    return r.json();
+  };
+  if ((await count(1)) > DEVKEY_TRIES) return { status: 429, error: 'Too many wrong codes. Try again in an hour.' };
+  if (typeof code !== 'string' || !(await safeEqual(await devKeyHash(env, rec.salt, code), rec.hash))) return { status: 403, error: 'Wrong developer key', wrong: true };
+  await count(-1);
+  return null;
+}
+async function handleDevKey(req, env, corsHeaders) {
+  let body, claims;
+  try { body = await req.json(); claims = await verifyFirebaseIdToken(body && body.idToken, env); } catch (e) { return jsonResp({ error: 'Sign in again' }, 401, corsHeaders); }
+  const number = claims.number, accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const no = p => jsonResp({ ...p, status: undefined }, p.status, corsHeaders);
+  try {
+    if (!(await mayHaveDevKey(env, accessToken, number))) return jsonResp({ error: 'You do not have the developer key permission' }, 403, corsHeaders);
+    const audit = async (action, target) => {
+      const now = Date.now();
+      try { await putJson(env, accessToken, `admin_site/audit_log/w${now}_${Math.random().toString(36).slice(2, 8)}`, { at: now, by: Number(number), action, ...(target ? { target } : {}) }); }
+      catch (e) { console.warn('audit entry not saved', e.message); }
+    };
+    const rec = await readJson(env, accessToken, `dev_keys/${number}`);
+    if (body.action === 'status') return jsonResp({ ok: true, has: !!rec, at: rec ? rec.at : null }, 200, corsHeaders);
+    if (body.action === 'create') {
+      if (rec) { const bad = await checkDevKey(env, accessToken, number, body.code); if (bad) return no(bad); }
+      const code = newDevKey(), salt = _hex(crypto.getRandomValues(new Uint8Array(16)));
+      await putJson(env, accessToken, `dev_keys/${number}`, { salt, hash: await devKeyHash(env, salt, code), at: Date.now() });
+      await audit('created a developer key');
+      return jsonResp({ ok: true, code }, 200, corsHeaders);
+    }
+    const bad = await checkDevKey(env, accessToken, number, body.code); if (bad) return no(bad);
+    if (body.action === 'verify') return jsonResp({ ok: true }, 200, corsHeaders);
+    if (body.action === 'reset') {
+      const n = Number(body.number);
+      if (number !== OWNER_NUMBER || !Number.isInteger(n) || n < 1 || String(n) === OWNER_NUMBER) return jsonResp({ error: 'Only the owner can reset another admin\'s key' }, 403, corsHeaders);
+      await putJson(env, accessToken, `dev_keys/${n}`, null);
+      await audit('reset a developer key', n);
+      return jsonResp({ ok: true }, 200, corsHeaders);
+    }
+    return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  } catch (e) { return jsonResp({ error: e.message }, 502, corsHeaders); }
+}
+
 // Admin → Owner Tools → Firebase Rules Manager. A browser can't read or publish database
 // rules; the service account can. Owner only. What is live is saved before every publish.
-// Set the RULES_KEY secret to also ask for that key when publishing.
+// Publishing also needs the owner's developer key.
 const RULES_MAX = 200000;
 function parseRules(text) {
   const bare = text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str || '');
@@ -1372,7 +1440,8 @@ async function handleAdminRules(req, env, corsHeaders) {
       return b && b.rules ? jsonResp({ ok: true, rules: b.rules, at: b.at }, 200, corsHeaders) : jsonResp({ error: 'Nothing saved yet' }, 404, corsHeaders);
     }
     if (c.body.action !== 'publish') return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
-    if (env.RULES_KEY && !(c.body.key && await safeEqual(c.body.key, env.RULES_KEY))) return jsonResp({ error: 'Publish key needed', needKey: true }, 403, corsHeaders);
+    const bad = await checkDevKey(env, accessToken, c.claims.number, c.body.devKey);
+    if (bad) return jsonResp({ error: bad.error, noKey: bad.noKey, wrong: bad.wrong }, bad.status, corsHeaders);
     const text = c.body.rules;
     if (typeof text !== 'string' || !text || text.length > RULES_MAX) return jsonResp({ error: 'Rules are missing or too large' }, 400, corsHeaders);
     let parsed; try { parsed = parseRules(text); } catch (e) { return jsonResp({ error: 'Not valid JSON: ' + e.message }, 400, corsHeaders); }

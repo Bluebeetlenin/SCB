@@ -719,6 +719,7 @@ const ADMIN_PERMS=[
   {group:'⚠️ Careful: hard to undo',perms:[
     {id:'users_delete',label:'Permanently Delete User Accounts'},
     {id:'groups_delete',label:'Delete Groups'},
+    {id:'dev_key',label:'Developer Key (asked for before anything destructive)'},
     {id:'code_update',label:'Push Live Code Updates (changes the app for everyone)'},
   ]},
 ];

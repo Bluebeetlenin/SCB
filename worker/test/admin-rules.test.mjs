@@ -30,7 +30,7 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(live);
   }
   const key = u.pathname.replace(/\.json$/, '').slice(1);
-  if (init.method === 'PUT') { db[key] = JSON.parse(init.body); return json(db[key]); }
+  if (init.method === 'PUT') { const v = JSON.parse(init.body); db[key] = v && v['.sv'] ? (db[key] || 0) + v['.sv'].increment : v; return json(db[key]); }
   return json(db[key] ?? null);
 };
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
@@ -39,17 +39,19 @@ const call = async (who, body, extra = {}) => {
   const r = await worker.fetch(new Request('https://w/admin/rules', { method: 'POST', body: JSON.stringify({ idToken: token(who), ...body }) }), { ...env, ...extra });
   return { status: r.status, data: await r.json() };
 };
+const made = await worker.fetch(new Request('https://w/admin/devkey', { method: 'POST', body: JSON.stringify({ idToken: token(2015), action: 'create' }) }), env);
+const devKey = (await made.json()).code;
 const first = live, next = '{\n // comment\n "rules": { ".read": false, "a": { ".read": "auth != null" } } }';
 ok((await call(1111, { action: 'get' })).status === 403, 'another account cannot read the rules');
-ok((await call(1111, { action: 'publish', rules: next })).status === 403 && live === first, 'or publish them');
+ok((await call(1111, { action: 'publish', devKey, rules: next })).status === 403 && live === first, 'or publish them');
 ok((await call(2015, { action: 'get' })).data.rules === first, 'the owner reads the live rules');
-ok((await call(2015, { action: 'publish', rules: '{"rules":{".write":true}}' })).status === 400 && live === first, 'rules open to everyone are refused');
-ok((await call(2015, { action: 'publish', rules: 'nonsense' })).status === 400 && live === first, 'broken JSON is refused');
-ok((await call(2015, { action: 'publish', rules: next })).status === 200 && live === next, 'the owner publishes, comments and all');
+ok((await call(2015, { action: 'publish', devKey, rules: '{"rules":{".write":true}}' })).status === 400 && live === first, 'rules open to everyone are refused');
+ok((await call(2015, { action: 'publish', devKey, rules: 'nonsense' })).status === 400 && live === first, 'broken JSON is refused');
+ok((await call(2015, { action: 'publish', devKey, rules: next })).status === 200 && live === next, 'the owner publishes, comments and all');
 ok(db['rules_backups/latest'].rules === first, 'what was live is saved first');
 ok((await call(2015, { action: 'previous' })).data.rules === first, 'and can be loaded again');
-refuse = true; const r = await call(2015, { action: 'publish', rules: next }); refuse = false;
+refuse = true; const r = await call(2015, { action: 'publish', devKey, rules: next }); refuse = false;
 ok(r.status === 400 && /syntax error/.test(r.data.error), 'what Firebase says about bad rules reaches the owner');
-ok((await call(2015, { action: 'publish', rules: first }, { RULES_KEY: 'k3y' })).data.needKey === true && live === next, 'with a publish key set, none is refused');
-ok((await call(2015, { action: 'publish', rules: first, key: 'k3y' }, { RULES_KEY: 'k3y' })).status === 200 && live === first, 'and the right one publishes');
+ok((await call(2015, { action: 'publish', rules: first, devKey: '' })).status === 403 && live === next, 'publishing without the developer key is refused');
+ok((await call(2015, { action: 'publish', devKey, rules: first })).status === 200 && live === first, 'and with it works');
 console.log(failed ? failed + ' FAILED' : 'all passed'); process.exit(failed ? 1 : 0);

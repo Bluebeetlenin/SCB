@@ -144,6 +144,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Live database rules: `DATABASE_RULES_CANDIDATE_CONVO.json` (published by the owner and confirmed by reading them back, Dec 28 2026; rollback CONVOINDEX). Only members and admins can read a chat. Never publish `DATABASE_RULES_NOW.json` or `PROPOSED`. Only the owner publishes: Admin → Owner Tools → Rules Manager (Worker route `/admin/rules`, live rules saved to `rules_backups` first) or console paste. `SIGNUPLOCK`/`PWDLOCK` are unpublished and must be rebuilt on CONVO before pasting.
 - Worker deploys, rules, flags and live data need an explicit "do it". Bump `WORKER_VERSION` on every Worker change. The owner runs `migrate`/`tidy` commands himself.
 - Visitors can no longer list accounts. Sign-in code must prove identity to the server before reading `users` (`scbSignInFirst`). Password hashes are off the shared list (`migrate pwd strip`, Dec 28 2026); re-check with `migrate pwd dry`.
+- Destructive or editing admin actions need the developer key (`js/admin/devkey.js`, Worker `/admin/devkey`, permission `dev_key`). Add new ones to `DEVKEY_ACTIONS`.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.
 - A new file in the repo root goes in `.vercelignore` unless the website serves it.
 - New UI strings go in `scripts/i18n/core.txt` and every `src/<code>.txt`, then `node scripts/i18n/build.js`.

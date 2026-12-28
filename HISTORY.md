@@ -188,3 +188,6 @@ Tablets now keep Enter for a new line, like phones. Answering a call offline sho
 
 ## Dec 28 2026: Rules Manager works through the Worker
 Load used to show an old copy built into the app and Push only opened the console. `/admin/rules` (owner only) now reads, publishes and returns the previous rules; it refuses rules that open the root to everyone and saves the live text first. Optional Worker secret `RULES_KEY` asks for a key on publish. Test: `worker/test/admin-rules.test.mjs`. Needs a Worker deploy.
+
+## Dec 28 2026: developer key
+A 10 digit code per admin, made from the admin panel, shown once (copy or .txt), asked before destructive and editing admin actions. The Worker keeps a keyed hash in `dev_keys/` and allows ten wrong tries an hour. Rules publishing checks it on the server too (replaces `RULES_KEY`). Replacing needs the old key; the owner can reset another admin's, and a lost owner key is removed by deleting `dev_keys/2015` in the Firebase console. Tests: `dev-key.test.js`, `worker/test/dev-key.test.mjs`. Needs a Worker deploy.
