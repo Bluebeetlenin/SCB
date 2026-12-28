@@ -42,6 +42,10 @@ const ok = (name, cond, extra) => { console.log((cond ? '  PASS ' : '  FAIL ') +
   const yes = await p.evaluate(async k => { await acceptIncomingCall(); return { rec: (await fbdb.ref(k).once('value')).val(), started: window.__started }; }, KEY);
   ok('a call still ringing is answered', yes.rec && yes.rec.status === 'active' && yes.started === 1, yes);
 
+  // No connection: the server has not answered yet, so the person is told why nothing happens.
+  const said = await p.evaluate(async () => { let t = ''; window.showToast = a => { t = a; }; const real = _answerRingingCall; let go; _answerRingingCall = () => new Promise(r => { go = r; }); _incomingCallPairKey = '1111_2222'; _incomingCallFrom = 2222; _incomingCallFromName = 'Bob'; const done = acceptIncomingCall(); await new Promise(r => setTimeout(r, 1900)); const seen = t; go(true); await done; _answerRingingCall = real; return seen; });
+  ok('answering with no connection says it is connecting', said === 'Connecting…', said);
+
   ok('no page errors', !errs.length, errs);
   await b.close();
   process.exit(failed ? 1 : 0);

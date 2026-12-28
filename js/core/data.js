@@ -296,6 +296,11 @@ async function loadPrefsFromFirebase(){
     }
     if(prefs.privacy&&!localStorage.getItem('cc_privacy')){
       localStorage.setItem('cc_privacy',JSON.stringify(prefs.privacy));
+    } else if(prefs.privacy&&typeof prefs.privacy.showOnline==='boolean'){
+      // Online Status belongs to the account: hiding it on one device hides it on all.
+      const local=JSON.parse(localStorage.getItem('cc_privacy')||'{}');
+      local.showOnline=prefs.privacy.showOnline;
+      localStorage.setItem('cc_privacy',JSON.stringify(local));
     }
     // Only apply boolean settings if localStorage has no explicit value (i.e. never been set on this device)
     if(typeof prefs.dnd==='boolean'&&localStorage.getItem('cc_dnd')===null) dndEnabled=prefs.dnd;

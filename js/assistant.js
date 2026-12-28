@@ -520,7 +520,7 @@ function cloudyBlockToggle(name,block){
   registerOrUpdate(me.blocked).then(()=>{
     if(activeConvo&&activeConvo.number===c.number){
       const btn=document.getElementById('block-menu-item');
-      if(btn){ btn.innerHTML=block?'✅ Unblock':'⛔ Block'; }
+      if(btn){ btn.innerHTML=block?'Unblock':'Block'; }
     }
   });
   showToast('Cloudy',block?('Blocked '+c.name+'.'):('Unblocked '+c.name+'.'));

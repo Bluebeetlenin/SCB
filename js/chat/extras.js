@@ -995,7 +995,8 @@ function toggleFullscreen(){
 function syncFullscreenUI(){
   const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
   const btn = document.getElementById('fullscreen-toggle-btn');
-  if(btn) btn.textContent = isFs ? '⛶ Exit' : '⛶ Toggle';
+  if(btn) btn.textContent = isFs ? 'Exit' : 'Toggle';
+  if(btn) btn.dataset.ico = isFs ? 'shrink' : 'expand';
 }
 document.addEventListener('fullscreenchange', syncFullscreenUI);
 document.addEventListener('webkitfullscreenchange', syncFullscreenUI);

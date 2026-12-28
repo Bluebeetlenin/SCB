@@ -578,11 +578,11 @@ function favoriteContactFromCtx(){
 }
 function updateFavoriteMenuItem(){
   const item=document.getElementById('favorite-menu-item');
-  if(item) item.textContent = (activeConvo && isFavorite(activeConvo.key)) ? ('★ '+scbT('remove_favourite')) : ('☆ '+scbT('add_favourite'));
+  if(item){ const on=!!(activeConvo && isFavorite(activeConvo.key)); item.textContent=scbT(on?'remove_favourite':'add_favourite'); item.dataset.ico=on?'star-on':'star'; }
   const ctxItem=document.getElementById('favorite-ctx-item');
   if(ctxItem && typeof ctxContact!=='undefined' && ctxContact && me){
     const key=ctxContact.key||dmKey(me.number, ctxContact.number);
-    ctxItem.textContent = isFavorite(key) ? ('★ '+scbT('remove_favourite')) : ('☆ '+scbT('add_favourite'));
+    const on=isFavorite(key); ctxItem.textContent=scbT(on?'remove_favourite':'add_favourite'); ctxItem.dataset.ico=on?'star-on':'star';
   }
 }
 

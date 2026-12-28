@@ -11,7 +11,7 @@ function showCtxMenu(e,m){
     const c=convosCache&&activeConvo?convosCache.find(x=>x&&x.key===activeConvo.key):null;
     if(c) migratePinnedIfNeeded(c);
     const pinnedId=c?c.pinnedByChannel[pinKeyFor(c)]:null;
-    pinBtn.textContent=(pinnedId===m.id)?'📌 Unpin':'📌 Pin';
+    pinBtn.textContent=(pinnedId===m.id)?'Unpin':'Pin';
   }
   // Clamp against the menu's ACTUAL rendered size, not a guessed width/height —
   // this menu has grown to 10 items over time (Thread, Translate, etc. were
@@ -411,7 +411,7 @@ async function toggleBlockUser(){
   saveStorage();
   try{ await registerOrUpdate(me.blocked); }catch(e){ showToast('Failed to sync block',scbErr('SCB-CONT-09','Your block/unblock change couldn\'t be saved to the server.',(e.message||''))); }
   const blockBtn=document.getElementById('block-menu-item');
-  if(blockBtn){ blockBtn.innerHTML=willBlock?'✅ Unblock':'⛔ Block'; }
+  if(blockBtn){ blockBtn.innerHTML=willBlock?'Unblock':'Block'; }
   showToast(willBlock?'User blocked':'User unblocked','');
 }
 // Messaging block check: a full block (`blocked`) always counts, as does
@@ -454,7 +454,7 @@ async function toggleBlockCallsOnly(){
   try{ await registerOrUpdate(me.blocked,me.blockedCalls,me.blockedMessages); }
   catch(e){ showToast('Failed to sync',scbErr('SCB-CONT-10','Your call-block change couldn\'t be saved to the server.',(e.message||''))); }
   const btn=document.getElementById('block-calls-menu-item');
-  if(btn) btn.innerHTML=willBlock?'✅ Unblock calls':'📵 Block calls only';
+  if(btn) btn.innerHTML=willBlock?'Unblock calls':'Block calls only';
   showToast(willBlock?'Calls blocked':'Calls unblocked','');
 }
 async function toggleBlockMessagesOnly(){
@@ -473,7 +473,7 @@ async function toggleBlockMessagesOnly(){
   try{ await registerOrUpdate(me.blocked,me.blockedCalls,me.blockedMessages); }
   catch(e){ showToast('Failed to sync',scbErr('SCB-CONT-11','Your message-block change couldn\'t be saved to the server.',(e.message||''))); }
   const btn=document.getElementById('block-messages-menu-item');
-  if(btn) btn.innerHTML=willBlock?'✅ Unblock messages':'🔇 Block messages only';
+  if(btn) btn.innerHTML=willBlock?'Unblock messages':'Block messages only';
   showToast(willBlock?'Messages blocked':'Messages unblocked','');
 }
 

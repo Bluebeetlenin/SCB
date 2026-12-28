@@ -124,7 +124,7 @@ async function openUserRecordModal(number){
   if(!hasPermission('users_view')&&!hasPermission('users_ban')&&me.number!==ADMIN_NUMBER){ showToast('Access denied',scbErr('SCB-ADMIN-25','You do not have access to view user records.')); return; }
   _adminRecordTargetNumber=number;
   const body=document.getElementById('admin-record-body');
-  document.getElementById('admin-record-title').textContent='📋 User Record: #'+number;
+  document.getElementById('admin-record-title').textContent='User Record: #'+number;
   body.innerHTML='<div style="padding:16px 0;color:var(--muted)">Loading…</div>';
   openModal('admin-user-record-modal');
   try{

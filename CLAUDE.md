@@ -81,6 +81,8 @@ For JS-built UI: use `data-act` + delegated click handler (end of Block F), or `
 
 If Firebase SDK caches a WebSocket failure (`firebase:previous_websocket_failure` in localStorage), it falls back to long-polling. The one-time reset near `firebase.initializeApp` clears it — bump `scb_ws_reset_vN` to re-run for all users.
 
+**Icons:** no emoji as icons on buttons, menu rows or dialog titles. Add `data-ico="name"` (set from `css/icons.css`); in JS set `el.dataset.ico`, not an emoji in the label.
+
 ## Banner system
 `_bannerRow(id)` → `#top-banner-stack`. Never use `onclick=` strings. Use `.onclick =` on created elements.
 Classes: `.tbr-btn-action` (primary) · `.tbr-btn-ghost` (secondary) · `.tbr-dismiss` (✕) · `.tbr-progress/.tbr-progress-fill` (countdown)

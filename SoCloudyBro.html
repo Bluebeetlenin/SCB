@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="/css/chat.css?v=bb47390741">
 <link rel="stylesheet" href="/css/controls.css?v=56b5eb7ef3">
 <link rel="stylesheet" href="/css/devices.css?v=874c0df3a2">
-<link rel="stylesheet" href="/css/theme.css?v=737d6897f3">
+<link rel="stylesheet" href="/css/theme.css?v=25f5bb85d7">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
 <link rel="stylesheet" href="/css/overrides.css?v=bc1f1bdf56">
 </head>
@@ -209,7 +209,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="parental-approval-modal">
   <div class="modal scb-u-28">
-    <div class="modal-header"><h2>👪 Approve account</h2><p>Someone signed up using your email as their parent/guardian contact.</p></div>
+    <div class="modal-header"><h2 data-ico="users">Approve account</h2><p>Someone signed up using your email as their parent/guardian contact.</p></div>
     <div class="modal-body scb-u-29" id="parental-approval-list"></div>
     <div class="modal-footer"><button class="btn btn-ghost btn-full" onclick="closeModal('parental-approval-modal')">Remind me later</button></div>
   </div>
@@ -325,19 +325,19 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <button class="icon-btn" onclick="toggleHeaderMenu(event)" title="More options"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
         </div>
         <div id="chat-header-menu" class="header-menu">
-          <div class="ctx-item narrow-only" id="menu-stream-item">🔴 Stream</div>
-          <div class="ctx-item narrow-only" id="menu-group-item">👥 Create group with this contact</div>
-          <div class="ctx-item narrow-only" id="menu-lock-item">🔒 Lock chat</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();exportChat()">📤 Export chat</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();archiveToggle()" id="archive-menu-item">📁 Archive</div>
+          <div class="ctx-item narrow-only" id="menu-stream-item" data-ico="stream">Stream</div>
+          <div class="ctx-item narrow-only" id="menu-group-item" data-ico="users">Create group with this contact</div>
+          <div class="ctx-item narrow-only" id="menu-lock-item" data-ico="lock">Lock chat</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();exportChat()" data-ico="download">Export chat</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();archiveToggle()" id="archive-menu-item" data-ico="archive">Archive</div>
           <div class="notif-choice" id="notif-choice" role="group" aria-label="Notifications for this chat"></div>
-          <div class="ctx-item" onclick="hideHeaderMenu();openDisappearingMenu()" id="disappear-menu-item">⏱ Disappearing messages</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();openSafetyNumbers()" id="safety-numbers-item" style="display:none">🔐 Verify security</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();openChatWallpaperPicker()">🖼️ Wallpaper for this chat</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();toggleBlockUser()" id="block-menu-item" style="display:none">⛔ Block</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();toggleBlockCallsOnly()" id="block-calls-menu-item" style="display:none">📵 Block calls only</div>
-          <div class="ctx-item" onclick="hideHeaderMenu();toggleBlockMessagesOnly()" id="block-messages-menu-item" style="display:none">🔇 Block messages only</div>
-          <div class="ctx-item scb-u-47" onclick="hideHeaderMenu();openReport()">🚩 Report</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();openDisappearingMenu()" id="disappear-menu-item" data-ico="timer">Disappearing messages</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();openSafetyNumbers()" id="safety-numbers-item" style="display:none" data-ico="shield">Verify security</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();openChatWallpaperPicker()" data-ico="image">Wallpaper for this chat</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();toggleBlockUser()" id="block-menu-item" style="display:none" data-ico="ban">Block</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();toggleBlockCallsOnly()" id="block-calls-menu-item" style="display:none" data-ico="phone-off">Block calls only</div>
+          <div class="ctx-item" onclick="hideHeaderMenu();toggleBlockMessagesOnly()" id="block-messages-menu-item" style="display:none" data-ico="mute">Block messages only</div>
+          <div class="ctx-item scb-u-47" onclick="hideHeaderMenu();openReport()" data-ico="flag">Report</div>
         </div>
       </div>
       <div id="channel-bar" style="display:none"></div>
@@ -359,13 +359,13 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <button id="jump-to-bottom-btn" onclick="jumpToBottom()" title="Jump to latest message" style="display:none">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
         </button>
-        <div id="chat-drop-overlay"><div id="chat-drop-overlay-inner">📎 Drop to send</div></div>
+        <div id="chat-drop-overlay"><div id="chat-drop-overlay-inner" data-ico="clip">Drop to send</div></div>
       </div>
       <div id="msg-select-bar" style="display:none">
         <span id="msg-select-count">0 selected</span>
         <div id="msg-select-actions">
-          <button class="btn btn-ghost btn-sm" onclick="msgSelectForward()">↪ Forward</button>
-          <button class="btn btn-sm scb-u-51" onclick="msgSelectDelete()">🗑 Delete</button>
+          <button class="btn btn-ghost btn-sm" onclick="msgSelectForward()" data-ico="forward">Forward</button>
+          <button class="btn btn-sm scb-u-51" onclick="msgSelectDelete()" data-ico="trash">Delete</button>
           <button class="btn btn-ghost btn-sm" onclick="exitMsgSelectMode()">Cancel</button>
         </div>
       </div>
@@ -374,8 +374,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div id="gif-picker">
           <input type="text" id="gif-search" placeholder="Search KLIPY" oninput="onGifPickerSearchInput(this.value)"/>
           <div id="gif-picker-tabs">
-            <button class="gif-picker-tab active" data-tab="gifs" onclick="switchGifPickerTab('gifs')">🎞️ GIFs</button>
-            <button class="gif-picker-tab" data-tab="emoji" onclick="switchGifPickerTab('emoji')">😀 Emoji</button>
+            <button class="gif-picker-tab active" data-tab="gifs" onclick="switchGifPickerTab('gifs')" data-ico="gif">GIFs</button>
+            <button class="gif-picker-tab" data-tab="emoji" onclick="switchGifPickerTab('emoji')" data-ico="smile">Emoji</button>
           </div>
           <div id="gif-grid"></div>
           <div id="emoji-grid" style="display:none"></div>
@@ -528,7 +528,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="settings-row" id="fullscreen-row" style="display:none">
             <div class="settings-row-main"><div class="settings-row-label">Fullscreen</div><div class="settings-row-sub">More screen space, fewer browser distractions</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" onclick="toggleFullscreen()" id="fullscreen-toggle-btn">⛶ Toggle</button></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" onclick="toggleFullscreen()" id="fullscreen-toggle-btn" data-ico="expand">Toggle</button></div>
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Colour-blind friendly palette</div><div class="settings-row-sub">Swaps status colours (success/warning/danger) for a set that stays distinct under red-green and blue-yellow colour blindness</div></div>
@@ -547,17 +547,17 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <h3>Chat Background</h3>
           <div class="bg-options">
             <div class="bg-option bg-opt-none" onclick="setChatBg('none',this)">None</div>
-            <div class="bg-option bg-opt-bubbles" onclick="setChatBg('bubbles',this)">✦ Bubbles</div>
-            <div class="bg-option bg-opt-aurora" onclick="setChatBg('aurora',this)">🌌 Aurora</div>
-            <div class="bg-option bg-opt-sunset" onclick="setChatBg('sunset',this)">🌅 Sunset</div>
+            <div class="bg-option bg-opt-bubbles" onclick="setChatBg('bubbles',this)">Bubbles</div>
+            <div class="bg-option bg-opt-aurora" onclick="setChatBg('aurora',this)">Aurora</div>
+            <div class="bg-option bg-opt-sunset" onclick="setChatBg('sunset',this)">Sunset</div>
             <div class="bg-option bg-opt-textures" onclick="setChatBg('textures',this)">◈ Creative Textures</div>
             <div class="bg-option bg-opt-abstract" onclick="setChatBg('abstract',this)">◆ Abstract</div>
-            <div class="bg-option bg-opt-pastel" onclick="setChatBg('pastel',this)">❀ Pastel Gradients</div>
-            <div class="bg-option bg-opt-rain" onclick="setChatBg('rain',this)">🌧 Rain</div>
-            <div class="bg-option bg-opt-snow" onclick="setChatBg('snow',this)">❄️ Snow</div>
-            <div class="bg-option bg-opt-stars" onclick="setChatBg('stars',this)">✨ Starfield</div>
-            <div class="bg-option bg-opt-leaves" onclick="setChatBg('leaves',this)">🍂 Falling Leaves</div>
-            <div class="bg-option bg-opt-custom" onclick="pickCustomBgPhoto(this)" id="bg-opt-custom-btn">📷 My Photo</div>
+            <div class="bg-option bg-opt-pastel" onclick="setChatBg('pastel',this)">Pastel Gradients</div>
+            <div class="bg-option bg-opt-rain" onclick="setChatBg('rain',this)">Rain</div>
+            <div class="bg-option bg-opt-snow" onclick="setChatBg('snow',this)">Snow</div>
+            <div class="bg-option bg-opt-stars" onclick="setChatBg('stars',this)">Starfield</div>
+            <div class="bg-option bg-opt-leaves" onclick="setChatBg('leaves',this)">Falling Leaves</div>
+            <div class="bg-option bg-opt-custom" onclick="pickCustomBgPhoto(this)" id="bg-opt-custom-btn" data-ico="camera">My Photo</div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="looks">
@@ -645,7 +645,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="settings-control-row">
             <select id="message-sound-select" onchange="saveMessageSoundChoice(this.value)"></select>
-            <button class="btn btn-ghost btn-sm" onclick="previewMessageSound()">▶ Preview</button>
+            <button class="btn btn-ghost btn-sm" onclick="previewMessageSound()" data-ico="play">Preview</button>
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Call Ringtone</div><div class="settings-row-sub">Ring for incoming voice calls</div></div>
@@ -653,7 +653,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="settings-control-row">
             <select id="call-ringtone-select" onchange="saveCallRingtoneChoice(this.value)"></select>
-            <button class="btn btn-ghost btn-sm" onclick="previewCallRingtone()">▶ Preview</button>
+            <button class="btn btn-ghost btn-sm" onclick="previewCallRingtone()" data-ico="play">Preview</button>
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Ping Sound</div><div class="settings-row-sub">Play a sound when someone pings you</div></div>
@@ -661,7 +661,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="settings-control-row">
             <select id="ping-sound-select" onchange="savePingSoundChoice(this.value)"></select>
-            <button class="btn btn-ghost btn-sm" onclick="previewPingSound()">▶ Preview</button>
+            <button class="btn btn-ghost btn-sm" onclick="previewPingSound()" data-ico="play">Preview</button>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="privacy">
@@ -725,7 +725,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Export My Data</div><div class="settings-row-sub">Download all your conversations, contacts, and settings as a JSON file</div></div>
-            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="export-all-btn" onclick="exportAllData()">Export</button><button class="btn btn-ghost btn-sm" onclick="exportAllDataEncrypted()" title="Download encrypted with a password you set">🔒 Encrypted</button></div>
+            <div class="settings-row-actions"><button class="btn btn-ghost btn-sm" id="export-all-btn" onclick="exportAllData()">Export</button><button class="btn btn-ghost btn-sm" onclick="exportAllDataEncrypted()" title="Download encrypted with a password you set" data-ico="lock">Encrypted</button></div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="security">
@@ -736,7 +736,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
               <div class="scb-u-62" id="sec-score-label">Security score</div>
               <div class="scb-u-63" id="sec-score-sub">Loading…</div>
             </div>
-            <div class="scb-u-64" id="sec-score-icon">🔒</div>
+            <div class="scb-u-64" id="sec-score-icon" data-ico="lock"></div>
           </div>
         </div>
         <div class="settings-section" data-settings-tab="security">
@@ -807,23 +807,23 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="settings-section" data-settings-tab="more">
           <h3>Feedback &amp; Support</h3>
           <div class="settings-row scb-u-65" onclick="openFeedbackModal('rate')">
-            <div class="settings-row-main"><div class="settings-row-label">⭐ Rate the App</div><div class="settings-row-sub">Tell us how you'd rate SoCloudyBro</div></div>
+            <div class="settings-row-main"><div class="settings-row-label" data-ico="star">Rate the App</div><div class="settings-row-sub">Tell us how you'd rate SoCloudyBro</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="openFeedbackModal('feedback')">
-            <div class="settings-row-main"><div class="settings-row-label">💬 Send Feedback</div><div class="settings-row-sub">Share ideas, suggestions, or general thoughts</div></div>
+            <div class="settings-row-main"><div class="settings-row-label" data-ico="chat">Send Feedback</div><div class="settings-row-sub">Share ideas, suggestions, or general thoughts</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="openFeedbackModal('bug')">
-            <div class="settings-row-main"><div class="settings-row-label">🐛 Report a Bug</div><div class="settings-row-sub">Found something broken? Let us know</div></div>
+            <div class="settings-row-main"><div class="settings-row-label" data-ico="bug">Report a Bug</div><div class="settings-row-sub">Found something broken? Let us know</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="openContactUs()">
-            <div class="settings-row-main"><div class="settings-row-label">📞 Contact Us</div><div class="settings-row-sub">Get help directly from an SCB admin</div></div>
+            <div class="settings-row-main"><div class="settings-row-label" data-ico="phone">Contact Us</div><div class="settings-row-sub">Get help directly from an SCB admin</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
           <div class="settings-row scb-u-65" onclick="openSecurityDisclosure()">
-            <div class="settings-row-main"><div class="settings-row-label">🛡 Report a Security Vulnerability</div><div class="settings-row-sub">Found a security issue? Report it responsibly. Not as a public bug report</div></div>
+            <div class="settings-row-main"><div class="settings-row-label" data-ico="shield">Report a Security Vulnerability</div><div class="settings-row-sub">Found a security issue? Report it responsibly. Not as a public bug report</div></div>
             <div class="settings-row-actions"><span class="scb-u-69">›</span></div>
           </div>
         </div>
@@ -876,21 +876,21 @@ window.addEventListener('error',function _splashErrorGuard(e){
 </div>
 
 <div id="ctx-menu">
-  <div class="ctx-item" onclick="ctxAction('reply')">↩ Reply</div>
-  <div class="ctx-item" onclick="ctxAction('info')">ℹ Info</div>
-  <div class="ctx-item" onclick="ctxAction('copy')">📋 Copy</div>
-  <div class="ctx-item" onclick="ctxAction('forward')">↪ Forward</div>
-  <div class="ctx-item" onclick="ctxAction('thread')">🧵 Reply in Thread</div>
-  <div class="ctx-item" id="ctx-edit-btn" onclick="ctxAction('edit')">✏️ Edit</div>
-  <div class="ctx-item" id="ctx-pin-btn" onclick="ctxAction('pin')">📌 Pin</div>
-  <div class="ctx-item" id="ctx-translate-btn" onclick="ctxAction('translate')">🌐 Translate</div>
-  <div class="ctx-item" onclick="ctxAction('select')">☑️ Select</div>
+  <div class="ctx-item" onclick="ctxAction('reply')" data-ico="reply">Reply</div>
+  <div class="ctx-item" onclick="ctxAction('info')" data-ico="info">Info</div>
+  <div class="ctx-item" onclick="ctxAction('copy')" data-ico="copy">Copy</div>
+  <div class="ctx-item" onclick="ctxAction('forward')" data-ico="forward">Forward</div>
+  <div class="ctx-item" onclick="ctxAction('thread')" data-ico="thread">Reply in Thread</div>
+  <div class="ctx-item" id="ctx-edit-btn" onclick="ctxAction('edit')" data-ico="edit">Edit</div>
+  <div class="ctx-item" id="ctx-pin-btn" onclick="ctxAction('pin')" data-ico="pin">Pin</div>
+  <div class="ctx-item" id="ctx-translate-btn" onclick="ctxAction('translate')" data-ico="globe">Translate</div>
+  <div class="ctx-item" onclick="ctxAction('select')" data-ico="select">Select</div>
   <div class="ctx-sep"></div>
-  <div class="ctx-item danger" onclick="ctxAction('delete')">🗑 Delete</div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')" data-ico="trash">Delete</div>
 </div>
 
 <div class="scb-u-75" id="contact-ctx-menu">
-  <div class="ctx-item danger" onclick="removeContact()">🗑 Remove Contact</div>
+  <div class="ctx-item danger" onclick="removeContact()" data-ico="trash">Remove Contact</div>
 </div>
 
 <!-- PUBLIC LANDING PAGE — visible before login, satisfies Google OAuth verification -->
@@ -903,6 +903,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <link rel="stylesheet" href="/css/i18n.css?v=ccfa7ad4e1">
 <link rel="stylesheet" href="/css/extras.css?v=8a03dd383f">
 <link rel="stylesheet" href="/css/polish.css?v=51ea153528">
+<link rel="stylesheet" href="/css/icons.css?v=4f54258a4f">
 
   <!-- NAV -->
   <nav class="lp-nav" id="lp-nav">
@@ -1815,7 +1816,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="overlay" id="contact-us-modal">
   <div class="modal scb-u-120">
     <div class="modal-header">
-      <h2>📞 Contact Us</h2>
+      <h2 data-ico="phone">Contact Us</h2>
       <button class="modal-close" onclick="closeModal('contact-us-modal')">✕</button>
     </div>
     <div class="modal-body scb-u-121">
@@ -1830,7 +1831,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="overlay" id="security-disclosure-modal">
   <div class="modal scb-u-123">
     <div class="modal-header">
-      <h2>🛡 Report a Security Vulnerability</h2>
+      <h2 data-ico="shield">Report a Security Vulnerability</h2>
       <button class="modal-close" onclick="closeModal('security-disclosure-modal')">✕</button>
     </div>
     <div class="modal-body scb-u-121">
@@ -1843,7 +1844,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       </ul>
       <div class="scb-u-126">
         <div class="scb-u-127">Security Contact</div>
-        <button class="btn btn-sm scb-u-131" onclick="closeModal('security-disclosure-modal');_openDmWithAdmin(2015)">💬 Message #2015 (Head Admin)</button>
+        <button class="btn btn-sm scb-u-131" onclick="closeModal('security-disclosure-modal');_openDmWithAdmin(2015)" data-ico="chat">Message #2015 (Head Admin)</button>
       </div>
       <p class="scb-u-132">We don't currently run a paid bug bounty program, but we credit researchers (with permission) once a reported issue is fixed, and take every genuine report seriously.</p>
     </div>
@@ -1862,7 +1863,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <canvas id="camera-canvas"></canvas>
     <div class="scb-u-135">
       <button class="btn btn-ghost btn-sm" onclick="closeCameraModal()">Cancel</button>
-      <button class="btn btn-sm scb-u-37" onclick="snapAndSendPhoto()">📷 Capture &amp; Send</button>
+      <button class="btn btn-sm scb-u-37" onclick="snapAndSendPhoto()" data-ico="camera">Capture &amp; Send</button>
     </div>
   </div>
 </div>
@@ -1898,7 +1899,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="field"><label>Image (optional)</label>
           <div class="scb-u-142">
             <input type="file" id="biz-new-prod-img-input" accept="image/*" onchange="bizProductImgSelected(this)" style="display:none"/>
-            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('biz-new-prod-img-input').click()">📷 Choose Image</button>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('biz-new-prod-img-input').click()" data-ico="camera">Choose Image</button>
             <span class="scb-u-103" id="biz-new-prod-img-name">None</span>
           </div>
         </div>
@@ -1952,7 +1953,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="biz-product-grid" id="biz-view-product-grid"></div>
       </div>
     </div>
-    <div class="modal-footer"><button class="btn btn-full" onclick="startDmFromBizView()">💬 Message</button></div>
+    <div class="modal-footer"><button class="btn btn-full" onclick="startDmFromBizView()" data-ico="chat">Message</button></div>
   </div>
 </div>
 
@@ -1988,7 +1989,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="field"><label>Email</label><input type="email" id="setup-email" placeholder="you@example.com" autocomplete="email"/></div>
       <div class="field"><label>Your number</label><input type="number" id="setup-number" autocomplete="off" inputmode="numeric" placeholder="e.g. 4821" min="1000" max="99999" oninput="checkNumberAvailability(this.value)"/><div class="field-hint" id="setup-number-hint">1000–99999 · must be unique · this is your permanent handle</div></div>
       <div class="scb-u-161" id="setup-number-suggestions"></div>
-      <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="setup-password" placeholder="Create a password" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('setup-password',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
+      <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="setup-password" placeholder="Create a password" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('setup-password',this)" tabindex="-1" aria-label="Show password" data-ico="eye"></button></div></div>
       <div class="field"><label>Date of birth</label><input type="date" id="setup-birthdate" onchange="checkSetupAgeForParentField()"/><div class="field-hint">Used to verify you meet our minimum age requirement</div></div>
       <div class="field" id="setup-parent-email-field" style="display:none">
         <label>Parent/guardian email</label>
@@ -2019,12 +2020,12 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <div class="modal-body scb-u-153" id="login-view">
       <p class="scb-u-154">Log in with your email and password. If you signed up before email was added, use the number option below.</p>
       <div class="field"><label id="login-identity-label">Email</label><input type="email" id="login-email" autocomplete="username" placeholder="you@example.com" onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()"/></div>
-      <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="login-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')submitLogin()"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('login-password',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
+      <div class="field"><label>Password</label><div class="pwd-field-wrap"><input type="password" id="login-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')submitLogin()"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('login-password',this)" tabindex="-1" aria-label="Show password" data-ico="eye"></button></div></div>
       <div class="error-text" id="login-error"></div>
       <button class="btn btn-full" id="login-btn" onclick="submitLogin()">Log In ↗</button>
       <div class="scb-u-168"><a class="scb-u-169" href="#" id="login-forgot-password-link" onclick="openRecoverAccount();return false;">Forgot password?</a></div>
       <div class="scb-u-170"><a class="scb-u-169" href="#" id="login-mode-toggle" onclick="toggleLoginMode();return false;">Signed up before email was added? Log in with your number</a></div>
-      <div class="scb-u-170"><a class="scb-u-169" href="#" id="login-passkey-link" onclick="loginWithPasskey();return false;">🔑 Sign in with a passkey</a></div>
+      <div class="scb-u-170"><a class="scb-u-169" href="#" id="login-passkey-link" onclick="loginWithPasskey();return false;" data-ico="key">Sign in with a passkey</a></div>
       <div class="google-auth-block scb-u-163" id="google-auth-block-login">
         <div class="scb-u-164"><div class="scb-u-165"></div><span class="scb-u-103">or</span><div class="scb-u-165"></div></div>
         <div class="google-btn-holder scb-u-166" id="google-btn-login"></div>
@@ -2055,7 +2056,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="secq-setup-modal">
   <div class="modal">
-    <div class="modal-header"><h2>🔑 Security Questions</h2><p>Used only to recover your account if you forget your password. Answers are hashed, not stored as plain text.</p></div>
+    <div class="modal-header"><h2 data-ico="key">Security Questions</h2><p>Used only to recover your account if you forget your password. Answers are hashed, not stored as plain text.</p></div>
     <div class="modal-body scb-u-29">
       <div class="field">
         <label>Question 1</label>
@@ -2075,7 +2076,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <option value="birth_hospital">What hospital were you born in?</option>
           <option value="first_job">What was your first job?</option>
           <option value="holiday">What was your favourite holiday destination as a child?</option>
-          <option value="custom">✏️ Write my own question…</option>
+          <option value="custom">Write my own question…</option>
         </select>
         <input class="scb-u-176" type="text" id="secq-q1-custom" placeholder="Type your own question"/>
         <input class="scb-u-177" type="text" id="secq-a1" placeholder="Your answer"/>
@@ -2098,7 +2099,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
           <option value="birth_hospital">What hospital were you born in?</option>
           <option value="first_job">What was your first job?</option>
           <option value="holiday">What was your favourite holiday destination as a child?</option>
-          <option value="custom">✏️ Write my own question…</option>
+          <option value="custom">Write my own question…</option>
         </select>
         <input class="scb-u-176" type="text" id="secq-q2-custom" placeholder="Type your own question"/>
         <input class="scb-u-177" type="text" id="secq-a2" placeholder="Your answer"/>
@@ -2126,7 +2127,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="error-text" id="recover-2fa-error"></div>
     </div>
     <div class="modal-body scb-u-178" id="recover-step-newpass">
-      <div class="field"><label>New password</label><div class="pwd-field-wrap"><input type="password" id="recover-newpass-input" placeholder="At least 8 characters"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('recover-newpass-input',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
+      <div class="field"><label>New password</label><div class="pwd-field-wrap"><input type="password" id="recover-newpass-input" placeholder="At least 8 characters"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('recover-newpass-input',this)" tabindex="-1" aria-label="Show password" data-ico="eye"></button></div></div>
       <div class="error-text" id="recover-newpass-error"></div>
     </div>
     <div class="modal-footer">
@@ -2138,11 +2139,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="change-password-modal">
   <div class="modal">
-    <div class="modal-header"><h2>🔑 Change Password</h2></div>
+    <div class="modal-header"><h2 data-ico="key">Change Password</h2></div>
     <div class="modal-body scb-u-29">
-      <div class="field"><label>Current password</label><div class="pwd-field-wrap"><input type="password" id="chpwd-current" placeholder="Current password" autocomplete="current-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('chpwd-current',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
-      <div class="field"><label>New password</label><div class="pwd-field-wrap"><input type="password" id="chpwd-new" placeholder="At least 8 characters" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('chpwd-new',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
-      <div class="field"><label>Confirm new password</label><div class="pwd-field-wrap"><input type="password" id="chpwd-confirm" placeholder="Repeat new password" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('chpwd-confirm',this)" tabindex="-1" aria-label="Show password">👁️</button></div></div>
+      <div class="field"><label>Current password</label><div class="pwd-field-wrap"><input type="password" id="chpwd-current" placeholder="Current password" autocomplete="current-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('chpwd-current',this)" tabindex="-1" aria-label="Show password" data-ico="eye"></button></div></div>
+      <div class="field"><label>New password</label><div class="pwd-field-wrap"><input type="password" id="chpwd-new" placeholder="At least 8 characters" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('chpwd-new',this)" tabindex="-1" aria-label="Show password" data-ico="eye"></button></div></div>
+      <div class="field"><label>Confirm new password</label><div class="pwd-field-wrap"><input type="password" id="chpwd-confirm" placeholder="Repeat new password" autocomplete="new-password"/><button type="button" class="pwd-toggle-btn" onclick="togglePwd('chpwd-confirm',this)" tabindex="-1" aria-label="Show password" data-ico="eye"></button></div></div>
       <div class="error-text" id="chpwd-error"></div>
     </div>
     <div class="modal-footer">
@@ -2154,7 +2155,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="delete-account-modal">
   <div class="modal">
-    <div class="modal-header"><h2 class="scb-u-47">⚠️ Delete Account</h2><p>This immediately and permanently deletes your account. Your profile and login are removed at once, messages you've sent will show as "Deleted User". <strong>This cannot be undone.</strong></p></div>
+    <div class="modal-header"><h2 class="scb-u-47" data-ico="alert">Delete Account</h2><p>This immediately and permanently deletes your account. Your profile and login are removed at once, messages you've sent will show as "Deleted User". <strong>This cannot be undone.</strong></p></div>
     <div class="modal-body scb-u-29">
       <div class="field"><label>Type your account number (<span id="delete-account-num-hint"></span>) to confirm</label><input type="text" id="delete-account-confirm-input" placeholder="e.g. 4821"/></div>
       <div class="field">
@@ -2195,7 +2196,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="overlay" id="thread-modal">
   <div class="modal scb-u-179">
     <div class="modal-header scb-u-180">
-      <h2 class="scb-u-181">🧵 Thread</h2>
+      <h2 class="scb-u-181" data-ico="thread">Thread</h2>
       <button class="modal-close" onclick="closeThreadPanel()">✕</button>
     </div>
     <div class="scb-u-182" id="thread-parent-quote"></div>
@@ -2218,9 +2219,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="scb-u-190" id="user-profile-bio"></div>
       <div class="scb-u-191" id="user-profile-joined"></div>
       <div id="user-profile-badges"></div>
-      <button class="btn btn-full scb-u-192" id="user-profile-msg-btn" onclick="quickMessageUser(_userProfileTarget)">💬 Message</button>
+      <button class="btn btn-full scb-u-192" id="user-profile-msg-btn" onclick="quickMessageUser(_userProfileTarget)" data-ico="chat">Message</button>
       <button type="button" class="btn btn-ghost btn-full" id="user-profile-friend-btn" style="display:none"></button>
-      <button type="button" class="btn btn-ghost btn-full" id="user-profile-3d-btn" style="display:none">🧍 See 3D avatar</button>
+      <button type="button" class="btn btn-ghost btn-full" id="user-profile-3d-btn" style="display:none" data-ico="user">See 3D avatar</button>
     </div>
   </div>
 </div>
@@ -2241,7 +2242,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <div id="user-hover-card-badges"></div>
     <div class="scb-u-196" id="user-hover-card-status"></div>
     <div class="scb-u-197" id="user-hover-card-bio"></div>
-    <button class="btn btn-sm scb-u-198" id="user-hover-card-msg-btn" onclick="quickMessageUser(_userHoverCardTarget)">💬 Message</button>
+    <button class="btn btn-sm scb-u-198" id="user-hover-card-msg-btn" onclick="quickMessageUser(_userHoverCardTarget)" data-ico="chat">Message</button>
   </div>
 </div>
 
@@ -2250,8 +2251,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <div class="modal-header"><h2 id="avatar-modal-title">Choose Avatar</h2><p>Pick a preset or upload your own image.</p></div>
     <div class="modal-body scb-u-29">
       <div id="avatar-presets"></div>
-      <button type="button" class="btn btn-full" id="av3d-open-btn" style="margin-bottom:10px">🧍 Make a 3D avatar</button>
-      <div class="scb-u-199"><label class="btn btn-ghost btn-full scb-u-65">📁 Upload Image<input type="file" accept="image/*" onchange="uploadAvatar(this)" style="display:none"/></label></div>
+      <button type="button" class="btn btn-full" id="av3d-open-btn" style="margin-bottom:10px" data-ico="user">Make a 3D avatar</button>
+      <div class="scb-u-199"><label class="btn btn-ghost btn-full scb-u-65" data-ico="archive">Upload Image<input type="file" accept="image/*" onchange="uploadAvatar(this)" style="display:none"/></label></div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('avatar-modal')">Close</button></div>
   </div>
@@ -2326,7 +2327,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="field"><label id="grp-info-label">Group info</label><textarea id="grp-info" maxlength="120" rows="2" placeholder="What's this group about?"></textarea></div>
       <div class="field">
         <label class="settings-check-label scb-u-70">
-          <input type="checkbox" id="grp-is-server"/> 🖥️ Make this a Server (multi-channel community with an invite code)
+          <input type="checkbox" id="grp-is-server"/> Make this a Server (multi-channel community with an invite code)
         </label>
       </div>
       <div class="field">
@@ -2353,7 +2354,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="join-server-modal">
   <div class="modal scb-u-208">
-    <div class="modal-header"><h2>🔗 Join a Server</h2><p>Enter an invite code, an admin will need to approve your request.</p></div>
+    <div class="modal-header"><h2 data-ico="link">Join a Server</h2><p>Enter an invite code, an admin will need to approve your request.</p></div>
     <div class="modal-body scb-u-29">
       <div class="field"><label>Invite code</label><input class="scb-u-209" type="text" id="join-server-code" maxlength="6" placeholder="e.g. 7K2NPX" onkeydown="if(event.key==='Enter')submitJoinServer()"/></div>
       <div class="error-text" id="join-server-error"></div>
@@ -2394,7 +2395,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="chat-lock-overlay">
   <div class="modal scb-u-211">
-    <div class="modal-header"><h2>🔒 Chat Locked</h2><p id="chat-lock-desc">Enter your PIN to unlock this chat.</p></div>
+    <div class="modal-header"><h2 data-ico="lock">Chat Locked</h2><p id="chat-lock-desc">Enter your PIN to unlock this chat.</p></div>
     <div class="modal-body scb-u-29">
       <div id="chat-lock-pin-pane">
         <div class="pin-row">
@@ -2442,9 +2443,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </div>
     <div class="modal-footer scb-u-220">
       <button class="btn btn-sm" onclick="saveCpNickname()">Save</button>
-      <button class="btn btn-ghost btn-sm" id="cp-ping-btn" onclick="sendPing()">🔔 Ping</button>
-      <button class="btn btn-ghost btn-sm" onclick="archiveToggle();closeModal('contact-panel-overlay')">📁 Archive</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteContact();closeModal('contact-panel-overlay')">🗑 Delete</button>
+      <button class="btn btn-ghost btn-sm" id="cp-ping-btn" onclick="sendPing()" data-ico="bell">Ping</button>
+      <button class="btn btn-ghost btn-sm" onclick="archiveToggle();closeModal('contact-panel-overlay')" data-ico="archive">Archive</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteContact();closeModal('contact-panel-overlay')" data-ico="trash">Delete</button>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('contact-panel-overlay')">Close</button>
     </div>
   </div>
@@ -2475,8 +2476,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
         <div class="scb-u-228">Invite Code</div>
         <div class="scb-u-70">
           <code class="scb-u-229" id="gp-invite-code"></code>
-          <button class="btn btn-ghost btn-sm" onclick="copyServerInviteCode()">📋 Copy</button>
-          <button class="btn btn-ghost btn-sm" id="gp-invite-regen-btn" onclick="regenerateServerInviteCode()" style="display:none">🔄</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyServerInviteCode()" data-ico="copy">Copy</button>
+          <button class="btn btn-ghost btn-sm" id="gp-invite-regen-btn" onclick="regenerateServerInviteCode()" style="display:none" data-ico="refresh"></button>
         </div>
         <div class="scb-u-210">Anyone with this code can request to join, an admin must approve.</div>
         <div id="gp-invite-settings" style="display:none;margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center">
@@ -2559,7 +2560,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div id="gp-members-list"></div>
     </div>
     <div class="modal-footer scb-u-220">
-      <button id="gp-edit-btn" class="btn btn-ghost btn-sm" onclick="toggleGpEdit()" style="display:none">✏️ Edit</button>
+      <button id="gp-edit-btn" class="btn btn-ghost btn-sm" onclick="toggleGpEdit()" style="display:none" data-ico="edit">Edit</button>
       <button class="btn btn-danger btn-sm" onclick="leaveGroup()">Leave Group</button>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('group-panel-overlay')">Close</button>
     </div>
@@ -2568,13 +2569,13 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <!-- MEMBER CONTEXT MENU -->
 <div class="scb-u-232" id="member-ctx-menu">
-  <div class="ctx-item" onclick="memberCtxAction('message')">💬 Message</div>
-  <div class="ctx-item" onclick="memberCtxAction('coadmin')">⭐ Make Co-Admin</div>
-  <div class="ctx-item" onclick="memberCtxAction('admin')">👑 Make Admin</div>
-  <div class="ctx-item" onclick="memberCtxAction('role')">🏷 Assign Role</div>
+  <div class="ctx-item" onclick="memberCtxAction('message')" data-ico="chat">Message</div>
+  <div class="ctx-item" onclick="memberCtxAction('coadmin')" data-ico="star">Make Co-Admin</div>
+  <div class="ctx-item" onclick="memberCtxAction('admin')" data-ico="crown">Make Admin</div>
+  <div class="ctx-item" onclick="memberCtxAction('role')" data-ico="tag">Assign Role</div>
   <div class="scb-u-233"></div>
-  <div class="ctx-item scb-u-47" onclick="memberCtxAction('remove')">🚫 Kick</div>
-  <div class="ctx-item scb-u-47" onclick="memberCtxAction('ban')">⛔ Ban + Kick</div>
+  <div class="ctx-item scb-u-47" onclick="memberCtxAction('remove')" data-ico="user-x">Kick</div>
+  <div class="ctx-item scb-u-47" onclick="memberCtxAction('ban')" data-ico="ban">Ban + Kick</div>
 </div>
 
 <!-- CREATE ROLE MODAL -->
@@ -2692,25 +2693,25 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/errors.js?v=0684aa4fa8"></script>
 <script src="/js/core/diagnostics.js?v=e23f364239"></script>
 <script src="/js/core/encryption.js?v=9fbd342479"></script>
-<script src="/js/core/data.js?v=db35e4ca1b"></script>
-<script src="/js/auth/login.js?v=c652514975"></script>
+<script src="/js/core/data.js?v=741818f399"></script>
+<script src="/js/auth/login.js?v=977c7ccfb1"></script>
 <script src="/js/auth/avatar-art.js?v=21ae338783"></script>
 <script src="/js/auth/account.js?v=17d32e0e06"></script>
-<script src="/js/chat/conversations.js?v=8e2561ff97"></script>
-<script src="/js/calls/voice.js?v=2988d6334d"></script>
-<script src="/js/chat/message-actions.js?v=6a0b4a0768"></script>
+<script src="/js/chat/conversations.js?v=c3a5f48b7a"></script>
+<script src="/js/calls/voice.js?v=3c9b4334d6"></script>
+<script src="/js/chat/message-actions.js?v=6c82924fd9"></script>
 <script src="/js/dashboard/dashboard.js?v=96578e01b5"></script>
 <script src="/js/notifications.js?v=1d65a6751d"></script>
-<script src="/js/social/profiles-groups.js?v=85ccfaec73"></script>
-<script src="/js/chat/extras.js?v=5d1f013659"></script>
+<script src="/js/social/profiles-groups.js?v=fb3cca4923"></script>
+<script src="/js/chat/extras.js?v=b6688cb208"></script>
 <script src="/js/games.js?v=1e266fed7b"></script>
 <script src="/js/admin/panel.js?v=2bc9372384"></script>
-<script src="/js/admin/tools.js?v=a06a1c59a7"></script>
-<script src="/js/admin/testing.js?v=bc6f56c0fe"></script>
-<script src="/js/assistant.js?v=d8d8d50852"></script>
-<script src="/js/safety/moderation.js?v=9633d6f38f"></script>
+<script src="/js/admin/tools.js?v=e1446123d9"></script>
+<script src="/js/admin/testing.js?v=4cd02b8b26"></script>
+<script src="/js/assistant.js?v=f3f822b83f"></script>
+<script src="/js/safety/moderation.js?v=b13e54cb87"></script>
 <script src="/js/safety/family-meetings.js?v=e0ce8d6a31"></script>
-<script src="/js/ui/enhancements.js?v=3b62b5f9f1"></script>
+<script src="/js/ui/enhancements.js?v=8f640a665d"></script>
 <script src="/js/auth/sign-in.js?v=38c72906ef"></script>
 <script src="/js/ui/widgets.js?v=e59b3b136a"></script>
 
@@ -2718,7 +2719,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- ADMIN PANEL (only for admin #2015) -->
 <div class="overlay" id="admin-panel-modal">
   <div class="modal scb-u-237">
-    <div class="modal-header"><h2>⚡ Admin Panel</h2><p>Manage reported users.</p></div>
+    <div class="modal-header"><h2 data-ico="bolt">Admin Panel</h2><p>Manage reported users.</p></div>
     <div class="modal-body scb-u-29" id="admin-panel-body"></div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('admin-panel-modal')">Close</button></div>
   </div>
@@ -2727,7 +2728,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- 2FA SETUP -->
 <div class="overlay" id="backup-codes-modal">
   <div class="modal">
-    <div class="modal-header"><h2>🔑 Your backup codes</h2><p>Use one of these to sign in if you lose your authenticator app. Each works once. Save them now: you will not see them again.</p></div>
+    <div class="modal-header"><h2 data-ico="key">Your backup codes</h2><p>Use one of these to sign in if you lose your authenticator app. Each works once. Save them now: you will not see them again.</p></div>
     <div class="modal-body">
       <div id="backup-codes-list" class="backup-codes-grid"></div>
       <div class="field-hint">Keep them private. Anyone with a code and your password can sign in.</div>
@@ -2742,7 +2743,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="totp-setup-modal">
   <div class="modal scb-u-72">
-    <div class="modal-header"><h2>🔐 Set Up Two-Factor Authentication</h2><p>Scan or enter this into an authenticator app (Google Authenticator, Authy, etc).</p></div>
+    <div class="modal-header"><h2 data-ico="shield">Set Up Two-Factor Authentication</h2><p>Scan or enter this into an authenticator app (Google Authenticator, Authy, etc).</p></div>
     <div class="modal-body scb-u-29">
       <div class="field">
         <label>Secret key (manual entry)</label>
@@ -2830,7 +2831,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- ADMIN DASHBOARD (only for admin #2015) -->
 <div class="overlay" id="admin-user-record-modal">
   <div class="modal scb-u-245">
-    <div class="modal-header scb-u-246"><h2 id="admin-record-title">📋 User Record</h2><p>Full account record, reports, and flags</p></div>
+    <div class="modal-header scb-u-246"><h2 id="admin-record-title" data-ico="copy">User Record</h2><p>Full account record, reports, and flags</p></div>
     <div class="modal-body scb-u-247" id="admin-record-body"></div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('admin-user-record-modal')">Close</button></div>
   </div>
@@ -2873,7 +2874,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- ADMIN: RESET ACCOUNT (see adminResetAccount / submitAdminResetAccount) -->
 <div class="overlay" id="admin-reset-modal">
   <div class="modal scb-u-237">
-    <div class="modal-header"><h2>🔄 Reset account</h2><p>Give <b id="admin-reset-who"></b> a fresh profile without losing anything they've said.</p></div>
+    <div class="modal-header"><h2 data-ico="refresh">Reset account</h2><p>Give <b id="admin-reset-who"></b> a fresh profile without losing anything they've said.</p></div>
     <div class="modal-body scb-u-29">
       <p class="scb-u-250" id="admin-reset-summary"></p>
       <div class="scb-u-251">
@@ -2906,7 +2907,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- CUSTOMIZE UI -->
 <div class="overlay" id="customize-ui-modal">
   <div class="modal scb-u-257">
-    <div class="modal-header"><h2>🎨 Customize UI</h2><p>Drag widgets to move them, drag the ↘ corner to resize, tap ✕ to remove.</p></div>
+    <div class="modal-header"><h2 data-ico="palette">Customize UI</h2><p>Drag widgets to move them, drag the ↘ corner to resize, tap ✕ to remove.</p></div>
     <div class="modal-body scb-u-29">
       <div id="editor-grid"></div>
       <h3 class="scb-u-258">Add a widget</h3>
@@ -2919,7 +2920,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- GAME MENU -->
 <div class="overlay" id="game-menu-modal">
   <div class="modal scb-u-71">
-    <div class="modal-header"><h2>🎮 Play a Game</h2><p>Pick a minigame to start here.</p></div>
+    <div class="modal-header"><h2 data-ico="game">Play a Game</h2><p>Pick a minigame to start here.</p></div>
     <div class="modal-body scb-u-29" id="game-menu-body"></div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('game-menu-modal')">Cancel</button></div>
   </div>
@@ -2929,7 +2930,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=e86b8b5ec6"></script>
+<script src="/js/privacy.js?v=b151fe05e9"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">
@@ -2958,7 +2959,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <div class="overlay" id="chat-wallpaper-modal">
   <div class="modal scb-u-237">
-    <div class="modal-header"><h2>🖼️ Wallpaper for this chat</h2></div>
+    <div class="modal-header"><h2 data-ico="image">Wallpaper for this chat</h2></div>
     <div class="modal-body scb-u-145">
       <div class="bg-options" id="chat-wallpaper-options"></div>
     </div>
@@ -2977,7 +2978,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <!-- Schedule message modal -->
 <div class="overlay" id="schedule-msg-modal">
   <div class="modal scb-u-208">
-    <div class="modal-header"><h2>🕐 Schedule Message</h2><p>Your message will be sent at the time you pick.</p></div>
+    <div class="modal-header"><h2 data-ico="clock">Schedule Message</h2><p>Your message will be sent at the time you pick.</p></div>
     <div class="modal-body scb-u-145">
       <div class="field">
         <label>Send at</label>

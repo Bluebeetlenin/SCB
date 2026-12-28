@@ -1793,7 +1793,8 @@ function togglePwd(inputId,btn){
   if(!input) return;
   const show=input.type==='password';
   input.type=show?'text':'password';
-  btn.textContent=show?'🙈':'👁️';
+  btn.textContent='';
+  btn.dataset.ico=show?'eye-off':'eye';
   btn.setAttribute('aria-label',show?'Hide password':'Show password');
 }
 function pinNav(el,idx,ctx){

@@ -254,12 +254,12 @@ function pingCooldownRemaining(convKey){
 function updatePingButtonState(otherNumber){
   const btn=document.getElementById('cp-ping-btn');
   if(!btn||!me) return;
-  if(isBlockedEitherWay(otherNumber)){ btn.disabled=true; btn.textContent='🔔 Ping'; btn.style.display='none'; return; }
+  if(isBlockedEitherWay(otherNumber)){ btn.disabled=true; btn.textContent='Ping'; btn.style.display='none'; return; }
   btn.style.display='';
   const convKey=dmKey(me.number,otherNumber);
   const remaining=pingCooldownRemaining(convKey);
   btn.disabled=remaining>0;
-  btn.textContent=remaining>0?`🔔 Ping (wait ${Math.ceil(remaining/1000)}s)`:'🔔 Ping';
+  btn.textContent=remaining>0?`Ping (wait ${Math.ceil(remaining/1000)}s)`:'Ping';
 }
 async function sendPing(){
   if(!activeConvo||activeConvo.type==='group'||!me){ showToast('Ping','Open a direct chat first.'); return; }
@@ -762,6 +762,9 @@ async function approveJoinRequest(num){
   const conv=getActiveConvoObj();
   if(!conv||!conv.isServer) return;
   if(!(conv.admins&&conv.admins.includes(me.number))){ showToast('Admins only',scbErr('SCB-GRP-40','Only server admins can approve join requests.')); return; }
+  if(conv.inviteMaxUses&&(Number(conv.inviteUsed)||0)>=conv.inviteMaxUses){
+    showToast('Invite limit reached','Make a new invite code to approve more people.'); return;
+  }
   try{
     const wrapped=await addMemberToGroupKey(conv,num);
     if(!wrapped){

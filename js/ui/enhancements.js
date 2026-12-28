@@ -43,7 +43,7 @@ function injectFeatureDom(){
   if(headerMenu && !document.getElementById('favorite-menu-item')){
     const item=document.createElement('div');
     item.className='ctx-item'; item.id='favorite-menu-item';
-    item.textContent='☆ '+scbT('add_favourite');
+    item.textContent=scbT('add_favourite'); item.dataset.ico='star';
     item.onclick=function(){ hideHeaderMenu(); favoriteToggle(); };
     headerMenu.insertBefore(item, headerMenu.firstChild);
   }
@@ -51,7 +51,7 @@ function injectFeatureDom(){
   if(ctxMenu && !document.getElementById('favorite-ctx-item')){
     const item=document.createElement('div');
     item.className='ctx-item'; item.id='favorite-ctx-item';
-    item.textContent='☆ '+scbT('add_favourite');
+    item.textContent=scbT('add_favourite'); item.dataset.ico='star';
     item.onclick=favoriteContactFromCtx;
     ctxMenu.insertBefore(item, ctxMenu.firstChild);
   }
@@ -88,7 +88,7 @@ function injectFeatureDom(){
   if(headerMenu && !document.getElementById('scb-group-meeting-item')){
     const item=document.createElement('div');
     item.className='ctx-item'; item.id='scb-group-meeting-item';
-    item.textContent='🎥 '+scbT('start_meeting');
+    item.textContent=scbT('start_meeting'); item.dataset.ico='video';
     item.onclick=function(){ hideHeaderMenu(); startMeetingForActiveGroup(); };
     headerMenu.insertBefore(item, headerMenu.children[1]||null);
   }
@@ -378,7 +378,9 @@ const CHANGELOG=[
     {icon:'phone',error:'Answering a cancelled call left you alone in it',fix:'It now just says the call ended'},
     {icon:'file',error:'A server invite limited to a number of uses never ran out',fix:'Each approved member now counts as one use'},
     {icon:'lock',error:'Turning Online Status off still showed you as online',fix:'It now keeps you hidden'},
-    {icon:'chat',error:'Line breaks disappeared from sent messages, and phones could not type one',fix:'They show now, and Enter makes a new line on phones'}
+    {icon:'chat',error:'Line breaks disappeared from sent messages, and phones could not type one',fix:'They show now, and Enter makes a new line on phones and tablets'},
+    {icon:'sliders',error:'Menus and buttons used emoji as icons, which looked different on every device',fix:'They now use one matching set of line icons'},
+    {icon:'phone',error:'Answering a call with no connection showed nothing',fix:'It now says it is connecting'}
   ]},
   {version:'2026.12.27',items:[
     {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},

@@ -771,7 +771,11 @@ async function acceptIncomingCall(){
   closeModal('incoming-call-modal');
   stopCallRingtone();
   const cRef=fbdb.ref('calls/'+pairKey);
-  if(!await _answerRingingCall(cRef,'active')){
+  // With no connection the answer waits for the server: say so instead of showing nothing.
+  const slow=setTimeout(()=>showToast('Connecting…','The call starts when your connection is back.'),1500);
+  const answered=await _answerRingingCall(cRef,'active');
+  clearTimeout(slow);
+  if(!answered){
     showToast('Call ended','');
     logMissedCall(otherNum,otherName);
     renderDashboardWidget('missedcalls');

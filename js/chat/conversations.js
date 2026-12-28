@@ -81,7 +81,7 @@ function toggleHeaderMenu(e){
       const conv=convosCache&&convosCache.find(x=>x&&x.key===activeConvo.key);
       const ttl=conv&&conv.disappearAfter;
       const label=ttl?_disappearLabel(ttl):'Off';
-      disappearItem.textContent='⏱ Disappearing: '+label;
+      disappearItem.textContent='Disappearing: '+label;
     }
   }
   menu.classList.toggle('visible',opening);
@@ -194,19 +194,19 @@ async function _origOpenChat(c){
   if(blockBtn){
     blockBtn.style.display=c.type==='group'?'none':'flex';
     const isBlocked=!!(me&&me.blocked&&me.blocked.includes(c.number));
-    blockBtn.innerHTML=isBlocked?'✅ Unblock':'⛔ Block';
+    blockBtn.innerHTML=isBlocked?'Unblock':'Block';
   }
   const blockCallsBtn=document.getElementById('block-calls-menu-item');
   if(blockCallsBtn){
     blockCallsBtn.style.display=c.type==='group'?'none':'flex';
     const callsBlocked=!!(me&&Array.isArray(me.blockedCalls)&&me.blockedCalls.includes(c.number));
-    blockCallsBtn.innerHTML=callsBlocked?'✅ Unblock calls':'📵 Block calls only';
+    blockCallsBtn.innerHTML=callsBlocked?'Unblock calls':'Block calls only';
   }
   const blockMsgsBtn=document.getElementById('block-messages-menu-item');
   if(blockMsgsBtn){
     blockMsgsBtn.style.display=c.type==='group'?'none':'flex';
     const msgsBlocked=!!(me&&Array.isArray(me.blockedMessages)&&me.blockedMessages.includes(c.number));
-    blockMsgsBtn.innerHTML=msgsBlocked?'✅ Unblock messages':'🔇 Block messages only';
+    blockMsgsBtn.innerHTML=msgsBlocked?'Unblock messages':'Block messages only';
   }
   const callBtn=document.getElementById('call-btn');if(callBtn) callBtn.style.display=c.type==='group'?'none':'flex';
   const quickGroupBtn=document.getElementById('quick-group-btn');if(quickGroupBtn) quickGroupBtn.style.display=c.type==='group'?'none':'flex';
@@ -214,7 +214,7 @@ async function _origOpenChat(c){
   document.getElementById('chat-header-sub').className='';
   document.getElementById('lock-chat-btn').innerHTML=lockedChats[key]?"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/></svg>";
   const archiveBtn=document.getElementById('archive-menu-item');
-  if(archiveBtn) archiveBtn.innerHTML=archivedContacts[key]?'📁 Unarchive':'📁 Archive';
+  if(archiveBtn) archiveBtn.innerHTML=archivedContacts[key]?'Unarchive':'Archive';
   renderNotifChoice(document.getElementById('notif-choice'),activeConvo);
   // Avatar
   const haEl=document.getElementById('chat-header-av');
@@ -668,7 +668,7 @@ function msgKeydown(e){
     if(e.key==='Escape'){e.preventDefault();sug.classList.remove('visible');sug.innerHTML='';return;}
   }
   // A phone keyboard has no Shift+Enter, so Enter starts a new line there and the button sends.
-  if(e.key==='Enter'&&!e.shiftKey&&!document.body.classList.contains('device-phone')){e.preventDefault(); if(editingMsgId) saveEditMsg(); else sendMsg();}
+  if(e.key==='Enter'&&!e.shiftKey&&!/\bdevice-(phone|tablet)\b/.test(document.body.className)){e.preventDefault(); if(editingMsgId) saveEditMsg(); else sendMsg();}
 }
 
 // -- @MENTIONS (group chats) ----------------------------------------------------

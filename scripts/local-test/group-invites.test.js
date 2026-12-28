@@ -26,6 +26,9 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
   ok(saved.used === 1, 'approving a join request counts one use: ' + saved.used);
   ok(saved.idx === 1, 'the invite index has the new count: ' + saved.idx);
 
+  const extra = await p.evaluate(async () => { const c = getActiveConvoObj(); c.joinRequests = [{ number: 4444, name: 'Dee', time: 3 }]; await approveJoinRequest(4444); return { in: c.participants.includes(4444), used: c.inviteUsed }; });
+  ok(!extra.in && extra.used === 1, 'a waiting request is not approved past the limit: ' + JSON.stringify(extra));
+
   const msg = await p.evaluate(async () => {
     me.number = 3333; openJoinServer(); document.getElementById('join-server-code').value = 'ABC234';
     await submitJoinServer(); return document.getElementById('join-server-error').textContent;
