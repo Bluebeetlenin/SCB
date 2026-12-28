@@ -711,3 +711,6 @@
 710|Gulir ke bawah untuk melihat semuanya
 711|Membuka file bersama memunculkan peringatan tautan luar
 712|File dari obrolan kini langsung terbuka
+713|Beberapa perubahan tidak bisa disimpan di perangkat ini. Kosongkan ruang penyimpanan.
+714|Penyimpanan penuh merusak ganti tema dan Pengaturan
+715|Keduanya berfungsi, dan kamu diberi tahu apa yang tidak tersimpan

@@ -148,7 +148,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Dialogs, calls, friends, lockdown, vault, admin roles, test accounts, landing art: read the HISTORY.md entry before editing.
 
 ## Tests and commands
-`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`.
+`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`, `/eta [question]` (progress and time left).
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
@@ -156,6 +156,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 3. **Auth not ready** — `firebase.auth().currentUser` is null at startup. Never read user data before `onAuthStateChanged`.
 4. **innerHTML + onclick** — CSP trap. Use `createElement` + `.onclick =` or `data-act`.
 5. **Missed CSP hash** — edited an inline script but didn't run `update-csp-hashes.ps1`. App freezes on splash.
+6. **Full storage** — `localStorage.setItem` throws. Use `saveLocal(key,value)`, or your own `try` when the failure needs handling.
 
 ## Product rules
 - **No money features, ever.** No payments, crypto, NFTs, tipping, subscriptions, premium tiers, or ads. Don't propose or build them.
@@ -178,6 +179,7 @@ Do not implement any of the above until Steve explicitly says SCB is ready.
 
 ## User preferences (Steve)
 - Push immediately after every commit — never leave things unpushed.
+- Before committing any new or changed text (app wording, docs, notes, comments, commit and PR text), run the `humanizer:humanizer` skill on it.
 - Stay in the same chat session, don't start fresh.
 - Fix issues AND improvements in the same session.
 - Fill gaps without asking (tests, the Testing tab's checklist and quick checks, changelog, these notes, stale wording), then say what was added. Still ask before anything live: deploys, database rules, flags, user data.

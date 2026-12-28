@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "أغلب نتايج الـGIF كانت مستخبية على الجنب",
  "Scroll down to see them all": "انزل لتحت تشوفها كلها",
  "Opening a shared file asked about an external link": "فتح ملف متشارك كان بيسأل عن لينك خارجي",
- "Files from your chats open straight away": "ملفات الشات بتفتح على طول"
+ "Files from your chats open straight away": "ملفات الشات بتفتح على طول",
+ "Some changes can't be saved on this device. Free up storage space.": "في تغييرات مش هتتحفظ على الجهاز ده. فضّي شوية مساحة.",
+ "Full device storage broke the theme switch and Settings": "لما تخزين الجهاز يتملي، تغيير المظهر والإعدادات كانوا بيبوظوا",
+ "Both work, and you are told what can't be saved": "الاتنين شغالين دلوقتي، وبنقولك إيه اللي مش هيتحفظ"
 }

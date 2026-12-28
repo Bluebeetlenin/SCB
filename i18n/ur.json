@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "زیادہ تر GIF ایک طرف چھپ جاتے تھے",
  "Scroll down to see them all": "سب دیکھنے کے لیے نیچے اسکرول کریں",
  "Opening a shared file asked about an external link": "شیئر کی گئی فائل کھولنے پر بیرونی لنک کا سوال آتا تھا",
- "Files from your chats open straight away": "چیٹ کی فائلیں اب سیدھی کھلتی ہیں"
+ "Files from your chats open straight away": "چیٹ کی فائلیں اب سیدھی کھلتی ہیں",
+ "Some changes can't be saved on this device. Free up storage space.": "کچھ تبدیلیاں اس ڈیوائس پر محفوظ نہیں ہو سکتیں۔ کچھ جگہ خالی کریں۔",
+ "Full device storage broke the theme switch and Settings": "اسٹوریج بھر جانے پر تھیم بدلنا اور سیٹنگز خراب ہو جاتے تھے",
+ "Both work, and you are told what can't be saved": "دونوں اب چلتے ہیں، اور جو محفوظ نہ ہو وہ بتایا جاتا ہے"
 }

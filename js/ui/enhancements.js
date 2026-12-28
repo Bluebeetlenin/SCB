@@ -370,8 +370,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.27';
+const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
+  {version:'2026.12.28',items:[
+    {icon:'sliders',error:'Full device storage broke the theme switch and Settings',fix:'Both work, and you are told what can\'t be saved'}
+  ]},
   {version:'2026.12.27',items:[
     {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},
     {icon:'chat',error:'Some games showed an error instead of the game',fix:'They open properly again'},

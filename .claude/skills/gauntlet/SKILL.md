@@ -119,6 +119,24 @@ The Cross-browser workflow runs cross-video, lang-sweep --quick and a11y-sweep -
 ## Layer 10 — visual diff
 `scripts/local-test/visual-diff.js <baseRoot> <headRoot> <out>` renders the same screens from `scb/main` and the working tree and lists CHANGED screens. Read each `diff-*.png`: a change you meant is fine, anything else is a regression. It runs on every PR in the Cross-browser workflow (artifact `visual-diff`).
 
+## Layers 11 to 20 — extra layers (`scripts/gauntlet-layers/`)
+`gauntlet.js` runs them; each also runs alone with `node scripts/gauntlet-layers/<file>`. They are not in the full check, so it stays fast.
+
+| Layer | File | What it checks |
+|---|---|---|
+| 11 | `two-users.js` | two browsers: messages, reactions and game moves reach the other side |
+| 12 | `failures.js` | refused saves and full storage |
+| 13 | `old-data.js` | old or broken chat records still draw |
+| 14 | `long-session.js` | timers, listeners, page elements and memory over 200 chat switches |
+| 15 | `speed.js` | page weight against `speed-baseline.json` (`--update` after an accepted change), load time |
+| 16 | `monkey.js` | random clicks and typing; `monkey.js <seed>` repeats a run |
+| 17 | `clock.js` | time zones, new year, leap day, a wrong phone clock |
+| 18 | `worker-attacks.mjs` | bad input on every Worker route, offline |
+| 19 | `upgrade.js` | data stored by `scb/main` still works in this version |
+| 20 | `engines-app.js` | signed-in screens in Firefox and WebKit (needs `SCB_PW_BROWSERS`) |
+
+In a full run, `gauntlet.js` no longer repeats the desktop click sweep or the walkthrough: step 1 already runs both.
+
 ## What can never be checked in the cloud (say so every time)
 Real Google sign-in, real email delivery, real iPhone camera hardware, a physical phone, database-rules rollout (needs the owner's "do it"). Covered automatically now: real LiveKit media and the logged-in live check (GitHub runner), Android Chrome camera (Layer 9), languages, accessibility, visual diff, every feature area (Layer 5 walkthrough).
 

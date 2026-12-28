@@ -899,8 +899,8 @@ function setChatBg(name,el,convoKey){
   const wrap=document.getElementById('chat-bg-wrapper');
   const dash=document.getElementById('main-empty');
   if(!wrap) return;
-  if(convoKey) localStorage.setItem('cc_chat_bg_'+convoKey,name);
-  else localStorage.setItem('cc_bg',name);
+  if(convoKey) saveLocal('cc_chat_bg_'+convoKey,name);
+  else saveLocal('cc_bg',name);
   document.querySelectorAll('.bg-option').forEach(o=>o.classList.remove('selected'));
   if(el) el.classList.add('selected');
   // Only re-render the live chat panel if this change actually affects

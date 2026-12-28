@@ -25,7 +25,7 @@ const now = {
   timers: count(s => (s.match(/\bsetInterval\(/g) || []).length),
   callsWithoutTimeLimit: count(s => [...s.matchAll(/\bfetch(?=\()/g)].filter(m => !/signal/.test(call(s, m.index + 5))).length),
   listenersNeverOff: count(s => /\.off\(/.test(s) ? 0 : (s.match(/\.on\(\s*['"](value|child_\w+)['"]/g) || []).length),
-  flagsNeverRemoved: [...keys(/localStorage\.setItem\(\s*(['"])([\w.:-]+)\1\s*,/g)].filter(k => !removed.has(k)).sort()
+  flagsNeverRemoved: [...keys(/(?:localStorage\.setItem|saveLocal)\(\s*(['"])([\w.:-]+)\1\s*,/g)].filter(k => !removed.has(k)).sort()
 };
 
 if (process.argv.includes('--update')) { fs.writeFileSync(baseFile, JSON.stringify(now, null, 1) + '\n'); console.log('baseline written'); process.exit(0); }

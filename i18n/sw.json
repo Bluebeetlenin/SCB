@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "GIF nyingi zilifichwa pembeni",
  "Scroll down to see them all": "Sogeza chini uzione zote",
  "Opening a shared file asked about an external link": "Kufungua faili iliyoshirikiwa kuliuliza kuhusu kiungo cha nje",
- "Files from your chats open straight away": "Faili za gumzo sasa zinafunguka moja kwa moja"
+ "Files from your chats open straight away": "Faili za gumzo sasa zinafunguka moja kwa moja",
+ "Some changes can't be saved on this device. Free up storage space.": "Baadhi ya mabadiliko hayawezi kuhifadhiwa kwenye kifaa hiki. Futa vitu upate nafasi.",
+ "Full device storage broke the theme switch and Settings": "Hifadhi iliyojaa iliharibu kubadili mandhari na Mipangilio",
+ "Both work, and you are told what can't be saved": "Vyote vinafanya kazi, na unaambiwa kisichoweza kuhifadhiwa"
 }

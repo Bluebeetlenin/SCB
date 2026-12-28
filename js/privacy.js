@@ -394,7 +394,7 @@ async function _maybeShowComplianceNotice(){
   if(localStorage.getItem(seenKey)) return;
   const country=await _getApproxCountry();
   if(!_isGdprRegion(country)) return;
-  localStorage.setItem(seenKey,'1');
+  saveLocal(seenKey,'1');
   renderComplianceNotice(country);
 }
 // Only flags a login as risky when the country is actually known AND there's
@@ -1540,7 +1540,7 @@ async function _sendToCloudyChat(text){
   let store=JSON.parse(localStorage.getItem('cc_cloudy_msgs')||'[]');
   store.push({id:Date.now().toString(36)+'u',from:me&&me.number||'me',time:Date.now(),text:text,side:'out'});
   if(store.length>200) store=store.slice(-200);
-  localStorage.setItem('cc_cloudy_msgs',JSON.stringify(store));
+  saveLocal('cc_cloudy_msgs',JSON.stringify(store));
   const onCloudy=activeConvo&&activeConvo._isCloudy;
   if(onCloudy){ _renderCloudyChat(); _cloudyShowTyping(); }
 
@@ -1636,7 +1636,7 @@ function _cloudyDeliverMsg(reply, chips){
   if(Array.isArray(chipList)&&chipList.length) msg.chips=chipList;
   store.push(msg);
   if(store.length>200) store=store.slice(-200);
-  localStorage.setItem('cc_cloudy_msgs',JSON.stringify(store));
+  saveLocal('cc_cloudy_msgs',JSON.stringify(store));
   if(activeConvo&&activeConvo._isCloudy) _renderCloudyChat();
 }
 

@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "Phần lớn ảnh GIF bị ẩn sang một bên",
  "Scroll down to see them all": "Cuộn xuống để xem tất cả",
  "Opening a shared file asked about an external link": "Mở tệp được chia sẻ lại hỏi về liên kết bên ngoài",
- "Files from your chats open straight away": "Tệp trong trò chuyện nay mở ngay"
+ "Files from your chats open straight away": "Tệp trong trò chuyện nay mở ngay",
+ "Some changes can't be saved on this device. Free up storage space.": "Một số thay đổi không lưu được trên thiết bị này. Hãy giải phóng dung lượng.",
+ "Full device storage broke the theme switch and Settings": "Bộ nhớ đầy làm hỏng nút đổi giao diện và Cài đặt",
+ "Both work, and you are told what can't be saved": "Cả hai đã hoạt động, và bạn được báo phần không lưu được"
 }

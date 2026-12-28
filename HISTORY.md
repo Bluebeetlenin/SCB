@@ -142,3 +142,12 @@ Built, not live until the owner deploys the Worker and pastes the rules. The app
 - Received files are blurred with a spinner while scanned (`.scb-scanning`); flagged ones stay covered (`.scb-flagged`). Test `file-scan-cover.test.js`.
 - Word filter matches disguised spellings (`badWordPattern`). Test `word-filter.test.js`.
 - GIF search: the Worker uses Klipy (`api.klipy.com/v2`, Tenor-style) when `KLIPY_KEY` or `GIF_SCB` is set, else GIPHY. Route stays `/giphy`. Needs a Worker deploy (`2026-12-27-klipy-gifs-1`). Klipy keys start at 100 requests an hour until production access is granted. Test `klipy-gifs.test.mjs`.
+
+## Dec 27 2026: public copy
+- `scripts/make-public-copy.js <folder>` writes the project without history or internal notes (131/131 checks passed on the copy). Do chat privacy step 4 before anything is made public. Rules drafts are still in the copy.
+
+## Dec 27 2026: gauntlet layers 11 to 20
+Ten new layers in `scripts/gauntlet-layers/`, listed in the gauntlet skill. The first run found one app bug: with browser storage full, `setTheme` and `showSettings` threw. `app-helper.js` now takes `who`, `context` and `init`.
+
+## Dec 28 2026: full browser storage
+36 writes had no error handling. They now go through `saveLocal(key,value)` (`js/core/config.js`), which returns false and tells the person once. A PIN that can't be saved is no longer reported as set. Test: `storage-full.test.js`.

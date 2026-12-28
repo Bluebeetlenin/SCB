@@ -711,3 +711,6 @@
 710|Cuộn xuống để xem tất cả
 711|Mở tệp được chia sẻ lại hỏi về liên kết bên ngoài
 712|Tệp trong trò chuyện nay mở ngay
+713|Một số thay đổi không lưu được trên thiết bị này. Hãy giải phóng dung lượng.
+714|Bộ nhớ đầy làm hỏng nút đổi giao diện và Cài đặt
+715|Cả hai đã hoạt động, và bạn được báo phần không lưu được

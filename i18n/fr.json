@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "La plupart des GIF étaient cachés sur le côté",
  "Scroll down to see them all": "Faites défiler vers le bas pour tous les voir",
  "Opening a shared file asked about an external link": "Ouvrir un fichier partagé affichait une alerte de lien externe",
- "Files from your chats open straight away": "Les fichiers de vos discussions s’ouvrent directement"
+ "Files from your chats open straight away": "Les fichiers de vos discussions s’ouvrent directement",
+ "Some changes can't be saved on this device. Free up storage space.": "Certaines modifications ne peuvent pas être enregistrées sur cet appareil. Libérez de l’espace.",
+ "Full device storage broke the theme switch and Settings": "Un stockage plein bloquait le changement de thème et les réglages",
+ "Both work, and you are told what can't be saved": "Les deux fonctionnent, et vous savez ce qui n’est pas enregistré"
 }

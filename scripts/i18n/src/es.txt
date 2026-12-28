@@ -711,3 +711,6 @@
 710|Desliza hacia abajo para verlos todos
 711|Al abrir un archivo compartido se avisaba de un enlace externo
 712|Los archivos de tus chats se abren directamente
+713|Algunos cambios no se pueden guardar en este dispositivo. Libera espacio.
+714|Con el almacenamiento lleno fallaban el cambio de tema y los ajustes
+715|Ambos funcionan y te avisamos de lo que no se puede guardar
