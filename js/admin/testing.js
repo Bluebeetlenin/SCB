@@ -27,6 +27,7 @@ const SCB_TEST_CHECKLIST = [
     'Open a DM, send, edit, delete',
     'Reply to a message, react, attach a file',
     'Search, note to self',
+    'Phone: Enter makes a new line, the button sends and saves edits; Online Status off stays off',
     'Create a group, add and remove a member',
     'Message request stays hidden until accepted',
     'Unread counts go up and clear',

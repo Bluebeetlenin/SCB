@@ -376,7 +376,9 @@ const CHANGELOG=[
     {icon:'sliders',error:'Full device storage broke the theme switch and Settings',fix:'Both work, and you are told what can\'t be saved'},
     {icon:'phone',error:'Some calls did not ring',fix:'Calls ring again after a missed one, or if your clock is wrong'},
     {icon:'phone',error:'Answering a cancelled call left you alone in it',fix:'It now just says the call ended'},
-    {icon:'file',error:'A server invite limited to a number of uses never ran out',fix:'Each approved member now counts as one use'}
+    {icon:'file',error:'A server invite limited to a number of uses never ran out',fix:'Each approved member now counts as one use'},
+    {icon:'lock',error:'Turning Online Status off still showed you as online',fix:'It now keeps you hidden'},
+    {icon:'chat',error:'Line breaks disappeared from sent messages, and phones could not type one',fix:'They show now, and Enter makes a new line on phones'}
   ]},
   {version:'2026.12.27',items:[
     {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},

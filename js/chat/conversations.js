@@ -667,7 +667,8 @@ function msgKeydown(e){
     if((e.key==='Enter'||e.key==='Tab')&&idx>=0){e.preventDefault();items[idx].click();return;}
     if(e.key==='Escape'){e.preventDefault();sug.classList.remove('visible');sug.innerHTML='';return;}
   }
-  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); if(editingMsgId) saveEditMsg(); else sendMsg();}
+  // A phone keyboard has no Shift+Enter, so Enter starts a new line there and the button sends.
+  if(e.key==='Enter'&&!e.shiftKey&&!document.body.classList.contains('device-phone')){e.preventDefault(); if(editingMsgId) saveEditMsg(); else sendMsg();}
 }
 
 // -- @MENTIONS (group chats) ----------------------------------------------------
@@ -785,7 +786,7 @@ function linkifySegment(rawText){
   return out;
 }
 function renderMsgTextWithMentions(text){
-  const linked=linkifySegment(text);
+  const linked=linkifySegment(text).replace(/\r?\n/g,'<br>');
   if(!activeConvo||activeConvo.type!=='group') return linked;
   const cands=getMentionCandidates();
   // Mention matching runs on the linkified HTML but only touches plain "@word"

@@ -174,3 +174,8 @@ The person joining cannot write the chat, so their `inviteUsed++` was never save
 
 ## Dec 28 2026: licence and branch ruleset
 `LICENSE` says all rights reserved. The owner added a ruleset on `scb/main` (no deletion or force-push, pull request with 0 approvals, `full-check` required), so the notes no longer say to push there.
+
+## Dec 28 2026: online status, line breaks, Enter on phones
+Found by comparing the app with the owner's research page on what people dislike in messaging apps. `heartbeat()` moved `lastSeen` whatever the Online Status switch said. Bubbles ignored line breaks. Phone keyboards had no way to type one. Test `scripts/local-test/chat-basics.test.js`.
+
+- Worker `2026-12-28-2fa-proof-1` deployed Dec 28 2026 with the owner's approval (live hash equals the merged `worker/worker.js`, 17 bindings kept, `/health` answered). Rollback: version `d8483a04-7a86-4436-9537-3fc54474713d`.

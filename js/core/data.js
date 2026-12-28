@@ -1038,7 +1038,7 @@ async function heartbeat(){
       u=all.find(x=>x.number===me.number)||null;
     }
     if(u){
-      u.lastSeen=Date.now();
+      if(getPrivacyPref('showOnline',true)) u.lastSeen=Date.now(); // Online Status off: stays where it was
       u.lastActive=Date.now(); // see registerOrUpdate()'s comment — never gated by the showOnline privacy pref
       const revoked=upsertSession(u);
       if(revoked){
