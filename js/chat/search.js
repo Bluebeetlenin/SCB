@@ -46,7 +46,8 @@ function searchableText(m){
   if(file) return file.name||'';
   const event=msgEventData(m);
   if(event) return ['📅',event.title,event.place].filter(Boolean).join(' ');
-  return msgText(m)||'';
+  // The same word filter as the chat itself.
+  return filterBadWords(msgText(m)||'');
 }
 
 async function runMessageSearch(q,seq){

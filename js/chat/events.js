@@ -54,6 +54,7 @@ async function submitEvent(){
   if(!start){ error.textContent='Pick a date and time.'; return; }
   if(start<Date.now()){ error.textContent='Pick a time in the future.'; return; }
   _savingEvent=true;
+  let added=null;
   try{
     if(!convosCache) await getConvos();
     const c=convoByKey(_eventConvoKey);
@@ -69,13 +70,15 @@ async function submitEvent(){
     const wrapped=key?await aesEnc(key,JSON.stringify(data)):null;
     if(wrapped) msg.cevt=wrapped; else msg.evt=enc(JSON.stringify(data));
     _decCache[msg.id]={event:data,text:'📅 Event: '+data.title};
-    c.messages.push(msg); _convosDirty=true;
+    c.messages.push(msg); _convosDirty=true; added={c,msg};
     if(c.messages.length>100) c.messages.splice(0,c.messages.length-100);
     await saveConvos();
     closeModal('event-modal');
     lastMsgHash=''; renderMessages(c.messages);
   }catch(e){
     console.warn('event save failed',e);
+    // Take it back out, or pressing Create again makes a second copy.
+    if(added) added.c.messages=added.c.messages.filter(m=>m!==added.msg);
     error.textContent='The event couldn\'t be saved. Check your connection and try again.';
   }finally{ _savingEvent=false; }
 }
@@ -137,7 +140,7 @@ function renderEventCard(m,body){
     (parent||card).appendChild(el);
     return el;
   };
-  if(!data){ add('div','event-title','Event unavailable'); return; }
+  if(!data||!Number.isFinite(new Date(data.start).getTime())){ add('div','event-title','Event unavailable'); return; }
   const cancelled=!!m.evtCancelled;
   const over=!cancelled&&Date.now()>data.start+EVENT_OVER_AFTER_MS;
   card.classList.toggle('event-closed',cancelled||over);
