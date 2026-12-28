@@ -2,6 +2,8 @@
 
 **Keep this file current.** If you learn something a future session should know — a bug fix, a new pattern, a gotcha, a changed file structure — add it here before you push. This file is the team memory.
 
+**The repo is public (since Dec 28 2026).** Anyone can read every commit, pull request, comment and Actions log. Never commit secrets, personal data or notes on an unfixed weakness; report those to the owner in chat.
+
 Chat app. Markup in **`SoCloudyBro.html`**; scripts in `js/`, styles in `css/`.
 
 **Naming (Steve, Dec 15 2026):** users see **SoCloudyBro** in the app and on the website (page text, emails, the HTML file name stays). Everywhere else, call it **SCB**: pull request and issue titles, commit messages, labels, docs, workflow names, chat with Steve. The GitHub repo was renamed to **Bluebeetlenin/SCB** (Dec 15 2026; the old address redirects). The domain, Vercel project, Firebase project and Worker keep the `socloudybro` names: do not rename them without Steve's explicit "do it". A SkyWalk rename was considered and parked (trademark and domain checks not done).

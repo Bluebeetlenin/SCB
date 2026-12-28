@@ -157,3 +157,6 @@ The owner published `DATABASE_RULES_CANDIDATE_CONVO.json` and reported that ever
 
 ## Dec 28 2026: password hashes off the shared list
 The owner ran `migrate pwd dry`, `copy` and `strip` in Admin > Testing. Result: 15 accounts, 0 hashes on the shared list, 15 private, 2 changed, 0 failed. Run `dry` again after an hour and after a day. Undo: `migrate pwd restore`.
+
+## Dec 28 2026: repository made public
+The owner switched this repository to public. Chat reading and password hashes were closed first. The clean-copy route (`make-public-copy.js`) was not used.
