@@ -711,3 +711,6 @@
 710|Role para baixo para ver todos
 711|Abrir um arquivo compartilhado avisava de link externo
 712|Os arquivos das conversas abrem direto
+713|Algumas alterações não podem ser salvas neste dispositivo. Libere espaço.
+714|Armazenamento cheio quebrava a troca de tema e as Configurações
+715|Os dois funcionam, e avisamos o que não pode ser salvo

@@ -856,7 +856,7 @@ async function _getSpotifyToken(){
 
 async function connectSpotify(){
   const v=_musicRandStr(128);
-  localStorage.setItem('scb_spotify_pkce',v);
+  saveLocal('scb_spotify_pkce',v);
   const p=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:'code',redirect_uri:SPOTIFY_REDIRECT_URI,code_challenge_method:'S256',code_challenge:await _pkceChallenge(v),scope:SPOTIFY_SCOPES,state:'scb_spotify'});
   window.location.href='https://accounts.spotify.com/authorize?'+p;
 }

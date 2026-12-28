@@ -100,7 +100,7 @@ function getNickname(number) { return nicknames[number] || null; }
 function setNickname(number, nick) {
   if (nick) nicknames[number] = nick;
   else delete nicknames[number];
-  localStorage.setItem('cc_nicknames', JSON.stringify(nicknames));
+  saveLocal('cc_nicknames', JSON.stringify(nicknames));
 }
 function displayName(contact) {
   if (!contact) return '?';
@@ -275,7 +275,7 @@ async function sendPing(){
   // double-click/tap used to race two calls past the synchronous check above
   // while the first call's getOrMakeConvo()/saveConvos() were still pending,
   // sending two pings well inside the 60s cooldown.
-  localStorage.setItem(_pingCooldownKey(convKey),String(Date.now()));
+  saveLocal(_pingCooldownKey(convKey),String(Date.now()));
   updatePingButtonState(activeConvo.number);
   try{
     const conv=await getOrMakeConvo(convKey,[me.number,activeConvo.number]);
@@ -326,7 +326,7 @@ function saveCpNickname() {
 // Contact notes (private, localStorage only)
 let _contactNotes=(()=>{try{return JSON.parse(localStorage.getItem('cc_contact_notes')||'{}')}catch{return {}}})();
 function getContactNote(num){return _contactNotes[String(num)]||'';}
-function setContactNote(num,note){if(note){_contactNotes[String(num)]=note;}else{delete _contactNotes[String(num)];}localStorage.setItem('cc_contact_notes',JSON.stringify(_contactNotes));}
+function setContactNote(num,note){if(note){_contactNotes[String(num)]=note;}else{delete _contactNotes[String(num)];}saveLocal('cc_contact_notes',JSON.stringify(_contactNotes));}
 async function deleteContact() {
   if (!activeConvo) return;
   if (!confirm('Delete this contact and chat history?')) return;

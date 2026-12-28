@@ -156,6 +156,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 3. **Auth not ready** — `firebase.auth().currentUser` is null at startup. Never read user data before `onAuthStateChanged`.
 4. **innerHTML + onclick** — CSP trap. Use `createElement` + `.onclick =` or `data-act`.
 5. **Missed CSP hash** — edited an inline script but didn't run `update-csp-hashes.ps1`. App freezes on splash.
+6. **Full storage** — `localStorage.setItem` throws. Use `saveLocal(key,value)`, or your own `try` when the failure needs handling.
 
 ## Product rules
 - **No money features, ever.** No payments, crypto, NFTs, tipping, subscriptions, premium tiers, or ads. Don't propose or build them.

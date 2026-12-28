@@ -1389,7 +1389,7 @@ async function sendAdminWeeklyDigestSilent(){
     top_reports:topReports,
     time:new Date().toLocaleString()
   });
-  localStorage.setItem('cc_last_digest_sent',String(Date.now()));
+  saveLocal('cc_last_digest_sent',String(Date.now()));
 }
 // CSV export of the full moderation log (all reports, resolved or not).
 /* ===== ADMIN ACTION AUDIT LOG + ENCRYPTED EXPORT (security feature 45/32) =====

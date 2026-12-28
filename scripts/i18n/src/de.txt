@@ -711,3 +711,6 @@
 710|Scrolle nach unten, um alle zu sehen
 711|Beim Öffnen geteilter Dateien kam eine Link-Warnung
 712|Dateien aus deinen Chats öffnen sich direkt
+713|Einige Änderungen lassen sich auf diesem Gerät nicht speichern. Gib Speicherplatz frei.
+714|Bei vollem Speicher gingen Design-Wechsel und Einstellungen nicht
+715|Beides funktioniert, und du erfährst, was nicht gespeichert wird

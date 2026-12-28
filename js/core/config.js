@@ -9,6 +9,17 @@ const firebaseConfig = {
   messagingSenderId: "1003311021367",
   appId: "1:1003311021367:web:53e06af5bcdde14fc1aeb2",
 };
+// Writing to browser storage throws when it is full or blocked. A write that is not
+// in its own try/catch goes through here, so it cannot break the screen it is on.
+let _saveWarned=false;
+function saveLocal(key,value){
+  try{ localStorage.setItem(key,value); return true; }
+  catch(e){
+    console.warn('SCB: could not save '+key,e.name);
+    if(!_saveWarned&&typeof showToast==='function'){ _saveWarned=true; showToast('Couldn\'t save','Some changes can\'t be saved on this device. Free up storage space.'); }
+    return false;
+  }
+}
 // Guard: if Firebase SDK scripts failed to load (SRI mismatch, ad-blocker,
 // network error), `firebase` is undefined and calling it directly crashes
 // the entire script block — init() is never reached and the splash freezes.

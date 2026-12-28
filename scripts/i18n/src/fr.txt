@@ -711,3 +711,6 @@
 710|Faites défiler vers le bas pour tous les voir
 711|Ouvrir un fichier partagé affichait une alerte de lien externe
 712|Les fichiers de vos discussions s’ouvrent directement
+713|Certaines modifications ne peuvent pas être enregistrées sur cet appareil. Libérez de l’espace.
+714|Un stockage plein bloquait le changement de thème et les réglages
+715|Les deux fonctionnent, et vous savez ce qui n’est pas enregistré
