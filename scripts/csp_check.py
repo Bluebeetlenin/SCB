@@ -18,6 +18,10 @@ import base64
 import hashlib
 import html as htmllib
 import re
+import json
+import shutil
+import tempfile
+import os
 import subprocess
 import sys
 import time
@@ -98,15 +102,38 @@ def stale_assets():
     return stale
 
 
-def unserved_assets(url):
+def built_stamps():
+    """Stamps of js/ and css/ as the site's build leaves them (empty when nothing is built).
+
+    Vercel runs vercel.json's buildCommand, so the live files differ from the repo's.
+    The same command is run here on a copy."""
+    with open(VERCEL_JSON, encoding="utf-8") as f:
+        command = json.load(f).get("buildCommand")
+    if not command:
+        return {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for folder in ("js", "css"):
+            shutil.copytree(folder, os.path.join(tmp, folder))
+        subprocess.run(command, shell=True, cwd=tmp, check=True, capture_output=True)
+        stamps = {}
+        for path, _ in assets():
+            built = os.path.join(tmp, path.lstrip("/"))
+            if os.path.exists(built):
+                with open(built, "rb") as f:
+                    stamps[path] = _stamp(f.read())
+        return stamps
+
+
+def unserved_assets(url, built=None):
     """Assets that the live site does not yet serve with the expected content."""
     waiting = []
+    built = built_stamps() if built is None else built
     for path, version in assets():
         out = subprocess.run(
             ["curl", "-sfL", "--max-time", "20", url.rstrip("/") + path + "?v=" + version],
             capture_output=True,
         )
-        if out.returncode != 0 or _stamp(out.stdout) != version:
+        if out.returncode != 0 or _stamp(out.stdout) != built.get(path, version):
             waiting.append(path)
     return waiting
 
@@ -151,6 +178,7 @@ def main():
     url = sys.argv[2] if len(sys.argv) > 2 else "https://socloudybro.vercel.app/"
     limit = int(sys.argv[3]) if len(sys.argv) > 3 else 600
     deadline = time.time() + limit
+    built = built_stamps()
     attempt = 0
     while True:
         attempt += 1
@@ -160,7 +188,7 @@ def main():
             missing = inline_script_hashes()  # treat as nothing allowed yet
         else:
             missing = missing_from(policy)
-            waiting = [] if missing else unserved_assets(url)
+            waiting = [] if missing else unserved_assets(url, built)
             if waiting:
                 print("attempt %d: %d file(s) not live yet" % (attempt, len(waiting)))
             elif not missing:
