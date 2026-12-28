@@ -648,10 +648,10 @@ function renderSecurityScore(){
   numEl.textContent=score;
   labelEl.textContent='Security score';
   const missing=checks.filter(c=>!c.ok).map(c=>c.label);
-  if(score>=90){ iconEl.textContent='🛡'; subEl.textContent='Excellent: all major protections active'; }
-  else if(score>=60){ iconEl.textContent='🔒'; subEl.textContent='Good'+( missing.length?'. Missing: '+missing.join(', '):''); }
-  else if(score>=30){ iconEl.textContent='⚠️'; subEl.textContent='Fair. Enable: '+missing.join(', '); }
-  else{ iconEl.textContent='🔓'; subEl.textContent='Weak. Enable: '+missing.slice(0,3).join(', '); }
+  if(score>=90){ iconEl.textContent=''; iconEl.dataset.ico='shield'; subEl.textContent='Excellent: all major protections active'; }
+  else if(score>=60){ iconEl.textContent=''; iconEl.dataset.ico='lock'; subEl.textContent='Good'+( missing.length?'. Missing: '+missing.join(', '):''); }
+  else if(score>=30){ iconEl.textContent=''; iconEl.dataset.ico='alert'; subEl.textContent='Fair. Enable: '+missing.join(', '); }
+  else{ iconEl.textContent=''; iconEl.dataset.ico='unlock'; subEl.textContent='Weak. Enable: '+missing.slice(0,3).join(', '); }
 }
 
 /* ===== E2E KEY ROTATION ===== */
@@ -833,7 +833,7 @@ async function exportAllDataEncrypted(){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scb-export-'+window.me.number+'-'+Date.now()+'.scbenc';document.body.appendChild(a);a.click();a.remove();
     showToast('Encrypted export ready','Saved as .scbenc. Keep your password safe, there is no recovery.');
   }catch(e){ showToast('Export failed',scbErr('SCB-SEC-21','Encrypted export failed.',(e.message||''))); }
-  finally{ if(btn){ btn.disabled=false; btn.textContent='🔒 Encrypted'; } }
+  finally{ if(btn){ btn.disabled=false; btn.textContent='Encrypted'; } }
 }
 
 /* ===== SELF-DESTRUCT MESSAGES (view-once) =====

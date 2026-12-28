@@ -179,3 +179,6 @@ The person joining cannot write the chat, so their `inviteUsed++` was never save
 Found by comparing the app with the owner's research page on what people dislike in messaging apps. `heartbeat()` moved `lastSeen` whatever the Online Status switch said. Bubbles ignored line breaks. Phone keyboards had no way to type one. Test `scripts/local-test/chat-basics.test.js`.
 
 - Worker `2026-12-28-2fa-proof-1` deployed Dec 28 2026 with the owner's approval (live hash equals the merged `worker/worker.js`, 17 bindings kept, `/health` answered). Rollback: version `d8483a04-7a86-4436-9537-3fc54474713d`.
+
+## Dec 28 2026: line icons instead of emoji
+From the owner's research page on UI that looks machine-made. Emoji used as icons was the clear failure in SCB; focus rings, reduced motion and disabled buttons already passed. Menu rows, buttons and dialog titles now take `data-ico="name"`, drawn by `css/icons.css` as a CSS mask, so code that rewrites a label keeps the icon. The sign-up card button lost its gradient. Left alone as design choices: the landing page art and card rows. Still emoji: dashboard greeting and chips, some admin and meeting buttons built by script, the large art on lock and call screens. Test: `ui-icons.test.js`.

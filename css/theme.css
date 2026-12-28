@@ -447,7 +447,7 @@
   font-size:14px;
   font-weight:700;
   letter-spacing:0.01em;
-  background:linear-gradient(135deg,#5a52d5,#7c3aed);
+  background:var(--accent);
   box-shadow:0 4px 18px rgba(90,82,213,0.42);
 }
 #setup-modal .btn:hover {
