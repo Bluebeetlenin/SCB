@@ -34,6 +34,7 @@ const SCB_TEST_CHECKLIST = [
   ]},
   { area:'calls', group:'Calls', items:[
     'Start and end a voice call (real devices)',
+    'Cancel a call and call again: it rings; Accept right after a cancel says Call ended',
     'Call link opens and joins',
     'Video call from a DM and a group: the other side joins from the card in the chat',
     'Video call rings the other person: Join and Ignore both work; a muted chat stays quiet',

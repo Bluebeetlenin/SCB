@@ -164,5 +164,13 @@ The owner switched this repository to public. Chat reading and password hashes w
 ## Dec 28 2026: hash refresh opens a pull request
 `refresh-sri-hashes.yml` used to push to `scb/main`, which the new branch ruleset refuses. It now pushes `bot/sri-hashes` and opens a pull request for the owner to check. Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings. Checks don't start on a bot's pull request until it is closed and reopened. Test: `sri-workflow.test.js`.
 
+- **Daily inquiry Dec 26 2026.** (1) The Worker decided "this is a passkey sign-in" from the mere presence of `passkeyAssertion`, not from which proof it checked. Fixed in `checkTwoFactor` (Worker `2026-12-26-2fa-proof-1`, NOT deployed, needs "do it"). Test: `worker/test/two-factor.test.mjs`. (2) Open: `/mint-token` takes the token's `email` from the public record only, which has had no email since the Dec 19 strip, so parent approval (Worker `/parent/*` and the `auth.token.email` rules) cannot match a parent. Needs a decision on a server-verified email; see the Daily inquiry issue (#150).
+
+## Dec 28 2026: quick call ring and answer
+- Call records are timed with `callNow()` (server clock). `_seenIncomingCalls` forgets calls that are no longer listed. Accept and Decline use a transaction that only changes a `ringing` record, never `update()`. Test `calls-answer.test.js`.
+
+## Server invite max uses (Dec 27 2026, daily inquiry)
+The person joining cannot write the chat, so their `inviteUsed++` was never saved and the limit never ran out. `approveJoinRequest` now counts it and syncs `invite_codes`. A limit blocks new requests; requests already waiting can still be approved. `conversations/<id>/joinRequests` is writable by any signed-in account with no `.validate`, so the panel keeps only requests with an integer number. Test `group-invites.test.js`.
+
 ## Dec 28 2026: licence and branch ruleset
 `LICENSE` says all rights reserved. The owner added a ruleset on `scb/main` (no deletion or force-push, pull request with 0 approvals, `full-check` required), so the notes no longer say to push there.
