@@ -3,7 +3,7 @@
 // and checks it. Loaded last: it wraps the admin actions below.
 const DEVKEY_ACTIONS=['adminDeleteUser','adminReleaseNumber','adminBan','adminUnban','adminShadowMute','adminShadowMuteForHours',
   'adminUnshadowMute','adminBanSet','adminBanLift','adminBanDefault','adminBanDestroyedAccount','adminDeleteGroup','adminVerify',
-  'adminUnverify','adminResetAccount','adminNuclearReset','adminCodePublish','adminCodeClearOverride','adminCleanFirebase',
+  'adminUnverify','submitAdminResetAccount','adminNuclearReset','adminCodePublish','adminCodeClearOverride','adminCleanFirebase',
   'adminMoveParentEmails','adminMoveDeviceHistory','adminMovePasskeys','adminRemoveFaceData','adminBackfillMemberSets',
   'adminMigrateReportsAndBlacklist','savePermissions','revokeAllPermissions','toggleFeatureFlag','resolveReport',
   'setFeedbackStatus','resolveSpamFlag','grantGlobalBadge','revokeGlobalBadge','scbReleaseLockdown'];
@@ -99,7 +99,8 @@ DEVKEY_ACTIONS.forEach(name=>{
     if(_devKeyInside||!hasAnyAdminAccess()) return run.apply(this,args);
     if(!(await devKeyAllow())) return;
     _devKeyInside++;
-    try{ return await run.apply(this,args); } finally{ _devKeyInside--; }
+    try{ return await run.apply(this,args); }
+    finally{ if(!--_devKeyInside) _devKeyCall({action:'lock'}); }  // shut the server's window again
   };
 });
 (()=>{ const b=document.getElementById('admin-devkey-btn'); if(b) b.onclick=()=>openDevKey(); })();

@@ -14,9 +14,9 @@ const SA = JSON.stringify({ client_email: 't@t.iam.gserviceaccount.com', private
 const fb = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...fb.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' };
 const b64u = b => Buffer.from(b).toString('base64url');
-function token(number) {
+function token(number, age = 5) {
   const now = Math.floor(Date.now() / 1000);
-  const claims = { iss: 'https://securetoken.google.com/p', aud: 'p', iat: now - 5, exp: now + 3000, sub: 'u' + number, firebase: { sign_in_provider: 'custom' }, number: String(number) };
+  const claims = { iss: 'https://securetoken.google.com/p', aud: 'p', iat: now - 5, auth_time: now - age, exp: now + 3000, sub: 'u' + number, firebase: { sign_in_provider: 'custom' }, number: String(number) };
   const h = b64u(JSON.stringify({ alg: 'RS256', kid: 'k1', typ: 'JWT' })), p = b64u(JSON.stringify(claims));
   return h + '.' + p + '.' + createSign('RSA-SHA256').update(h + '.' + p).sign(fb.privateKey).toString('base64url');
 }
@@ -51,4 +51,8 @@ ok((await call(1111, { action: 'reset', number: 2015, code: mine })).data.ok !==
 ok((await call(2015, { action: 'reset', number: 1111, code: boss })).data.ok === true && !db['dev_keys/1111'], 'the owner removes another admin\'s key');
 for (let i = 0; i < 12; i++) await call(2015, { action: 'verify', code: boss });
 ok((await call(2015, { action: 'verify', code: boss })).data.ok === true, 'right codes do not use up the tries');
+ok((await call(2015, { action: 'verify', code: boss })).data.ok && db['dev_unlock/2015'].until > Date.now() && db['dev_unlock/2015'].at > 0, 'a right code opens a window tied to this sign-in');
+ok((await call(2015, { action: 'lock' })).data.ok && !db['dev_unlock/2015'], 'and locking shuts it');
+const old = await worker.fetch(new Request('https://w/admin/devkey', { method: 'POST', body: JSON.stringify({ idToken: token(2015, 3600), action: 'create', code: boss }) }), env);
+ok(old.status === 403, 'a key is only made or replaced soon after signing in');
 console.log(failed ? failed + ' FAILED' : 'all passed'); process.exit(failed ? 1 : 0);

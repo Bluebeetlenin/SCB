@@ -21,7 +21,7 @@ function token(number) {
   const h = b64u(JSON.stringify({ alg: 'RS256', kid: 'k1', typ: 'JWT' })), p = b64u(JSON.stringify(claims));
   return h + '.' + p + '.' + createSign('RSA-SHA256').update(h + '.' + p).sign(fb.privateKey).toString('base64url');
 }
-let db; const reset = (extra = {}) => { db = { users: { 1111: { number: 1111, name: 'A' }, 2222: { number: 2222, name: 'B' }, 2015: { number: 2015 } }, conversations: { c1: { key: 'c1' }, c2: { key: 'c2' } }, rate_limits: {}, ...extra }; };
+let db; const reset = (extra = {}) => { db = { dev_unlock: { 2015: { until: Date.now() + 60000, at: 0 } }, users: { 1111: { number: 1111, name: 'A' }, 2222: { number: 2222, name: 'B' }, 2015: { number: 2015 } }, conversations: { c1: { key: 'c1' }, c2: { key: 'c2' } }, rate_limits: {}, ...extra }; };
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); const json = (b, status = 200) => new Response(JSON.stringify(b), { status });
   if (u.hostname === 'oauth2.googleapis.com') return json({ access_token: 'tok' });

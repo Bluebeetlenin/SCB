@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-28-devkey-1';
+const WORKER_VERSION = '2026-12-28-devkey-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1358,6 +1358,13 @@ async function putJson(env, accessToken, path, value) {
 // Developer keys: a 10 digit code an admin is shown once and types before anything destructive.
 // Only a keyed hash is stored, in a node no browser can read. Ten wrong tries an hour, then wait.
 const DEVKEY_TRIES = 10;
+const DEVKEY_WINDOW_MS = 5 * 60 * 1000, DEVKEY_FRESH_S = 10 * 60;
+// A right code opens a short window for the sign-in session that typed it, and no other.
+// Releasing a lockdown needs that window.
+async function devUnlocked(env, accessToken, claims) {
+  const u = await readJson(env, accessToken, `dev_unlock/${claims.number}`);
+  return !!u && u.until > Date.now() && u.at === (claims.auth_time || 0);
+}
 async function devKeyHash(env, salt, code) { return _hex(await _hmac(env.SERVICE_ACCOUNT_JSON, salt + ':' + code)); }
 function newDevKey() {
   let out = '';
@@ -1399,7 +1406,9 @@ async function handleDevKey(req, env, corsHeaders) {
     };
     const rec = await readJson(env, accessToken, `dev_keys/${number}`);
     if (body.action === 'status') return jsonResp({ ok: true, has: !!rec, at: rec ? rec.at : null }, 200, corsHeaders);
+    if (body.action === 'lock') { await putJson(env, accessToken, `dev_unlock/${number}`, null); return jsonResp({ ok: true }, 200, corsHeaders); }
     if (body.action === 'create') {
+      if (!(Date.now() / 1000 - claims.auth_time < DEVKEY_FRESH_S)) return jsonResp({ error: 'Sign out and back in, then make the key within 10 minutes' }, 403, corsHeaders);
       if (rec) { const bad = await checkDevKey(env, accessToken, number, body.code); if (bad) return no(bad); }
       const code = newDevKey(), salt = _hex(crypto.getRandomValues(new Uint8Array(16)));
       await putJson(env, accessToken, `dev_keys/${number}`, { salt, hash: await devKeyHash(env, salt, code), at: Date.now() });
@@ -1407,11 +1416,15 @@ async function handleDevKey(req, env, corsHeaders) {
       return jsonResp({ ok: true, code }, 200, corsHeaders);
     }
     const bad = await checkDevKey(env, accessToken, number, body.code); if (bad) return no(bad);
-    if (body.action === 'verify') return jsonResp({ ok: true }, 200, corsHeaders);
+    if (body.action === 'verify') {
+      await putJson(env, accessToken, `dev_unlock/${number}`, { until: Date.now() + DEVKEY_WINDOW_MS, at: claims.auth_time || 0 });
+      return jsonResp({ ok: true }, 200, corsHeaders);
+    }
     if (body.action === 'reset') {
       const n = Number(body.number);
       if (number !== OWNER_NUMBER || !Number.isInteger(n) || n < 1 || String(n) === OWNER_NUMBER) return jsonResp({ error: 'Only the owner can reset another admin\'s key' }, 403, corsHeaders);
       await putJson(env, accessToken, `dev_keys/${n}`, null);
+      await putJson(env, accessToken, `dev_unlock/${n}`, null);
       await audit('reset a developer key', n);
       return jsonResp({ ok: true }, 200, corsHeaders);
     }
@@ -1530,6 +1543,7 @@ async function handleLockdown(req, env, corsHeaders, action) {
   const now = Date.now();
   try {
     if (action === 'release') {
+      if (!(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
       await putJson(env, accessToken, 'lockdown', { active: false, at: now, releasedAt: now });
       await putJson(env, accessToken, 'security_alert', null);
       return jsonResp({ ok: true, active: false }, 200, corsHeaders);
