@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "चैट की फ़ाइलें अब सीधे खुलती हैं",
  "Some changes can't be saved on this device. Free up storage space.": "कुछ बदलाव इस डिवाइस पर सेव नहीं हो सकते। थोड़ी जगह खाली करें।",
  "Full device storage broke the theme switch and Settings": "डिवाइस की स्टोरेज भरने पर थीम बदलना और सेटिंग्स रुक जाते थे",
- "Both work, and you are told what can't be saved": "दोनों अब चलते हैं, और जो सेव नहीं होता वह बताया जाता है"
+ "Both work, and you are told what can't be saved": "दोनों अब चलते हैं, और जो सेव नहीं होता वह बताया जाता है",
+ "Sign Out Everywhere": "हर जगह से साइन आउट करें",
+ "End your sessions on all devices, including this one": "इस डिवाइस समेत सभी डिवाइस पर अपने सेशन खत्म करें",
+ "Sign Out All": "सभी से साइन आउट"
 }

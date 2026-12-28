@@ -491,6 +491,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <div class="settings-row-actions"><button class="btn btn-ghost btn-sm">Log Out</button></div>
           </div>
           <div class="settings-row">
+            <div class="settings-row-main"><div class="settings-row-label">Sign Out Everywhere</div><div class="settings-row-sub">End your sessions on all devices, including this one</div></div>
+            <div class="settings-row-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="signOutEverywhere">Sign Out All</button></div>
+          </div>
+          <div class="settings-row">
             <div class="settings-row-main"><div class="settings-row-label">Self-Destruct Account</div><div class="settings-row-sub">Automatically delete this account after a period of inactivity. Logging in at all resets the clock.</div></div>
             <div class="settings-row-actions">
               <select id="self-destruct-select" onchange="saveSelfDestructMonths(this.value)">
@@ -2692,8 +2696,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/errors.js?v=997a34f272"></script>
 <script src="/js/core/diagnostics.js?v=e23f364239"></script>
 <script src="/js/core/encryption.js?v=829b9647ad"></script>
-<script src="/js/core/data.js?v=d5736151c0"></script>
-<script src="/js/auth/login.js?v=af19d06b91"></script>
+<script src="/js/core/data.js?v=f5eaff1008"></script>
+<script src="/js/auth/login.js?v=ab7eaa66ed"></script>
 <script src="/js/auth/avatar-art.js?v=21ae338783"></script>
 <script src="/js/auth/account.js?v=0e845d99ee"></script>
 <script src="/js/chat/conversations.js?v=a780371248"></script>
@@ -2710,9 +2714,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/assistant.js?v=f3f822b83f"></script>
 <script src="/js/safety/moderation.js?v=3ed808e505"></script>
 <script src="/js/safety/family-meetings.js?v=816cc5c500"></script>
-<script src="/js/ui/enhancements.js?v=38f07d8b41"></script>
+<script src="/js/ui/enhancements.js?v=a3a7167ae2"></script>
 <script src="/js/auth/sign-in.js?v=b6bbe35b80"></script>
-<script src="/js/ui/widgets.js?v=d8d20a5822"></script>
+<script src="/js/ui/widgets.js?v=4758cfefd0"></script>
 
 
 <!-- ADMIN PANEL (only for admin #2015) -->
@@ -3028,7 +3032,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/ui/emoji-art.js?v=78e236f063"></script>
 <script src="/js/ui/occasions.js?v=c92f13a560"></script>
 <script src="/js/safety/content-guard.js?v=efa3563597"></script>
-<script src="/js/safety/lockdown.js?v=26e7501bcc"></script>
+<script src="/js/safety/lockdown.js?v=4e074315e1"></script>
 <script src="/js/ui/i18n.js?v=a0e080724a"></script>
 </body>
 </html>

@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "Faili za gumzo sasa zinafunguka moja kwa moja",
  "Some changes can't be saved on this device. Free up storage space.": "Baadhi ya mabadiliko hayawezi kuhifadhiwa kwenye kifaa hiki. Futa vitu upate nafasi.",
  "Full device storage broke the theme switch and Settings": "Hifadhi iliyojaa iliharibu kubadili mandhari na Mipangilio",
- "Both work, and you are told what can't be saved": "Vyote vinafanya kazi, na unaambiwa kisichoweza kuhifadhiwa"
+ "Both work, and you are told what can't be saved": "Vyote vinafanya kazi, na unaambiwa kisichoweza kuhifadhiwa",
+ "Sign Out Everywhere": "Ondoka Kila Mahali",
+ "End your sessions on all devices, including this one": "Maliza vipindi vyako kwenye vifaa vyote, pamoja na hiki",
+ "Sign Out All": "Ondoka Vyote"
 }

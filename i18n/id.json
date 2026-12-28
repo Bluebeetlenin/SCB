@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "File dari obrolan kini langsung terbuka",
  "Some changes can't be saved on this device. Free up storage space.": "Beberapa perubahan tidak bisa disimpan di perangkat ini. Kosongkan ruang penyimpanan.",
  "Full device storage broke the theme switch and Settings": "Penyimpanan penuh merusak ganti tema dan Pengaturan",
- "Both work, and you are told what can't be saved": "Keduanya berfungsi, dan kamu diberi tahu apa yang tidak tersimpan"
+ "Both work, and you are told what can't be saved": "Keduanya berfungsi, dan kamu diberi tahu apa yang tidak tersimpan",
+ "Sign Out Everywhere": "Keluar di Semua Tempat",
+ "End your sessions on all devices, including this one": "Akhiri sesi Anda di semua perangkat, termasuk yang ini",
+ "Sign Out All": "Keluar Semua"
 }

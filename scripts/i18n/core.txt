@@ -714,3 +714,6 @@ Files from your chats open straight away
 Some changes can't be saved on this device. Free up storage space.
 Full device storage broke the theme switch and Settings
 Both work, and you are told what can't be saved
+Sign Out Everywhere
+End your sessions on all devices, including this one
+Sign Out All

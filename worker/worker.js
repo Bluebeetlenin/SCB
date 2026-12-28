@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-28-hardening-1';
+const WORKER_VERSION = '2026-12-28-sessions-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -149,6 +149,10 @@ export default {
 
       if (path === '/admin/rules' && req.method === 'POST') {
         return await handleAdminRules(req, env, corsHeaders);
+      }
+
+      if (path === '/sessions/revoke' && req.method === 'POST') {
+        return await handleSessionsRevoke(req, env, corsHeaders);
       }
 
       if (path === '/admin/devkey' && req.method === 'POST') {
@@ -401,7 +405,29 @@ async function parentCaller(req, env, corsHeaders, accessToken) {
       if ((await readJson(env, accessToken, `users/${claims.number}/banned`)) === true || (await readJson(env, accessToken, `users/${claims.number}/deleted`)) === true) return { err: jsonResp({ error: 'Account is not available' }, 403, corsHeaders) };
     } catch (e) { return { err: jsonResp({ error: 'Could not check' }, 502, corsHeaders) }; }
   }
+  try { if (await sessionEnded(env, accessToken, claims)) return { err: jsonResp({ error: 'Sign in again' }, 401, corsHeaders) }; }
+  catch (e) { return { err: jsonResp({ error: 'Could not check' }, 502, corsHeaders) }; }
   return { body, claims, email: String(claims.email || '').trim().toLowerCase() };
+}
+// "Sign out everywhere": sessions that began before this moment are over.
+async function sessionEnded(env, accessToken, claims) {
+  const after = await readJson(env, accessToken, `sessions_after/${claims.number}`);
+  return typeof after === 'number' && !(claims.auth_time >= after);
+}
+async function handleSessionsRevoke(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const number = c.claims.number, now = Math.floor(Date.now() / 1000);
+  try {
+    // Firebase first: it stops old sessions renewing, which is what cuts off database access.
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:update`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ localId: 'u' + number, validSince: String(now) })
+    });
+    if (!r.ok) return jsonResp({ error: 'Could not sign out your other devices. Please try again.' }, 502, corsHeaders);
+    await putJson(env, accessToken, `sessions_after/${number}`, now);
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not sign out your other devices. Please try again.' }, 502, corsHeaders); }
 }
 async function handleParentPending(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
@@ -1288,7 +1314,7 @@ async function getAccessToken(serviceAccountJson) {
   const now = Math.floor(Date.now() / 1000);
   const claim = {
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
+    scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/identitytoolkit',
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600,
@@ -1434,6 +1460,7 @@ async function handleDevKey(req, env, corsHeaders) {
   const number = claims.number, accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const no = p => jsonResp({ ...p, status: undefined }, p.status, corsHeaders);
   try {
+    if (await sessionEnded(env, accessToken, claims)) return jsonResp({ error: 'Sign in again' }, 401, corsHeaders);
     if (!(await mayHaveDevKey(env, accessToken, number))) return jsonResp({ error: 'You do not have the developer key permission' }, 403, corsHeaders);
     const audit = async (action, target) => {
       const now = Date.now();

@@ -714,3 +714,6 @@
 713|Algunos cambios no se pueden guardar en este dispositivo. Libera espacio.
 714|Con el almacenamiento lleno fallaban el cambio de tema y los ajustes
 715|Ambos funcionan y te avisamos de lo que no se puede guardar
+716|Cerrar sesión en todas partes
+717|Termina tus sesiones en todos los dispositivos, incluido este
+718|Cerrar todas

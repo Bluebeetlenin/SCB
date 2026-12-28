@@ -714,5 +714,8 @@
  "Files from your chats open straight away": "Файлы из чатов открываются сразу",
  "Some changes can't be saved on this device. Free up storage space.": "Некоторые изменения не сохраняются на этом устройстве. Освободите место.",
  "Full device storage broke the theme switch and Settings": "При заполненной памяти не работали смена темы и настройки",
- "Both work, and you are told what can't be saved": "Всё работает, и мы сообщаем, что не удалось сохранить"
+ "Both work, and you are told what can't be saved": "Всё работает, и мы сообщаем, что не удалось сохранить",
+ "Sign Out Everywhere": "Выйти везде",
+ "End your sessions on all devices, including this one": "Завершить сеансы на всех устройствах, включая это",
+ "Sign Out All": "Выйти везде"
 }
