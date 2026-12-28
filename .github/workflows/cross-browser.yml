@@ -30,7 +30,7 @@ jobs:
           node-version: 22
       - name: Install Playwright with Chromium, WebKit and Firefox
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium webkit firefox
       - name: Check the landing page in all three
         env:
@@ -48,7 +48,7 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
         run: |
-          npm install --no-save playwright axe-core@4
+          npm install --no-save playwright@1.63.0 axe-core@4
           AXE="$PWD/node_modules/axe-core/axe.min.js" node scripts/local-test/a11y-sweep.js --quick
       - name: Feature walkthrough (every area, phone and desktop)
         env:

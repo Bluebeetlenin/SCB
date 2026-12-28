@@ -44,6 +44,8 @@ jobs:
         run: gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels" -f 'labels[]=hold' >/dev/null
       - name: Re-stamp ?v= hashes
         id: stamp
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           python3 "$RUNNER_TEMP/trusted/stamp-assets.py"
           if git diff --quiet -- SoCloudyBro.html; then echo "pushed=no" >> "$GITHUB_OUTPUT"
@@ -52,7 +54,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add SoCloudyBro.html
             git commit -q -m "SCB: re-stamp asset versions (v0 prep)"
-            git push -q origin "HEAD:${{ github.head_ref }}"
+            git push -q origin "HEAD:$HEAD_BRANCH"
             echo "pushed=yes" >> "$GITHUB_OUTPUT"
           fi
       - name: Scan the changes

@@ -27,7 +27,7 @@ async function openAdminPanel(reportedNum){
     const isBanned=!!(u&&u.banned);
     body.innerHTML=`
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-        <div class="avatar" style="width:48px;height:48px;background:var(--accent);color:#fff;font-size:18px">${u?(dec(u.name)||'?').charAt(0).toUpperCase():'?'}</div>
+        <div class="avatar" style="width:48px;height:48px;background:var(--accent);color:#fff;font-size:18px">${u?esc((dec(u.name)||'?').charAt(0).toUpperCase()):'?'}</div>
         <div>
           <div style="font-size:15px;font-weight:600">${esc(u?dec(u.name):'Unknown')}</div>
           <div style="font-size:12px;color:var(--muted)">#${reportedNum}</div>
@@ -719,6 +719,7 @@ const ADMIN_PERMS=[
   {group:'⚠️ Careful: hard to undo',perms:[
     {id:'users_delete',label:'Permanently Delete User Accounts'},
     {id:'groups_delete',label:'Delete Groups'},
+    {id:'dev_key',label:'Developer Key (asked for before anything destructive)'},
     {id:'code_update',label:'Push Live Code Updates (changes the app for everyone)'},
   ]},
 ];
@@ -839,11 +840,11 @@ async function renderAdminFeedbackTab(){
       </div>
       <div id="fb-admin-list">
         ${items.map(item=>`
-          <div class="fb-admin-card" data-type="${item.type}" data-status="${item.status||'new'}" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px">
+          <div class="fb-admin-card" data-type="${esc(item.type)}" data-status="${esc(item.status||'new')}" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
               <span style="font-size:16px">${typeIcons[item.type]||'📝'}</span>
-              <span style="font-weight:600;font-size:13px;flex:1">${item.fromName?esc(item.fromName):'User #'+item.from} ${item.type==='rate'&&item.rating?'<span style="color:#f5c542">'+('★').repeat(item.rating)+'</span>':''}</span>
-              <span style="font-size:10px;color:${statusColor[item.status||'new']||'var(--muted)'};font-weight:600;text-transform:uppercase;letter-spacing:.04em">${item.status||'new'}</span>
+              <span style="font-weight:600;font-size:13px;flex:1">${item.fromName?esc(item.fromName):'User #'+esc(item.from)} ${item.type==='rate'&&item.rating?'<span style="color:#f5c542">'+('★').repeat(Math.min(5,Math.max(0,Math.floor(Number(item.rating)||0))))+'</span>':''}</span>
+              <span style="font-size:10px;color:${statusColor[item.status||'new']||'var(--muted)'};font-weight:600;text-transform:uppercase;letter-spacing:.04em">${esc(item.status||'new')}</span>
               <span style="font-size:10px;color:var(--muted)">${new Date(item.time).toLocaleString()}</span>
             </div>
             ${item.errorCode?`<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Error: <code style="color:var(--text2)">${esc(item.errorCode)}</code></div>`:''}
@@ -1315,7 +1316,7 @@ async function sendAdminWeeklyDigest(btn){
     const topReports=(reports||[]).filter(r=>r.status!=='resolved').slice(0,5)
       // <br>-joined rather than \n-joined: this value is dropped into an HTML
       // email template on the Web3Forms dashboard, where newlines collapse.
-      .map(r=>`• ${r.reportedName||'Unknown'} (#${r.reportedNumber||'?'}): ${r.reason||'no reason given'}`).join('<br>')||'None';
+      .map(r=>`• ${esc(r.reportedName||'Unknown')} (#${esc(r.reportedNumber||'?')}): ${esc(r.reason||'no reason given')}`).join('<br>')||'None';
 
     // Sent as structured fields (not one flat `message` blob) so the Weekly
     // Digest email template's {{merge_tags}} on the Web3Forms dashboard
@@ -1375,7 +1376,7 @@ async function sendAdminWeeklyDigestSilent(){
   const messagesWeek=convos.reduce((sum,c)=>sum+((c.messages||[]).filter(m=>m&&m.time&&(now-m.time)<weekMs).length),0);
   const reportsOpen=(reports||[]).filter(r=>r.status!=='resolved').length;
   const topReports=(reports||[]).filter(r=>r.status!=='resolved').slice(0,5)
-    .map(r=>`• ${r.reportedName||'Unknown'} (#${r.reportedNumber||'?'}): ${r.reason||'no reason given'}`).join('<br>')||'None';
+    .map(r=>`• ${esc(r.reportedName||'Unknown')} (#${esc(r.reportedNumber||'?')}): ${esc(r.reason||'no reason given')}`).join('<br>')||'None';
   // Structured fields, matching the Weekly Digest template's merge tags — see
   // the comment in sendAdminWeeklyDigest().
   await sendWeb3Form({
@@ -1568,11 +1569,12 @@ function renderAdminOwnerToolsTab(){
       <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--danger);padding:8px 0;user-select:none">⚠️ Danger Zone: destructive database tools (click to expand)</summary>
     <div id="admin-rules-section" style="margin-top:16px;">
       <h4 style="margin:0 0 8px;font-size:13px;font-weight:600">Firebase Rules Manager</h4>
-      <textarea id="admin-rules-input" placeholder="Paste Firebase Realtime Database rules JSON here..."
+      <textarea id="admin-rules-input" spellcheck="false" placeholder="Load the live rules, or paste new rules JSON here…"
         style="width:100%;height:160px;font-family:monospace;font-size:12px;background:#1a1a2e;color:#e0e0e0;border:1px solid #444;border-radius:6px;padding:8px;box-sizing:border-box;resize:vertical;"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button onclick="adminLoadRules()" style="flex:1;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">Load Current Rules</button>
-        <button onclick="adminPushRules()" style="flex:1;padding:8px;background:#e74c3c;border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;">Push Rules</button>
+        <button type="button" id="admin-rules-load" style="flex:1;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">Load Current Rules</button>
+        <button type="button" id="admin-rules-previous" style="flex:1;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">Load Previous</button>
+        <button type="button" id="admin-rules-push" style="flex:1;padding:8px;background:#e74c3c;border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;">Push Rules</button>
       </div>
       <div id="admin-heal-log" style="margin-top:8px;font-size:11px;color:#888;font-family:monospace;max-height:80px;overflow-y:auto;white-space:pre-wrap;"></div>
     </div>
@@ -1590,6 +1592,10 @@ function renderAdminOwnerToolsTab(){
     </div>
     </details>
   `;
+  const onRules=(id,fn)=>{ const b=document.getElementById(id); if(b) b.onclick=fn; };
+  onRules('admin-rules-load',()=>adminLoadRules());
+  onRules('admin-rules-previous',()=>adminLoadRules('previous'));
+  onRules('admin-rules-push',()=>adminPushRules());
   renderFeatureFlagsList();
   renderAdminAuditLog();
   renderServiceStatus();

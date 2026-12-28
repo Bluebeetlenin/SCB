@@ -1,4 +1,5 @@
 // Tests the Worker's blacklist routes. Run: node worker/test/blacklist.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

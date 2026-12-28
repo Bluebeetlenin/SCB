@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-28-2fa-proof-1';
+const WORKER_VERSION = '2026-12-28-hardening-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -128,6 +128,9 @@ export default {
       if (path === '/migrate/pwd' && req.method === 'POST') {
         return await handleMigratePwd(req, env, corsHeaders);
       }
+      if (path === '/admin/self-destruct' && req.method === 'POST') {
+        return await handleSelfDestruct(req, env, corsHeaders);
+      }
       if (path === '/security-incident' && req.method === 'POST') {
         return await handleSecurityIncident(req, env, corsHeaders);
       }
@@ -144,6 +147,14 @@ export default {
         return await handleLockdown(req, env, corsHeaders, 'release');
       }
 
+      if (path === '/admin/rules' && req.method === 'POST') {
+        return await handleAdminRules(req, env, corsHeaders);
+      }
+
+      if (path === '/admin/devkey' && req.method === 'POST') {
+        return await handleDevKey(req, env, corsHeaders);
+      }
+
       if (path === '/claude-deploy' && req.method === 'POST') {
         return await handleClaudeDeploy(req, env, corsHeaders);
       }
@@ -152,7 +163,7 @@ export default {
 
     } catch(e) {
       console.error('Worker error:', e.message);
-      return new Response(JSON.stringify({ error: e.message }), {
+      return new Response(JSON.stringify({ error: 'Something went wrong. Please try again.' }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
@@ -174,7 +185,7 @@ async function handleMintToken(req, env, corsHeaders) {
   const hasProof = typeof password === 'string' || typeof googleCredential === 'string' ||
     (passkeyAssertion && typeof passkeyAssertion === 'object') ||
     isValidSecAnswers(secAnswers);
-  if (!number || !hasProof) {
+  if (!isAccountNumber(number) || !hasProof) {
     return jsonResp({ error: 'Missing number and a recognized proof' }, 400, corsHeaders);
   }
 
@@ -184,22 +195,18 @@ async function handleMintToken(req, env, corsHeaders) {
     return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
   }
 
-  const ip = clientIp(req);
-  if (!await takeSlot(env, 'mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS)) {
-    return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
+  // Every try is counted before it is checked, so parallel guesses cannot slip past.
+  // The per-connection count stops one place locking someone else out; the account
+  // count is the ceiling for guesses spread over many addresses.
+  const ip = clientIp(req), who = String(number);
+  const slots = [['mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS], ['mint_try_pair', who + '|' + ip, MINT_TRIES_PER_PAIR, 5 * 60 * 1000], ['mint_try_acct', who, MINT_TRIES_PER_ACCOUNT, HOUR_MS]];
+  for (const [bucket, id, max, ms] of slots) {
+    if (!await takeSlot(env, bucket, id, max, ms)) {
+      if (bucket !== 'mint_fail_ip') await noteLockout(env, accessToken, who);
+      return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
+    }
   }
-
-  const attemptsUrl = `${dbBaseUrl(env)}/rate_limits/login_attempts/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
-  let attempts = null;
-  try {
-    const attemptsRes = await fetch(attemptsUrl);
-    if (attemptsRes.ok) attempts = await attemptsRes.json();
-  } catch (e) {}
-  const now = Date.now();
-  if (attempts && attempts.lockUntil && attempts.lockUntil > now) {
-    const waitSec = Math.ceil((attempts.lockUntil - now) / 1000);
-    return jsonResp({ error: `Too many attempts. Try again in ${waitSec} second(s).` }, 429, corsHeaders);
-  }
+  const handBack = async () => { for (const [bucket, id] of slots) await giveSlotBack(env, bucket, id); };
 
   const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   const userRes = await fetch(userUrl);
@@ -213,36 +220,37 @@ async function handleMintToken(req, env, corsHeaders) {
 
   await addPrivatePassword(user, number, env, accessToken);
   await addPrivatePasskeys(user, number, env, accessToken);
+  await addPrivateSecQuestions(user, number, env, accessToken);
 
   const verified = user ? await verifyMintProof(user, { password, googleCredential, passkeyAssertion, secAnswers }, env) : false;
-
-  if (!verified) {
-    await recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken);
-    return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders);
-  }
-
-  await giveSlotBack(env, 'mint_fail_ip', ip);
+  if (!verified) return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders);
 
   if (body.checkOnly === true) {
+    await handBack();
     return jsonResp({ ok: true, checkOnly: true }, 200, corsHeaders);
   }
 
   let twoFaState = 'off';
   if (env.ENFORCE_2FA === '1' || body.check2fa === true || (typeof body.backupCode === 'string' && body.backupCode)) {
-    const twoFa = await checkTwoFactor(user, number, body, env, accessToken);
+    // A second-step code gets its own, tighter count.
+    const guessing = !!(body.totpCode || body.backupCode);
+    if (guessing && !await takeSlot(env, 'mfa_try_acct', who, MFA_TRIES_PER_HOUR, HOUR_MS)) {
+      await noteLockout(env, accessToken, who);
+      return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
+    }
+    let twoFa;
+    try { twoFa = await checkTwoFactor(user, number, body, env, accessToken); }
+    catch (e) { return jsonResp({ error: 'Could not check the second step. Try again.' }, 502, corsHeaders); }
     twoFaState = !twoFa.required ? 'not-required' : (twoFa.via === 'trusted' ? 'trusted' : 'verified');
     if (twoFa.required && !twoFa.ok) {
-      if (twoFa.wrongCode) {
-        await recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken);
-        return jsonResp({ error: 'Incorrect code', need2fa: true }, 401, corsHeaders);
-      }
+      if (twoFa.wrongCode) return jsonResp({ error: 'Incorrect code', need2fa: true }, 401, corsHeaders);
+      await handBack();
       return jsonResp({ error: 'Two-factor code required', need2fa: true }, 403, corsHeaders);
     }
+    if (guessing) await giveSlotBack(env, 'mfa_try_acct', who);
   }
 
-  if (attempts) {
-    try { await fetch(attemptsUrl, { method: 'DELETE' }); } catch (e) {}
-  }
+  await handBack();
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
   return jsonResp({ token: customToken, twoFa: twoFaState }, 200, corsHeaders);
@@ -251,6 +259,7 @@ async function handleMintToken(req, env, corsHeaders) {
 const BLACKLIST_ADD_PER_HOUR = 5;
 const BLACKLIST_CHECKS_PER_HOUR = 120;
 const MINT_FAILS_PER_IP = 30;
+const MINT_TRIES_PER_PAIR = 5, MINT_TRIES_PER_ACCOUNT = 40, MFA_TRIES_PER_HOUR = 10;
 function callerIp(req) { return req.headers.get('CF-Connecting-IP') || null; }
 function validDeviceId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{6,80}$/.test(id); }
 async function readBlacklist(env, accessToken) {
@@ -306,21 +315,18 @@ async function handleBlacklistCheck(req, env, corsHeaders) {
   const now = Date.now();
   return jsonResp({ blocked: list.some(b => entryBlocks(b, who, env, now)) }, 200, corsHeaders);
 }
+async function googleEmail(credential) {
+  if (typeof credential !== 'string' || !credential) return null;
+  try { const g = await verifyGoogleIdToken(credential); return g.email_verified === true ? cleanEmail(g.email) : null; }
+  catch (e) { return null; }
+}
 async function handleBlacklistAdd(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
   const deviceId = body && body.deviceId;
   if (!validDeviceId(deviceId)) return jsonResp({ error: 'Missing deviceId' }, 400, corsHeaders);
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const ip = callerIp(req);
-  if (ip) {
-    const key = (await sha256Hex(ip)).slice(0, 32);
-    const url = `${dbBaseUrl(env)}/rate_limits/blacklist_add/${key}.json?access_token=${accessToken}`;
-    let rl = null; try { const r = await fetch(url); if (r.ok) rl = await r.json(); } catch (e) {}
-    const now = Date.now();
-    const fresh = rl && rl.windowStart && now - rl.windowStart < 3600000;
-    if (fresh && rl.count >= BLACKLIST_ADD_PER_HOUR) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
-    try { await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fresh ? { windowStart: rl.windowStart, count: rl.count + 1 } : { windowStart: now, count: 1 }) }); } catch (e) {}
-  }
+  if (ip && !(await allowPerHour(env, accessToken, 'blacklist_add', ip, BLACKLIST_ADD_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
   let list; try { list = await readBlacklist(env, accessToken); } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
   const nowAdd = Date.now();
   const entry = { deviceId, ip: ip || null, reason: 'underage_signup', blockedAt: nowAdd };
@@ -331,7 +337,8 @@ async function handleBlacklistAdd(req, env, corsHeaders) {
   if (v2On(env)) {
     entry.ipUntil = nowAdd + ipDays(env) * 86400000;
     entry.clue = await clueOf(req, body);
-    const eh = await emailHashOf(body.email); if (eh) entry.emailHash = eh;
+    const proven = await googleEmail(body.googleCredential);
+    if (proven && proven === cleanEmail(body.email)) entry.emailHash = await emailHashOf(proven);
   }
   if (!list.some(b => b.deviceId === deviceId || (!v2On(env) && ip && b.ip === ip))) {
     const put = await fetch(`${dbBaseUrl(env)}/blacklist/${deviceId}.json?access_token=${accessToken}`, {
@@ -376,16 +383,24 @@ async function readJson(env, accessToken, path) {
   if (!r.ok) throw new Error('read failed: ' + path);
   return r.json();
 }
+const ACCOUNT_KEY = /^[1-9]\d{0,8}$/;
+const isAccountNumber = n => (typeof n === 'number' || typeof n === 'string') && ACCOUNT_KEY.test(String(n));
 function usersFromRaw(raw) {
-  if (!raw) return [];
-  const list = raw.users !== undefined ? raw.users : raw;
-  return (Array.isArray(list) ? list : Object.values(list || {})).filter(u => u && typeof u === 'object' && u.number != null);
+  if (!raw || typeof raw !== 'object') return [];
+  return Object.entries(raw)
+    .filter(([k, u]) => ACCOUNT_KEY.test(k) && u && typeof u === 'object' && String(u.number) === k)
+    .map(([, u]) => u);
 }
-function parentEmailFor(user, priv) { return String((user && user.parentEmail) || (priv && priv.parentEmail) || '').trim().toLowerCase(); }
+function parentEmailFor(user, priv) { return String((priv && priv.parentEmail) || (user && user.parentEmail) || '').trim().toLowerCase(); }
 async function parentCaller(req, env, corsHeaders, accessToken) {
   let body; try { body = await req.json(); } catch (e) { return { err: jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders) }; }
   let claims; try { claims = await verifyFirebaseIdToken(body && body.idToken, env); } catch (e) { return { err: jsonResp({ error: 'Sign in again' }, 401, corsHeaders) }; }
   if (!(await allowPerHour(env, accessToken, 'parent_routes', callerIp(req), 60))) return { err: jsonResp({ error: 'Too many requests' }, 429, corsHeaders) };
+  if (claims.number !== OWNER_NUMBER) {
+    try {
+      if ((await readJson(env, accessToken, `users/${claims.number}/banned`)) === true || (await readJson(env, accessToken, `users/${claims.number}/deleted`)) === true) return { err: jsonResp({ error: 'Account is not available' }, 403, corsHeaders) };
+    } catch (e) { return { err: jsonResp({ error: 'Could not check' }, 502, corsHeaders) }; }
+  }
   return { body, claims, email: String(claims.email || '').trim().toLowerCase() };
 }
 async function handleParentPending(req, env, corsHeaders) {
@@ -397,7 +412,7 @@ async function handleParentPending(req, env, corsHeaders) {
   catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
   const children = users
     .filter(u => String(u.number) !== c.claims.number && u.parentalConsentStatus === 'pending' && parentEmailFor(u, privs[u.number]) === c.email)
-    .map(u => ({ number: u.number, name: u.name || '', birthdate: u.birthdate || '' }));
+    .map(u => ({ number: u.number, name: u.name || '', accountTier: u.accountTier || '' }));
   return jsonResp({ children }, 200, corsHeaders);
 }
 async function handleParentDecide(req, env, corsHeaders) {
@@ -405,11 +420,13 @@ async function handleParentDecide(req, env, corsHeaders) {
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
   const child = Number(c.body.childNumber), decision = c.body.decision;
   if (!Number.isInteger(child) || child < 1 || (decision !== 'approved' && decision !== 'denied')) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
-  if (!c.email) return jsonResp({ error: 'Not the registered parent' }, 403, corsHeaders);
+  if (String(child) === c.claims.number) return jsonResp({ error: 'Not the registered parent' }, 403, corsHeaders);
+  const proven = (await googleEmail(c.body.googleCredential)) || (await otpEmail(env, c.body));
+  if (!proven) return jsonResp({ error: 'Confirm your email with the code we send', needProof: true }, 403, corsHeaders);
   let user, priv;
   try { user = await readJson(env, accessToken, `users/${child}`); priv = await readJson(env, accessToken, `users_private/${child}`); }
   catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
-  if (!user || parentEmailFor(user, priv) !== c.email) return jsonResp({ error: 'Not the registered parent' }, 403, corsHeaders);
+  if (!user || parentEmailFor(user, priv) !== proven) return jsonResp({ error: 'Not the registered parent' }, 403, corsHeaders);
   if (user.parentalConsentStatus !== 'pending') return jsonResp({ error: 'Already decided' }, 409, corsHeaders);
   const put = (field, value) => fetch(`${dbBaseUrl(env)}/users/${child}/${field}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (decision === 'approved') { const r1 = await put('parentNumber', Number(c.claims.number)); if (!r1.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
@@ -435,14 +452,7 @@ const MASS_REPORT_THRESHOLD = 3;
 const MASS_REPORT_CHECKS_PER_HOUR = 30;
 async function allowPerHour(env, accessToken, bucket, ip, limit) {
   if (!ip) return true;
-  const key = (await sha256Hex(ip)).slice(0, 32);
-  const url = `${dbBaseUrl(env)}/rate_limits/${bucket}/${key}.json?access_token=${accessToken}`;
-  let rl = null; try { const r = await fetch(url); if (r.ok) rl = await r.json(); } catch (e) {}
-  const now = Date.now();
-  const fresh = rl && rl.windowStart && now - rl.windowStart < 3600000;
-  if (fresh && rl.count >= limit) return false;
-  try { await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fresh ? { windowStart: rl.windowStart, count: rl.count + 1 } : { windowStart: now, count: 1 }) }); } catch (e) {}
-  return true;
+  return takeSlot(env, bucket, netOf(ip), limit, HOUR_MS);
 }
 async function handleMassReportCheck(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
@@ -505,19 +515,13 @@ async function handlePasskeyOptions(req, env, corsHeaders) {
   return jsonResp({ credentialIds: list.filter(p => p && typeof p.id === 'string').map(p => p.id) }, 200, corsHeaders);
 }
 
-async function recordMintFailure(attempts, attemptsUrl, user, number, now, env, accessToken) {
-  const count = (attempts && attempts.count || 0) + 1;
-  const MAX_ATTEMPTS = 5, LOCKOUT_MS = 5 * 60 * 1000;
-  const justLockedOut = count >= MAX_ATTEMPTS;
-  const next = justLockedOut ? { count: 0, lockUntil: now + LOCKOUT_MS } : { count, lockUntil: null };
+// The app tells the account holder that someone has been guessing. Written once per five minutes.
+async function noteLockout(env, accessToken, number) {
+  if (!await takeSlot(env, 'lockout_note', number, 1, 5 * 60 * 1000)) return;
   try {
-    await fetch(attemptsUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+    if (!(await readJson(env, accessToken, `users/${number}/number`))) return;
+    await putJson(env, accessToken, `users/${number}/lastLockoutAt`, Date.now());
   } catch (e) {}
-  if (justLockedOut && user) {
-    try {
-      await fetch(`${dbBaseUrl(env)}/users/${encodeURIComponent(number)}/lastLockoutAt.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(now) });
-    } catch (e) {}
-  }
 }
 
 function base32DecodeBytes(str) {
@@ -570,10 +574,9 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   }
   let secret = user.totpSecret;
   if (!secret) {
-    try {
-      const r = await fetch(`${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpSecret.json?access_token=${accessToken}`);
-      if (r.ok) secret = await r.json();
-    } catch (e) {}
+    const r = await fetch(`${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpSecret.json?access_token=${accessToken}`);
+    if (!r.ok) throw new Error('could not read the second step');
+    secret = await r.json();
   }
   if (!secret || typeof secret !== 'string') return { required: false, ok: true };
   const token = body.trustedDeviceToken;
@@ -584,10 +587,17 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   if (typeof body.totpCode !== 'string' || !body.totpCode) return { required: true, ok: false, wrongCode: false };
   const step = await totpMatchStep(secret, body.totpCode);
   const stepUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpLastStep.json?access_token=${accessToken}`;
-  let last = -1;
-  try { const r = await fetch(stepUrl); if (r.ok) { const v = await r.json(); if (typeof v === 'number') last = v; } } catch (e) {}
-  const ok = step !== null && step > last;
-  if (ok) { try { await fetch(stepUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(step) }); } catch (e) {} }
+  let last = -1, etag = null;
+  const sr = await fetch(stepUrl, { headers: { 'X-Firebase-ETag': 'true' } });
+  if (!sr.ok) throw new Error('could not read the second step');
+  etag = sr.headers.get('ETag');
+  { const v = await sr.json(); if (typeof v === 'number') last = v; }
+  let ok = step !== null && step > last;
+  if (ok) {
+    // Written only if nobody used a code since the read, so two requests cannot share one.
+    const w = await fetch(stepUrl, { method: 'PUT', headers: etag ? { 'Content-Type': 'application/json', 'if-match': etag } : { 'Content-Type': 'application/json' }, body: JSON.stringify(step) });
+    ok = w.ok;
+  }
   return { required: true, ok, wrongCode: !ok, via: 'code' };
 }
 
@@ -610,6 +620,14 @@ async function addPrivatePassword(user, number, env, accessToken) {
   }
 }
 
+async function addPrivateSecQuestions(user, number, env, accessToken) {
+  if (!user) return;
+  try {
+    const q = await readJson(env, accessToken, `users_private/${number}/secQuestions`);
+    if (Array.isArray(q) && q.length === 2) user.secQuestions = q;
+  } catch (e) {}
+}
+
 async function handleSignupBootstrap(req, env, corsHeaders) {
   let body;
   try { body = await req.json(); } catch (e) {
@@ -620,7 +638,7 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   if (!number || typeof pwdHash !== 'string' || !pwdHash) {
     return jsonResp({ error: 'Missing number and pwdHash' }, 400, corsHeaders);
   }
-  if (!/^\d{4,5}$/.test(String(number)) || Number(number) < 1000 || String(number) === OWNER_NUMBER) {
+  if (!/^[1-9]\d{3,4}$/.test(String(number)) || String(number) === OWNER_NUMBER) {
     return jsonResp({ error: 'That number is not available.' }, 409, corsHeaders);
   }
   if (!await takeSlot(env, 'signup_ip', clientIp(req), 10, HOUR_MS)) {
@@ -635,6 +653,12 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
     return jsonResp({ error: 'That number is reserved.' }, 409, corsHeaders);
   }
   const email = String(body.email || '').trim().toLowerCase().slice(0, 254), googleSub = String(body.googleSub || '').slice(0, 64);
+  try {
+    const who = { deviceId: validDeviceId(body.deviceId) ? body.deviceId : undefined, ip: callerIp(req) };
+    if (v2On(env)) { who.emailHash = await emailHashOf(email); who.clue = await clueOf(req, body); }
+    const now = Date.now();
+    if ((await readBlacklist(env, accessToken)).some(b => entryBlocks(b, who, env, now))) return jsonResp({ error: 'Sign-up is not available on this device.' }, 403, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check. Please try again.' }, 502, corsHeaders); }
   if (email || googleSub) {
     const all = usersFromRaw(await readJson(env, accessToken, 'users'));
     const privs = email ? Object.values((await readJson(env, accessToken, 'users_private')) || {}) : [];
@@ -675,7 +699,7 @@ async function handleHashParams(req, env, corsHeaders) {
     return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders);
   }
   const number = String(body && body.number);
-  if (!/^\d{1,9}$/.test(number)) return jsonResp({ error: 'Missing number' }, 400, corsHeaders);
+  if (!ACCOUNT_KEY.test(number)) return jsonResp({ error: 'Missing number' }, 400, corsHeaders);
   if (!await takeSlot(env, 'params_ip', clientIp(req), 120, HOUR_MS)) {
     return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
   }
@@ -684,6 +708,7 @@ async function handleHashParams(req, env, corsHeaders) {
   if (!userRes.ok) return jsonResp({ error: 'Could not look up account' }, 502, corsHeaders);
   const user = await userRes.json();
   await addPrivatePassword(user, number, env, accessToken);
+  await addPrivateSecQuestions(user, number, env, accessToken);
   const questions = user && Array.isArray(user.secQuestions) ? user.secQuestions : [];
   return jsonResp({
     password: hashParams(user && user.pwd),
@@ -974,7 +999,7 @@ async function handleVerifyOtp(req, env, corsHeaders) {
   if (Date.now() > payload.exp) {
     return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
-  if (!await takeSlot(env, 'otp_verify', challenge, 5, OTP_TTL_MS)) {
+  if (!await takeSlot(env, 'otp_verify', String(payload.codeMac), 5, OTP_TTL_MS)) {
     return jsonResp({ error: 'Too many attempts: request a new code' }, 429, corsHeaders);
   }
   const codeMac = await otpCodeMac(env, payload.email, payload.exp, code);
@@ -984,6 +1009,16 @@ async function handleVerifyOtp(req, env, corsHeaders) {
   return jsonResp({ ok: true, email: payload.email }, 200, corsHeaders);
 }
 
+// The email a valid emailed code proves, or null.
+async function otpEmail(env, body) {
+  const challenge = typeof body.otpChallenge === 'string' ? body.otpChallenge : '';
+  const code = typeof body.otpCode === 'string' ? body.otpCode.trim() : '';
+  if (!challenge || !/^\d{6}$/.test(code)) return null;
+  let payload; try { payload = await verifyOtpChallenge(env, challenge); } catch (e) { return null; }
+  if (Date.now() > payload.exp) return null;
+  if (!await takeSlot(env, 'otp_verify', String(payload.codeMac), 5, OTP_TTL_MS)) return null;
+  return (await otpCodeMac(env, payload.email, payload.exp, code)) === payload.codeMac ? cleanEmail(payload.email) : null;
+}
 async function getOtpHmacKey(env) {
   const sa = parseServiceAccount(env.SERVICE_ACCOUNT_JSON);
   const keyMaterial = new TextEncoder().encode('scb-otp-v1:' + sa.private_key);
@@ -1034,8 +1069,15 @@ function otpCodeMac(env, email, exp, code) {
 
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_CSP_REPORT_CHARS = 8000;
+function netOf(ip) {
+  if (!ip || ip.indexOf(':') === -1 || ip.indexOf('.') !== -1) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];
+  const full = tail === undefined ? h : h.concat(Array(Math.max(0, 8 - h.length - t.length)).fill('0'), t);
+  return full.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
 function clientIp(req) {
-  return req.headers.get('CF-Connecting-IP') || 'unknown';
+  return netOf(req.headers.get('CF-Connecting-IP') || 'unknown');
 }
 async function takeSlot(env, bucket, id, max, windowMs) {
   try {
@@ -1312,7 +1354,8 @@ async function _encryptPiece(env, text) {
   const out = new Uint8Array(12 + ct.length); out.set(iv, 0); out.set(ct, 12); return out;
 }
 function vaultStore(env) {
-  if (env.B2_KEY_ID && env.B2_APP_KEY && env.B2_BUCKET && env.B2_ENDPOINT) {
+  // Nothing leaves Cloudflare unencrypted: without the key there is no off-site copy.
+  if (env.B2_KEY_ID && env.B2_APP_KEY && env.B2_BUCKET && env.B2_ENDPOINT && env.VAULT_ENC_KEY) {
     return {
       kind: 'b2',
       async put(key, text) {
@@ -1346,6 +1389,123 @@ async function lockdownActive(env, accessToken) {
 async function putJson(env, accessToken, path, value) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (!r.ok) throw new Error('write failed: ' + path);
+}
+// Developer keys: a 10 digit code an admin is shown once and types before anything destructive.
+// Only a keyed hash is stored, in a node no browser can read. Ten wrong tries an hour, then wait.
+const DEVKEY_TRIES = 10;
+const DEVKEY_WINDOW_MS = 5 * 60 * 1000, DEVKEY_FRESH_S = 10 * 60;
+// A right code opens a short window for the sign-in session that typed it, and no other.
+// Releasing a lockdown needs that window.
+async function devUnlocked(env, accessToken, claims) {
+  const u = await readJson(env, accessToken, `dev_unlock/${claims.number}`);
+  return !!u && u.until > Date.now() && u.at === (claims.auth_time || 0);
+}
+async function devKeyHash(env, salt, code) { return _hex(await _hmac(env.SERVICE_ACCOUNT_JSON, salt + ':' + code)); }
+function newDevKey() {
+  let out = '';
+  while (out.length < 10) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 250 && out.length < 10) out += b % 10;
+  return out;
+}
+async function mayHaveDevKey(env, accessToken, number) {
+  if (number === OWNER_NUMBER) return true;
+  const a = await readJson(env, accessToken, `users/${number}/adminAccess`);
+  if (!a || (a.expiresAt && Date.now() >= a.expiresAt)) return false;
+  return Object.values(a.permissions || {}).includes('dev_key');
+}
+// null when the code is right, otherwise { error, status, ... } to send back.
+async function checkDevKey(env, accessToken, number, code) {
+  const rec = await readJson(env, accessToken, `dev_keys/${number}`);
+  if (!rec) return { status: 403, error: 'Create your developer key first', noKey: true };
+  const slot = `dev_key_tries/${number}/${Math.floor(Date.now() / 3600000)}`;
+  const count = async by => {
+    const r = await fetch(`${dbBaseUrl(env)}/${slot}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': { increment: by } }) });
+    if (!r.ok) throw new Error('could not count the try');
+    return r.json();
+  };
+  const tries = await count(1);
+  if (typeof tries !== 'number' || tries > DEVKEY_TRIES) return { status: 429, error: 'Too many wrong codes. Try again in an hour.' };
+  if (typeof code !== 'string' || !(await safeEqual(await devKeyHash(env, rec.salt, code), rec.hash))) return { status: 403, error: 'Wrong developer key', wrong: true };
+  await count(-1);
+  return null;
+}
+async function handleDevKey(req, env, corsHeaders) {
+  let body, claims;
+  try { body = await req.json(); claims = await verifyFirebaseIdToken(body && body.idToken, env); } catch (e) { return jsonResp({ error: 'Sign in again' }, 401, corsHeaders); }
+  const number = claims.number, accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const no = p => jsonResp({ ...p, status: undefined }, p.status, corsHeaders);
+  try {
+    if (!(await mayHaveDevKey(env, accessToken, number))) return jsonResp({ error: 'You do not have the developer key permission' }, 403, corsHeaders);
+    const audit = async (action, target) => {
+      const now = Date.now();
+      try { await putJson(env, accessToken, `admin_site/audit_log/w${now}_${Math.random().toString(36).slice(2, 8)}`, { at: now, by: Number(number), action, ...(target ? { target } : {}) }); }
+      catch (e) { console.warn('audit entry not saved', e.message); }
+    };
+    const rec = await readJson(env, accessToken, `dev_keys/${number}`);
+    if (body.action === 'status') return jsonResp({ ok: true, has: !!rec, at: rec ? rec.at : null }, 200, corsHeaders);
+    if (body.action === 'lock') { await putJson(env, accessToken, `dev_unlock/${number}`, null); return jsonResp({ ok: true }, 200, corsHeaders); }
+    if (body.action === 'create') {
+      if (!(Date.now() / 1000 - claims.auth_time < DEVKEY_FRESH_S)) return jsonResp({ error: 'Sign out and back in, then make the key within 10 minutes' }, 403, corsHeaders);
+      if (rec) { const bad = await checkDevKey(env, accessToken, number, body.code); if (bad) return no(bad); }
+      const code = newDevKey(), salt = _hex(crypto.getRandomValues(new Uint8Array(16)));
+      await putJson(env, accessToken, `dev_keys/${number}`, { salt, hash: await devKeyHash(env, salt, code), at: Date.now() });
+      await audit('created a developer key');
+      return jsonResp({ ok: true, code }, 200, corsHeaders);
+    }
+    const bad = await checkDevKey(env, accessToken, number, body.code); if (bad) return no(bad);
+    if (body.action === 'verify') {
+      await putJson(env, accessToken, `dev_unlock/${number}`, { until: Date.now() + DEVKEY_WINDOW_MS, at: claims.auth_time || 0 });
+      return jsonResp({ ok: true }, 200, corsHeaders);
+    }
+    if (body.action === 'reset') {
+      const n = Number(body.number);
+      if (number !== OWNER_NUMBER || !Number.isInteger(n) || n < 1 || String(n) === OWNER_NUMBER) return jsonResp({ error: 'Only the owner can reset another admin\'s key' }, 403, corsHeaders);
+      await putJson(env, accessToken, `dev_keys/${n}`, null);
+      await putJson(env, accessToken, `dev_unlock/${n}`, null);
+      await audit('reset a developer key', n);
+      return jsonResp({ ok: true }, 200, corsHeaders);
+    }
+    return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  } catch (e) { return jsonResp({ error: e.message }, 502, corsHeaders); }
+}
+
+// Admin → Owner Tools → Firebase Rules Manager. A browser can't read or publish database
+// rules; the service account can. Owner only. What is live is saved before every publish.
+// Publishing also needs the owner's developer key.
+const RULES_MAX = 200000;
+function parseRules(text) {
+  const bare = text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str || '');
+  return JSON.parse(bare);
+}
+async function handleAdminRules(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const url = `${dbBaseUrl(env)}/.settings/rules.json?access_token=${accessToken}`;
+  const live = async () => { const r = await fetch(url); if (!r.ok) throw new Error('could not read the live rules'); return r.text(); };
+  try {
+    if (c.body.action === 'get') return jsonResp({ ok: true, rules: await live() }, 200, corsHeaders);
+    if (c.body.action === 'previous') {
+      const b = await readJson(env, accessToken, 'rules_backups/latest');
+      return b && b.rules ? jsonResp({ ok: true, rules: b.rules, at: b.at }, 200, corsHeaders) : jsonResp({ error: 'Nothing saved yet' }, 404, corsHeaders);
+    }
+    if (c.body.action !== 'publish') return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+    const bad = await checkDevKey(env, accessToken, c.claims.number, c.body.devKey);
+    if (bad) return jsonResp({ error: bad.error, noKey: bad.noKey, wrong: bad.wrong }, bad.status, corsHeaders);
+    const text = c.body.rules;
+    if (typeof text !== 'string' || !text || text.length > RULES_MAX) return jsonResp({ error: 'Rules are missing or too large' }, 400, corsHeaders);
+    let parsed; try { parsed = parseRules(text); } catch (e) { return jsonResp({ error: 'Not valid JSON: ' + e.message }, 400, corsHeaders); }
+    const root = parsed && parsed.rules;
+    if (!root || typeof root !== 'object') return jsonResp({ error: 'There is no "rules" section' }, 400, corsHeaders);
+    if ([root['.read'], root['.write']].some(v => v === true || v === 'true')) return jsonResp({ error: 'Refused: these rules open the whole database to everyone' }, 400, corsHeaders);
+    const now = Date.now(), before = { at: now, by: Number(c.claims.number), rules: await live() };
+    await putJson(env, accessToken, `rules_backups/${now}`, before);
+    await putJson(env, accessToken, 'rules_backups/latest', before);
+    const r = await fetch(url, { method: 'PUT', body: text });
+    if (!r.ok) { const d = await r.json().catch(() => null); return jsonResp({ error: 'Firebase refused them: ' + ((d && d.error) || r.status) }, 400, corsHeaders); }
+    try { await putJson(env, accessToken, `admin_site/audit_log/w${now}_${Math.random().toString(36).slice(2, 8)}`, { at: now, by: before.by, action: 'published database rules' }); }
+    catch (e) { console.warn('rules published, audit entry not saved', e.message); }
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: e.message }, 502, corsHeaders); }
 }
 async function handleSecurityIncident(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
@@ -1419,11 +1579,13 @@ async function handleLockdown(req, env, corsHeaders, action) {
   const now = Date.now();
   try {
     if (action === 'release') {
+      if (!(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
       await putJson(env, accessToken, 'lockdown', { active: false, at: now, releasedAt: now });
       await putJson(env, accessToken, 'security_alert', null);
       return jsonResp({ ok: true, active: false }, 200, corsHeaders);
     }
     let id, cursor = null;
+    if (action === 'start' && !(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
     if (action === 'start') {
       id = 'ld_' + now;
       await putJson(env, accessToken, 'lockdown', { active: true, at: now, id, message: 'SoCloudyBro is offline while we check on a security problem. Your messages are safe.' });
@@ -1449,6 +1611,7 @@ async function handleRecoveryQuestions(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   if (!(await allowPerHour(env, accessToken, 'recovery_questions', callerIp(req), 30))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
   const user = await readJson(env, accessToken, `users/${n}`);
+  await addPrivateSecQuestions(user, n, env, accessToken);
   const qs = user && !user.deleted && !user.banned && Array.isArray(user.secQuestions) && user.secQuestions.length === 2 ? user.secQuestions.map(q => String((q && q.q) || '')) : null;
   return jsonResp({ ok: true, exists: !!(user && !user.deleted), questions: qs }, 200, corsHeaders);
 }
@@ -1477,13 +1640,10 @@ async function handleLoginLookup(req, env, corsHeaders) {
   if (!(await allowPerHour(env, accessToken, 'login_lookup', callerIp(req), LOGIN_LOOKUPS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
   try {
     const users = usersFromRaw(await readJson(env, accessToken, 'users'));
-    let hit = users.find(u => String(u.email || '').trim().toLowerCase() === email);
-    if (!hit) {
-      const privs = (await readJson(env, accessToken, 'users_private')) || {};
-      const n = Object.keys(privs).find(k => privs[k] && String(privs[k].email || '').trim().toLowerCase() === email);
-      if (n) hit = { number: Number(n) };
-    }
-    return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
+    const found = new Set(users.filter(u => String(u.email || '').trim().toLowerCase() === email).map(u => String(u.number)));
+    const privs = (await readJson(env, accessToken, 'users_private')) || {};
+    for (const k of Object.keys(privs)) if (ACCOUNT_KEY.test(k) && privs[k] && String(privs[k].email || '').trim().toLowerCase() === email) found.add(k);
+    return jsonResp({ ok: true, number: found.size === 1 ? Number([...found][0]) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
 // Which account a verified Google sign-in belongs to, so the app can sign in before reading accounts.
@@ -1496,8 +1656,9 @@ async function handleGoogleLookup(req, env, corsHeaders) {
   catch (e) { return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders); }
   try {
     const users = usersFromRaw(await readJson(env, accessToken, 'users'));
-    const hit = users.find(u => u.googleSub && u.googleSub === claims.sub);
-    return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
+    const hits = users.filter(u => u.googleSub && u.googleSub === claims.sub);
+    if (hits.length > 1) return jsonResp({ error: 'This Google account is linked to more than one account. Sign in with your number and password.' }, 409, corsHeaders);
+    return jsonResp({ ok: true, number: hits.length ? Number(hits[0].number) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
 async function handleAdminAccountEmail(req, env, corsHeaders) {
@@ -1558,6 +1719,7 @@ async function handleMigrateEmailDob(req, env, corsHeaders) {
   const mode = String(c.body.mode || '');
   if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
   try {
+    if (mode !== 'dry' && !(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
     const users = usersFromRaw(await readJson(env, accessToken, 'users'));
     const privs = (await readJson(env, accessToken, 'users_private')) || {};
     const now = Date.now();
@@ -1607,13 +1769,52 @@ async function handleMigrateEmailDob(req, env, corsHeaders) {
     return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
+// Accounts whose owner asked for removal after months of no use. Run when the site owner
+// opens the app. The server decides who is due, so the request can name nobody.
+async function handleSelfDestruct(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  try {
+    const users = usersFromRaw(await readJson(env, accessToken, 'users'));
+    const now = Date.now();
+    let destroyed = 0;
+    for (const u of users) {
+      const months = Number(u.selfDestructMonths) || 0;
+      if (months <= 0 || u.deleted || String(u.number) === OWNER_NUMBER) continue;
+      // The latest sign of life: one stale field must not remove an account that is in use.
+      const last = Math.max(Number(u.lastActive) || 0, Number(u.lastSeen) || 0, Number(u.createdAt) || 0);
+      if (!last || now - last < months * 30 * 86400000) continue;
+      // Written first: afterwards this entry is the only record of who it was.
+      const log = await fetch(`${dbBaseUrl(env)}/admin_site/self_destructed_log.json?access_token=${accessToken}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ number: u.number, name: String(u.name || '#' + u.number), lastSeen: last, selfDestructMonths: months, destroyedAt: now,
+          devices: Object.values(u.devices || {}).map(d => d && d.label).filter(Boolean) })
+      });
+      if (!log.ok) throw new Error('write failed: log');
+      const gone = { name: 'Deleted User', bio: '', customStatus: '', avatar: '', email: '', birthdate: '', googleEmail: '', linkedSyntaxAccountName: '',
+        deleted: true, totpEnabled: false, faceMfaEnabled: false, selfDestructMonths: 0 };
+      for (const f of ['pwd', 'totpSecret', 'faceDescriptor', 'googleSub', 'linkedSyntaxAccount', 'blocked', 'blockedCalls', 'blockedMessages',
+        'devices', 'e2eEnc', 'e2eEncG', 'avatar3d', 'secQuestions', 'passkeys', 'trustedDevices', 'backupCodes', 'backupPinHash']) gone[f] = null;
+      const up = {};
+      for (const [f, v] of Object.entries(gone)) up[`users/${u.number}/${f}`] = v;
+      up[`users_private/${u.number}`] = null;
+      await patchRoot(env, accessToken, up);
+      destroyed++;
+    }
+    return jsonResp({ ok: true, destroyed }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
+}
+
 async function patchRoot(env, accessToken, updates) {
   const r = await fetch(`${dbBaseUrl(env)}/.json?access_token=${accessToken}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) });
   if (!r.ok) throw new Error('write failed');
 }
 const isHash = (v) => typeof v === 'string' && v !== '';
+// Recovery answers whose hashes are still on the shared account list.
+const publicAnswers = u => Array.isArray(u.secQuestions) && u.secQuestions.some(q => q && q.hash);
 function pwdScan(users, privs, marks) {
-  const r = { accounts: users.length, withPublic: 0, withPrivate: 0, missing: 0, differing: 0, marked: 0, publicOnlyUnmarked: 0 };
+  const r = { accounts: users.length, withPublic: 0, withPrivate: 0, missing: 0, differing: 0, marked: 0, publicOnlyUnmarked: 0, answersPublic: users.filter(publicAnswers).length };
   const missing = [], differing = [];
   for (const u of users) {
     const n = u.number, pr = (privs && privs[n] && privs[n].pwd);
@@ -1634,6 +1835,7 @@ async function handleMigratePwd(req, env, corsHeaders) {
   const mode = String(c.body.mode || '');
   if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
   try {
+    if (mode !== 'dry' && !(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
     const users = usersFromRaw(await readJson(env, accessToken, 'users'));
     const privs = (await readJson(env, accessToken, 'users_private')) || {};
     const marks = (await readJson(env, accessToken, 'migration/pwd_moved')) || {};
@@ -1645,7 +1847,10 @@ async function handleMigratePwd(req, env, corsHeaders) {
     }
     if (mode === 'copy') {
       const up = {};
-      for (const u of users) { if (isHash(u.pwd) && !isHash(privs[u.number] && privs[u.number].pwd)) up[`users_private/${u.number}/pwd`] = u.pwd; }
+      for (const u of users) {
+        if (isHash(u.pwd) && !isHash(privs[u.number] && privs[u.number].pwd)) up[`users_private/${u.number}/pwd`] = u.pwd;
+        if (publicAnswers(u) && !(privs[u.number] && privs[u.number].secQuestions)) up[`users_private/${u.number}/secQuestions`] = u.secQuestions;
+      }
       let changed = 0, failed = 0;
       if (Object.keys(up).length) { try { await patchRoot(env, accessToken, up); } catch (e) { failed = Object.keys(up).length; } }
       const after = (await readJson(env, accessToken, 'users_private')) || {};
@@ -1663,6 +1868,8 @@ async function handleMigratePwd(req, env, corsHeaders) {
       if (summary.missing !== 0 || summary.differing !== 0) return jsonResp({ error: 'Not safe yet', ...summary }, 409, corsHeaders);
       const up = {}; let changed = 0;
       for (const u of users) {
+        // Answers go only where the owner-only copy exists; the question names stay.
+        if (publicAnswers(u) && privs[u.number] && privs[u.number].secQuestions) { up[`users/${u.number}/secQuestions`] = u.secQuestions.map(q => ({ q: String((q && q.q) || '') })); if (!isHash(u.pwd)) changed++; }
         if (!isHash(u.pwd)) continue;
         up[`migration/pwd_moved/${u.number}`] = true;
         up[`users/${u.number}/pwd`] = null;
@@ -1685,17 +1892,27 @@ async function handleMigratePwd(req, env, corsHeaders) {
     return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
+// A big backup outlasts the five-minute window, so the first page hands out a 30-minute pass
+// that only reads the same export, for the same sign-in.
+const EXPORT_TICKET_MS = 30 * 60 * 1000;
+async function exportTicket(env, claims, exp) { return exp + '.' + _hex(await _hmac(env.SERVICE_ACCOUNT_JSON, 'export|' + claims.number + '|' + (claims.auth_time || 0) + '|' + exp)); }
+async function exportTicketOk(env, claims, ticket) {
+  const exp = Number(String(ticket || '').split('.')[0]);
+  return exp > Date.now() && await safeEqual(String(ticket), await exportTicket(env, claims, exp));
+}
 async function handleLockdownExport(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
   if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
   try {
     const b = c.body || {};
+    const unlocked = await devUnlocked(env, accessToken, c.claims);
+    if (!unlocked && !(b.node && await exportTicketOk(env, c.claims, b.ticket))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
     if (!b.node) {
       const sr = await fetch(`${dbBaseUrl(env)}/.json?shallow=true&access_token=${accessToken}`);
       if (!sr.ok) return jsonResp({ error: 'read-failed' }, 502, corsHeaders);
       const nodes = Object.keys((await sr.json()) || {}).filter(n => n !== 'lockdown' && n !== 'lockdown_private').sort();
-      return jsonResp({ ok: true, nodes }, 200, corsHeaders);
+      return jsonResp({ ok: true, nodes, ticket: await exportTicket(env, c.claims, Date.now() + EXPORT_TICKET_MS) }, 200, corsHeaders);
     }
     const node = String(b.node); if (!/^[A-Za-z0-9_\-]{1,64}$/.test(node)) return jsonResp({ error: 'Bad node' }, 400, corsHeaders);
     const after = typeof b.after === 'string' ? b.after : null;

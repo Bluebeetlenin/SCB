@@ -655,11 +655,26 @@ function joinMeetingFromLobby(){
 }
 // Group → meeting entry point. The code is derived from the group key so
 // everyone in the group lands in the same room.
-function startMeetingForActiveGroup(){
-  if(!activeConvo){ openMeetingsPanel(); return; }
+// A group's meeting code comes from the group's own secret key: only members can work it
+// out, and it changes when the key does (someone removed). The group's ID is only the time
+// it was made, so it is used just for an old group that has no key.
+async function groupMeetingCode(c){
+  try{
+    const key=await getGroupAesKey(c);
+    if(key){
+      const mac=await crypto.subtle.importKey('raw',await _exportRawAesKey(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+      const sig=new Uint8Array(await crypto.subtle.sign('HMAC',mac,new TextEncoder().encode('scb-group-meeting-v1')));
+      const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return 'GRP-'+Array.from(sig.slice(0,12),b=>abc[b%32]).join('');
+    }
+  }catch(e){ console.warn('group meeting code failed',e&&e.message); }
+  return ('GRP-'+String(c.key||'').replace(/[^A-Za-z0-9]/g,'').slice(-10)).toUpperCase();
+}
+async function startMeetingForActiveGroup(){
+  const c=activeConvo;
+  if(!c){ openMeetingsPanel(); return; }
   if(blockIfRestricted('noVoice','Meetings are turned off for your account.')) return;
-  const id=('GRP-'+String(activeConvo.key||'').replace(/[^A-Za-z0-9]/g,'').slice(-10)).toUpperCase();
-  joinMeeting(id,{name:cleanMeetingName(activeConvo.name)});
+  joinMeeting(await groupMeetingCode(c),{name:cleanMeetingName(c.name)});
 }
 
 // ---- Transport selection ----------------------------------------------------

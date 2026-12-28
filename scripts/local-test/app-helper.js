@@ -29,6 +29,7 @@ exports.openApp = async function (browser, { viewport = { width: 1280, height: 8
     document.querySelectorAll('.overlay.visible').forEach(o => o.classList.remove('visible'));
     try { renderMyCard(); renderSidebar(); } catch (e) {} try { launched = false; } catch (e) {}
   }, { seed, who });
+  await p.evaluate(() => { window._devKeyAllowReal = window.devKeyAllow; window.devKeyAllow = async () => true; });
   await p.evaluate(() => launch()).catch(e => errs.push('launch: ' + e.message)); await p.waitForTimeout(2200);
   await p.evaluate(() => { document.querySelectorAll('.overlay.visible').forEach(o => o.classList.remove('visible')); document.querySelectorAll('.tbr-dismiss').forEach(x => x.click()); });
   return { p, ctx, errs };

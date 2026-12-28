@@ -8,9 +8,10 @@
 // We monkey-patch the existing renderMessages
 // renderMessages fully replaced below
 function renderFileBubble(bubble,fileData){
-  const url=esc(fileData.url||'');
+  // Attachment details can be decrypted after loading, so they are checked here too.
+  const url=esc(scbSafeLink(fileData.url||''));
   const name=esc(fileData.name||'file');
-  const type=fileData.type||'';
+  const type=typeof fileData.type==='string'?fileData.type:'';
   const size=fmtFileSize(fileData.size);
   if(type.startsWith('image/')){
     bubble.className='bubble gif-bubble';
@@ -309,7 +310,8 @@ function renderMessages(msgs) {
     }
     if (m.replyTo) {
       const rq = document.createElement('div'); rq.className = 'msg-reply-quote';
-      rq.innerHTML = '<b>' + esc(dec(m.replyTo.name || '')) + '</b>: ' + esc(dec(m.replyTo.snippet || ''));
+      const q = msgQuote(m);
+      rq.innerHTML = '<b>' + esc(q.name) + '</b>: ' + esc(q.snippet);
       rq.onclick = (ev) => { ev.stopPropagation(); scrollToMessage(m.replyTo.id); };
       body.appendChild(rq);
     }
@@ -377,7 +379,7 @@ function renderMessages(msgs) {
       renderReactions(m.reactions, m, body);
     }
     const meta = document.createElement('div'); meta.className = 'msg-meta';
-    meta.innerHTML = '<span>' + fmtTime(m.time) + '</span>' + (m.pending ? '<span class="msg-seen" title="Will send once you\'re back online">\u23f3 pending</span>' : (isMe && m.seen && m.seen.length ? '<span class="msg-seen">\u2713 seen by ' + m.seen.length + '</span>' : ''));
+    meta.innerHTML = '<span>' + fmtTime(m.time) + '</span>' + (m.pending ? '<span class="msg-seen" title="Will send once you\'re back online">\u23f3 pending</span>' : (isMe && Array.isArray(m.seen) && m.seen.length ? '<span class="msg-seen">\u2713 seen by ' + Number(m.seen.length) + '</span>' : ''));
     body.appendChild(meta);
     if (_threadReplyCounts[m.id]) {
       const threadPill = document.createElement('div');
@@ -564,9 +566,15 @@ async function sendMsg(gifUrl) {
       if (Array.isArray(c.pendingApproval) && c.pendingApproval.includes(me.number)) msg.quarantined = true;
     }
     // The quoted text and name are encrypted like other stored text; they used to be saved in plain text.
-    if (replyingTo) { msg.replyTo = { id: replyingTo.id, from: replyingTo.from, name: enc(replyingTo.name || ''), snippet: enc(replyingTo.snippet || '') }; }
+    const quoted = replyingTo ? { name: replyingTo.name || '', snippet: replyingTo.snippet || '' } : null;
+    if (quoted) msg.replyTo = { id: replyingTo.id, from: replyingTo.from };
     const aesKey = await getConvoAesKey(c);
     if (!aesKey && isSelfKey(key)) { input.value = _originalText; showToast('Not saved', 'This device can\'t encrypt your note.'); return; }
+    // The quote is part of the message, so it gets the chat's own key. The app-wide
+    // key is only the fallback for a chat that has none yet.
+    const cq = quoted && aesKey ? await aesEnc(aesKey, JSON.stringify(quoted)) : null;
+    if (cq) msg.replyTo.cq = cq;
+    else if (quoted) { msg.replyTo.name = enc(quoted.name); msg.replyTo.snippet = enc(quoted.snippet); }
     if (gifUrl) {
       const wrapped = aesKey ? await aesEnc(aesKey, gifUrl) : null;
       if (wrapped) { msg.cgif = wrapped; _decCache[msg.id] = { gif: gifUrl }; }
@@ -666,7 +674,7 @@ function renderThreadPanel() {
     const pu = lookupUser(parent.from) || {};
     const pIsMe = parent.from === me.number;
     const pname = pIsMe ? 'You' : (dec(pu.name || '') || '#' + parent.from);
-    const pnameHtml = pIsMe ? esc(pname) : '<span style="cursor:pointer" title="View profile" data-number="' + parent.from + '" onclick="event.stopPropagation();openUserProfile(Number(this.dataset.number))">' + esc(pname) + '</span>';
+    const pnameHtml = pIsMe ? esc(pname) : '<span style="cursor:pointer" title="View profile" data-number="' + esc(parent.from) + '" onclick="event.stopPropagation();openUserProfile(Number(this.dataset.number))">' + esc(pname) + '</span>';
     quoteEl.innerHTML = '<div style="font-size:11px;color:var(--muted);margin-bottom:3px">' + pnameHtml + ' · ' + fmtTime(parent.time) + '</div>'
       + '<div style="font-size:13px;color:var(--text2)">' + renderMsgTextWithMentions(filterBadWords(msgText(parent))) + '</div>';
   }
@@ -687,7 +695,7 @@ function renderThreadPanel() {
     const isMe = m.from === me.number;
     const u = lookupUser(m.from) || {};
     const name = isMe ? 'You' : (dec(u.name || '') || '#' + m.from);
-    const nameHtml = isMe ? esc(name) : '<span style="cursor:pointer" title="View profile" data-number="' + m.from + '" onclick="event.stopPropagation();openUserProfile(Number(this.dataset.number))">' + esc(name) + '</span>';
+    const nameHtml = isMe ? esc(name) : '<span style="cursor:pointer" title="View profile" data-number="' + esc(m.from) + '" onclick="event.stopPropagation();openUserProfile(Number(this.dataset.number))">' + esc(name) + '</span>';
     const row = document.createElement('div');
     row.style.cssText = 'margin-bottom:10px';
     row.innerHTML = '<div style="font-size:11px;color:var(--muted);margin-bottom:2px">' + nameHtml + ' · ' + fmtTime(m.time) + '</div>'

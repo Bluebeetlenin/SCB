@@ -482,52 +482,36 @@ async function checkPendingChildApprovals(){
     openModal('parental-approval-modal');
   }catch(e){ console.error('checkPendingChildApprovals failed:',e); }
 }
-async function approveChildAccount(childNumber){
-  if(isFeatureEnabled('private_parent_email',false)){
-    const r=await _parentWorker('parent/decide',{childNumber,decision:'approved'});
-    if(!r.ok){ showToast('Approval failed',scbErr('SCB-FAM-03','That account couldn\'t be approved.',(r.error||''))); return; }
-    showToast('Approved','#'+childNumber+' can now use SoCloudyBro.');
-    await checkPendingChildApprovals();
-    if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
+// The server only accepts a decision with proof that the parent can read that mailbox.
+async function _parentProof(){
+  if(!me||!me.email) return null;
+  let sent;
+  try{
+    const res=await fetch(SEND_OTP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:me.email}),signal:AbortSignal.timeout(15000)});
+    sent=await res.json().catch(()=>({}));
+    if(!res.ok||!sent.challenge){ showToast('Could not send a code',sent.error||'Try again.'); return null; }
+  }catch(e){ showToast('Could not send a code','Check your connection and try again.'); return null; }
+  const code=prompt('We sent a 6-digit code to '+me.email+'. Type it to confirm.');
+  if(code===null) return null;
+  return {otpChallenge:sent.challenge,otpCode:code.replace(/\D/g,'')};
+}
+async function _decideChild(childNumber,decision){
+  const proof=await _parentProof();
+  if(!proof) return;
+  const approved=decision==='approved';
+  const r=await _parentWorker('parent/decide',{childNumber,decision,...proof});
+  if(!r.ok){
+    showToast(approved?'Approval failed':'Failed',scbErr(approved?'SCB-FAM-03':'SCB-FAM-04',approved?'That account couldn\'t be approved.':'That account couldn\'t be denied.',(r.error||'')));
     return;
   }
-  try{
-    const users=await getUsers();
-    const u=users.find(x=>x.number===childNumber);
-    if(!u){ showToast('Not found',scbErr('SCB-FAM-02','That account no longer exists.')); return; }
-    if(!me||!me.email||(u.parentEmail||'').toLowerCase()!==me.email.toLowerCase()){ showToast('Not allowed',scbErr('SCB-FAM-02','You are not the registered parent for that account.')); return; }
-    // Narrow writes to exactly the two fields the Firebase rule authorizes a
-    // matching parent (by email claim) to touch on a CHILD's own record —
-    // see users/$uid/parentalConsentStatus's rule. A whole-table saveUsers()
-    // here would be rejected: the parent's own auth.token.number never
-    // equals the child's $uid, so none of the normal self/admin branches
-    // apply to this cross-account write.
-    await fbdb.ref('users/'+childNumber+'/parentNumber').set(me.number);
-    await fbdb.ref('users/'+childNumber+'/parentalConsentStatus').set('approved');
-    showToast('Approved',`${dec(u.name)} can now use SoCloudyBro.`);
-    await checkPendingChildApprovals();
-    if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
-  }catch(e){ showToast('Approval failed',scbErr('SCB-FAM-03','That account couldn\'t be approved. The server rejected the write.',(e.message||''))); }
+  showToast(approved?'Approved':'Denied',approved?'#'+childNumber+' can now use SoCloudyBro.':'');
+  await checkPendingChildApprovals();
+  if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
 }
+async function approveChildAccount(childNumber){ await _decideChild(childNumber,'approved'); }
 async function denyChildAccount(childNumber){
   if(!confirm('Deny this account? They will not be able to use SoCloudyBro with this signup.')) return;
-  if(isFeatureEnabled('private_parent_email',false)){
-    const r=await _parentWorker('parent/decide',{childNumber,decision:'denied'});
-    if(!r.ok){ showToast('Failed',scbErr('SCB-FAM-04','That account couldn\'t be denied.',(r.error||''))); return; }
-    showToast('Denied','');
-    await checkPendingChildApprovals();
-    if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
-    return;
-  }
-  try{
-    const users=await getUsers();
-    const u=users.find(x=>x.number===childNumber);
-    if(u&&(!me||!me.email||(u.parentEmail||'').toLowerCase()!==me.email.toLowerCase())){ showToast('Not allowed',scbErr('SCB-FAM-04','You are not the registered parent for that account.')); return; }
-    if(u){ await fbdb.ref('users/'+childNumber+'/parentalConsentStatus').set('denied'); }
-    showToast('Denied','');
-    await checkPendingChildApprovals();
-    if(!document.getElementById('parental-approval-list').children.length) closeModal('parental-approval-modal');
-  }catch(e){ showToast('Failed',scbErr('SCB-FAM-04','That account couldn\'t be denied. The server rejected the write.',(e.message||''))); }
+  await _decideChild(childNumber,'denied');
 }
 function calcAge(birthdateStr){
   const b = new Date(birthdateStr);
@@ -576,6 +560,8 @@ async function _blacklistViaWorker(url,email){
     const payload={deviceId};
     const em=(email||'').trim().toLowerCase(); if(em) payload.email=em;
     try{ payload.lang=String(navigator.language||'').slice(0,20); payload.screen=Math.round(screen.width)+'x'+Math.round(screen.height); }catch(e){}
+    // The server only bans an email address when Google vouches that this person holds it.
+    if(url===BLACKLIST_ADD_ENDPOINT&&typeof _loginGoogleCredential==='string'&&_loginGoogleCredential) payload.googleCredential=_loginGoogleCredential;
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
@@ -802,7 +788,9 @@ async function submitSetup(){
     // claims the number atomically (ETag compare-and-swap), so a second
     // signup racing for the same number loses cleanly instead of either
     // side silently overwriting the other.
-    const bootstrap = await _signupBootstrap(num, me.pwd, {email, googleSub:_pendingGoogleSignup?_pendingGoogleSignup.sub:''});
+    try{ await _deviceIdReady; }catch(e){}
+    const bootstrap = await _signupBootstrap(num, me.pwd, {email, googleSub:_pendingGoogleSignup?_pendingGoogleSignup.sub:'', deviceId,
+      lang:String(navigator.language||'').slice(0,20), screen:Math.round(screen.width)+'x'+Math.round(screen.height)});
     if(bootstrap.missing){
       // The live Worker doesn't have the route yet: write as before, so sign-up
       // keeps working. Remove once the Worker is deployed.

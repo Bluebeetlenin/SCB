@@ -5,6 +5,8 @@ name: Auto-merge claude PRs
 # passed on its current commit, the CSP hash check passes and the Vercel
 # preview is green. Marking a PR ready is the approval.
 # Add the `hold` label to a PR to stop it merging.
+# A pull request that changes the merge or deploy machinery itself (.github/,
+# the gate, the CSP check, Claude's permission settings) is merged by hand.
 # Only claude/* branches ever auto-merge. A PR from any other branch (for
 # example v0/*) is never merged by this workflow: the owner merges it by hand
 # after review.
@@ -47,29 +49,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
       BRANCH: ${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
     steps:
+      # The scripts that decide the merge come from scb/main, never from the pull request.
+      # The pull request itself is only read, from pr/.
+      - uses: actions/checkout@v4
+        with:
+          ref: scb/main
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.SHA }}
+          path: pr
           persist-credentials: false
 
       - name: May this merge now?
         id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=scb/main&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq '.[0] // {}' > "$RUNNER_TEMP/pr.json"
           gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=full-check&per_page=100" --jq .check_runs > "$RUNNER_TEMP/runs.json"
-          node scripts/auto-merge-gate.js "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/runs.json" "$SHA" >> "$GITHUB_OUTPUT"
+          n=$(jq -r '.number // empty' "$RUNNER_TEMP/pr.json")
+          : > "$RUNNER_TEMP/files.txt"
+          if [ -n "$n" ]; then
+            for page in $(seq 1 31); do
+              got=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n/files?per_page=100&page=$page" --jq '.[] | .filename, (.previous_filename // empty)')
+              [ -z "$got" ] && break
+              printf '%s\n' "$got" >> "$RUNNER_TEMP/files.txt"
+            done
+          fi
+          node scripts/auto-merge-gate.js "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/runs.json" "$SHA" "$RUNNER_TEMP/files.txt" >> "$GITHUB_OUTPUT"
           echo "pr=$(jq -r '.number // empty' "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
 
       - name: CSP hashes must match vercel.json
         if: steps.gate.outputs.go == 'true'
-        run: python3 scripts/csp_check.py repo
+        working-directory: pr
+        run: python3 ../scripts/csp_check.py repo
 
       - name: Wait for the Vercel preview to be green
         if: steps.gate.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for i in $(seq 1 60); do
             state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq .state)
@@ -84,6 +106,7 @@ jobs:
         id: merge
         if: steps.gate.outputs.go == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.gate.outputs.pr }}
         run: |
           held=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --jq 'any(.[]; .name == "hold")')
@@ -96,4 +119,6 @@ jobs:
       # start the production deploy explicitly (only if we really merged).
       - name: Start Remote Deploy
         if: steps.merge.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh workflow run remote-deploy.yml --ref scb/main

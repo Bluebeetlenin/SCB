@@ -1,5 +1,6 @@
 // Tests POST /google-lookup: a verified Google sign-in -> account number. Nothing without a real signature.
 // Run: node worker/test/google-lookup.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

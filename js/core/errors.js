@@ -235,6 +235,7 @@ const SCB_ERROR_CODES = {
   'SCB-LINK-18': {area:'Account linking (Google / Syntax)', meaning:'Removing the Syntax Account link threw'},
   'SCB-LINK-19': {area:'Account linking (Google / Syntax)', meaning:'Google sign-in rejected: the verification Worker said the token is not valid'},
   'SCB-LINK-20': {area:'Account linking (Google / Syntax)', meaning:'Google sign-in: the verification Worker could not be reached or answered unusably'},
+  'SCB-LINK-21': {area:'Account linking (Google / Syntax)', meaning:'Google sign-in: that Google account is linked to more than one account'},
   'SCB-MEET-01': {area:'Meetings (LiveKit rooms)', meaning:'Join meeting: meeting code left empty'},
   'SCB-MEET-02': {area:'Meetings (LiveKit rooms)', meaning:'Disconnected from the meeting room'},
   'SCB-MEET-03': {area:'Meetings (LiveKit rooms)', meaning:'Meeting blocked: already in a meeting'},
@@ -627,6 +628,12 @@ const _ERR_FILTERS=[
 ];
 let _errView={filter:'all',query:''};
 let _errRenderTok=0;
+// Named so devkey.js can ask for the developer key first.
+async function scbClearErrorLog(){
+  if(!confirm('Delete the saved error log for everyone? This can\'t be undone.')) return;
+  try{ await fbdb.ref('errors').remove(); _clearErrorLog(); showToast('Deleted','The saved error log is empty.'); renderAdminErrorsTab(); }
+  catch(e){ showToast('Couldn\'t delete',e.message||'The server refused.'); }
+}
 async function renderAdminErrorsTab(){
   const body=document.getElementById('admin-dashboard-body');
   if(!body) return;
@@ -714,11 +721,7 @@ function _paintAdminErrors(body,isOwner,remote,remoteFailed,loading){
     .then(()=>showToast('Copied','Error report copied to clipboard.'),()=>showToast('Not copied','The browser blocked clipboard access.'));
   body.querySelector('#err-clear-local').onclick=()=>{ if(confirm('Clear the error log kept on this device?')){ _clearErrorLog(); renderAdminErrorsTab(); } };
   const wipe=body.querySelector('#err-clear-remote');
-  if(wipe) wipe.onclick=async()=>{
-    if(!confirm('Delete the saved error log for everyone? This can\'t be undone.')) return;
-    try{ await fbdb.ref('errors').remove(); _clearErrorLog(); showToast('Deleted','The saved error log is empty.'); renderAdminErrorsTab(); }
-    catch(e){ showToast('Couldn\'t delete',e.message||'The server refused.'); }
-  };
+  if(wipe) wipe.onclick=()=>scbClearErrorLog();
   draw();
 }
 // -- END ERROR LOG -----------------------------------------------------------

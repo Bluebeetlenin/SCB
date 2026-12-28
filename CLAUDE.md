@@ -17,7 +17,7 @@ git fetch origin scb/main && git log --oneline origin/scb/main -3
 - `scb/main` — production. A branch ruleset refuses direct pushes, force-pushes and deletion: changes arrive by pull request with `full-check` passing.
 - `claude/file-error-check-test-41ozdr` — dev/isolated only.
 - Never force-push. Never push to any other branch without explicit permission.
-- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the full check, the CSP check and the Vercel preview are green, and starts Remote Deploy (about 15 minutes after the push). To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
+- **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the full check, the CSP check and the Vercel preview are green, and starts Remote Deploy (about 15 minutes after the push). To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below. A PR that changes `.github/`, `scripts/auto-merge-gate.js`, `scripts/csp_check.py` or `.claude/settings`/`hooks` never merges by itself: ask the owner, then merge it by hand.
 
 ## GitHub is the hub (Claude for fullstack, v0 for UI design)
 - Everything arrives as a pull request into `scb/main`. Nobody pushes to `scb/main` directly.
@@ -141,9 +141,13 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 ## Current state (keep short; dated detail goes in HISTORY.md)
 `HISTORY.md` holds the reasoning, test names and rollback ids for every past change. Do not read it whole: search it for the feature you are touching. Add new dated notes there, not here; put only lasting rules here.
-- Live database rules: `DATABASE_RULES_CANDIDATE_CONVO.json` (published by the owner and confirmed by reading them back, Dec 28 2026; rollback CONVOINDEX). Only members and admins can read a chat. Never publish `DATABASE_RULES_NOW.json` or `PROPOSED`. Only the owner publishes, by console paste. `SIGNUPLOCK`/`PWDLOCK` are unpublished and must be rebuilt on CONVO before pasting.
+- Live database rules: `DATABASE_RULES_CANDIDATE_CALLS.json` (published by the owner and confirmed by reading them back, Dec 28 2026; rollback CONVO). Only members and admins can read a chat. Never publish `DATABASE_RULES_NOW.json` or `PROPOSED`. Only the owner publishes: Admin → Owner Tools → Rules Manager (Worker route `/admin/rules`, live rules saved to `rules_backups` first) or console paste. `SIGNUPLOCK`/`PWDLOCK` are unpublished and must be rebuilt on CALLS before pasting.
 - Worker deploys, rules, flags and live data need an explicit "do it". Bump `WORKER_VERSION` on every Worker change. The owner runs `migrate`/`tidy` commands himself.
 - Visitors can no longer list accounts. Sign-in code must prove identity to the server before reading `users` (`scbSignInFirst`). Password hashes are off the shared list (`migrate pwd strip`, Dec 28 2026); re-check with `migrate pwd dry`.
+- Destructive or editing admin actions need the developer key (`js/admin/devkey.js`, Worker `/admin/devkey`, permission `dev_key`). Add new ones to `DEVKEY_ACTIONS`. A test that calls one stubs `window.devKeyAllow` (`openApp` already does), or it waits for a code nobody types.
+- The Worker counts every sign-in try before checking it (address, address + account, account). Tests with a fake database need ETags: import `worker/test/lib/etag.mjs`.
+- Parents approve a child through the Worker with a code emailed to them; browsers never write another account's consent. Unused-account removal runs on the Worker (`/admin/self-destruct`).
+- `script-src` names the exact CDN files. A new or upgraded script needs its path in `vercel.json`.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.
 - A new file in the repo root goes in `.vercelignore` unless the website serves it.
 - New UI strings go in `scripts/i18n/core.txt` and every `src/<code>.txt`, then `node scripts/i18n/build.js`.

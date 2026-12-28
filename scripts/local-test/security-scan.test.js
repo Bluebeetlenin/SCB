@@ -5,7 +5,7 @@
 // Run: node scripts/local-test/security-scan.test.js
 const {chromium}=require('playwright'); const {openApp}=require('./app-helper');
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const LIVE='DATABASE_RULES_CANDIDATE_CONVO.json';
+const LIVE='DATABASE_RULES_CANDIDATE_CALLS.json';
 const root=path.join(__dirname,'../..'); const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const known=(closed,m)=>console.log(closed?'  PASS '+m:'  WARN known gap, still open: '+m);
@@ -14,6 +14,11 @@ console.log('1. headers');
 const H={}; JSON.parse(read('vercel.json')).headers.forEach(r=>r.headers.forEach(h=>H[h.key]=h.value));
 const csp={}; String(H['Content-Security-Policy']).split(';').forEach(d=>{const [k,...v]=d.trim().split(/\s+/); if(k)csp[k]=v;});
 ok(!csp['script-src'].some(v=>v==="'unsafe-inline'"||v==="'unsafe-eval'"||v==='*'||v==='https:'||v==='data:'),'scripts: no inline, eval or any-host allowance');
+// A public CDN serves anyone's code, so only the exact files the app loads are allowed.
+ok(!csp['script-src'].some(v=>/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com|www\.gstatic\.com)\/?$/.test(v)),'scripts: no whole shared CDN is allowed');
+{ const src=['SoCloudyBro.html','js/safety/family-meetings.js'].map(f=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8')).join('\n');
+  const used=[...new Set(src.match(/https:\/\/(?:cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|www\.gstatic\.com)\/[^'"\s<)]+\.js/g)||[])];
+  ok(used.length>=6&&used.every(u=>csp['script-src'].some(a=>a.endsWith('/')?u.startsWith(a):u===a)),'every script the app loads from a CDN is still allowed ('+used.length+')'); }
 for(const [d,v] of [['object-src',"'none'"],['base-uri',"'self'"],['frame-ancestors',"'self'"],['form-action',"'self'"],['default-src',"'self'"]]) ok((csp[d]||[]).join(' ')===v,d+' is '+v);
 for(const h of ['Strict-Transport-Security','X-Content-Type-Options','X-Frame-Options','Referrer-Policy','Permissions-Policy']) ok(!!H[h],h+' is sent');
 

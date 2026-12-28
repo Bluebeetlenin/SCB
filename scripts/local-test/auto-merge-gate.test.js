@@ -6,7 +6,7 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
 const repo = { full_name: 'o/r' };
 const pr = (x = {}, head = {}) => ({ number: 1, draft: false, labels: [], base: { repo }, head: { ref: 'claude/a', sha: 'abc', repo, ...head }, ...x });
 const run = (conclusion, x = {}) => ({ id: 1, name: 'full-check', status: 'completed', conclusion, app: { slug: 'github-actions' }, ...x });
-const go = (p, r, sha = 'abc') => decide(p, r, sha).go;
+const go = (p, r, sha = 'abc', files = ['js/a.js']) => decide(p, r, sha, files).go;
 
 ok(go(pr(), [run('success')]), 'merges when the full check passed');
 ok(!go(pr(), []), 'waits when the full check has not started');
@@ -23,11 +23,16 @@ ok(!go(pr({}, { repo: { full_name: 'x/r' } }), [run('success')]), 'refuses a for
 ok(!go(pr(), [run('success')], 'old'), 'refuses a commit that is no longer the head');
 ok(!go({}, [run('success')]), 'does nothing without a pull request');
 
+for (const f of ['.github/workflows/auto-merge.yml', 'scripts/auto-merge-gate.js', 'scripts/csp_check.py', '.claude/settings.json'])
+  ok(!go(pr(), [run('success')], 'abc', ['js/a.js', f]), 'a change to ' + f + ' is merged by hand');
+ok(!go(pr(), [run('success')], 'abc', []), 'an unknown file list never merges');
+
 const root = path.join(__dirname, '..', '..', '.github', 'workflows');
 const merge = fs.readFileSync(path.join(root, 'auto-merge.yml'), 'utf8');
 const checks = fs.readFileSync(path.join(root, 'pr-checks.yml'), 'utf8');
 ok(/workflows:\s*\['PR checks'\]/.test(merge) && /^name: PR checks$/m.test(checks), 'auto-merge starts when "PR checks" finishes');
 ok(/node scripts\/auto-merge-gate\.js/.test(merge), 'the workflow asks the gate');
+ok(/ref: scb\/main\n/.test(merge) && /working-directory: pr\n\s+run: python3 \.\.\/scripts\/csp_check\.py repo/.test(merge), 'the deciding scripts come from scb/main, not from the pull request');
 ok(/if: steps\.gate\.outputs\.go == 'true'\n\s+id: merge|id: merge\n\s+if: steps\.gate\.outputs\.go == 'true'/.test(merge), 'the merge step runs only when the gate says so');
 ok(/^  full-check:$/m.test(checks), 'the job is still called full-check');
 

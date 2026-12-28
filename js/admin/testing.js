@@ -28,6 +28,8 @@ const SCB_TEST_CHECKLIST = [
     'Reply to a message, react, attach a file',
     'Search, note to self',
     'Icons: the chat, message and member menus show matching line icons, also after Block, Pin and Favourite',
+    'Developer key: create one, Copy and Download .txt work; Ban and Delete ask for it and a wrong one stops them',
+    'Owner Tools → Rules Manager: Load shows the live rules; Push publishes and Load Previous brings the old ones back',
     'Two devices: turn Online Status off on one, reopen the other: it is off there too',
     'Phone or tablet: Enter makes a new line, the button sends and saves edits; Online Status off stays off',
     'Create a group, add and remove a member',
@@ -268,12 +270,13 @@ const SCB_TEST_CMDS = {
       const pm=mode.replace(/^pwd\s*/,'');
       if(!['dry','copy','strip','restore'].includes(pm)) return 'Use: migrate pwd dry (count only), migrate pwd copy (fills the private records), migrate pwd strip (removes password hashes from the shared list), migrate pwd restore (puts them back)';
       if(typeof _parentWorker!=='function') return 'Not available on this page.';
-      const pfmt=d=>'Accounts: '+d.accounts+'\nWith a hash on the shared list: '+d.withPublic+'\nWith a private hash: '+d.withPrivate+'\nStill to copy: '+d.missing+'\nDifferent: '+d.differing+'\nMarked as moved: '+d.marked;
+      const pfmt=d=>'Accounts: '+d.accounts+'\nWith a hash on the shared list: '+d.withPublic+'\nWith a private hash: '+d.withPrivate+'\nStill to copy: '+d.missing+'\nDifferent: '+d.differing+'\nMarked as moved: '+d.marked+(d.answersPublic===undefined?'':'\nRecovery answers still on the shared list: '+d.answersPublic);
       const pdry=async()=>{ const r=await _parentWorker('migrate/pwd',{mode:'dry'}); return (!r.ok||!r.data||r.data.ok!==true)?'Could not run: '+(r.error||('error '+r.status)):pfmt(r.data); };
       if(pm==='dry') return await pdry();
       const pask={copy:'Copy every password hash to the private records now? Nothing is removed from the shared list and nothing is overwritten.',strip:'Remove every password hash from the shared user list now? The private copies stay. "migrate pwd restore" puts them back.',restore:'Put every password hash back into the shared user list from the private records?'}[pm];
       if(!window.confirm(pask)) return 'Cancelled. Nothing was changed.';
-      const x=await _parentWorker('migrate/pwd',{mode:pm});
+      const x=await scbMigrateWrite('migrate/pwd',pm);
+      if(!x) return 'Cancelled. Nothing was changed.';
       if(x.status===409) return 'Not safe yet: '+(x.data&&x.data.missing!==undefined?x.data.missing+' still to copy, '+x.data.differing+' different. ':'')+'Nothing was changed. Run: migrate pwd copy';
       if(!x.ok||!x.data) return pm+' failed: '+(x.error||('error '+x.status));
       return pm+' '+(x.data.ok?'done':'finished with problems')+': '+x.data.changed+' changed, '+x.data.failed+' failed. If any failed, run it again.\n\nAfter:\n'+await pdry();
@@ -286,13 +289,15 @@ const SCB_TEST_CMDS = {
     if(mode==='strip'||mode==='restore'){
       const ask=mode==='strip'?'Remove every email and birth date from the shared user list now? The private copies stay. "migrate restore" puts them back.':'Put every email and birth date back into the shared user list from the private records?';
       if(!window.confirm(ask)) return 'Cancelled. Nothing was changed.';
-      const x=await _parentWorker('migrate/email-dob',{mode});
+      const x=await scbMigrateWrite('migrate/email-dob',mode);
+      if(!x) return 'Cancelled. Nothing was changed.';
       if(x.status===409) return 'Not safe yet: '+(x.data&&x.data.missing!==undefined?x.data.missing+' still to copy, '+((x.data.conflicts||[]).length)+' conflicts. ':'')+'Nothing was changed. Run: migrate copy';
       if(!x.ok||!x.data) return mode+' failed: '+(x.error||('error '+x.status));
       return (mode==='strip'?'Strip':'Restore')+' '+(x.data.ok?'done':'finished with problems')+': '+x.data.changed+' changed, '+x.data.failed+' failed. If any failed, run it again.\n\nAfter:\n'+await dry();
     }
     if(!window.confirm('Copy every email and birth date to the private records now? Nothing is removed from the shared list and nothing is overwritten.')) return 'Cancelled. Nothing was changed.';
-    const r=await _parentWorker('migrate/email-dob',{mode:'copy'});
+    const r=await scbMigrateWrite('migrate/email-dob','copy');
+    if(!r) return 'Cancelled. Nothing was changed.';
     if(!r.ok||!r.data) return 'Copy failed: '+(r.error||('error '+r.status));
     return 'Copy '+(r.data.ok?'done':'finished with problems')+': '+r.data.changed+' written, '+r.data.failed+' failed.\n\nAfter the copy:\n'+await dry();
   } },
@@ -524,6 +529,7 @@ async function deleteTestAccount(num){
   await fbdb.ref().update(up);
   try{ const st=JSON.parse(localStorage.getItem('scb_test_pw')||'{}'); delete st[num]; localStorage.setItem('scb_test_pw',JSON.stringify(st)); }catch(e){}
   if(typeof usersCache!=='undefined') usersCache=[];
+  return true;
 }
 
 function _renderExperimentalSection(wrap){
@@ -580,7 +586,7 @@ async function renderTestAccountList(listEl){
     list.sort((a,b)=>a.number-b.number).forEach(u=>{
       const del=_th('button',{class:'btn btn-ghost',type:'button',style:'padding:4px 10px;font-size:12px',onclick:async()=>{
         if(!confirm('Delete test account #'+u.number+' ('+u.name+')? Only this test account is removed.')) return;
-        try{ await deleteTestAccount(u.number); showToast('Deleted','Test account #'+u.number); renderTestAccountList(listEl); }
+        try{ if(!(await deleteTestAccount(u.number))) return; showToast('Deleted','Test account #'+u.number); renderTestAccountList(listEl); }
         catch(e){ showToast('Not deleted',e.message); }
       }},'Delete');
       const loginAs=_th('button',{class:'btn btn-ghost',type:'button',style:'padding:4px 10px;font-size:12px;margin-right:6px',onclick:()=>testLoginAs(u.number)},'Log in as');
@@ -711,3 +717,6 @@ function _renderHealthAndBreak(wrap){
   });
   wrap.appendChild(sec);
 }
+
+// Every migration that changes data goes through here, so devkey.js can ask for the key.
+async function scbMigrateWrite(route,mode){ return _parentWorker(route,{mode}); }

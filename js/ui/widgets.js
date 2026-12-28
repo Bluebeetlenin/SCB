@@ -95,15 +95,7 @@ let _scbConvoWatchRef=null, _scbConvoWatchCb=null, _scbRtTimer=null;
 // snapshot straight from the listener rather than issuing a second fetch for
 // data we've already been handed. Keep the two in step if either changes.
 function _scbApplyConvoSnapshot(d){
-  // Support both legacy {conversations:[...]} and new per-key {<key>:{...}} format —
-  // keep in step with getConvos() which has the same dual-format logic.
-  let rawArr=[];
-  if(d&&d.conversations!==undefined){
-    rawArr=Array.isArray(d.conversations)?d.conversations:Object.values(d.conversations||{});
-  } else if(d&&typeof d==='object'){
-    rawArr=Object.values(d).filter(c=>c&&c.key);
-  }
-  convosCache=rawArr.filter(Boolean);
+  convosCache=scbRawChats(d).filter(scbKeyOk);
   convosCache.forEach(c=>{
     try{ _normalizeConvo(c); }catch(e){ console.error('Failed to normalize conversation', c&&c.key, e); }
   });

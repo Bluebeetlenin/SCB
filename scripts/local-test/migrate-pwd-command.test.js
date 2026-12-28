@@ -8,7 +8,7 @@ const b=await chromium.launch(); const {p,errs}=await openApp(b);
 const r=await p.evaluate(async()=>{
   const out={}; const run=async line=>{ const el=document.createElement('pre'); await _runTestCommand(line,el); return el.textContent; };
   const calls=[]; const dryData={ok:true,mode:'dry',accounts:13,withPublic:12,withPrivate:12,missing:0,differing:0,marked:12};
-  window._parentWorker=async(route,b)=>{ calls.push(route+':'+b.mode); if(b.mode==='dry') return {ok:true,status:200,data:dryData}; return {ok:true,status:200,data:{ok:true,mode:b.mode,changed:12,failed:0}}; };
+  window._parentWorker=async(route,b)=>{ if(route==='admin/devkey') return {ok:true,status:200,data:{}}; calls.push(route+':'+b.mode); if(b.mode==='dry') return {ok:true,status:200,data:dryData}; return {ok:true,status:200,data:{ok:true,mode:b.mode,changed:12,failed:0}}; };
   out.notOwner=await run('migrate pwd dry'); out.callsNotOwner=calls.length;
   me.number=ADMIN_NUMBER;
   out.bad=await run('migrate pwd nonsense'); out.none=await run('migrate pwd');

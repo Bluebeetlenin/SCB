@@ -294,12 +294,12 @@ function renderSavedAccounts(){
   if(!others.length){list.innerHTML='<div style="font-size:12px;color:var(--muted)">No other accounts saved.</div>';return;}
   list.innerHTML=others.map(a=>{
     const initials=(a.name||'U').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-    const av=a.avatar?`<img src="${a.avatar}" alt="">`:initials;
+    const av=a.avatar?`<img src="${esc(a.avatar)}" alt="">`:esc(initials);
     return `<div class="saved-acct-item">
       <div class="saved-acct-av">${av}</div>
-      <div class="saved-acct-info"><div class="saved-acct-name">${esc(a.name||'User')}</div><div class="saved-acct-num">#${a.number}</div></div>
-      <button class="btn btn-ghost btn-sm" data-number="${a.number}" onclick="switchAccount(this.dataset.number)">Switch</button>
-      <button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="${a.number}" onclick="forgetAccount(this.dataset.number)">✕</button>
+      <div class="saved-acct-info"><div class="saved-acct-name">${esc(a.name||'User')}</div><div class="saved-acct-num">#${esc(a.number)}</div></div>
+      <button class="btn btn-ghost btn-sm" data-number="${esc(a.number)}" onclick="switchAccount(this.dataset.number)">Switch</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="${esc(a.number)}" onclick="forgetAccount(this.dataset.number)">✕</button>
     </div>`;
   }).join('');
 }
@@ -553,7 +553,7 @@ function renderOnlineWidget(body){
   if(!withStatus.length){ body.innerHTML=_DART.online_empty; return; }
   body.innerHTML=withStatus.slice(0,8).map(x=>{
     const _name=dec(x.c.name)||('#'+x.c.number);const _init=_name.charAt(0).toUpperCase();
-    const av=x.c.avatar&&x.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(x.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar" style="background:var(--accent)">'+_init+'</div>';
+    const av=x.c.avatar&&x.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(x.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar" style="background:var(--accent)">'+esc(_init)+'</div>';
     const pill=x.online?'<span class="dash-online-pill">● online</span>':'';
     return '<div class="dash-list-item" data-key="'+esc(x.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<span translate="no" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">'+esc(x.c.name)+verifiedBadge(x.c.number)+equippedBadgeHtml(x.c.number)+'</span>'+pill+'</div>';
   }).join('');
@@ -570,7 +570,7 @@ async function renderVoiceWidget(body){
     });
   });
   if(!rows.length){ body.innerHTML=_DART.voice_empty; return; }
-  body.innerHTML=rows.slice(0,6).map(r=>'<div class="dash-list-item" data-key="'+esc(r.group.key)+'" data-ch-id="'+esc(r.ch.id)+'" data-act="dashJoinVoice"><span translate="no" dir="auto">'+esc(r.group.name)+' — '+esc(r.ch.name)+'</span> <span class="dash-widget-empty" id="dash-vc-count-'+r.ch.id+'" style="margin-left:auto"></span></div>').join('');
+  body.innerHTML=rows.slice(0,6).map(r=>'<div class="dash-list-item" data-key="'+esc(r.group.key)+'" data-ch-id="'+esc(r.ch.id)+'" data-act="dashJoinVoice"><span translate="no" dir="auto">'+esc(r.group.name)+' — '+esc(r.ch.name)+'</span> <span class="dash-widget-empty" id="dash-vc-count-'+esc(r.ch.id)+'" style="margin-left:auto"></span></div>').join('');
   rows.forEach(r=>{
     fbdb.ref(voicePath(r.group.key,r.ch.id)+'/participants').get().then(snap=>{
       const n=Object.keys(snap.val()||{}).length;
@@ -594,7 +594,7 @@ function renderRecentWidget(body){
   if(!items.length){ body.innerHTML=_DART.recent_empty; return; }
   body.innerHTML=items.slice(0,6).map(it=>{
     const _name=dec(it.c.name)||('#'+it.c.number);const _init=_name.charAt(0).toUpperCase();
-    const av=it.c.avatar&&it.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(it.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar">'+_init+'</div>';
+    const av=it.c.avatar&&it.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(it.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar">'+esc(_init)+'</div>';
     return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<div style="flex:1;overflow:hidden"><div translate="no" dir="auto" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.c.name)+'</div><div translate="no" dir="auto" style="font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.text.substring(0,40))+'</div></div></div>';
   }).join('');
 }
@@ -667,7 +667,7 @@ function renderMissedCallsWidget(body){
   let log=[];
   try{ log=JSON.parse(localStorage.getItem('cc_missed_calls')||'[]'); }catch(e){}
   if(!log.length){ body.innerHTML=_DART.missed_empty; return; }
-  body.innerHTML=log.slice(-6).reverse().map(l=>'<div class="dash-list-item" data-number="'+l.from+'" data-act="dashOpenChatByNumber"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(l.fromName||('#'+l.from))+'</span><span class="dash-widget-empty" style="margin-left:auto">'+new Date(l.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span></div>').join('');
+  body.innerHTML=log.slice(-6).reverse().map(l=>'<div class="dash-list-item" data-number="'+esc(l.from)+'" data-act="dashOpenChatByNumber"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(l.fromName||('#'+l.from))+'</span><span class="dash-widget-empty" style="margin-left:auto">'+new Date(l.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span></div>').join('');
 }
 function dashOpenChatByNumber(num){
   const c=contacts.find(x=>x.type!=='group'&&x.number===num);

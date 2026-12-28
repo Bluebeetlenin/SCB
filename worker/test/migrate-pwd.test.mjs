@@ -2,6 +2,7 @@
 // accounts, strip refuses until safe and is ONE request, restore undoes it, no answer holds a hash, and the Worker trusts a private
 // hash for an OLD account only after the migration marker (a hash planted in users_private is not trusted).
 // Run: node worker/test/migrate-pwd.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,6 +26,7 @@ function token(number) {
 const H = (salt) => 'v3$600000$' + salt + '$' + 'a'.repeat(64);
 const OLD = Date.UTC(2026, 0, 1), NEW = Date.UTC(2026, 10, 1);
 let db, patches; const reset = () => { patches = 0; db = {
+  dev_unlock: { 2015: { until: Date.now() + 600000, at: 0 } },
   users: {
     1111: { number: 1111, createdAt: OLD, pwd: H('s1111') },
     2222: { number: 2222, createdAt: OLD, pwd: H('s2222') },
@@ -65,6 +67,8 @@ const leaks = t => /v3\$600000|aaaaaaaa|planted|DIFFERENT/i.test(t);
 let r;
 reset();
 r = await call('dry', 1111); ok(r.status === 403, 'a normal account is refused');
+for (const m of ['copy', 'strip', 'restore']) { reset(); delete db.dev_unlock; r = await call(m); ok(r.status === 403 && patches === 0, m + ' needs the developer key'); }
+reset();
 r = await call('dry', null); ok(r.status === 401, 'no valid session is refused');
 r = await call('nonsense'); ok(r.status === 400, 'an unknown mode is refused');
 r = await call('dry');
@@ -97,4 +101,13 @@ r = await call('restore');
 ok(r.body.ok === true && r.body.changed === 3 && db.users[1111].pwd === H('s1111') && db.users[4444].pwd === H('s4444'), 'restore puts the public hashes back');
 ok(db.migration.pwd_moved[1111] === undefined, 'restore clears the markers it no longer needs');
 ok(db.users_private[1111].pwd === H('s1111'), 'restore leaves the private hashes alone');
+// Recovery answers: copied to the owner-only record, then only the question names stay shared.
+reset();
+db.users[1111].secQuestions = [{ q: 'Pet?', hash: H('a1') }, { q: 'Town?', hash: H('a2') }];
+db.dev_unlock = { 2015: { until: Date.now() + 60000, at: 0 } };
+r = await call('dry'); ok(r.body.answersPublic === 1 && !leaks(r.text), 'the dry run counts public recovery answers');
+db.users_private[4444].pwd = H('s4444');
+await call('copy'); ok(db.users_private[1111].secQuestions && db.users_private[1111].secQuestions[0].hash === H('a1'), 'copy saves the answers privately');
+r = await call('strip'); ok(r.body.ok === true && db.users[1111].secQuestions.every(q => q.q && !q.hash), 'strip leaves only the question names on the shared list');
+ok(db.users_private[1111].secQuestions[1].hash === H('a2') && !leaks(r.text), 'and keeps the private answers');
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

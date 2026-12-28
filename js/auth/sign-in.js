@@ -294,6 +294,7 @@ async function _googleAccountNumber(credential){
   if(!credential||!MINT_TOKEN_ENDPOINT) return undefined;
   try{
     const r=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'google-lookup'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential}),signal:AbortSignal.timeout(8000)});
+    if(r.status===409) return 'many';
     const j=r.ok?await r.json():null;
     if(!j||!j.ok) return undefined;
     return Number.isInteger(j.number)?j.number:null;
@@ -313,6 +314,7 @@ async function googleAuthenticate(identity){
   try{
     // Sign in first, read the account second (see scbSignInFirst).
     const number=await _googleAccountNumber(_loginGoogleCredential);
+    if(number==='many'){ setErr('SCB-LINK-21','This Google account is linked to more than one account. Sign in with your number and password.'); return; }
     if(number){
       const first=await scbSignInFirst(number,{googleCredential:_loginGoogleCredential});
       if(first==='refused'){ setErr('SCB-LINK-03','This account has been suspended.'); return; }

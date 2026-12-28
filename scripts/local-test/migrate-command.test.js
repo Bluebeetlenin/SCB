@@ -6,14 +6,14 @@ let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)fai
 const b=await chromium.launch(); const {p,errs}=await openApp(b);
 const r=await p.evaluate(async()=>{
   const out={}; const run=async line=>{ const el=document.createElement('pre'); await _runTestCommand(line,el); return el.textContent; };
-  const calls=[]; window._parentWorker=async(route,b)=>{ calls.push(b.mode); return b.mode==='copy'?{ok:true,status:200,data:{ok:true,mode:'copy',changed:25,failed:0}}:{ok:true,status:200,data:{ok:true,mode:'dry',accounts:13,withEmail:12,withBirthdate:13,missing:calls.includes('copy')?0:12,conflicts:[],noBday:0}}; };
+  const calls=[]; window._parentWorker=async(route,b)=>{ if(route==='admin/devkey') return {ok:true,status:200,data:{}}; calls.push(b.mode); return b.mode==='copy'?{ok:true,status:200,data:{ok:true,mode:'copy',changed:25,failed:0}}:{ok:true,status:200,data:{ok:true,mode:'dry',accounts:13,withEmail:12,withBirthdate:13,missing:calls.includes('copy')?0:12,conflicts:[],noBday:0}}; };
   out.notOwner=await run('migrate dry'); out.callsNotOwner=calls.length;
   me.number=ADMIN_NUMBER;
   out.help=await run('help'); out.bad=await run('migrate nonsense'); out.none=await run('migrate');
   out.dry=await run('migrate dry'); out.afterDry=calls.slice();
   window.confirm=()=>false; out.declined=await run('migrate copy'); out.afterDecline=calls.slice();
   window.confirm=()=>true; out.copy=await run('migrate copy'); out.afterCopy=calls.slice();
-  const c2=[]; window._parentWorker=async(route,b)=>{ c2.push(b.mode); if(b.mode==='strip') return {ok:true,status:200,data:{ok:true,mode:'strip',changed:25,failed:0}}; if(b.mode==='restore') return {ok:true,status:200,data:{ok:true,mode:'restore',changed:25,failed:0}}; return {ok:true,status:200,data:{ok:true,mode:'dry',accounts:13,withEmail:0,withBirthdate:0,missing:0,conflicts:[],noBday:0}}; };
+  const c2=[]; window._parentWorker=async(route,b)=>{ if(route==='admin/devkey') return {ok:true,status:200,data:{}}; c2.push(b.mode); if(b.mode==='strip') return {ok:true,status:200,data:{ok:true,mode:'strip',changed:25,failed:0}}; if(b.mode==='restore') return {ok:true,status:200,data:{ok:true,mode:'restore',changed:25,failed:0}}; return {ok:true,status:200,data:{ok:true,mode:'dry',accounts:13,withEmail:0,withBirthdate:0,missing:0,conflicts:[],noBday:0}}; };
   window.confirm=()=>false; out.stripNo=await run('migrate strip'); out.c2no=c2.slice();
   window.confirm=()=>true; out.strip=await run('migrate strip'); out.c2strip=c2.slice();
   out.restore=await run('migrate restore');

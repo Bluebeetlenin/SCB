@@ -70,7 +70,7 @@ function openServerWelcome(c, conv){
   document.getElementById('swm-members').textContent=members?members+' member'+(members===1?'':'s'):'';
   const iconEl=document.getElementById('swm-icon');
   if(c.avatar&&typeof c.avatar==='string'&&c.avatar.startsWith('data:image/')){
-    iconEl.innerHTML='<img src="'+c.avatar+'" style="width:56px;height:56px;border-radius:12px;object-fit:cover">';
+    iconEl.innerHTML='<img src="'+esc(c.avatar)+'" style="width:56px;height:56px;border-radius:12px;object-fit:cover">';
   } else { iconEl.textContent='🖥️'; }
   openModal('server-welcome-modal');
 }
@@ -223,7 +223,7 @@ function toggleMutualFriendsList(){
   const opening=list.style.display==='none';
   if(opening){
     list.innerHTML=label._friends.map(f=>
-      `<span class="cloudy-chip" style="display:inline-block;margin:2px" data-number="${f.number}" onclick="closeModal('contact-panel-overlay');cloudyOpenChatByNumber(Number(this.dataset.number))">${esc(f.name)}</span>`
+      `<span class="cloudy-chip" style="display:inline-block;margin:2px" data-number="${esc(f.number)}" onclick="closeModal('contact-panel-overlay');cloudyOpenChatByNumber(Number(this.dataset.number))">${esc(f.name)}</span>`
     ).join('');
   }
   list.style.display=opening?'block':'none';
@@ -454,8 +454,8 @@ function openGroupPanel() {
         const u=lookupUser(n)||{};
         const name=dec(u.name||'')||'#'+n;
         return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--surface2);border-radius:6px;margin-bottom:4px">'
-          +'<div style="flex:1;font-size:13px">'+esc(name)+' <span style="color:var(--muted);font-size:11px">#'+n+'</span></div>'
-          +'<button class="btn btn-sm" data-number="'+n+'" onclick="approveQuarantinedMember(Number(this.dataset.number))">✓ Approve</button>'
+          +'<div style="flex:1;font-size:13px">'+esc(name)+' <span style="color:var(--muted);font-size:11px">#'+esc(n)+'</span></div>'
+          +'<button class="btn btn-sm" data-number="'+esc(n)+'" onclick="approveQuarantinedMember(Number(this.dataset.number))">✓ Approve</button>'
           +'</div>';
       }).join('');
     }
@@ -463,7 +463,7 @@ function openGroupPanel() {
   // Group/Server avatar
   const gpAv = document.getElementById('gp-avatar');
   if (typeof activeConvo.avatar==='string' && activeConvo.avatar.startsWith('data:image/')) {
-    gpAv.innerHTML = '<img src="' + activeConvo.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px"/>';
+    gpAv.innerHTML = '<img src="' + esc(activeConvo.avatar) + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px"/>';
   } else { gpAv.innerHTML = isServer ? '\uD83D\uDDA5\uFE0F' : '\uD83D\uDC65'; }
   gpAv.style.background = isServer ? 'linear-gradient(135deg,#5865f2,#3ba55d)' : 'linear-gradient(135deg,#ca5010,#6264a0)';
   // Roles list
@@ -502,7 +502,7 @@ function openGroupPanel() {
     // admins still see it (moderation needs it), and you always see your own.
     const numVisible = num===me.number || isAdmin || canSeeNumber(num);
     info.innerHTML = '<div style="font-size:13px;font-weight:500"' + (num && num !== me.number ? ' data-hover-user="' + esc(String(num)) + '"' : '') + '>' + esc(name) + (num === me.number ? ' <span style="color:var(--muted)">(you)</span>' : '') + '</div>' +
-      '<div style="font-size:11px;color:var(--muted)">' + (numVisible?('#' + num):'') + (isAdminMember ? ' \u2022 \uD83D\uDC51 Admin' : '') + (roleObj ? ' \u2022 ' + roleObj.icon + ' ' + roleObj.name : '') + '</div>';
+      '<div style="font-size:11px;color:var(--muted)">' + (numVisible?('#' + esc(num)):'') + (isAdminMember ? ' \u2022 \uD83D\uDC51 Admin' : '') + (roleObj ? ' \u2022 ' + esc(roleObj.icon || '') + ' ' + esc(roleObj.name || '') : '') + '</div>';
     row.appendChild(info);
     membersEl.appendChild(row);
   });
@@ -560,7 +560,7 @@ function quickAddMember(){
   }
   eligible.forEach(c=>{
     const row=document.createElement('div');row.className='sb-item';row.style.borderRadius='var(--r-xs)';row.style.cursor='pointer';row.dataset.num=c.number;
-    row.innerHTML=`<div class="avatar" style="width:30px;height:30px;font-size:12px;background:linear-gradient(135deg,#0078d4,#6264a0);color:#fff">${c.name.charAt(0).toUpperCase()}</div><span style="font-size:13px">${esc(c.name)} <span style="color:var(--muted)">#${c.number}</span></span>`;
+    row.innerHTML=`<div class="avatar" style="width:30px;height:30px;font-size:12px;background:linear-gradient(135deg,#0078d4,#6264a0);color:#fff">${esc(c.name.charAt(0).toUpperCase())}</div><span style="font-size:13px">${esc(c.name)} <span style="color:var(--muted)">#${esc(c.number)}</span></span>`;
     row.onclick=()=>toggleAddGroupMember(c.number,c.name,row);
     pick.appendChild(row);
   });
@@ -716,7 +716,7 @@ async function submitJoinServer(){
     let entry=null;
     try{ entry=await lookupInviteCode(codeRaw); }
     catch(e){ err.textContent=scbErr('SCB-GRP-36','That code couldn\'t be checked right now. Try again.',(e.message||'')); return; }
-    if(!entry){ err.textContent=scbErr('SCB-GRP-36','No server found with that code.'); return; }
+    if(!entry||typeof entry.key!=='string'||!scbKeyOk(entry)){ err.textContent=scbErr('SCB-GRP-36','No server found with that code.'); return; }
     conv={key:entry.key,name:entry.name,isServer:true,inviteCode:codeRaw,inviteIssuedAt:entry.issuedAt,inviteExpiry:entry.expiry,inviteMaxUses:entry.maxUses,inviteUsed:entry.used||0,joinRequests:[],members:[]};
     const mine=convosCache.find(c=>c&&c.key===entry.key);
     if(mine) conv.members=mine.participants||mine.members||[];
@@ -950,7 +950,7 @@ async function memberCtxAction(action) {
     document.getElementById('assign-role-desc').textContent = 'Assign a role to ' + (dec(u2.name || '') || '#' + num);
     const list = document.getElementById('assign-role-list');
     list.innerHTML = roles.map(r =>
-      '<div class="sb-item" style="border-radius:var(--r-xs);cursor:pointer" data-id="' + esc(r.id) + '" data-number="' + num + '" onclick="assignRole(this.dataset.id,this.dataset.number)">' +
+      '<div class="sb-item" style="border-radius:var(--r-xs);cursor:pointer" data-id="' + esc(r.id) + '" data-number="' + esc(num) + '" onclick="assignRole(this.dataset.id,this.dataset.number)">' +
       '<span style="font-size:18px">' + esc(r.icon) + '</span>' +
       '<div><div style="font-size:13px;font-weight:500">' + esc(r.name) + '</div><div style="font-size:11px;color:var(--muted)">Priority ' + esc(String(r.priority)) + '</div></div></div>'
     ).join('');
@@ -1104,8 +1104,8 @@ function openManageBadge(badgeId){
     const name=dec(u.name||'')||'#'+num;
     const has=((liveConv.memberBadges||{})[num]||[]).includes(badgeId);
     return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--surface2);border-radius:6px;margin-bottom:4px">'
-      +'<div style="flex:1;font-size:13px">'+esc(name)+'<span style="color:var(--muted);font-size:11px"> #'+num+'</span></div>'
-      +'<button class="btn btn-sm'+(has?' btn-ghost':'')+'" data-badge-id="'+esc(badgeId)+'" data-number="'+num+'" onclick="toggleBadgeForMember(this.dataset.badgeId,this.dataset.number)">'+(has?'✓ Granted':'Grant')+'</button>'
+      +'<div style="flex:1;font-size:13px">'+esc(name)+'<span style="color:var(--muted);font-size:11px"> #'+esc(num)+'</span></div>'
+      +'<button class="btn btn-sm'+(has?' btn-ghost':'')+'" data-badge-id="'+esc(badgeId)+'" data-number="'+esc(num)+'" onclick="toggleBadgeForMember(this.dataset.badgeId,this.dataset.number)">'+(has?'✓ Granted':'Grant')+'</button>'
       +'</div>';
   }).join('') : '<div style="font-size:12px;color:var(--muted)">No members.</div>';
   openModal('badge-members-modal');
@@ -1334,7 +1334,7 @@ function showMsgSearchResults(results) {
   el.innerHTML = '<div style="padding:8px 14px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)">Message Results</div>' +
     results.map((r, i) =>
       '<div class="sb-item" style="border-radius:0;padding:10px 14px;cursor:pointer" data-i="' + i + '" onclick="jumpToMessage(Number(this.dataset.i))">' +
-      '<div class="avatar" style="width:32px;height:32px;font-size:12px;background:var(--accent);color:#fff">' + (r.contact.name || '?').charAt(0).toUpperCase() + '</div>' +
+      '<div class="avatar" style="width:32px;height:32px;font-size:12px;background:var(--accent);color:#fff">' + esc((r.contact.name || '?').charAt(0).toUpperCase()) + '</div>' +
       '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">' + esc(r.contact.name) + '</div>' +
       '<div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.text.substring(0, 60)) + '</div></div>' +
       '<div style="font-size:10px;color:var(--muted)">' + fmtTime(r.msg.time) + '</div></div>'

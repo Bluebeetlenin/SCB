@@ -1,6 +1,7 @@
 // Tests POST /admin/account-email (owner only, audit-logged) and POST /family/child-private (only the parent who made the child,
 // valid dates only, never overwrites).
 // Run: node worker/test/account-routes.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

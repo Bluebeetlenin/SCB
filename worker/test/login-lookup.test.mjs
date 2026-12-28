@@ -1,6 +1,7 @@
 // Tests POST /login-lookup: email -> account number, same answer shape when unknown, limited per IP,
 // and it still works after the email has moved from `users` to `users_private`.
 // Run: node worker/test/login-lookup.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -410,7 +410,7 @@ function renderTrivia(game,msgId,body){
   if(game.phase==='ended'){
     const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
     card.innerHTML='<div class="game-title">❓ Trivia: Final Scores</div>'
-      +ranked.map(([num,score],i)=>'<div style="font-size:12px;padding:2px 0">'+(i===0?'🏆 ':'')+esc(dec((lookupUser(Number(num))||{}).name)||'#'+num)+': '+score+'</div>').join('');
+      +ranked.map(([num,score],i)=>'<div style="font-size:12px;padding:2px 0">'+(i===0?'🏆 ':'')+esc(dec((lookupUser(Number(num))||{}).name)||'#'+num)+': '+esc(String(score))+'</div>').join('');
     body.appendChild(card); return;
   }
   const q=TRIVIA_QUESTIONS[questionOrder[game.roundIdx]];
@@ -424,7 +424,7 @@ function renderTrivia(game,msgId,body){
     }
     body.appendChild(card); return;
   }
-  card.innerHTML='<div class="game-title">❓ Trivia: Round '+(game.roundIdx+1)+'/'+questionOrder.length+'</div>'
+  card.innerHTML='<div class="game-title">❓ Trivia: Round '+(Number(game.roundIdx)+1)+'/'+Number(questionOrder.length)+'</div>'
     +'<div class="game-status" style="margin-bottom:8px">'+esc(q.q)+'</div>';
   const myAnswer=answered[me.number];
   q.choices.forEach((choice,idx)=>{
@@ -556,7 +556,7 @@ function renderTypingRace(game,msgId,body){
   const barsWrap=document.createElement('div'); barsWrap.style.cssText='margin-top:8px';
   game.players.forEach(p=>{
     const row=document.createElement('div'); row.style.cssText='margin-bottom:4px';
-    row.innerHTML='<div style="font-size:10px;color:var(--muted);margin-bottom:2px">'+esc(dec((lookupUser(p)||{}).name)||'#'+p)+'</div><div style="height:5px;background:var(--bg3);border-radius:3px;overflow:hidden"><div id="race-bar-'+msgId+'-'+p+'" style="height:100%;width:0%;background:var(--accent);transition:width .15s"></div></div>';
+    row.innerHTML='<div style="font-size:10px;color:var(--muted);margin-bottom:2px">'+esc(dec((lookupUser(p)||{}).name)||'#'+p)+'</div><div style="height:5px;background:var(--bg3);border-radius:3px;overflow:hidden"><div id="race-bar-'+esc(msgId)+'-'+esc(p)+'" style="height:100%;width:0%;background:var(--accent);transition:width .15s"></div></div>';
     barsWrap.appendChild(row);
   });
   card.appendChild(barsWrap);
@@ -669,13 +669,13 @@ function renderWerewolf(game,msgId,body){
   if(game.phase==='ended'){
     card.innerHTML='<div class="game-title">🐺 Werewolf: Game Over</div><div class="game-status">'+(game.winner==='village'?'🎉 Village wins!':'🐺 Werewolves win!')+'</div>'
       +'<div style="font-size:11px;color:var(--muted);margin-top:6px">'+log.slice(-4).map(l=>esc(l)).join('<br>')+'</div>'
-      +'<div style="font-size:11px;margin-top:8px">'+players.map(p=>esc(dec((lookupUser(p)||{}).name)||'#'+p)+' — '+roles[p]).join('<br>')+'</div>';
+      +'<div style="font-size:11px;margin-top:8px">'+players.map(p=>esc(dec((lookupUser(p)||{}).name)||'#'+p)+' — '+esc(String(roles[p]||''))).join('<br>')+'</div>';
     body.appendChild(card); return;
   }
   const aliveList=werewolfAliveList(game);
   const myRole=roles[me.number];
   const iAmAlive=alive[me.number];
-  card.innerHTML='<div class="game-title">🐺 Werewolf: Round '+game.round+' ('+(game.phase==='night'?'Night 🌙':'Day ☀️')+')</div>';
+  card.innerHTML='<div class="game-title">🐺 Werewolf: Round '+esc(String(game.round))+' ('+(game.phase==='night'?'Night 🌙':'Day ☀️')+')</div>';
   if(myRole){
     const roleLine=document.createElement('div'); roleLine.style.cssText='font-size:11px;color:var(--muted);margin-bottom:6px';
     roleLine.textContent=iAmAlive?('You are a '+myRole+'.'):('You died. Spectating as a '+myRole+'.');

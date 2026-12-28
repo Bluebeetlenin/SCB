@@ -575,6 +575,17 @@ async function movePublicTotpSecret(record){
     delete record.totpSecret;
   }catch(e){ console.warn('Moving the 2FA secret failed (non-fatal):',e.message); }
 }
+// Moves the recovery-answer hashes off the account record. The shared copy keeps the
+// question names, so "recovery is set up" still shows; the server checks the answers.
+async function movePublicSecQuestions(record){
+  const q=record&&record.secQuestions;
+  if(!Array.isArray(q)||q.length!==2||!q.some(x=>x&&x.hash)) return;
+  try{
+    const ref=fbdb.ref(USERS_PRIVATE+'/'+record.number+'/secQuestions');
+    if(!(await ref.once('value')).exists()) await ref.set(q);
+    record.secQuestions=q.map(x=>({q:x.q}));
+  }catch(e){ console.warn('Moving the recovery answers failed (non-fatal):',e.message); }
+}
 // Moves the parent/guardian email off the account record (which every signed-in
 // user can read) into users_private. Only with the 'private_parent_email' flag
 // on. Same rules as movePublicKeyBackups: the record changes only once the
@@ -949,6 +960,7 @@ async function decryptConvoMessages(c){
       }catch{}
     }
     if(m.cevt&&key){ try{ entry.event=JSON.parse(await aesDec(key,m.cevt)); }catch{} }
+    if(m.replyTo&&m.replyTo.cq&&key){ try{ entry.quote=JSON.parse(await aesDec(key,m.replyTo.cq)); }catch{} }
     // Cache failures too: an uncached message makes renderMessages() ask for
     // decryption again straight away, forever.
     if(m.cgif||m.cfile||m.cpoll||m.cevt){ if(!Object.keys(entry).length) entry.textFailed=true; }
@@ -956,6 +968,14 @@ async function decryptConvoMessages(c){
   }
 }
 
+// The quoted line above a reply. Older messages stored it under the app-wide key.
+function msgQuote(m){
+  const r=(m&&m.replyTo)||{};
+  const q=_decCache[m&&m.id]&&_decCache[m.id].quote;
+  if(q) return {name:String(q.name||''),snippet:String(q.snippet||'')};
+  if(r.cq) return {name:'',snippet:'🔒 Encrypted message'};
+  return {name:String(dec(r.name||'')||''),snippet:String(dec(r.snippet||'')||'')};
+}
 function msgText(m){
   if(!m) return '';
   if(m.evt||m.cevt){
