@@ -668,7 +668,7 @@ function msgKeydown(e){
     if(e.key==='Escape'){e.preventDefault();sug.classList.remove('visible');sug.innerHTML='';return;}
   }
   // A phone keyboard has no Shift+Enter, so Enter starts a new line there and the button sends.
-  if(e.key==='Enter'&&!e.shiftKey&&!document.body.classList.contains('device-phone')){e.preventDefault(); if(editingMsgId) saveEditMsg(); else sendMsg();}
+  if(e.key==='Enter'&&!e.shiftKey&&!/\bdevice-(phone|tablet)\b/.test(document.body.className)){e.preventDefault(); if(editingMsgId) saveEditMsg(); else sendMsg();}
 }
 
 // -- @MENTIONS (group chats) ----------------------------------------------------

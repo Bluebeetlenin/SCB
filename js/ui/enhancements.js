@@ -378,8 +378,9 @@ const CHANGELOG=[
     {icon:'phone',error:'Answering a cancelled call left you alone in it',fix:'It now just says the call ended'},
     {icon:'file',error:'A server invite limited to a number of uses never ran out',fix:'Each approved member now counts as one use'},
     {icon:'lock',error:'Turning Online Status off still showed you as online',fix:'It now keeps you hidden'},
-    {icon:'chat',error:'Line breaks disappeared from sent messages, and phones could not type one',fix:'They show now, and Enter makes a new line on phones'},
-    {icon:'sliders',error:'Menus and buttons used emoji as icons, which looked different on every device',fix:'They now use one matching set of line icons'}
+    {icon:'chat',error:'Line breaks disappeared from sent messages, and phones could not type one',fix:'They show now, and Enter makes a new line on phones and tablets'},
+    {icon:'sliders',error:'Menus and buttons used emoji as icons, which looked different on every device',fix:'They now use one matching set of line icons'},
+    {icon:'phone',error:'Answering a call with no connection showed nothing',fix:'It now says it is connecting'}
   ]},
   {version:'2026.12.27',items:[
     {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},

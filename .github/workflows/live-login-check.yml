@@ -33,6 +33,13 @@ jobs:
           SCB_PW: ${{ secrets.SCB_PW }}
           NODE_PATH: ${{ github.workspace }}/node_modules
         run: node scripts/local-test/live-login-check.js "$RUNNER_TEMP/live-login"
+      # Logged out, read-only. Run from here because the site's bot protection
+      # can refuse the test browser in other places.
+      - name: Check the logged-out live site
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/live-check.js "$RUNNER_TEMP/live-login/out"
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

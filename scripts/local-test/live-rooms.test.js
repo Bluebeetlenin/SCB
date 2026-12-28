@@ -126,6 +126,7 @@ const FAKE_LK = () => {
     await incoming('grp_one', 3333, 'RINGTWO'); await p.waitForTimeout(400);
     await p.click('#live-ring-join'); await p.waitForTimeout(1200);
     ok('Join on the ring enters the call', await p.evaluate(() => meetingState && meetingState.id === 'VC-AAAA-BBBB-CCCC' && !_liveRing));
+    await p.waitForFunction(() => Object.keys(__fake.get('calls/live_RINGTWO') || {}).length === 2, null, { timeout: 8000 }).catch(() => {});
     ok('being in a call is marked, without a number or the code', await p.evaluate(() => { const v = __fake.get('calls/live_RINGTWO'); return Object.keys(v).length === 2 && !JSON.stringify(v).match(/1111|VC-/); }));
     await p.evaluate(() => leaveMeeting()); await p.waitForTimeout(300);
     ok('leaving clears the mark', await p.evaluate(() => Object.keys(__fake.get('calls/live_RINGTWO')).join() === 'dev1'));
