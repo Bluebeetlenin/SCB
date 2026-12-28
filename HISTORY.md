@@ -163,3 +163,6 @@ The owner switched this repository to public. Chat reading and password hashes w
 
 ## Dec 28 2026: hash refresh opens a pull request
 `refresh-sri-hashes.yml` used to push to `scb/main`, which the new branch ruleset refuses. It now pushes `bot/sri-hashes` and opens a pull request for the owner to check. Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings. Checks don't start on a bot's pull request until it is closed and reopened. Test: `sri-workflow.test.js`.
+
+## Dec 28 2026: licence and branch ruleset
+`LICENSE` says all rights reserved. The owner added a ruleset on `scb/main` (no deletion or force-push, pull request with 0 approvals, `full-check` required), so the notes no longer say to push there.
