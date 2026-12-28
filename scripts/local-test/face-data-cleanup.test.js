@@ -7,6 +7,7 @@ async function fresh(num){
   const p=await b.newPage();
   await s.install(p,{'firebase-app-compat':fs.readFileSync(__dirname+'/fake-firebase.js','utf8'),'firebase-(database|auth|storage)-compat':'/*stub*/'});
   await p.goto(s.ORIGIN+'/SoCloudyBro.html',{waitUntil:'load'}); await p.waitForTimeout(2000);
+  await p.evaluate(()=>{ window.devKeyAllow=async()=>true; }); // the developer key has its own test (dev-key)
   await p.evaluate(async num=>{
     __fake.seed({
       'users/1111':{number:1111,name:'Alice',email:'a@x.com',faceDescriptor:[0.1,0.2],faceMfaEnabled:true,bio:'keep me'},

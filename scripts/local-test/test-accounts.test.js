@@ -7,6 +7,7 @@ const b=await chromium.launch(), ctx=await b.newContext({viewport:{width:1280,he
 await p.addInitScript(()=>{ try{ localStorage.setItem('scb_storage_consent','1'); localStorage.setItem('scb_cookie_consent','1'); localStorage.setItem('cc_tutorial_done','1'); }catch(e){} });
 await s.install(p,{'firebase-app-compat':fs.readFileSync(__dirname+'/fake-firebase.js','utf8'),'firebase-(database|auth|storage)-compat':'/*stub*/'});
 await p.goto(s.ORIGIN+'/SoCloudyBro.html',{waitUntil:'load'}); await p.waitForTimeout(2000);
+await p.evaluate(()=>{ window.devKeyAllow=async()=>true; }); // the developer key has its own test (dev-key)
 await p.evaluate(async()=>{ await firebase.auth().signInWithCustomToken('x.'+btoa(JSON.stringify({uid:'u2015',claims:{number:'2015'}}))+'.y'); me={number:ADMIN_NUMBER,name:'Owner'}; });
 const mk=o=>p.evaluate(async o=>{ try{ return await createTestAccount(o); }catch(e){ return {error:e.message}; } },o);
 

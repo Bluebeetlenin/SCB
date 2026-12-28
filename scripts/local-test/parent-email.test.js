@@ -7,6 +7,7 @@ async function fresh(num,flag,anon){
   const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await s.install(p,{'firebase-app-compat':fs.readFileSync(__dirname+'/fake-firebase.js','utf8'),'firebase-(database|auth|storage)-compat':'/*stub*/'});
   await p.goto(s.ORIGIN+'/SoCloudyBro.html',{waitUntil:'load'}); await p.waitForTimeout(2000);
+  await p.evaluate(()=>{ window.devKeyAllow=async()=>true; }); // the developer key has its own test (dev-key)
   p.errs=errs;
   await p.evaluate(async([num,flag,anon])=>{
     __fake.seed({
