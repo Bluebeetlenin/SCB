@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-28-2fa-proof-1';
+const WORKER_VERSION = '2026-12-28-rules-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -142,6 +142,10 @@ export default {
       }
       if (path === '/lockdown/release' && req.method === 'POST') {
         return await handleLockdown(req, env, corsHeaders, 'release');
+      }
+
+      if (path === '/admin/rules' && req.method === 'POST') {
+        return await handleAdminRules(req, env, corsHeaders);
       }
 
       if (path === '/claude-deploy' && req.method === 'POST') {
@@ -1346,6 +1350,44 @@ async function lockdownActive(env, accessToken) {
 async function putJson(env, accessToken, path, value) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (!r.ok) throw new Error('write failed: ' + path);
+}
+// Admin → Owner Tools → Firebase Rules Manager. A browser can't read or publish database
+// rules; the service account can. Owner only. What is live is saved before every publish.
+// Set the RULES_KEY secret to also ask for that key when publishing.
+const RULES_MAX = 200000;
+function parseRules(text) {
+  const bare = text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str || '');
+  return JSON.parse(bare);
+}
+async function handleAdminRules(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const url = `${dbBaseUrl(env)}/.settings/rules.json?access_token=${accessToken}`;
+  const live = async () => { const r = await fetch(url); if (!r.ok) throw new Error('could not read the live rules'); return r.text(); };
+  try {
+    if (c.body.action === 'get') return jsonResp({ ok: true, rules: await live() }, 200, corsHeaders);
+    if (c.body.action === 'previous') {
+      const b = await readJson(env, accessToken, 'rules_backups/latest');
+      return b && b.rules ? jsonResp({ ok: true, rules: b.rules, at: b.at }, 200, corsHeaders) : jsonResp({ error: 'Nothing saved yet' }, 404, corsHeaders);
+    }
+    if (c.body.action !== 'publish') return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+    if (env.RULES_KEY && !(c.body.key && await safeEqual(c.body.key, env.RULES_KEY))) return jsonResp({ error: 'Publish key needed', needKey: true }, 403, corsHeaders);
+    const text = c.body.rules;
+    if (typeof text !== 'string' || !text || text.length > RULES_MAX) return jsonResp({ error: 'Rules are missing or too large' }, 400, corsHeaders);
+    let parsed; try { parsed = parseRules(text); } catch (e) { return jsonResp({ error: 'Not valid JSON: ' + e.message }, 400, corsHeaders); }
+    const root = parsed && parsed.rules;
+    if (!root || typeof root !== 'object') return jsonResp({ error: 'There is no "rules" section' }, 400, corsHeaders);
+    if ([root['.read'], root['.write']].some(v => v === true || v === 'true')) return jsonResp({ error: 'Refused: these rules open the whole database to everyone' }, 400, corsHeaders);
+    const now = Date.now(), before = { at: now, by: Number(c.claims.number), rules: await live() };
+    await putJson(env, accessToken, `rules_backups/${now}`, before);
+    await putJson(env, accessToken, 'rules_backups/latest', before);
+    const r = await fetch(url, { method: 'PUT', body: text });
+    if (!r.ok) { const d = await r.json().catch(() => null); return jsonResp({ error: 'Firebase refused them: ' + ((d && d.error) || r.status) }, 400, corsHeaders); }
+    try { await putJson(env, accessToken, `admin_site/audit_log/w${now}_${Math.random().toString(36).slice(2, 8)}`, { at: now, by: before.by, action: 'published database rules' }); }
+    catch (e) { console.warn('rules published, audit entry not saved', e.message); }
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: e.message }, 502, corsHeaders); }
 }
 async function handleSecurityIncident(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);

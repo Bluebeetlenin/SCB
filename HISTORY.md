@@ -185,3 +185,6 @@ From the owner's research page on UI that looks machine-made. Emoji used as icon
 
 ## Dec 28 2026: follow-ups from the gauntlet
 Tablets now keep Enter for a new line, like phones. Answering a call offline shows Connecting. `showOnline` is taken from the account when settings load, so hiding on one device hides on the others at their next start (other privacy switches stay per device). A waiting server request is not approved once the invite has reached its limit. The logged-out live check also runs on GitHub's runner (Live login check).
+
+## Dec 28 2026: Rules Manager works through the Worker
+Load used to show an old copy built into the app and Push only opened the console. `/admin/rules` (owner only) now reads, publishes and returns the previous rules; it refuses rules that open the root to everyone and saves the live text first. Optional Worker secret `RULES_KEY` asks for a key on publish. Test: `worker/test/admin-rules.test.mjs`. Needs a Worker deploy.

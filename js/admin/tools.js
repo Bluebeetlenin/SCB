@@ -888,28 +888,40 @@ const SCB_CANONICAL_RULES = {
   }
 };
 
-async function adminLoadRules() {
+// The Worker reads and publishes the rules: a browser is not allowed to.
+async function _rulesCall(body){
+  const r=await _parentWorker('admin/rules',body);
+  if(!r.ok) r.error=r.status===404&&!r.error?'The Worker does not have this yet. Deploy it first.':(r.error||'The Worker could not be reached.');
+  return r;
+}
+function _rulesStatus(msg){ const el=document.getElementById('admin-heal-log'); if(el) el.textContent=msg; }
+async function adminLoadRules(action='get') {
   if(!requireAdmin()) return;
-  // Firebase RTDB /.settings/rules.json requires a Google OAuth2 admin token,
-  // not a Firebase ID token from getIdToken(). Load canonical rules locally instead.
   const ta = document.getElementById('admin-rules-input');
-  if (ta) ta.value = JSON.stringify(SCB_CANONICAL_RULES, null, 2);
-  showToast('Canonical rules loaded', 'Copy the rules below and paste them in Firebase Console → Realtime Database → Rules.');
+  if(!ta) return;
+  _rulesStatus('Loading…');
+  const r=await _rulesCall({action});
+  if(!r.ok){ _rulesStatus(r.error); showToast('Could not load the rules',r.error); return; }
+  ta.value=r.data.rules;
+  _rulesStatus(action==='get'?'These are the rules that are live now.':'These are the rules from before the last publish. Press Push Rules to restore them.');
 }
 
 async function adminPushRules() {
   if(!requireAdmin()) return;
   const ta = document.getElementById('admin-rules-input');
   if (!ta || !ta.value.trim()) { showToast('Enter rules JSON first', 'The text area above is empty.'); return; }
-  let rules;
-  try { rules = JSON.parse(ta.value); } catch(e) { showToast('Invalid JSON', e.message); return; }
-  // Firebase RTDB rules API requires a Google OAuth2 admin token — not available in browser.
-  // Direct the admin to paste these rules manually in Firebase Console.
-  const consoleUrl = 'https://console.firebase.google.com/project/socloudybro-b8606/database/socloudybro-b8606-default-rtdb/rules';
-  if (confirm('Firebase rules cannot be pushed directly from the browser (requires a service account token).\n\nOpen Firebase Console to paste them manually?')) {
-    window.open(consoleUrl, '_blank', 'noopener,noreferrer');
+  if(!confirm('Publish these database rules?\n\nThey take effect for everyone at once. The current rules are saved first.')) return;
+  const rules=ta.value;
+  _rulesStatus('Publishing…');
+  let r=await _rulesCall({action:'publish',rules});
+  if(!r.ok&&r.data&&r.data.needKey){
+    const key=prompt('Publish key');
+    if(!key){ _rulesStatus('Not published.'); return; }
+    r=await _rulesCall({action:'publish',rules,key});
   }
-  showToast('Use Firebase Console', 'Copy the JSON from the text area and paste it in Firebase Console → Rules.');
+  if(!r.ok){ _rulesStatus('Not published. '+r.error); showToast('Not published',r.error); return; }
+  _rulesStatus('Published '+new Date().toLocaleString()+'.');
+  showToast('Rules published','They are live now.');
 }
 // -- END FIREBASE RULES MANAGER -----------------------------------------------
 

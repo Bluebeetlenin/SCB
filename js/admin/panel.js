@@ -1568,11 +1568,12 @@ function renderAdminOwnerToolsTab(){
       <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--danger);padding:8px 0;user-select:none">⚠️ Danger Zone: destructive database tools (click to expand)</summary>
     <div id="admin-rules-section" style="margin-top:16px;">
       <h4 style="margin:0 0 8px;font-size:13px;font-weight:600">Firebase Rules Manager</h4>
-      <textarea id="admin-rules-input" placeholder="Paste Firebase Realtime Database rules JSON here..."
+      <textarea id="admin-rules-input" spellcheck="false" placeholder="Load the live rules, or paste new rules JSON here…"
         style="width:100%;height:160px;font-family:monospace;font-size:12px;background:#1a1a2e;color:#e0e0e0;border:1px solid #444;border-radius:6px;padding:8px;box-sizing:border-box;resize:vertical;"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button onclick="adminLoadRules()" style="flex:1;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">Load Current Rules</button>
-        <button onclick="adminPushRules()" style="flex:1;padding:8px;background:#e74c3c;border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;">Push Rules</button>
+        <button type="button" id="admin-rules-load" style="flex:1;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">Load Current Rules</button>
+        <button type="button" id="admin-rules-previous" style="flex:1;padding:8px;background:#2a2a4a;border:1px solid #444;border-radius:6px;color:#ccc;cursor:pointer;">Load Previous</button>
+        <button type="button" id="admin-rules-push" style="flex:1;padding:8px;background:#e74c3c;border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;">Push Rules</button>
       </div>
       <div id="admin-heal-log" style="margin-top:8px;font-size:11px;color:#888;font-family:monospace;max-height:80px;overflow-y:auto;white-space:pre-wrap;"></div>
     </div>
@@ -1590,6 +1591,10 @@ function renderAdminOwnerToolsTab(){
     </div>
     </details>
   `;
+  const onRules=(id,fn)=>{ const b=document.getElementById(id); if(b) b.onclick=fn; };
+  onRules('admin-rules-load',()=>adminLoadRules());
+  onRules('admin-rules-previous',()=>adminLoadRules('previous'));
+  onRules('admin-rules-push',()=>adminPushRules());
   renderFeatureFlagsList();
   renderAdminAuditLog();
   renderServiceStatus();

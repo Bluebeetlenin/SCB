@@ -28,6 +28,7 @@ const SCB_TEST_CHECKLIST = [
     'Reply to a message, react, attach a file',
     'Search, note to self',
     'Icons: the chat, message and member menus show matching line icons, also after Block, Pin and Favourite',
+    'Owner Tools → Rules Manager: Load shows the live rules; Push publishes and Load Previous brings the old ones back',
     'Two devices: turn Online Status off on one, reopen the other: it is off there too',
     'Phone or tablet: Enter makes a new line, the button sends and saves edits; Online Status off stays off',
     'Create a group, add and remove a member',
