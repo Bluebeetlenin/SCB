@@ -373,6 +373,9 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
   {version:'2026.12.28',items:[
+    {icon:'lock',error:'Shared files were stored unlocked',fix:'Files up to 10 MB are now encrypted before upload'},
+    {icon:'lock',error:'One copy of each group key was stored unlocked',fix:'Group keys are now locked for every member'},
+    {icon:'lock',error:'Anyone at an open device could change your password or 2FA',fix:'Those changes now need a recent sign-in'},
     {icon:'sliders',error:'The app was slow to open on phones',fix:'It now downloads less and shows sooner'},
     {icon:'sliders',error:'Full device storage broke the theme switch and Settings',fix:'Both work, and you are told what can\'t be saved'},
     {icon:'phone',error:'Some calls did not ring',fix:'Calls ring again after a missed one, or if your clock is wrong'},

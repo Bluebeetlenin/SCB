@@ -517,7 +517,7 @@ async function exportAllData(){
         let content;
         if(msgHasGif(m)) content='[GIF: '+(msgGifUrl(m)||'')+']';
         else if(msgHasPoll(m)) content='[Poll: '+((msgPollData(m)||{}).question||'')+']';
-        else{ const f=msgFileData(m); content=f?'[Attachment: '+(f.name||'file')+' — '+(f.url||'')+']':msgText(m); }
+        else{ const f=msgFileData(m); content=f?'[Attachment: '+(f.name||'file')+' — '+(f.fk?'encrypted':f.url||'')+']':msgText(m); }
         return {from:dec(u.name)||('#'+m.from),time:new Date(m.time).toISOString(),content};
       });
       data.conversations.push({name:c.name,type:c.type,messageCount:messages.length,messages});

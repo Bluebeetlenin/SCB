@@ -250,6 +250,7 @@ function startDmFromBizView(){
 
 // -- ACCOUNT DELETE ------------------------------------------------------------
 async function confirmDeleteAccount(){
+  if(!await scbFreshSignIn()) return;
   if(!confirm('Are you sure you want to delete your account? This cannot be undone.')) return;
   try{
     const users=await getUsers();

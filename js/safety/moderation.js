@@ -1108,7 +1108,32 @@ async function scanFileForThreatsCached(target){
 // localStorage so re-opening the chat never re-scans.
 const _origRenderFileBubble = renderFileBubble;
 const _scbScanSeen = new Map();
+const _scbOpened = new Map(); // address of a locked file -> the opened copy
+async function scbOpenFile(f){
+  if(!_scbOpened.has(f.url)){
+    _scbOpened.set(f.url,(async()=>{
+      const res=await fetch(scbSafeLink(f.url),{signal:AbortSignal.timeout(60000)});
+      if(!res.ok) throw new Error('Status '+res.status);
+      const key=await crypto.subtle.importKey('raw',_unb64(f.fk),'AES-GCM',false,['decrypt']);
+      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(_unb64(f.fiv))},key,await res.arrayBuffer());
+      // Only pictures, sound and video keep their type; anything else is a plain download,
+      // so an opened file can never run as a page of this site.
+      const type=/^(image\/(png|jpe?g|gif|webp)|audio\/|video\/)/.test(f.type||'')?f.type:'application/octet-stream';
+      const blob=new Blob([data],{type});
+      return {blob,local:URL.createObjectURL(blob)};
+    })());
+    _scbOpened.get(f.url).catch(()=>_scbOpened.delete(f.url));
+  }
+  return _scbOpened.get(f.url);
+}
 renderFileBubble = function(bubble, fileData){
+  if(fileData&&fileData.fk&&!fileData.local){
+    bubble.className='bubble file-bubble';
+    bubble.textContent='Opening file…';
+    scbOpenFile(fileData).then(o=>{ bubble.textContent=''; renderFileBubble(bubble,{...fileData,blob:o.blob,local:o.local}); })
+      .catch(()=>{ bubble.textContent='This file couldn\'t be opened.'; });
+    return;
+  }
   _origRenderFileBubble(bubble, fileData);
   try{
     // Used to skip scanning entirely for anything whose declared type
@@ -1134,7 +1159,7 @@ renderFileBubble = function(bubble, fileData){
       bubble.appendChild(note);
     };
     if(!VIRUS_SCAN_API_ENDPOINT){ done({status:'unconfigured'}); return; }
-    const target=(fileData&&(fileData.url||fileData.blob))||null;
+    const target=(fileData&&(fileData.blob||fileData.url))||null;
     if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); bubble.appendChild(note); return; }
     // Known from an earlier draw of this chat: apply at once, without a flash.
     if(_scbScanSeen.has(target)){ done(_scbScanSeen.get(target)); return; }
