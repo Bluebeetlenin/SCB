@@ -1,5 +1,6 @@
 // Tests the Worker's blacklist routes. Run: node worker/test/blacklist.test.mjs
-import { generateKeyPairSync } from 'node:crypto';
+import './lib/etag.mjs';
+import { generateKeyPairSync, createSign } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -11,10 +12,18 @@ const worker = (await import(pathToFileURL(join(dir, 'worker.mjs')).href)).defau
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const SA = JSON.stringify({ client_email: 't@t.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
 
+const google = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const AUD = readFileSync(join(here, '..', 'worker.js'), 'utf8').match(/GOOGLE_CLIENT_ID\s*=\s*'([^']+)'/)[1];
+function proof(email, over = {}) {
+  const now = Math.floor(Date.now() / 1000), b = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const body = b({ alg: 'RS256', kid: 'g1' }) + '.' + b({ iss: 'https://accounts.google.com', aud: AUD, sub: 's1', iat: now - 5, exp: now + 3000, email, email_verified: true, ...over });
+  return body + '.' + createSign('RSA-SHA256').update(body).sign(google.privateKey).toString('base64url');
+}
 let db; const reset = (bl = {}) => { db = { blacklist: bl, rate_limits: {} }; };
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); const json = (b, status = 200) => new Response(JSON.stringify(b), { status });
   if (u.hostname === 'oauth2.googleapis.com') return json({ access_token: 'tok' });
+  if (u.hostname === 'www.googleapis.com') return json({ keys: [{ ...google.publicKey.export({ format: 'jwk' }), kid: 'g1' }] });
   if (u.hostname.endsWith('firebasedatabase.app')) {
     const parts = decodeURIComponent(u.pathname).replace(/\.json$/, '').split('/').filter(Boolean);
     let parent = db; for (let i = 0; i < parts.length - 1; i++) { if (parent[parts[i]] == null) parent[parts[i]] = {}; parent = parent[parts[i]]; }
@@ -66,7 +75,11 @@ r = await call('/blacklist-check', { deviceId: 'dev_fresh01' }, '203.0.113.7', {
 
 console.log('v2 (experimental, BLACKLIST_V2=1)');
 const V2 = { BLACKLIST_V2: '1' }; const PX7 = { lang: 'en-US', screen: '412x915' }; const IPH = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/605.1.15';
-reset(); r = await call('/blacklist-add', { deviceId: 'dev_kid00001', email: 'Kid@Example.com', ...PX7 }, '192.0.2.10', V2);
+reset(); await call('/blacklist-add', { deviceId: 'dev_kid00001', email: 'victim@example.com', ...PX7 }, '192.0.2.10', V2);
+ok(!db.blacklist.dev_kid00001.emailHash, 'an email nobody proved is not banned');
+reset(); await call('/blacklist-add', { deviceId: 'dev_kid00001', email: 'victim@example.com', googleCredential: proof('attacker@example.com'), ...PX7 }, '192.0.2.10', V2);
+ok(!db.blacklist.dev_kid00001.emailHash, 'proof of another email does not ban this one');
+reset(); r = await call('/blacklist-add', { deviceId: 'dev_kid00001', email: 'Kid@Example.com', googleCredential: proof('kid@example.com'), ...PX7 }, '192.0.2.10', V2);
 const e = db.blacklist.dev_kid00001;
 ok(e && e.emailHash && e.clue && e.ipUntil > Date.now() + 6 * 86400000 && e.ipUntil < Date.now() + 8 * 86400000, 'stores a hashed email, a clue and a 7-day IP expiry');
 ok(!JSON.stringify(db).toLowerCase().includes('kid@example.com'), 'the raw email is never stored');

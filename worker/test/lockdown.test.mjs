@@ -1,6 +1,7 @@
 // Tests the Worker's lockdown routes: only the owner seals or releases, sealing refuses new sessions,
 // the data is copied to the vault with checksums, and incident reports raise an alert.
 // Run: node worker/test/lockdown.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync, createSign, createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

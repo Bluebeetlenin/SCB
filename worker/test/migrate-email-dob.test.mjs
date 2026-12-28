@@ -1,6 +1,7 @@
 // Tests POST /migrate/email-dob: owner only, dry run counts only, copy never overwrites, strip refuses until safe,
 // restore undoes it, and no answer ever contains an email or a date.
 // Run: node worker/test/migrate-email-dob.test.mjs
+import './lib/etag.mjs';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,6 +23,7 @@ function token(number) {
   return h + '.' + p + '.' + createSign('RSA-SHA256').update(h + '.' + p).sign(fb.privateKey).toString('base64url');
 }
 let db; const reset = () => { db = {
+  dev_unlock: { 2015: { until: Date.now() + 600000, at: 0 } },
   users: {
     1111: { number: 1111, email: 'a@x.com', birthdate: '1990-03-07' },
     2222: { number: 2222, email: 'b@x.com', birthdate: '2012-12-31' },
