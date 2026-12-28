@@ -687,3 +687,30 @@
 686|Ils demandent maintenant ce qui leur manque
 687|L'emoji téléphone se voyait mal en mode sombre
 688|Il est maintenant plus clair
+689|Le panneau des GIF et emojis couvrait presque toute la discussion
+690|C’est maintenant un petit cadre dans le coin
+691|Certains jeux affichaient une erreur au lieu du jeu
+692|Ils s’ouvrent à nouveau correctement
+693|Le pendu ne donnait aucun indice et répondre était difficile
+694|Il montre des lettres indices et a un champ de réponse
+695|Rejoindre pour deviner
+696|Deviner
+697|Ce n’est pas le mot
+698|Réessayez.
+699|Toute la discussion clignotait à l’arrivée d’un message
+700|Seul le nouveau message bouge désormais
+701|Certains gros mots passaient le filtre
+702|Les orthographes déguisées sont aussi bloquées
+703|Les jeux et les GIF étaient ternes
+704|Ils ont une allure plus nette
+705|Les messages d’analyse encombraient vos discussions
+706|Les fichiers restent floutés jusqu’à vérification
+707|La recherche de GIF ne fonctionnait plus
+708|Les GIF viennent maintenant de Klipy
+709|La plupart des GIF étaient cachés sur le côté
+710|Faites défiler vers le bas pour tous les voir
+711|Ouvrir un fichier partagé affichait une alerte de lien externe
+712|Les fichiers de vos discussions s’ouvrent directement
+713|Certaines modifications ne peuvent pas être enregistrées sur cet appareil. Libérez de l’espace.
+714|Un stockage plein bloquait le changement de thème et les réglages
+715|Les deux fonctionnent, et vous savez ce qui n’est pas enregistré

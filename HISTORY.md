@@ -137,5 +137,37 @@ Built, not live until the owner deploys the Worker and pastes the rules. The app
 - Worker `2026-12-26-hidden-accounts-1` DEPLOYED Dec 26 2026 with the owner's approval (live hash equals the merged `worker/worker.js`, 17 bindings kept, `/health` and live login check passed). It also carries `2026-12-25-plain-text-4`, which had not been deployed. Rollback = version id `654484c6-216c-460d-8160-b8ac63d001f8` (`2026-12-25-server-2fa-3`). Next: the owner pastes HIDELIST.
 - HIDELIST published by the owner Dec 26 2026. Checked live: no session and an anonymous session both get 401 on `users`; live login check passed. Not checked live: Google, passkey and two-factor log-in. The console warning `update at /user_convos failed` is the chat index backfill, refused until CONVOINDEX is published: harmless.
 
+## Dec 27 2026: smoother messages, scan cover, word filter, Klipy
+- `renderMessages` animates only rows it has not drawn before (`msg-new`) and keeps loaded GIF images. Test `message-motion.test.js`.
+- Received files are blurred with a spinner while scanned (`.scb-scanning`); flagged ones stay covered (`.scb-flagged`). Test `file-scan-cover.test.js`.
+- Word filter matches disguised spellings (`badWordPattern`). Test `word-filter.test.js`.
+- GIF search: the Worker uses Klipy (`api.klipy.com/v2`, Tenor-style) when `KLIPY_KEY` or `GIF_SCB` is set, else GIPHY. Route stays `/giphy`. Needs a Worker deploy (`2026-12-27-klipy-gifs-1`). Klipy keys start at 100 requests an hour until production access is granted. Test `klipy-gifs.test.mjs`.
+
+## Dec 27 2026: public copy
+- `scripts/make-public-copy.js <folder>` writes the project without history or internal notes (131/131 checks passed on the copy). Do chat privacy step 4 before anything is made public. Rules drafts are still in the copy.
+
+## Dec 27 2026: gauntlet layers 11 to 20
+Ten new layers in `scripts/gauntlet-layers/`, listed in the gauntlet skill. The first run found one app bug: with browser storage full, `setTheme` and `showSettings` threw. `app-helper.js` now takes `who`, `context` and `init`.
+
+## Dec 28 2026: full browser storage
+36 writes had no error handling. They now go through `saveLocal(key,value)` (`js/core/config.js`), which returns false and tells the person once. A PIN that can't be saved is no longer reported as set. Test: `storage-full.test.js`.
+
+## Dec 28 2026: member-only chats are live
+The owner published `DATABASE_RULES_CANDIDATE_CONVO.json` and reported that everything works. The live rules were read back and match that file. `security-scan.test.js` now attacks these rules. Undo: paste CONVOINDEX.
+
+## Dec 28 2026: password hashes off the shared list
+The owner ran `migrate pwd dry`, `copy` and `strip` in Admin > Testing. Result: 15 accounts, 0 hashes on the shared list, 15 private, 2 changed, 0 failed. Run `dry` again after an hour and after a day. Undo: `migrate pwd restore`.
+
+## Dec 28 2026: repository made public
+The owner switched this repository to public. Chat reading and password hashes were closed first. The clean-copy route (`make-public-copy.js`) was not used.
+
+## Dec 28 2026: hash refresh opens a pull request
+`refresh-sri-hashes.yml` used to push to `scb/main`, which the new branch ruleset refuses. It now pushes `bot/sri-hashes` and opens a pull request for the owner to check. Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings. Checks don't start on a bot's pull request until it is closed and reopened. Test: `sri-workflow.test.js`.
+
+- **Daily inquiry Dec 26 2026.** (1) The Worker decided "this is a passkey sign-in" from the mere presence of `passkeyAssertion`, not from which proof it checked. Fixed in `checkTwoFactor` (Worker `2026-12-26-2fa-proof-1`, NOT deployed, needs "do it"). Test: `worker/test/two-factor.test.mjs`. (2) Open: `/mint-token` takes the token's `email` from the public record only, which has had no email since the Dec 19 strip, so parent approval (Worker `/parent/*` and the `auth.token.email` rules) cannot match a parent. Needs a decision on a server-verified email; see the Daily inquiry issue (#150).
+
+## Dec 28 2026: quick call ring and answer
+- Call records are timed with `callNow()` (server clock). `_seenIncomingCalls` forgets calls that are no longer listed. Accept and Decline use a transaction that only changes a `ringing` record, never `update()`. Test `calls-answer.test.js`.
+
 ## Server invite max uses (Dec 27 2026, daily inquiry)
 The person joining cannot write the chat, so their `inviteUsed++` was never saved and the limit never ran out. `approveJoinRequest` now counts it and syncs `invite_codes`. A limit blocks new requests; requests already waiting can still be approved. `conversations/<id>/joinRequests` is writable by any signed-in account with no `.validate`, so the panel keeps only requests with an integer number. Test `group-invites.test.js`.

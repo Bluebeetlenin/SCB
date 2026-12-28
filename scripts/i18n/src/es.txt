@@ -687,3 +687,30 @@
 686|Ahora preguntan lo que necesitan
 687|El emoji del teléfono apenas se veía en modo oscuro
 688|Ahora es más claro
+689|El panel de GIF y emojis tapaba casi todo el chat
+690|Ahora es un cuadro pequeño en la esquina
+691|Algunos juegos mostraban un error en vez del juego
+692|Vuelven a abrirse bien
+693|El ahorcado no daba pistas y costaba responder
+694|Muestra letras de pista y tiene una casilla de respuesta
+695|Unirse para adivinar
+696|Adivinar
+697|No es la palabra
+698|Inténtalo de nuevo.
+699|Todo el chat parpadeaba al llegar un mensaje
+700|Ahora solo se mueve el mensaje nuevo
+701|Algunas palabrotas se colaban por el filtro
+702|También se bloquean las grafías disfrazadas
+703|Los juegos y GIF se veían sosos
+704|Ahora tienen un aspecto más limpio
+705|Los avisos de análisis llenaban tus chats
+706|Los archivos se ven borrosos hasta revisarse
+707|La búsqueda de GIF había dejado de funcionar
+708|Los GIF ahora vienen de Klipy
+709|La mayoría de los GIF quedaban ocultos a un lado
+710|Desliza hacia abajo para verlos todos
+711|Al abrir un archivo compartido se avisaba de un enlace externo
+712|Los archivos de tus chats se abren directamente
+713|Algunos cambios no se pueden guardar en este dispositivo. Libera espacio.
+714|Con el almacenamiento lleno fallaban el cambio de tema y los ajustes
+715|Ambos funcionan y te avisamos de lo que no se puede guardar

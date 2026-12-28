@@ -571,6 +571,10 @@ let _outgoingCallPairKey=null, _outgoingCallRef=null, _outgoingCallHandler=null,
 const OUTGOING_CALL_RING_TIMEOUT_MS=45000; // auto no-answer if nobody picks up — don't rely solely on Firebase's own (slower, variable) onDisconnect detection to end a ringing call
 let _incomingCallPairKey=null, _incomingCallFrom=null, _incomingCallFromName=null, _incomingCallRef=null, _incomingCallHandler=null;
 const _seenIncomingCalls={};
+// Call records are timed on the server's clock, so a device whose own clock is
+// wrong still rings, and still makes others ring.
+let _callClockSkew=0, _callClockRef=null;
+function callNow(){ return Date.now()+_callClockSkew; }
 async function startDirectCall(contact){
   if(!me||!contact||contact.type==='group'||!contact.number) return;
   if(voiceChannelActive){ showToast('Already in a call',scbErr('SCB-CALL-05','Hang up first.')); return; }
@@ -586,7 +590,7 @@ async function startDirectCall(contact){
   const pairKey=[me.number,contact.number].sort((a,b)=>a-b).join('_');
   const cRef=fbdb.ref('calls/'+pairKey);
   try{
-    await cRef.set({from:me.number,to:contact.number,fromName:me.name,time:Date.now(),status:'ringing'});
+    await cRef.set({from:me.number,to:contact.number,fromName:me.name,time:callNow(),status:'ringing'});
     // Nothing but a clean hang-up (leaveVoiceChannel) ever removed this node,
     // so a caller whose tab closed or network dropped left calls/<pair> behind
     // — and because watchIncomingCalls derives the global "in a call" dot from
@@ -672,14 +676,21 @@ function cancelOutgoingCall(){
 }
 function watchIncomingCalls(){
   if(!me||_globalCallsHandler) return;
+  if(!_callClockRef){
+    _callClockRef=fbdb.ref('.info/serverTimeOffset');
+    _callClockRef.on('value',s=>{ _callClockSkew=Number(s.val())||0; },err=>{ console.warn('server clock unavailable',err); });
+  }
   const ref=fbdb.ref('calls');
   _globalCallsHandler=ref.on('value',snap=>{
     const all=snap.val()||{};
     if(typeof liveCallsChanged==='function') liveCallsChanged(all);
+    // A call that ended was removed, so it is no longer listed: forget it, or
+    // the next call from the same person never rings.
+    Object.keys(_seenIncomingCalls).forEach(k=>{ if(!all[k]) delete _seenIncomingCalls[k]; });
     Object.keys(all).forEach(pairKey=>{
       const c=all[pairKey];
-      if(!c){ delete _seenIncomingCalls[pairKey]; return; }
-      const stale=Date.now()-(c.time||0)>60000;
+      if(!c) return;
+      const stale=callNow()-(c.time||0)>60000;
       if(Number(c.to)===Number(me.number)&&c.status==='ringing'&&!stale&&!_seenIncomingCalls[pairKey]){
         _seenIncomingCalls[pairKey]=true;
         showIncomingCallModal(pairKey,c);
@@ -699,7 +710,7 @@ function watchIncomingCalls(){
     // Generous window so a genuinely long call is never cut off visually.
     Object.values(all).forEach(c=>{
       if(!c||c.status!=='active') return;
-      if(c.time&&Date.now()-c.time>CALL_PRESENCE_MAX_MS) return;
+      if(c.time&&callNow()-c.time>CALL_PRESENCE_MAX_MS) return;
       _numbersInActiveCall.add(Number(c.from)); _numbersInActiveCall.add(Number(c.to));
     });
     if(_numbersInActiveCall.size||prevSize) renderSidebar();
@@ -743,6 +754,16 @@ function cleanupIncomingWatcher(){
   if(_incomingCallRef&&_incomingCallHandler) _incomingCallRef.off('value',_incomingCallHandler);
   _incomingCallRef=null; _incomingCallHandler=null;
 }
+// Answers a call only while it is still ringing. A plain update() would write a
+// cancelled call back into being, leaving the answerer alone in it.
+async function _answerRingingCall(ref,status){
+  try{
+    // null = nothing cached yet: hand it back so the server's value is fetched.
+    const r=await ref.transaction(c=>c===null?null:(c.status==='ringing'?Object.assign({},c,{status}):undefined),undefined,false);
+    const v=r.committed&&r.snapshot.val();
+    return !!v&&v.status===status;
+  }catch(e){ console.warn('call answer failed',e); return false; }
+}
 async function acceptIncomingCall(){
   const pairKey=_incomingCallPairKey, otherNum=_incomingCallFrom, otherName=_incomingCallFromName;
   if(!pairKey) return;
@@ -750,7 +771,12 @@ async function acceptIncomingCall(){
   closeModal('incoming-call-modal');
   stopCallRingtone();
   const cRef=fbdb.ref('calls/'+pairKey);
-  await cRef.update({status:'active'});
+  if(!await _answerRingingCall(cRef,'active')){
+    showToast('Call ended','');
+    logMissedCall(otherNum,otherName);
+    renderDashboardWidget('missedcalls');
+    return;
+  }
   // Same stuck-"in a call" hazard as the caller side: the accepting side owns
   // this node too once the call is live, so it must disappear if this tab dies.
   try{ cRef.onDisconnect().remove(); }catch(e){}
@@ -762,7 +788,7 @@ function declineIncomingCall(){
   cleanupIncomingWatcher();
   closeModal('incoming-call-modal');
   stopCallRingtone();
-  if(pairKey) fbdb.ref('calls/'+pairKey).update({status:'declined'});
+  if(pairKey) _answerRingingCall(fbdb.ref('calls/'+pairKey),'declined');
   _incomingCallPairKey=null;
   if(me&&fromNum){ logCallHistory({dir:'declined_in',number:fromNum,name:fromName||('#'+fromNum),time:Date.now(),duration:0,initiator:fromNum}); }
 }

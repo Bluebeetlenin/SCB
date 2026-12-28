@@ -22,12 +22,19 @@ const now = () => Math.floor(Date.now()/1000/30);
 const sha = s => createHash('sha256').update(s).digest('hex');
 
 const PWD = 'a'.repeat(64);
+const gKey = generateKeyPairSync('rsa', { modulusLength: 2048 });
+function googleCredential(sub) {
+  const t = Math.floor(Date.now() / 1000), enc = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const input = enc({ alg: 'RS256', kid: 'g1' }) + '.' + enc({ iss: 'accounts.google.com', aud: '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com', sub, iat: t - 5, exp: t + 600 });
+  return input + '.' + createSign('RSA-SHA256').update(input).sign(gKey.privateKey).toString('base64url');
+}
 let db, etags;
 function reset(user){ db = { users: { 1111: user }, users_private: {}, rate_limits: {} }; etags = new Map(); }
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url);
   const json = (b, status = 200, headers = {}) => new Response(JSON.stringify(b), { status, headers });
   if (u.hostname === 'oauth2.googleapis.com') return json({ access_token: 'tok' });
+  if (u.href === 'https://www.googleapis.com/oauth2/v3/certs') return json({ keys: [{ ...gKey.publicKey.export({ format: 'jwk' }), kid: 'g1' }] });
   if (u.hostname.endsWith('firebasedatabase.app')) {
     const parts = decodeURIComponent(u.pathname).replace(/\.json$/, '').split('/').filter(Boolean);
     const method = init.method || 'GET';
@@ -192,4 +199,9 @@ const wrong = []; for (let i = 0; i < 6; i++) wrong.push((await mint({ password:
 ok(wrong.slice(0, 5).every(s => s === 401) && wrong[5] === 429, 'wrong backup codes count toward the same lockout: ' + wrong.join(','));
 
 
+console.log('2FA follows the proof that was checked, not extra fields sent with it');
+twoFa({ googleSub: 'g-1' }); r = await mint({ googleCredential: googleCredential('g-1') });
+ok(r.status === 403 && r.body.need2fa && !r.body.token, 'Google sign-in asks for a code');
+twoFa({ googleSub: 'g-1' }); r = await mint({ googleCredential: googleCredential('g-1'), passkeyAssertion: {} });
+ok(r.status === 403 && r.body.need2fa && !r.body.token, 'an unchecked passkey field does not skip the code');
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);
