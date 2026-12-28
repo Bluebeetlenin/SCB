@@ -151,3 +151,15 @@ Ten new layers in `scripts/gauntlet-layers/`, listed in the gauntlet skill. The 
 
 ## Dec 28 2026: full browser storage
 36 writes had no error handling. They now go through `saveLocal(key,value)` (`js/core/config.js`), which returns false and tells the person once. A PIN that can't be saved is no longer reported as set. Test: `storage-full.test.js`.
+
+## Dec 28 2026: member-only chats are live
+The owner published `DATABASE_RULES_CANDIDATE_CONVO.json` and reported that everything works. The live rules were read back and match that file. `security-scan.test.js` now attacks these rules. Undo: paste CONVOINDEX.
+
+## Dec 28 2026: password hashes off the shared list
+The owner ran `migrate pwd dry`, `copy` and `strip` in Admin > Testing. Result: 15 accounts, 0 hashes on the shared list, 15 private, 2 changed, 0 failed. Run `dry` again after an hour and after a day. Undo: `migrate pwd restore`.
+
+## Dec 28 2026: repository made public
+The owner switched this repository to public. Chat reading and password hashes were closed first. The clean-copy route (`make-public-copy.js`) was not used.
+
+## Dec 28 2026: hash refresh opens a pull request
+`refresh-sri-hashes.yml` used to push to `scb/main`, which the new branch ruleset refuses. It now pushes `bot/sri-hashes` and opens a pull request for the owner to check. Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings. Checks don't start on a bot's pull request until it is closed and reopened. Test: `sri-workflow.test.js`.
