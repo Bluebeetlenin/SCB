@@ -836,9 +836,9 @@ async function makeGroupKeyBundle(memberNums){
   for(const num of memberNums){
     let payload=null;
     if(num===me.number){
-      // ECDH can't derive a key with ourselves, so our own copy of the
-      // group key is stored as plain base64 rather than AES-wrapped.
-      payload={self:true,raw:rawB64};
+      // Our own copy is locked with our own key pair: it follows the account,
+      // and nobody else who can read the chat record can open it.
+      payload=await _wrapForMyself(rawB64);
     }else{
       const aes=await getDmAesKey(num);
       if(aes){ payload=await aesEnc(aes,rawB64); if(payload) payload.by=me.number; }
@@ -846,6 +846,16 @@ async function makeGroupKeyBundle(memberNums){
     if(payload) wrapped[num]=payload;
   }
   return {groupKey,wrapped};
+}
+
+async function _myOwnAesKey(){
+  const pair=await ensureE2EKeypair();
+  return pair?_deriveAesFromPub(pair.publicKey):null;
+}
+async function _wrapForMyself(rawB64){
+  const aes=await _myOwnAesKey(), payload=aes?await aesEnc(aes,rawB64):null;
+  if(payload) payload.by=me.number;
+  return payload;
 }
 
 async function getGroupAesKey(c){
@@ -856,9 +866,14 @@ async function getGroupAesKey(c){
   if(!w) return null;
   try{
     let rawB64=null;
-    if(w.self){ rawB64=w.raw; }
+    if(w.self){
+      rawB64=w.raw;
+      // Older groups kept this copy readable. Lock it the next time it is used.
+      const locked=rawB64?await _wrapForMyself(rawB64):null;
+      if(locked){ c.wrappedKeys[me.number]=locked; _convosDirty=true; saveConvos().catch(e=>console.warn('group key lock save failed',e)); }
+    }
     else{
-      const aes=await getDmAesKey(w.by);
+      const aes=w.by===me.number?await _myOwnAesKey():await getDmAesKey(w.by);
       if(aes) rawB64=await aesDec(aes,w);
     }
     if(!rawB64) return null;

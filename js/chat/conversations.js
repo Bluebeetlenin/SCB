@@ -1029,7 +1029,21 @@ function showUploadProgress(pct,name){
 function hideUploadProgress(){
   document.getElementById('upload-progress-row').style.display='none';
 }
-function uploadAndSendFile(file){
+// Files are locked with their own key before upload. The key travels inside the
+// message's encrypted details, so only people who can read the message can open the file.
+// Cloudinary takes at most 10 MB of unreadable data, so larger files go up as they are.
+const SEAL_MAX_BYTES=10*1024*1024-16;
+async function scbSealFile(file){
+  if(file.size>SEAL_MAX_BYTES||!activeConvo) return null;
+  if(!convosCache) await getConvos();
+  const c=convosCache.find(x=>x&&x.key===activeConvo.key)||{key:activeConvo.key,participants:activeConvo.members||[me.number,activeConvo.number]};
+  if(!(await getConvoAesKey(c))) return null;
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await file.arrayBuffer());
+  return {blob:new Blob([data]),fk:_b64(await crypto.subtle.exportKey('raw',key)),fiv:_b64(iv)};
+}
+async function uploadAndSendFile(file){
   if(!activeConvo){ showToast('No chat open',scbErr('SCB-FILE-01','No chat is open, so there is nothing to attach a file to.')); return; }
   if(activeConvo.type!=='group' && isBlockedEitherWay(activeConvo.number)){ showToast('Cannot send',scbErr('SCB-MSG-02','This conversation is blocked.')); return; }
   if(me.createdAt && Date.now()-me.createdAt < 86400000){ showToast('Not yet','New accounts can\'t send files for 24 hours after joining.'); return; }
@@ -1043,9 +1057,14 @@ function uploadAndSendFile(file){
   }
   showUploadProgress(0,file.name);
   const fd=new FormData();
-  fd.append('file',file);
+  let sealed=null;
+  const chatKey=activeConvo.key;
+  try{ sealed=await scbSealFile(file); }
+  catch(e){ hideUploadProgress(); showToast('Upload failed',scbErr('SCB-FILE-05','This file couldn\'t be encrypted.',(e.message||''))); return; }
+  // No file extension on a locked file: the upload service refuses ones it doesn't know.
+  if(sealed) fd.append('file',sealed.blob,'blob'); else fd.append('file',file);
   fd.append('upload_preset',CLOUDINARY_PRESET);
-  fd.append('public_id','scb/'+activeConvo.key+'/'+Date.now()+'_'+sanitizeFileName(file.name));
+  fd.append('public_id','scb/'+chatKey+'/'+Date.now()+'_'+(sealed?'f':sanitizeFileName(file.name)));
   const xhr=new XMLHttpRequest();
   xhr.open('POST','https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD+'/auto/upload',true);
   xhr.upload.onprogress=function(ev){
@@ -1056,7 +1075,7 @@ function uploadAndSendFile(file){
     if(xhr.status===200){
       try{
         const res=JSON.parse(xhr.responseText);
-        await sendFileMsg({name:file.name,url:res.secure_url,type:file.type||'application/octet-stream',size:file.size});
+        await sendFileMsg({name:file.name,url:res.secure_url,type:file.type||'application/octet-stream',size:file.size,...(sealed?{fk:sealed.fk,fiv:sealed.fiv}:{})});
       }catch(e){
         showToast('Upload failed',scbErr('SCB-FILE-06','File uploaded but couldn\'t be saved to the chat.',(e.message||'')));
       }

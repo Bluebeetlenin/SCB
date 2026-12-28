@@ -487,6 +487,7 @@ function openSecurityQuestionsSetup(){
   openModal('secq-setup-modal');
 }
 async function saveSecurityQuestions(){
+  if(!await scbFreshSignIn()) return;
   const err=document.getElementById('secq-error'); err.textContent='';
   const q1Key=document.getElementById('secq-q1').value;
   const q2Key=document.getElementById('secq-q2').value;
@@ -805,7 +806,8 @@ async function makeBackupCodes(){
   catch(e){ showToast('Backup codes not saved',scbErr('SCB-SEC-23','Backup codes couldn\'t be saved. The server rejected the update.',(e&&e.message)||'')); return; }
   showBackupCodes(codes);
 }
-function onNewBackupCodesClick(){
+async function onNewBackupCodesClick(){
+  if(!await scbFreshSignIn()) return;
   if(!confirm('Make new backup codes? Your old codes will stop working.')) return;
   makeBackupCodes();
 }
@@ -820,7 +822,8 @@ async function refreshBackupCodesCount(){
     sub.textContent=n?(n+' unused: each works once, if you lose your authenticator app'):'None left. Make new ones so you can get in if you lose your app';
   }catch(e){ sub.textContent='One-time codes for if you lose your authenticator app'; }
 }
-function openTotpSetup(){
+async function openTotpSetup(){
+  if(!await scbFreshSignIn()) return;
   _pendingTotpSecret=generateTotpSecret();
   document.getElementById('totp-secret-display').value=_pendingTotpSecret;
   document.getElementById('totp-confirm-code').value='';
@@ -859,6 +862,7 @@ async function confirmTotpSetup(){
   }catch(e){ err.textContent=scbErr('SCB-SEC-09','Two-factor authentication couldn\'t be enabled. The server rejected the update.',e.message); }
 }
 async function disableTotp(){
+  if(!await scbFreshSignIn()) return;
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
@@ -1390,6 +1394,7 @@ async function _writeOwnPasskeys(list){
   const u=(usersCache||[]).find(x=>x.number===me.number); if(u) u.passkeys=list;
 }
 async function registerPasskey(){
+  if(!await scbFreshSignIn()) return;
   if(!me){ showToast('Not logged in','Log in first.'); return; }
   if(!passkeysSupported()){ showToast('Not supported','Passkeys aren\'t supported in this browser or device.'); return; }
   try{
@@ -1416,6 +1421,7 @@ async function registerPasskey(){
   }catch(e){ showToast('Couldn\'t add passkey', e.message||'Try again.'); }
 }
 async function removePasskey(credId){
+  if(!await scbFreshSignIn()) return;
   if(!me) return;
   if(!confirm('Remove this passkey? You\'ll need to sign in another way on that device from now on.')) return;
   try{
@@ -1617,6 +1623,8 @@ async function submitChangePassword(){
   // "Cannot re-authenticate" no matter what the user typed — this was
   // leftover from a design that predates the app's own password system and
   // was never migrated, making Change Password completely non-functional.
+  try{ await _tryUpgradeToCustomAuth(me.number,{password:cur}); }catch(e){}
+  if(!await scbFreshSignIn()) return;
   try{
     // verifyPassword() now fails closed on an empty `stored` (see its own
     // comment) rather than treating "no password set yet" as "any input is

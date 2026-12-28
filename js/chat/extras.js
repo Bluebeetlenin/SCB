@@ -9,7 +9,8 @@
 // renderMessages fully replaced below
 function renderFileBubble(bubble,fileData){
   // Attachment details can be decrypted after loading, so they are checked here too.
-  const url=esc(scbSafeLink(fileData.url||''));
+  // `local` is an address this page made for a file it has just decrypted.
+  const url=esc(String(fileData.local||'').startsWith('blob:')?fileData.local:scbSafeLink(fileData.url||''));
   const name=esc(fileData.name||'file');
   const type=typeof fileData.type==='string'?fileData.type:'';
   const size=fmtFileSize(fileData.size);
@@ -25,7 +26,7 @@ function renderFileBubble(bubble,fileData){
       +'</div>';
   }else{
     bubble.className='bubble file-bubble';
-    bubble.innerHTML='<span class="file-icon">📄</span><div class="file-info"><div class="file-name">'+name+'</div><div class="file-size">'+size+'</div></div><a class="file-dl" href="'+url+'" target="_blank" rel="noopener" download title="Download">⬇️</a>';
+    bubble.innerHTML='<span class="file-icon">📄</span><div class="file-info"><div class="file-name">'+name+'</div><div class="file-size">'+size+'</div></div><a class="file-dl" href="'+url+'" target="_blank" rel="noopener" download="'+name+'" title="Download">⬇️</a>';
   }
 }
 function toggleMsgExpand(toggleEl){

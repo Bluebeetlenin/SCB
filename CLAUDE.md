@@ -150,6 +150,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - The Worker counts every sign-in try before checking it (address, address + account, account). Tests with a fake database need ETags: import `worker/test/lib/etag.mjs`.
 - Parents approve a child through the Worker with a code emailed to them; browsers never write another account's consent. Unused-account removal runs on the Worker (`/admin/self-destruct`).
 - `script-src` names the exact CDN files. A new or upgraded script needs its path in `vercel.json`.
+- Uploads up to 10 MB are encrypted (`scbSealFile`) and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.
 - A new file in the repo root goes in `.vercelignore` unless the website serves it.
 - New UI strings go in `scripts/i18n/core.txt` and every `src/<code>.txt`, then `node scripts/i18n/build.js`.

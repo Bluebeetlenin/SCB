@@ -704,6 +704,18 @@ function forceLocalLogout(reason){
   clearLocalSessionPreservingE2EKeys();
   scbEndSession();
 }
+// The database changes sign-in settings (password, 2FA, passkeys, recovery) only within
+// 15 minutes of signing in. Say so before the person fills anything in.
+async function scbFreshSignIn(){
+  try{
+    const cu=window.firebase&&firebase.auth&&firebase.auth().currentUser;
+    if(!cu||cu.isAnonymous||!cu.getIdTokenResult) return true;
+    const t=await cu.getIdTokenResult(), at=Date.parse(t&&t.authTime);
+    if(!at||Date.now()-at<14*60000) return true;
+  }catch(e){ return true; }
+  showToast('Sign in again first','For your safety, sign out and back in, then make this change within 15 minutes.');
+  return false;
+}
 // Security feature 19/32: remote wipe. Unlike forceLocalLogout() above,
 // this deliberately does NOT preserve the local E2E keys — the whole point
 // of remotely wiping a lost/stolen device is that nothing usable is left
