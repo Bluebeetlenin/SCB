@@ -160,3 +160,6 @@ The owner ran `migrate pwd dry`, `copy` and `strip` in Admin > Testing. Result: 
 
 ## Dec 28 2026: repository made public
 The owner switched this repository to public. Chat reading and password hashes were closed first. The clean-copy route (`make-public-copy.js`) was not used.
+
+## Dec 28 2026: hash refresh opens a pull request
+`refresh-sri-hashes.yml` used to push to `scb/main`, which the new branch ruleset refuses. It now pushes `bot/sri-hashes` and opens a pull request for the owner to check. Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings. Checks don't start on a bot's pull request until it is closed and reopened. Test: `sri-workflow.test.js`.
