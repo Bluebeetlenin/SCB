@@ -717,3 +717,10 @@
 716|Comot From Everywhere
 717|End your sessions for all device, plus dis one
 718|Comot All
+719|Follow one game for Steam
+720|Search for one game
+721|We no see any game.
+722|Game search no dey work now.
+723|No news for your games yet.
+724|Game news no dey work now.
+725|Read am for Steam

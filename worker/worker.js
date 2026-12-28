@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-28-sessions-1';
+const WORKER_VERSION = '2026-12-28-gamenews-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -99,6 +99,12 @@ export default {
       }
       if (path === '/giphy' && req.method === 'GET') {
         return await handleGiphy(req, env, corsHeaders);
+      }
+      if (path === '/gamesearch' && req.method === 'GET') {
+        return await handleGameSearch(req, env, corsHeaders);
+      }
+      if (path === '/gamenews' && req.method === 'GET') {
+        return await handleGameNews(req, env, corsHeaders);
       }
       if (path === '/csp-report' && req.method === 'POST') {
         return await handleCspReport(req, env, corsHeaders);
@@ -811,6 +817,50 @@ async function handleGiphy(req, env, corsHeaders) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok) return jsonResp({ error: 'Giphy error' }, 502, corsHeaders);
   return jsonResp(data, 200, corsHeaders);
+}
+
+// -- GAME NEWS ----------------------------------------------------------------
+// Steam's public search and news feeds, asked from here because browsers cannot.
+// Nothing about the person is passed on, and answers are shared through the cache.
+async function cachedJson(url, seconds) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const hit = cache && await cache.match(url);
+  if (hit) return hit.json();
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('Steam ' + r.status);
+  const data = await r.json();
+  if (cache) await cache.put(url, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=' + seconds } }));
+  return data;
+}
+async function handleGameSearch(req, env, corsHeaders) {
+  if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
+  const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
+  if (q.length < 2) return jsonResp({ games: [] }, 200, corsHeaders);
+  try {
+    const d = await cachedJson('https://store.steampowered.com/api/storesearch/?cc=us&l=en&term=' + encodeURIComponent(q), 86400);
+    const games = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id)).slice(0, 8)
+      .map(i => ({ id: i.id, name: String(i.name || '').slice(0, 100) }));
+    return jsonResp({ games }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders); }
+}
+function plainNews(s) {
+  return String(s || '').replace(/\{STEAM_[A-Z_]+\}\S*/g, ' ').replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ')
+    .replace(/\[\/?[a-z*][^\]]{0,200}\]/gi, ' ').replace(/<[^>]{0,200}>/g, ' ').replace(/https?:\/\/\S+/g, ' ')
+    .replace(/\s+/g, ' ').trim().slice(0, 240);
+}
+async function handleGameNews(req, env, corsHeaders) {
+  if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
+  const apps = [...new Set((new URL(req.url).searchParams.get('apps') || '').split(',').filter(a => /^[1-9]\d{0,9}$/.test(a)))].slice(0, 10);
+  const lists = await Promise.all(apps.map(async app => {
+    try {
+      // Only the developer's own announcements, not press articles.
+      const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=3&maxlength=600&feeds=steam_community_announcements`, 3600);
+      return ((d.appnews && d.appnews.newsitems) || []).map(n => ({ app: Number(app), title: String(n.title || '').slice(0, 160),
+        url: String(n.url || ''), time: Number(n.date) * 1000, text: plainNews(n.contents) })).filter(n => /^https:\/\//.test(n.url) && n.time > 0);
+    } catch (e) { return null; }
+  }));
+  if (apps.length && lists.every(l => l === null)) return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders);
+  return jsonResp({ items: lists.filter(Boolean).flat().sort((a, b) => b.time - a.time) }, 200, corsHeaders);
 }
 
 // Klipy's Tenor-style API, answered in the shape the app already reads.
