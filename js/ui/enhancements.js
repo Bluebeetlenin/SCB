@@ -370,8 +370,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.28';
+const CHANGELOG_VERSION='2026.12.29';
 const CHANGELOG=[
+  {version:'2026.12.29',items:[
+    {icon:'chat',error:'On a slow connection, a message sent right after another could vanish',fix:'Every message now waits for its own save'},
+  ]},
   {version:'2026.12.28',items:[
     {icon:'lock',error:'A lost or shared device stayed signed in',fix:'Settings now has Sign Out Everywhere'},
     {icon:'wrench',error:'Retrying a failed event could create it twice',fix:'A failed event is now removed first'},
