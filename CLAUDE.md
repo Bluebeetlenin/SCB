@@ -33,6 +33,8 @@ Vercel's Production Branch is `scb/main` (set Nov 23 2026), so a merge there als
 
 **Verify deploy:** GitHub Action green → RTDB `admin_site/html` updated → live app shows site-update banner (~30s after Action).
 
+Vercel minifies `js/` and `css/` when it builds (`buildCommand` in `vercel.json`); the repo keeps the readable files. Top-level names are not renamed, so shared globals still work. Don't write code that depends on a function's source text (`toString`).
+
 ## File structure & load order
 Scripts are plain (non-module) files sharing one global scope. **Order matters** — top-level code may only use names from the same file or an earlier one.
 
