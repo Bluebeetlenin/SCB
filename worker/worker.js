@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-27-klipy-gifs-1';
+const WORKER_VERSION = '2026-12-28-2fa-proof-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -549,7 +549,7 @@ async function totpMatchStep(secretB32, code) {
 }
 async function verifyTotpCode(secretB32, code) { return (await totpMatchStep(secretB32, code)) !== null; }
 async function checkTwoFactor(user, number, body, env, accessToken) {
-  const usesPasskey = body.passkeyAssertion && typeof body.passkeyAssertion === 'object';
+  const usesPasskey = !(typeof body.googleCredential === 'string' && body.googleCredential) && body.passkeyAssertion && typeof body.passkeyAssertion === 'object';
   if (!user || !user.totpEnabled || usesPasskey) return { required: false, ok: true };
   if (typeof body.backupCode === 'string' && body.backupCode) {
     const norm = body.backupCode.toUpperCase().replace(/[^A-Z0-9]/g, '');

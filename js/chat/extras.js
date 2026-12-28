@@ -1011,7 +1011,7 @@ function _themeIcon(dark){
     : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')+'</svg>';
 }
 function setTheme(mode){
-  localStorage.setItem('cc_theme', mode);
+  saveLocal('cc_theme', mode);
   applyTheme(mode);
   const labels={light:'Light mode',dark:'Dark mode',auto:'Follows system',schedule:'On a schedule'};
   const el=document.getElementById('theme-sub-text');
@@ -1027,7 +1027,7 @@ function setTheme(mode){
 function saveThemeSchedule(){
   const start=document.getElementById('theme-schedule-start').value||'20:00';
   const end=document.getElementById('theme-schedule-end').value||'07:00';
-  localStorage.setItem('cc_theme_schedule',JSON.stringify({start,end}));
+  saveLocal('cc_theme_schedule',JSON.stringify({start,end}));
   if(localStorage.getItem('cc_theme')==='schedule') applyTheme('schedule');
 }
 // A corrupt cc_theme_schedule value used to throw straight out of

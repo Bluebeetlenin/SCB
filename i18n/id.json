@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "Sebagian besar hasil GIF tersembunyi di samping",
  "Scroll down to see them all": "Gulir ke bawah untuk melihat semuanya",
  "Opening a shared file asked about an external link": "Membuka file bersama memunculkan peringatan tautan luar",
- "Files from your chats open straight away": "File dari obrolan kini langsung terbuka"
+ "Files from your chats open straight away": "File dari obrolan kini langsung terbuka",
+ "Some changes can't be saved on this device. Free up storage space.": "Beberapa perubahan tidak bisa disimpan di perangkat ini. Kosongkan ruang penyimpanan.",
+ "Full device storage broke the theme switch and Settings": "Penyimpanan penuh merusak ganti tema dan Pengaturan",
+ "Both work, and you are told what can't be saved": "Keduanya berfungsi, dan kamu diberi tahu apa yang tidak tersimpan"
 }

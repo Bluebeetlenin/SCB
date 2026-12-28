@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   refresh:
@@ -19,17 +20,25 @@ jobs:
         id: refresh
         run: python3 .github/scripts/refresh_sri.py
 
-      - name: Commit and push if changed
+      # scb/main only takes pull requests, and a changed outside script should be
+      # looked at by a person anyway. The bot/ branch never auto-merges.
+      - name: Open a pull request if changed
         if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.refresh.outputs.changed_scripts }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b bot/sri-hashes
           git add SoCloudyBro.html vercel.json
-          git commit -m "chore(security): auto-refresh SRI hashes + CSP
+          git commit -m "SCB: refresh SRI hashes and CSP" -m "Scripts refreshed:
+          $CHANGED"
+          git push --force origin bot/sri-hashes
+          if [ -z "$(gh pr list --head bot/sri-hashes --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base scb/main --head bot/sri-hashes \
+              --title "SCB: an outside script changed, check before merging" \
+              --body "An outside script no longer matches its pinned hash. Check why before merging. To start the checks, close and reopen this pull request.
 
-          One or more CDN scripts changed since the last run.
-          Updated integrity= attributes and recomputed CSP hashes.
-
-          Scripts refreshed:
-          ${{ steps.refresh.outputs.changed_scripts }}"
-          git push
+          $CHANGED"
+          fi

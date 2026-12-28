@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "Большинство GIF было скрыто сбоку",
  "Scroll down to see them all": "Прокрутите вниз, чтобы увидеть все",
  "Opening a shared file asked about an external link": "При открытии файла появлялось предупреждение о ссылке",
- "Files from your chats open straight away": "Файлы из чатов открываются сразу"
+ "Files from your chats open straight away": "Файлы из чатов открываются сразу",
+ "Some changes can't be saved on this device. Free up storage space.": "Некоторые изменения не сохраняются на этом устройстве. Освободите место.",
+ "Full device storage broke the theme switch and Settings": "При заполненной памяти не работали смена темы и настройки",
+ "Both work, and you are told what can't be saved": "Всё работает, и мы сообщаем, что не удалось сохранить"
 }

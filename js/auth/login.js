@@ -338,7 +338,7 @@ function _trustedDeviceTokenKey(number){ return 'cc_trusted_device_'+number; }
 function _getOrCreateTrustedDeviceToken(number){
   const key=_trustedDeviceTokenKey(number);
   let tok=localStorage.getItem(key);
-  if(!tok){ tok=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); localStorage.setItem(key,tok); }
+  if(!tok){ tok=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); saveLocal(key,tok); }
   return tok;
 }
 const TRUSTED_DEVICE_DAYS=30;
@@ -438,7 +438,7 @@ function tutorialNext(){
   renderTutorialStep();
 }
 function skipTutorial(){
-  localStorage.setItem('cc_tutorial_done','1');
+  saveLocal('cc_tutorial_done','1');
   document.getElementById('tutorial-overlay').style.display='none';
 }
 
@@ -881,7 +881,7 @@ function updateTotpStatusUI(){
 }
 function toggleCompactSidebar(on){
   document.body.classList.toggle('sb-compact',on);
-  localStorage.setItem('cc_sb_compact',on?'1':'0');
+  saveLocal('cc_sb_compact',on?'1':'0');
 }
 function initSidebarLayoutPref(){
   const on=localStorage.getItem('cc_sb_compact')==='1';
@@ -890,7 +890,7 @@ function initSidebarLayoutPref(){
   if(cb) cb.checked=on;
 }
 function toggleNoiseSuppress(on){
-  localStorage.setItem('cc_noise_suppress',on?'1':'0');
+  saveLocal('cc_noise_suppress',on?'1':'0');
 }
 function initNoiseSuppressPref(){
   const cb=document.getElementById('noise-suppress-toggle');
@@ -1938,8 +1938,9 @@ function handleSetPin(pin,inputs){
     clearPinInputs(inputs);inputs[0].focus();
   }else{
     if(pin===pinTemp){
-      localStorage.setItem('cc_pin',hashPin(pin));
+      const saved=saveLocal('cc_pin',hashPin(pin));
       closeModal('pin-modal');
+      if(!saved){ showToast('Couldn\'t save','Some changes can\'t be saved on this device. Free up storage space.'); return; }
       document.getElementById('pin-status-text').textContent='PIN is set';
       document.getElementById('pin-btn-text').textContent='Change PIN';
       showToast('PIN set','Your account is now PIN-protected.');

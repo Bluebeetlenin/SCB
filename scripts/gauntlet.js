@@ -24,9 +24,10 @@ const which = c => spawnSync('which', [c]).status === 0;
 
 run('1 full-check (every automatic check)', 'node', ['scripts/full-check.js', ...(quick ? ['--quick'] : [])], { timeout: 1500 });
 run('2 coverage gaps', 'node', ['scripts/feature-coverage.js', '--gaps'], { timeout: 120 });
-run('3 click sweep desktop', 'node', ['scripts/local-test/ui-crawl.test.js'], { timeout: 600 });
+// The desktop sweep and the walkthrough are *.test.js files, so a full run of step 1 has already done them.
+if (quick) run('3 click sweep desktop', 'node', ['scripts/local-test/ui-crawl.test.js'], { timeout: 600 });
 run('3 click sweep phone', 'node', ['scripts/local-test/ui-crawl.test.js', '--mobile'], { timeout: 600 });
-run('5 feature walkthrough', 'node', ['scripts/local-test/walkthrough.test.js', ...(quick ? ['--quick'] : [])], { timeout: 600 });
+if (quick) run('5 feature walkthrough', 'node', ['scripts/local-test/walkthrough.test.js', ...(quick ? ['--quick'] : [])], { timeout: 600 });
 run('5 languages', 'node', ['scripts/local-test/lang-sweep.js', ...(quick ? ['--quick'] : [])], { timeout: 1800 });
 const axe = process.env.AXE || ['/tmp/axe-i/node_modules/axe-core/axe.min.js', path.join(ROOT, 'node_modules/axe-core/axe.min.js')].find(f => fs.existsSync(f));
 if (axe) run('5 accessibility (axe)', 'node', ['scripts/local-test/a11y-sweep.js', ...(quick ? ['--quick'] : [])], { timeout: 1800, env: { AXE: axe } }); else skip('5 accessibility (axe)', 'axe-core not found: npm i --no-save axe-core@4 or set AXE=');
@@ -35,6 +36,9 @@ if (pw && fs.existsSync(pw) && process.env.PLAYWRIGHT_BROWSERS_PATH && fs.exists
   for (const e of fs.readdirSync(process.env.PLAYWRIGHT_BROWSERS_PATH)) if (/^(chromium|ffmpeg)/.test(e) && !fs.existsSync(path.join(pw, e))) { try { fs.symlinkSync(path.join(process.env.PLAYWRIGHT_BROWSERS_PATH, e), path.join(pw, e)); } catch (x) {} } }
 if (pw && fs.existsSync(pw)) run('5 meeting video in Chromium+WebKit+Firefox', 'node', ['scripts/local-test/cross-video.js'], { timeout: 600, env: { PLAYWRIGHT_BROWSERS_PATH: pw } }); else skip('5 meeting video in WebKit+Firefox', 'set SCB_PW_BROWSERS to a folder with webkit and firefox installed');
 run('7 security vulnerability scan', 'node', ['scripts/local-test/security-scan.test.js'], { timeout: 600 });
+// Extra layers (scripts/gauntlet-layers): kept out of step 1 so the everyday full check stays fast.
+for (const [name, file] of [['11 two users at once', 'two-users.js'], ['12 failure injection', 'failures.js'], ['13 old and broken data', 'old-data.js'], ['14 long session', 'long-session.js'], ['15 speed budget', 'speed.js'], ['16 random clicking', 'monkey.js'], ['17 clock and time zones', 'clock.js'], ['18 Worker bad input', 'worker-attacks.mjs'], ['19 upgrade path', 'upgrade.js']]) run(name, 'node', ['scripts/gauntlet-layers/' + file], { timeout: 900 });
+if (pw && fs.existsSync(pw)) run('20 signed-in app in Firefox+WebKit', 'node', ['scripts/gauntlet-layers/engines-app.js'], { timeout: 900, env: { PLAYWRIGHT_BROWSERS_PATH: pw } }); else skip('20 signed-in app in Firefox+WebKit', 'set SCB_PW_BROWSERS to a folder with webkit and firefox installed');
 // visual diff against production branch
 if (which('git')) { const base = path.join(OUT, 'base-checkout'); const w = spawnSync('git', ['worktree', 'add', '--detach', base, 'origin/scb/main'], { cwd: ROOT, encoding: 'utf8' });
   if (w.status === 0) { run('5 visual diff vs scb/main', 'node', ['scripts/local-test/visual-diff.js', base, '.', path.join(OUT, 'visual'), ...(quick ? ['--quick'] : [])], { timeout: 1500 }); const last = rows[rows.length - 1]; const ch = (fs.readFileSync(last.log, 'utf8').match(/^CHANGED/gm) || []).length; if (last.status === 'PASS' && ch) last.detail = ch + ' screen(s) changed (look at ' + path.join(OUT, 'visual') + '). ' + last.detail; spawnSync('git', ['worktree', 'remove', '--force', base], { cwd: ROOT }); }

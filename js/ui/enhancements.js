@@ -373,6 +373,7 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
   {version:'2026.12.28',items:[
+    {icon:'sliders',error:'Full device storage broke the theme switch and Settings',fix:'Both work, and you are told what can\'t be saved'},
     {icon:'phone',error:'Some calls did not ring',fix:'Calls ring again after a missed one, or if your clock is wrong'},
     {icon:'phone',error:'Answering a cancelled call left you alone in it',fix:'It now just says the call ended'}
   ]},

@@ -1,13 +1,14 @@
 // Shared by feature tests: opens the real app on the fake backend, already signed in as Alice (#1111)
 // with a 1:1 chat (Bob #2222), a group (Carol #3333) and a stranger's message request (#4444).
 const fs = require('fs'); const s = require('./serve');
-exports.openApp = async function (browser, { viewport = { width: 1280, height: 800 }, seed: extra = {}, media = false, touch = false } = {}) {
-  const ctx = await browser.newContext({ viewport, permissions: media ? ['camera', 'microphone'] : [], hasTouch: touch, isMobile: touch });
+exports.openApp = async function (browser, { viewport = { width: 1280, height: 800 }, seed: extra = {}, media = false, touch = false, who = 1111, context = {}, init } = {}) {
+  const ctx = await browser.newContext({ viewport, permissions: media ? ['camera', 'microphone'] : [], hasTouch: touch, isMobile: touch, ...context });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { const t = m.text(); if (/unhandled rejection|violates/i.test(t)) errs.push(t.slice(0, 200)); });
   p.on('dialog', d => d.dismiss().catch(() => {}));
   await p.addInitScript(() => { try { localStorage.setItem('scb_storage_consent', '1'); localStorage.setItem('scb_cookie_consent', '1'); localStorage.setItem('cc_tutorial_done', '1'); localStorage.setItem('cc_secq_prompted_1111', '1'); } catch (e) {} });
+  if (init) await init(p);
   await s.install(p, { 'firebase-app-compat': fs.readFileSync(__dirname + '/fake-firebase.js', 'utf8'), 'firebase-(database|auth|storage)-compat': '/*stub*/' });
   await p.goto(s.ORIGIN + '/SoCloudyBro.html', { waitUntil: 'load' }); await p.waitForTimeout(1800);
   const now = Date.now();
@@ -18,16 +19,16 @@ exports.openApp = async function (browser, { viewport = { width: 1280, height: 8
     'conversations/grp_one': { key: 'grp_one', type: 'group', name: 'Friday crew', participants: [1111, 2222, 3333], members: [1111, 2222, 3333], memberSet: { 1111: true, 2222: true, 3333: true }, owner: 1111, messages: { g1: { sender: 3333, from: 3333, text: 'pizza at seven', time: now - 20000, id: 'g1' } } },
     'conversations/dm_1111_4444': { key: 'dm_1111_4444', type: 'dm', participants: [1111, 4444], memberSet: { 1111: true, 4444: true }, messages: { r1: { sender: 4444, from: 4444, text: 'pizza spam from a stranger', time: now - 10000, id: 'r1' } } },
     ...extra };
-  await p.evaluate(async seed => {
+  await p.evaluate(async ({ seed, who }) => {
     __fake.seed(seed);
-    await firebase.auth().signInWithCustomToken('x.' + btoa(JSON.stringify({ uid: 'u1111', claims: { number: '1111' } })) + '.y');
-    window.me = { number: 1111, name: 'Alice', emailVerified: true };
+    await firebase.auth().signInWithCustomToken('x.' + btoa(JSON.stringify({ uid: 'u' + who, claims: { number: String(who) } })) + '.y');
+    window.me = { number: who, name: seed['users/' + who].name, emailVerified: true };
     try { saveStorage(); } catch (e) {} try { closeModal('setup-modal'); } catch (e) {}
     document.getElementById('landing-page').style.display = 'none'; document.getElementById('shell').style.display = '';
     const t = document.getElementById('tutorial-overlay'); if (t) t.style.display = 'none';
     document.querySelectorAll('.overlay.visible').forEach(o => o.classList.remove('visible'));
     try { renderMyCard(); renderSidebar(); } catch (e) {} try { launched = false; } catch (e) {}
-  }, seed);
+  }, { seed, who });
   await p.evaluate(() => launch()).catch(e => errs.push('launch: ' + e.message)); await p.waitForTimeout(2200);
   await p.evaluate(() => { document.querySelectorAll('.overlay.visible').forEach(o => o.classList.remove('visible')); document.querySelectorAll('.tbr-dismiss').forEach(x => x.click()); });
   return { p, ctx, errs };

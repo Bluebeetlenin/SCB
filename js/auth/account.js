@@ -586,8 +586,8 @@ async function _blacklistViaWorker(url,email){
   }catch(e){ return null; }
 }
 async function blockDeviceForAge(email){
-  localStorage.setItem('cc_age_blocked','1');
-  localStorage.setItem('cc_ban_unsent','1');
+  saveLocal('cc_age_blocked','1');
+  saveLocal('cc_ban_unsent','1');
   const viaWorker=await _blacklistViaWorker(BLACKLIST_ADD_ENDPOINT,email);
   if(viaWorker&&viaWorker.ok){ localStorage.removeItem('cc_ban_unsent'); return; }
   try{
@@ -613,7 +613,7 @@ async function isDeviceOrIPBlacklisted(email){
   // Refused for asking too often: that is not a "no". Stop this attempt, but don't remember it as a ban.
   if(viaWorker&&viaWorker.limited) return 'limited';
   if(viaWorker&&typeof viaWorker.blocked==='boolean'){
-    if(viaWorker.blocked) localStorage.setItem('cc_age_blocked','1');
+    if(viaWorker.blocked) saveLocal('cc_age_blocked','1');
     return viaWorker.blocked;
   }
   try{
