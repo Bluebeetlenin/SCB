@@ -678,3 +678,39 @@
 677|Imeshindikana kubadilisha
 678|Kifaa hiki hakina kamera nyingine.
 679|Kifaa hiki hakiwezi kushiriki skrini yake. Geuza kamera uonyeshe kilicho karibu nawe.
+680|Sanaa kutoka Twemoji na game-icons.net (CC BY)
+681|Ukurasa wa mwanzo ulikuwa mzito kufunguka kwenye simu
+682|Sasa unapakia kidogo kabla ya kuhitaji
+683|Emoji zenye mwendo ziliacha kusogea
+684|Zinasogea tena
+685|Baadhi ya vitufe vya msaidizi vilileta hitilafu tu
+686|Sasa vinauliza kinachohitajika
+687|Emoji ya simu ilikuwa vigumu kuonekana katika hali ya giza
+688|Sasa ni angavu zaidi
+689|Paneli ya GIF na emoji ilifunika sehemu kubwa ya gumzo
+690|Sasa ni kisanduku kidogo kwenye kona
+691|Baadhi ya michezo ilionyesha hitilafu badala ya mchezo
+692|Sasa inafunguka vizuri tena
+693|Hangman haikutoa vidokezo na ilikuwa vigumu kujibu
+694|Sasa inaonyesha herufi za kidokezo na kisanduku cha jibu
+695|Jiunge ubashiri
+696|Bashiri
+697|Si neno hilo
+698|Jaribu tena.
+699|Gumzo lote lilimeta ujumbe ulipofika
+700|Sasa ujumbe mpya tu ndio unasogea
+701|Baadhi ya matusi yalipita kichujio
+702|Tahajia zilizofichwa nazo zinazuiwa
+703|Michezo na GIF zilionekana za kawaida
+704|Sasa zina mwonekano safi zaidi
+705|Ujumbe wa ukaguzi wa faili ulijaza gumzo lako
+706|Faili hubaki na ukungu hadi zikaguliwe
+707|Utafutaji wa GIF ulikuwa umeacha kufanya kazi
+708|GIF sasa zinatoka Klipy
+709|GIF nyingi zilifichwa pembeni
+710|Sogeza chini uzione zote
+711|Kufungua faili iliyoshirikiwa kuliuliza kuhusu kiungo cha nje
+712|Faili za gumzo sasa zinafunguka moja kwa moja
+713|Baadhi ya mabadiliko hayawezi kuhifadhiwa kwenye kifaa hiki. Futa vitu upate nafasi.
+714|Hifadhi iliyojaa iliharibu kubadili mandhari na Mipangilio
+715|Vyote vinafanya kazi, na unaambiwa kisichoweza kuhifadhiwa

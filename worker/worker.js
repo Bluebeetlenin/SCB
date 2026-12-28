@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-26-2fa-proof-1';
+const WORKER_VERSION = '2026-12-28-2fa-proof-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -109,6 +109,9 @@ export default {
       }
       if (path === '/number-free' && req.method === 'POST') {
         return await handleNumberFree(req, env, corsHeaders);
+      }
+      if (path === '/google-lookup' && req.method === 'POST') {
+        return await handleGoogleLookup(req, env, corsHeaders);
       }
       if (path === '/login-lookup' && req.method === 'POST') {
         return await handleLoginLookup(req, env, corsHeaders);
@@ -735,13 +738,16 @@ async function handleGiphy(req, env, corsHeaders) {
   if (!await takeSlot(env, 'giphy_ip', clientIp(req), 120, HOUR_MS)) {
     return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   }
-  if (!env.GIPHY_KEY) {
-    return jsonResp({ error: 'Giphy not configured' }, 500, corsHeaders);
+  // The Klipy key was saved as GIF_SCB. Without one, GIPHY is used.
+  const klipyKey = env.KLIPY_KEY || env.GIF_SCB;
+  if (!klipyKey && !env.GIPHY_KEY) {
+    return jsonResp({ error: 'GIF search not configured' }, 500, corsHeaders);
   }
   const url = new URL(req.url);
   const endpoint = url.searchParams.get('endpoint') === 'search' ? 'search' : 'trending';
   const q = (url.searchParams.get('q') || '').slice(0, 200);
   const limit = Math.min(parseInt(url.searchParams.get('limit') || '12', 10) || 12, 50);
+  if (klipyKey) return klipyGifs(klipyKey, endpoint, q, limit, corsHeaders);
   const giphyUrl = new URL(`https://api.giphy.com/v1/gifs/${endpoint}`);
   giphyUrl.searchParams.set('api_key', env.GIPHY_KEY);
   giphyUrl.searchParams.set('limit', String(limit));
@@ -754,6 +760,29 @@ async function handleGiphy(req, env, corsHeaders) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok) return jsonResp({ error: 'Giphy error' }, 502, corsHeaders);
   return jsonResp(data, 200, corsHeaders);
+}
+
+// Klipy's Tenor-style API, answered in the shape the app already reads.
+// Nothing about the person searching is passed on.
+async function klipyGifs(key, endpoint, q, limit, corsHeaders) {
+  const url = new URL('https://api.klipy.com/v2/' + (endpoint === 'search' && q ? 'search' : 'featured'));
+  url.searchParams.set('key', key);
+  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('contentfilter', 'high');
+  url.searchParams.set('media_filter', 'gif,tinygif');
+  if (endpoint === 'search' && q) url.searchParams.set('q', q);
+  let r;
+  try { r = await fetch(url.toString()); } catch (e) {
+    return jsonResp({ error: 'Could not reach Klipy' }, 502, corsHeaders);
+  }
+  const body = await r.json().catch(() => null);
+  if (!r.ok || !body || !Array.isArray(body.results)) return jsonResp({ error: 'Klipy error' }, 502, corsHeaders);
+  const data = body.results.map(item => {
+    const f = (item && item.media_formats) || {};
+    const small = f.tinygif || f.gif, full = f.gif || f.tinygif;
+    return small && small.url ? { images: { fixed_height_small: { url: small.url }, original: { url: full.url } } } : null;
+  }).filter(Boolean);
+  return jsonResp({ provider: 'klipy', data }, 200, corsHeaders);
 }
 
 async function handleCspReport(req, env, corsHeaders) {
@@ -1454,6 +1483,20 @@ async function handleLoginLookup(req, env, corsHeaders) {
       const n = Object.keys(privs).find(k => privs[k] && String(privs[k].email || '').trim().toLowerCase() === email);
       if (n) hit = { number: Number(n) };
     }
+    return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+}
+// Which account a verified Google sign-in belongs to, so the app can sign in before reading accounts.
+async function handleGoogleLookup(req, env, corsHeaders) {
+  let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (!(await allowPerHour(env, accessToken, 'google_lookup', callerIp(req), LOGIN_LOOKUPS_PER_HOUR))) return jsonResp({ error: 'Too many requests' }, 429, corsHeaders);
+  let claims;
+  try { claims = await verifyGoogleIdToken(String((body && body.credential) || '')); }
+  catch (e) { return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders); }
+  try {
+    const users = usersFromRaw(await readJson(env, accessToken, 'users'));
+    const hit = users.find(u => u.googleSub && u.googleSub === claims.sub);
     return jsonResp({ ok: true, number: hit ? Number(hit.number) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }

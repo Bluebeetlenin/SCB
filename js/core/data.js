@@ -205,13 +205,13 @@ function loadStorage(){
   acceptedRequests = safeParse('cc_requests_accepted', {});
 }
 function saveStorage(){
-  localStorage.setItem('cc_me', JSON.stringify(me));
-  localStorage.setItem('cc_contacts', JSON.stringify(contacts));
-  localStorage.setItem('cc_locked', JSON.stringify(lockedChats));
-  localStorage.setItem('cc_archived', JSON.stringify(archivedContacts));
-  localStorage.setItem('cc_muted', JSON.stringify(mutedChats));
-  localStorage.setItem('cc_removed', JSON.stringify(removedContacts));
-  localStorage.setItem('cc_requests_accepted', JSON.stringify(acceptedRequests));
+  saveLocal('cc_me', JSON.stringify(me));
+  saveLocal('cc_contacts', JSON.stringify(contacts));
+  saveLocal('cc_locked', JSON.stringify(lockedChats));
+  saveLocal('cc_archived', JSON.stringify(archivedContacts));
+  saveLocal('cc_muted', JSON.stringify(mutedChats));
+  saveLocal('cc_removed', JSON.stringify(removedContacts));
+  saveLocal('cc_requests_accepted', JSON.stringify(acceptedRequests));
   _debounceSavePrefs();
 }
 
@@ -397,8 +397,8 @@ async function _fbReadWithFallback(path,label){
       _sdkConnBad=false;
       return snap.exists()?snap.val():null;
     }catch(e){
-      // A refused chat read is an answer, not a broken connection.
-      if(/^conversations(\/|$)/.test(path)&&_isDenied(e)) throw e;
+      // A refused chat or account read is an answer, not a broken connection.
+      if(/^(conversations|users)(\/|$)/.test(path)&&_isDenied(e)) throw e;
       _sdkConnBad=true; _sdkConnCheckedAt=Date.now();
       try{ return await _fetchFirebaseRest(path); }
       catch{ throw e; } // REST failed too — surface the SDK's original error, it's the more informative one
@@ -669,7 +669,7 @@ function clearLocalSessionPreservingE2EKeys(){
   // The PIN lock is set aside under the account's number, so signing out leaves
   // no lock screen behind and the same account gets its PIN back (restorePin).
   const pin=localStorage.getItem('cc_pin');
-  if(pin&&me&&me.number) localStorage.setItem('cc_pin_'+me.number,pin);
+  if(pin&&me&&me.number) saveLocal('cc_pin_'+me.number,pin);
   for(let i=localStorage.length-1;i>=0;i--){
     const k=localStorage.key(i);
     if(!k) continue;
@@ -679,7 +679,7 @@ function clearLocalSessionPreservingE2EKeys(){
 function restorePin(number){
   const saved=localStorage.getItem('cc_pin_'+number);
   if(!saved) return;
-  localStorage.setItem('cc_pin',saved);
+  saveLocal('cc_pin',saved);
   localStorage.removeItem('cc_pin_'+number);
 }
 function forceLocalLogout(reason){
@@ -733,7 +733,7 @@ function renderSessionsList(){
       ${isThis?'':`<div class="settings-row-actions"><button class="btn btn-ghost btn-sm" data-id="${esc(id)}" onclick="removeSessionEntry(this.dataset.id)">Remove</button><button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-id="${esc(id)}" data-label="${esc(d.label||'that device')}" onclick="remoteWipeSessionEntry(this.dataset.id,this.dataset.label)">🗑️ Wipe</button></div>`}
     </div>`;
   }).join('') || '<div class="settings-row"><div class="settings-row-main settings-row-sub">No devices found</div></div>';
-  localStorage.setItem('cc_sessions_last_checked',String(Date.now()));
+  saveLocal('cc_sessions_last_checked',String(Date.now()));
 }
 async function removeSessionEntry(id){
   if(!confirm('Remove this device? It will be signed out automatically the next time it checks in (usually within a minute).')) return;
@@ -804,6 +804,13 @@ async function scbSavePrivateEmail(number,email){
 // True only when the server answered and there is clearly no account for this number: a direct read
 // worked, the record is missing or has no number (a leftover with only prefs), and the account list
 // loaded with other accounts in it. An offline or failed read is never "missing".
+// A saved login whose server session has lapsed can no longer read accounts: it has to sign in again.
+async function scbSessionLapsed(number){
+  const cu=firebase.auth&&firebase.auth().currentUser;
+  if(!number||!cu||!cu.isAnonymous) return false;
+  try{ await _withFirebaseTimeout(fbdb.ref('users/'+number).get(),'Session check',8000); return false; }
+  catch(e){ return _isDenied(e); }
+}
 async function scbAccountMissing(number,users){
   try{
     if(!number||!Array.isArray(users)||!users.some(x=>x&&x.number!==number)) return false;
@@ -1013,7 +1020,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
     if(Object.keys(priv).length) fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv).catch(()=>{});
   }
   if(isNewDevice&&!sessionStorage.getItem('cc_new_device_notice_shown')){
-    sessionStorage.setItem('cc_new_device_notice_shown','1');
+    try{ sessionStorage.setItem('cc_new_device_notice_shown','1'); }catch(e){}
     setTimeout(()=>showToast('New device signed in','If this wasn\'t you, review and revoke devices in Settings → Sessions.'),1500);
   }
 }
@@ -1404,7 +1411,7 @@ function _removeBannerRow(id){
 // (re-saved) automatically the moment connectivity returns, with no user action needed.
 let netOnline = navigator.onLine !== false;
 function getOutbox(){ try{ return JSON.parse(localStorage.getItem('cc_outbox')||'{}'); }catch{ return {}; } }
-function setOutbox(ob){ localStorage.setItem('cc_outbox', JSON.stringify(ob)); }
+function setOutbox(ob){ saveLocal('cc_outbox', JSON.stringify(ob)); }
 function queueOutboxMsg(convoKey, msgId){
   const ob=getOutbox();
   if(!ob[convoKey]) ob[convoKey]=[];
@@ -1494,7 +1501,7 @@ function checkBirthdaysToday(){
     const seenKey=u.number+'_'+todayKey;
     if(seen[seenKey]) continue;
     seen[seenKey]=true;
-    localStorage.setItem('cc_birthday_seen',JSON.stringify(seen));
+    saveLocal('cc_birthday_seen',JSON.stringify(seen));
     showBirthdayBanner(u);
     sendNotif('🎂 '+(dec(u.name)||'Someone')+'\'s birthday is today!','Tap to send them a birthday message');
     break; // one banner at a time keeps it from getting noisy

@@ -14,6 +14,27 @@ function resetTurnstile(){
   _turnstileToken = null;
   if(window.turnstile) turnstile.reset('#scb-turnstile');
 }
+// The check is over 1 MB, so it is fetched only once the sign-up form is on screen. A blocked or
+// failed load is not repeated by itself: it is tried again on return to the form or on Create account.
+let _loadBotCheck = function(){};
+(function(){
+  const form=document.getElementById('signup-view');
+  if(!form || location.search.indexOf('test=1')!==-1) return;
+  let asked=false, away=true;
+  _loadBotCheck=()=>{
+    if(asked || window.turnstile) return;
+    asked=true;
+    const tag=document.createElement('script');
+    tag.src='https://challenges.cloudflare.com/turnstile/v0/api.js'; tag.async=true;
+    tag.onerror=()=>{ tag.remove(); asked=false; };
+    document.head.appendChild(tag);
+  };
+  new IntersectionObserver(list=>{
+    const shown=list[list.length-1].isIntersecting;
+    if(shown && away) _loadBotCheck();
+    away=!shown;
+  }).observe(form);
+})();
 
 // ---- Spam / bot detector ----------------------------------------------------
 const _spamTimestamps = [];   // rolling window of send timestamps
@@ -285,6 +306,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const signupView = document.getElementById('signup-view');
     if(!signupView || signupView.style.display !== 'none'){
       if(!_turnstileToken){
+        _loadBotCheck();
         if(err) err.textContent = scbErr('SCB-SIGNUP-CAP','Please complete the security check.');
         return;
       }
@@ -1085,6 +1107,7 @@ async function scanFileForThreatsCached(target){
 // Every non-image/audio file bubble shows a scan notice once; result is cached in
 // localStorage so re-opening the chat never re-scans.
 const _origRenderFileBubble = renderFileBubble;
+const _scbScanSeen = new Map();
 renderFileBubble = function(bubble, fileData){
   _origRenderFileBubble(bubble, fileData);
   try{
@@ -1101,17 +1124,24 @@ renderFileBubble = function(bubble, fileData){
     if(bubble.querySelector('.scb-file-scan-note')) return;
     const note=document.createElement('div');
     note.className='scb-file-scan-note';
-    bubble.appendChild(note);
-    if(!VIRUS_SCAN_API_ENDPOINT){
-      note.textContent=scbErr('SCB-SCAN-01','⚠️ Automatic scanning isn\'t configured yet. Only download files from people you trust.');
-      return;
-    }
+    // Shown only when there is something to say; a clean file needs no words.
+    const done=r=>{
+      bubble.classList.remove('scb-scanning'); bubble.removeAttribute('aria-busy');
+      if(r.status==='clean'||r.status==='submitted') return;
+      // A file flagged as malicious stays covered and can't be opened.
+      if(r.status==='malicious') bubble.classList.add('scb-flagged');
+      note.textContent=_scanNoteText(r);
+      bubble.appendChild(note);
+    };
+    if(!VIRUS_SCAN_API_ENDPOINT){ done({status:'unconfigured'}); return; }
     const target=(fileData&&(fileData.url||fileData.blob))||null;
-    if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); return; }
-    note.textContent='⏳ Scanning for threats…';
+    if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); bubble.appendChild(note); return; }
+    // Known from an earlier draw of this chat: apply at once, without a flash.
+    if(_scbScanSeen.has(target)){ done(_scbScanSeen.get(target)); return; }
+    bubble.classList.add('scb-scanning'); bubble.setAttribute('aria-busy','true');
     scanFileForThreatsCached(target)
-      .then(r=>{ note.textContent=_scanNoteText(r); })
-      .catch(()=>{ note.textContent=scbErr('SCB-SCAN-06','⚠️ Scan unavailable. Only download files from people you trust.'); });
+      .then(r=>{ r=r||{status:'error'}; if(_SCB_SCAN_FINAL_STATES.has(r.status)) _scbScanSeen.set(target,r); done(r); })
+      .catch(()=>done({status:'error'}));
   }catch(e){ console.warn('file scan notice failed', e); }
 };
 

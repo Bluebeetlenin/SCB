@@ -3,6 +3,9 @@
 (function(){
   const scroller=document.getElementById('landing-page');
   const nav=document.getElementById('lp-nav');
+  // Web fonts load without blocking the first paint (media="print" until they arrive).
+  const fonts=document.getElementById('scb-fonts');
+  if(fonts){ const use=()=>{ fonts.media='all'; }; if(fonts.sheet) use(); else fonts.addEventListener('load', use); }
   if(!scroller||!nav) return;
 
   // Floating glass shapes: one image per shape, so each can drift and tilt on its own (css/landing-shapes.css, made by

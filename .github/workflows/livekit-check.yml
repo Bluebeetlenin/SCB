@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             scripts/local-test/livekit-live.js
             js/core/encryption.js
+            js/safety/family-meetings.js
             SoCloudyBro.html
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4

@@ -678,3 +678,39 @@
 677|Wechsel nicht möglich
 678|Dieses Gerät hat keine andere Kamera.
 679|Dieses Gerät kann seinen Bildschirm nicht teilen. Wechsle die Kamera, um deine Umgebung zu zeigen.
+680|Grafiken von Twemoji und game-icons.net (CC BY)
+681|Die Startseite öffnete auf Handys langsam
+682|Sie lädt jetzt weniger, bevor du es brauchst
+683|Animierte Emojis bewegten sich nicht mehr
+684|Sie bewegen sich wieder
+685|Einige Tasten des Assistenten zeigten nur einen Fehler
+686|Jetzt fragen sie nach, was fehlt
+687|Das Telefon-Emoji war im dunklen Modus schwer zu sehen
+688|Es ist jetzt heller
+689|Das Fenster für GIFs und Emojis verdeckte fast den ganzen Chat
+690|Es ist jetzt ein kleines Feld in der Ecke
+691|Einige Spiele zeigten statt des Spiels einen Fehler
+692|Sie öffnen sich wieder richtig
+693|Galgenmännchen gab keine Hinweise und das Antworten war schwer
+694|Es zeigt Hilfsbuchstaben und hat ein Antwortfeld
+695|Mitraten
+696|Raten
+697|Nicht das Wort
+698|Versuch es noch einmal.
+699|Beim Eintreffen einer Nachricht flackerte der ganze Chat
+700|Jetzt bewegt sich nur die neue Nachricht
+701|Einige Schimpfwörter kamen durch den Filter
+702|Auch verschleierte Schreibweisen werden blockiert
+703|Spiele und GIFs sahen schlicht aus
+704|Sie sehen jetzt aufgeräumter aus
+705|Hinweise zum Dateiscan überfüllten deine Chats
+706|Dateien bleiben bis zur Prüfung unscharf
+707|Die GIF-Suche funktionierte nicht mehr
+708|GIFs kommen jetzt von Klipy
+709|Die meisten GIF-Treffer waren seitlich versteckt
+710|Scrolle nach unten, um alle zu sehen
+711|Beim Öffnen geteilter Dateien kam eine Link-Warnung
+712|Dateien aus deinen Chats öffnen sich direkt
+713|Einige Änderungen lassen sich auf diesem Gerät nicht speichern. Gib Speicherplatz frei.
+714|Bei vollem Speicher gingen Design-Wechsel und Einstellungen nicht
+715|Beides funktioniert, und du erfährst, was nicht gespeichert wird

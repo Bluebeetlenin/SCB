@@ -678,3 +678,39 @@
 677|Não foi possível trocar
 678|Este aparelho não tem outra câmera.
 679|Este aparelho não pode compartilhar a tela. Vire a câmera para mostrar o que está ao seu redor.
+680|Arte do Twemoji e game-icons.net (CC BY)
+681|A página inicial demorava a abrir no telefone
+682|Agora carrega menos antes de você precisar
+683|Os emojis animados tinham parado de se mexer
+684|Voltaram a mexer
+685|Alguns botões do assistente só mostravam um erro
+686|Agora perguntam o que falta
+687|O emoji de telefone mal se via no modo escuro
+688|Agora está mais claro
+689|O painel de GIF e emojis tapava quase toda a conversa
+690|Agora é uma caixa pequena no canto
+691|Alguns jogos mostravam um erro em vez do jogo
+692|Voltaram a abrir corretamente
+693|A forca não dava pistas e era difícil responder
+694|Mostra letras de pista e tem uma caixa de resposta
+695|Entrar para adivinhar
+696|Adivinhar
+697|Não é a palavra
+698|Tente novamente.
+699|A conversa toda piscava quando chegava uma mensagem
+700|Agora só a mensagem nova se mexe
+701|Alguns palavrões passavam pelo filtro
+702|Grafias disfarçadas também são bloqueadas
+703|Os jogos e GIF tinham um visual simples
+704|Agora têm um visual mais limpo
+705|Os avisos de verificação enchiam as conversas
+706|Os arquivos ficam desfocados até a verificação
+707|A busca de GIF tinha parado de funcionar
+708|Os GIF agora vêm do Klipy
+709|A maioria dos GIF ficava escondida ao lado
+710|Role para baixo para ver todos
+711|Abrir um arquivo compartilhado avisava de link externo
+712|Os arquivos das conversas abrem direto
+713|Algumas alterações não podem ser salvas neste dispositivo. Libere espaço.
+714|Armazenamento cheio quebrava a troca de tema e as Configurações
+715|Os dois funcionam, e avisamos o que não pode ser salvo

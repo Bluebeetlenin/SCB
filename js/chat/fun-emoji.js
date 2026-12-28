@@ -26,7 +26,7 @@ function scbEmojiSpan(text, move){
 function scbAnimateEmoji(root){
   if(!root || !scbEmojiMotionOn()) return;
   const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode:n=>n.parentElement && !n.parentElement.closest('.fx-emoji,.quick-react-row,code,pre,textarea,a') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    acceptNode:n=>n.parentElement && !n.parentElement.closest('scb-e,.fx-emoji,.quick-react-row,code,pre,textarea,a') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
   });
   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(node=>{
@@ -44,6 +44,17 @@ function scbAnimateEmoji(root){
     if(at<text.length) frag.appendChild(document.createTextNode(text.slice(at)));
     node.parentNode.replaceChild(frag,node);
   });
+  // Emoji already shown as our own drawing move as they are.
+  root.querySelectorAll('scb-e').forEach(box=>{
+    if(box.closest('.fx-emoji,.quick-react-row,code,pre,textarea,a')) return;
+    const move=_scbEmojiMap[box.textContent.replace(/\uFE0F/g,'')];
+    if(move) box.classList.add('fx-emoji','fx-'+move);
+  });
+}
+function scbStillEmoji(el){
+  // Anything holding a drawing keeps it; a plain wrapper goes back to text.
+  if(el.localName==='scb-e'||el.querySelector('scb-e')) el.classList.remove('fx-emoji',...Object.keys(SCB_EMOJI_MOVES).map(m=>'fx-'+m));
+  else el.replaceWith(document.createTextNode(el.textContent));
 }
 function scbAnimateMessages(){
   document.querySelectorAll('#messages-wrap .bubble,#messages-wrap .reaction-chip,#thread-messages-wrap').forEach(scbAnimateEmoji);
@@ -52,7 +63,7 @@ function toggleEmojiMotion(on){
   try{ if(on) localStorage.removeItem('scb_emoji_still'); else localStorage.setItem('scb_emoji_still','1'); }catch(e){}
   if(typeof lastMsgHash!=='undefined') lastMsgHash='';
   if(on) scbAnimateMessages();
-  else document.querySelectorAll('.fx-emoji').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));
+  else document.querySelectorAll('.fx-emoji').forEach(scbStillEmoji);
 }
 
 (function initFunEmoji(){

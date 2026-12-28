@@ -153,6 +153,10 @@ async function launch(){
   // can browse but never gets a Worker session, so every send stays "queued". Sign it out with a
   // message. This runs here, not in registerOrUpdate(), because sign-up creates the record through
   // registerOrUpdate() and must never be signed out for not having one yet.
+  if(await scbSessionLapsed(me.number)){
+    forceLocalLogout('Please sign in again.');
+    return;
+  }
   try{
     const _us=await getUsers();
     if(await scbAccountMissing(me.number,_us)){
@@ -334,7 +338,7 @@ function _trustedDeviceTokenKey(number){ return 'cc_trusted_device_'+number; }
 function _getOrCreateTrustedDeviceToken(number){
   const key=_trustedDeviceTokenKey(number);
   let tok=localStorage.getItem(key);
-  if(!tok){ tok=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); localStorage.setItem(key,tok); }
+  if(!tok){ tok=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); saveLocal(key,tok); }
   return tok;
 }
 const TRUSTED_DEVICE_DAYS=30;
@@ -434,7 +438,7 @@ function tutorialNext(){
   renderTutorialStep();
 }
 function skipTutorial(){
-  localStorage.setItem('cc_tutorial_done','1');
+  saveLocal('cc_tutorial_done','1');
   document.getElementById('tutorial-overlay').style.display='none';
 }
 
@@ -877,7 +881,7 @@ function updateTotpStatusUI(){
 }
 function toggleCompactSidebar(on){
   document.body.classList.toggle('sb-compact',on);
-  localStorage.setItem('cc_sb_compact',on?'1':'0');
+  saveLocal('cc_sb_compact',on?'1':'0');
 }
 function initSidebarLayoutPref(){
   const on=localStorage.getItem('cc_sb_compact')==='1';
@@ -886,7 +890,7 @@ function initSidebarLayoutPref(){
   if(cb) cb.checked=on;
 }
 function toggleNoiseSuppress(on){
-  localStorage.setItem('cc_noise_suppress',on?'1':'0');
+  saveLocal('cc_noise_suppress',on?'1':'0');
 }
 function initNoiseSuppressPref(){
   const cb=document.getElementById('noise-suppress-toggle');
@@ -954,10 +958,31 @@ async function submitLogin() {
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
 
   try {
-    const users = await getUsers();
-    const user = loginByNumber
-      ? users.find(u => u.number === parseInt(identity))
-      : await scbFindUserByEmail(users, identity);
+    // Sign in first, read the account second: visitors never need the account list.
+    const number = loginByNumber ? parseInt(identity) : await scbLookupAccountByEmail(identity);
+    const first = await scbSignInFirst(number, {password:pwd});
+    if(first==='locked'){ err.textContent = scbErr('SCB-AUTH-26','Too many failed attempts. Try again in 5 minutes.'); return; }
+    if(first==='refused'){ err.textContent = scbErr('SCB-AUTH-12','This account has been suspended.'); return; }
+    if(first==='lockdown'){ err.textContent = scbErr('SCB-AUTH-25','SoCloudyBro is offline for safety. Please try again later.'); return; }
+    if(first==='need2fa'){
+      _loginRawPwd = pwd; _loginGoogleCredential = null;
+      _clearLoginRateLimit(identity);
+      _askLogin2fa(number);
+      return;
+    }
+    let user;
+    if(first!=='wrong'){
+      let users = [];
+      try{ users = await getUsers(); }
+      catch(e){
+        if(!_isDenied(e)) throw e;
+        // The list is closed to visitors, so only the server can check this log-in.
+        if(first==='unavailable' && number){ err.textContent = scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'); return; }
+      }
+      user = first==='in' ? users.find(u => u.number === number)
+        : loginByNumber ? users.find(u => u.number === number)
+        : await scbFindUserByEmail(users, identity);
+    }
     if(!user) {
       // Same wording and same attempt counter as a wrong password, so this screen
       // cannot be used to find out which numbers or emails have an account.
@@ -980,8 +1005,10 @@ async function submitLogin() {
     // ones don't, so the server checks those. An account with no password at all
     // is refused by the server: accepting any password and storing it would let
     // anyone who knows the number take the account over.
-    let passwordOk;
-    if(user.pwd){
+    let passwordOk = first==='in';
+    if(passwordOk){
+      // The server already checked it.
+    }else if(user.pwd){
       passwordOk = await verifyPassword(pwd, user.pwd);
     }else{
       const result = await checkPasswordWithServer(user.number, pwd);
@@ -1018,7 +1045,7 @@ async function submitLogin() {
     // directly; re-running it here for password logins is a harmless no-op
     // if it already succeeded.
     // check2fa: the server says whether a code is needed, using the secret and trusted devices it holds.
-    const serverVerified = await _tryUpgradeToCustomAuth(user.number, {password:pwd, check2fa:true});
+    const serverVerified = first==='in' || await _tryUpgradeToCustomAuth(user.number, {password:pwd, check2fa:true});
     const serverAsks2fa = !serverVerified && _lastMintNeed2fa;
     if(typeof scbHydrateUserPrivate==='function') await scbHydrateUserPrivate(user);
     let pwdToStore = user.pwd || '';
@@ -1040,7 +1067,7 @@ async function submitLogin() {
     const loginRisk = await _checkLoginRisk(user).catch(()=>({risky:false,country:null}));
     if(loginRisk.risky){
       const confirmed = await showRiskyLoginChallenge(loginRisk.country);
-      if(!confirmed) return;
+      if(!confirmed){ await scbDropSession(); return; }
       await _logSecurityEvent('risky_login_challenge','Confirmed sign-in from '+(loginRisk.country||'an unfamiliar location')).catch(()=>{});
     }
 
@@ -1074,6 +1101,35 @@ async function submitLogin() {
   } finally {
     btn.disabled = false; btn.textContent = 'Log In ↗';
   }
+}
+// Proves who this is to the server before anything about the account is read.
+// 'in' · 'need2fa' · 'wrong' · 'locked' · 'refused' · 'lockdown' · 'unavailable' (read first, as before).
+async function scbSignInFirst(number, proof){
+  if(!number) return 'unavailable';
+  _lastMintStatus=0; _lastMintNeed2fa=false;
+  if(await _tryUpgradeToCustomAuth(number, {...proof, check2fa:true})) return 'in';
+  if(_lastMintNeed2fa) return 'need2fa';
+  return ({401:'wrong',403:'refused',429:'locked',503:'lockdown'})[_lastMintStatus]||'unavailable';
+}
+async function scbDropSession(){
+  const cu=firebase.auth&&firebase.auth().currentUser;
+  if(cu&&!cu.isAnonymous){ try{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); }catch(e){} }
+}
+// The code screen before the account record can be read: only the number is known until the code is accepted.
+function _askLogin2fa(number){
+  pending2fa={ user:{number}, pwdToStore:'', needRecord:true };
+  _pendingEmailSetup=null;
+  document.getElementById('login-2fa-code').value='';
+  document.getElementById('login-2fa-error').textContent='';
+  showAuthView('login-2fa-view');
+}
+async function _loadPending2faRecord(){
+  const user=(await getUsers()).find(u=>u.number===pending2fa.user.number);
+  if(!user) throw new Error('Account not found');
+  if(typeof scbHydrateUserPrivate==='function') await scbHydrateUserPrivate(user);
+  let pwdToStore=user.pwd||'';
+  if(_loginRawPwd&&pwdToStore.indexOf('v3$')!==0) pwdToStore=await hashPasswordV3(_loginRawPwd);
+  pending2fa={ user, pwdToStore, needEmail:!user.email };
 }
 // The two recovery questions an account chose, from the server. null while the server can't say.
 async function _recoveryQuestions(number){
@@ -1182,6 +1238,7 @@ async function submit2faCode(){
       return;
     }
     _clearLoginRateLimit(rlId);
+    if(pending2fa.needRecord) await _loadPending2faRecord();
     const trustEl=document.getElementById('login-2fa-trust-device');
     if(trustEl&&trustEl.checked) await trustThisDevice(pending2fa.user).catch(()=>{});
     // The Worker checks the code too when it enforces 2FA, so send it along
@@ -1405,7 +1462,7 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
     // With the passkey list in the owner-only area this screen can't see the
     // public keys: only the Worker can check the assertion, and it hands back just
     // the credential ids needed to ask the device.
-    if(!credIds.length&&isFeatureEnabled('private_passkeys',false)){
+    if(!credIds.length&&(user.needRecord||isFeatureEnabled('private_passkeys',false))){
       try{
         const optRes=await fetch(workerBase+'/passkey-options',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:user.number})});
         if(optRes.ok) credIds=(await optRes.json()).credentialIds||[];
@@ -1461,6 +1518,11 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
         return;
       }
       _scbCodeSpentFor=String(user.number);
+      if(user.needRecord){
+        const found=(await getUsers()).find(u=>u.number===user.number);
+        if(!found) throw new Error('Account not found');
+        user=found; pwdToStore=found.pwd||'';
+      }
     }
     await finishLogin(user, pwdToStore);
   }catch(e){
@@ -1473,8 +1535,12 @@ async function loginWithPasskey(){
   const err=document.getElementById('login-error'); if(err) err.textContent='';
   let user;
   try{
-    const users=await getUsers();
-    user=loginByNumber ? users.find(u=>u.number===parseInt(identity)) : await scbFindUserByEmail(users,identity);
+    const number=loginByNumber ? parseInt(identity) : await scbLookupAccountByEmail(identity);
+    let users=[];
+    try{ users=await getUsers(); }catch(e){ if(!number) throw e; }
+    user=loginByNumber ? users.find(u=>u.number===number) : await scbFindUserByEmail(users,identity);
+    // Not readable before sign-in: the server checks the passkey, then the record is read.
+    if(!user&&!users.length&&number) user={number,needRecord:true};
   }catch(e){
     if(err) err.textContent=scbErr('SCB-AUTH-22','Passkey sign-in failed.',e.message||'');
     return;
@@ -1872,8 +1938,9 @@ function handleSetPin(pin,inputs){
     clearPinInputs(inputs);inputs[0].focus();
   }else{
     if(pin===pinTemp){
-      localStorage.setItem('cc_pin',hashPin(pin));
+      const saved=saveLocal('cc_pin',hashPin(pin));
       closeModal('pin-modal');
+      if(!saved){ showToast('Couldn\'t save','Some changes can\'t be saved on this device. Free up storage space.'); return; }
       document.getElementById('pin-status-text').textContent='PIN is set';
       document.getElementById('pin-btn-text').textContent='Change PIN';
       showToast('PIN set','Your account is now PIN-protected.');

@@ -290,6 +290,16 @@ async function handleGoogleCredentialResponse(resp){
   await googleAuthenticate(outcome.identity);
 }
 
+async function _googleAccountNumber(credential){
+  if(!credential||!MINT_TOKEN_ENDPOINT) return undefined;
+  try{
+    const r=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'google-lookup'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential}),signal:AbortSignal.timeout(8000)});
+    const j=r.ok?await r.json():null;
+    if(!j||!j.ok) return undefined;
+    return Number.isInteger(j.number)?j.number:null;
+  }catch(e){ return undefined; }
+}
+
 // --- Login-screen path -----------------------------------------------------
 // `identity` comes from verifyGoogleCredential(): the Worker's VERIFIED claims
 // when GOOGLE_VERIFY_ENDPOINT is configured, otherwise the explicitly-unverified
@@ -301,7 +311,17 @@ async function googleAuthenticate(identity){
   const setErr=(code,t,detail)=>{ const m=scbErr(code,t,detail); if(err){ err.textContent=m; } else showToast('Google sign-in', m); };
   if(err) err.textContent='';
   try{
-    const users=await getUsers();
+    // Sign in first, read the account second (see scbSignInFirst).
+    const number=await _googleAccountNumber(_loginGoogleCredential);
+    if(number){
+      const first=await scbSignInFirst(number,{googleCredential:_loginGoogleCredential});
+      if(first==='refused'){ setErr('SCB-LINK-03','This account has been suspended.'); return; }
+      if(first==='locked'){ setErr('SCB-AUTH-26','Too many failed attempts. Try again in 5 minutes.'); return; }
+      if(first==='lockdown'){ setErr('SCB-AUTH-25','SoCloudyBro is offline for safety. Please try again later.'); return; }
+      if(first==='need2fa'){ _loginGoogleSub=claims.sub; _askLogin2fa(number); return; }
+    }
+    // null: the server knows no account for this Google identity. undefined: it couldn't say.
+    const users=number===null?[]:await getUsers();
     // Matched on `sub` — Google's stable subject id — and never on email alone:
     // a Google account's email address can be changed by its owner, and two
     // different people can end up holding the same address over time.

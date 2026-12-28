@@ -678,3 +678,39 @@
 677|Không thể chuyển
 678|Thiết bị này không có camera khác.
 679|Thiết bị này không thể chia sẻ màn hình. Hãy đổi camera để cho xem xung quanh bạn.
+680|Hình của Twemoji và game-icons.net (CC BY)
+681|Trang đầu mở chậm trên điện thoại
+682|Giờ tải ít hơn trước khi bạn cần
+683|Biểu tượng cảm xúc động đã ngừng chuyển động
+684|Chúng đã chuyển động trở lại
+685|Một số nút của trợ lý chỉ báo lỗi
+686|Giờ chúng hỏi thông tin còn thiếu
+687|Biểu tượng điện thoại khó thấy ở chế độ tối
+688|Giờ đã sáng hơn
+689|Bảng GIF và biểu tượng cảm xúc che gần hết cuộc trò chuyện
+690|Giờ nó là một ô nhỏ ở góc
+691|Một số trò chơi báo lỗi thay vì hiện trò chơi
+692|Giờ đã mở bình thường trở lại
+693|Trò treo cổ không có gợi ý và khó trả lời
+694|Giờ có chữ cái gợi ý và ô trả lời
+695|Tham gia đoán
+696|Đoán
+697|Không phải từ đó
+698|Hãy thử lại.
+699|Cả cuộc trò chuyện nhấp nháy khi có tin nhắn đến
+700|Giờ chỉ tin nhắn mới chuyển động
+701|Một số từ tục lọt qua bộ lọc
+702|Cách viết ngụy trang cũng bị chặn
+703|Trò chơi và GIF trông đơn điệu
+704|Giờ trông gọn gàng hơn
+705|Thông báo quét tệp làm rối cuộc trò chuyện
+706|Tệp được làm mờ cho đến khi kiểm tra xong
+707|Tìm kiếm GIF đã ngừng hoạt động
+708|GIF giờ lấy từ Klipy
+709|Phần lớn ảnh GIF bị ẩn sang một bên
+710|Cuộn xuống để xem tất cả
+711|Mở tệp được chia sẻ lại hỏi về liên kết bên ngoài
+712|Tệp trong trò chuyện nay mở ngay
+713|Một số thay đổi không lưu được trên thiết bị này. Hãy giải phóng dung lượng.
+714|Bộ nhớ đầy làm hỏng nút đổi giao diện và Cài đặt
+715|Cả hai đã hoạt động, và bạn được báo phần không lưu được

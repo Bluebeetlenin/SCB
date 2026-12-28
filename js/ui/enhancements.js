@@ -370,12 +370,36 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.25';
+const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
+  {version:'2026.12.28',items:[
+    {icon:'sliders',error:'Full device storage broke the theme switch and Settings',fix:'Both work, and you are told what can\'t be saved'}
+  ]},
+  {version:'2026.12.27',items:[
+    {icon:'chat',error:'The GIF and emoji panel covered most of the chat',fix:'It is now a small box in the corner'},
+    {icon:'chat',error:'Some games showed an error instead of the game',fix:'They open properly again'},
+    {icon:'chat',error:'Hangman gave no clues and was hard to answer',fix:'It shows clue letters and has an answer box'},
+    {icon:'chat',error:'The whole chat flickered when a message arrived',fix:'Only the new message moves now'},
+    {icon:'lock',error:'Some swear words slipped past the filter',fix:'Disguised spellings are blocked too'},
+    {icon:'sliders',error:'Games and GIFs looked plain',fix:'They have a cleaner look'},
+    {icon:'file',error:'File scan messages cluttered your chats',fix:'Files stay blurred until checked'},
+    {icon:'chat',error:'GIF search had stopped working',fix:'GIFs now come from Klipy'},
+    {icon:'chat',error:'Most GIF results were hidden off to the side',fix:'Scroll down to see them all'},
+    {icon:'file',error:'Opening a shared file asked about an external link',fix:'Files from your chats open straight away'},
+  ]},
+  {version:'2026.12.26',items:[
+    {icon:'phone',error:'The front page was slow to open on phones',fix:'It now loads less before you need it'},
+    {icon:'file',error:'Animated emoji had stopped moving',fix:'They move again'},
+    {icon:'file',error:'Some of the assistant buttons only gave an error',fix:'They now ask for what they need'},
+    {icon:'file',error:'The phone emoji was hard to see in dark mode',fix:'It is now lighter'},
+  ]},
   {version:'2026.12.25',items:[
     {icon:'phone',error:'The buttons on a ringing call were hard to read',fix:'Their text is now clear'},
     {icon:'file',error:'Links to the site showed no icon or description',fix:'Shared links and browser tabs now do'},
-    {icon:'file',error:'Many messages were strung together with long dashes',fix:'They now read as plain sentences'}
+    {icon:'file',error:'Many messages were strung together with long dashes',fix:'They now read as plain sentences'},
+    {icon:'file',error:'Some dialog buttons wrapped or had uneven widths',fix:'Contact and avatar buttons now line up'},
+    {icon:'file',error:'Emoji looked different on every device',fix:'They now look the same everywhere'},
+    {icon:'file',error:'Profile pictures were just emojis',fix:'A new set of pictures to pick from'}
   ]},
   {version:'2026.12.24',items:[
     {icon:'phone',error:'Video calls came in silently',fix:'They now ring, and the card says when a call has ended'},

@@ -2,6 +2,8 @@
 
 **Keep this file current.** If you learn something a future session should know — a bug fix, a new pattern, a gotcha, a changed file structure — add it here before you push. This file is the team memory.
 
+**The repo is public (since Dec 28 2026).** Anyone can read every commit, pull request, comment and Actions log. Never commit secrets, personal data or notes on an unfixed weakness; report those to the owner in chat.
+
 Chat app. Markup in **`SoCloudyBro.html`**; scripts in `js/`, styles in `css/`.
 
 **Naming (Steve, Dec 15 2026):** users see **SoCloudyBro** in the app and on the website (page text, emails, the HTML file name stays). Everywhere else, call it **SCB**: pull request and issue titles, commit messages, labels, docs, workflow names, chat with Steve. The GitHub repo was renamed to **Bluebeetlenin/SCB** (Dec 15 2026; the old address redirects). The domain, Vercel project, Firebase project and Worker keep the `socloudybro` names: do not rename them without Steve's explicit "do it". A SkyWalk rename was considered and parked (trademark and domain checks not done).
@@ -138,9 +140,9 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 ## Current state (keep short; dated detail goes in HISTORY.md)
 `HISTORY.md` holds the reasoning, test names and rollback ids for every past change. Do not read it whole: search it for the feature you are touching. Add new dated notes there, not here; put only lasting rules here.
-- Live database rules: `DATABASE_RULES_CANDIDATE_FRIENDS.json` (rollback ROLES). Never publish `DATABASE_RULES_NOW.json` or `PROPOSED`. Only the owner publishes, by console paste. `SIGNUPLOCK`/`PWDLOCK` are unpublished and must be rebuilt on CONVO before pasting after chat privacy starts.
+- Live database rules: `DATABASE_RULES_CANDIDATE_CONVO.json` (published by the owner and confirmed by reading them back, Dec 28 2026; rollback CONVOINDEX). Only members and admins can read a chat. Never publish `DATABASE_RULES_NOW.json` or `PROPOSED`. Only the owner publishes, by console paste. `SIGNUPLOCK`/`PWDLOCK` are unpublished and must be rebuilt on CONVO before pasting.
 - Worker deploys, rules, flags and live data need an explicit "do it". Bump `WORKER_VERSION` on every Worker change. The owner runs `migrate`/`tidy` commands himself.
-- Open: any signed-in account can read every chat (fix prepared, flag `convo_index` off, see `DATABASE_RULES_PLAN.md`). Visitors can list accounts (being fixed: search HISTORY.md for "Hiding the account list"). `migrate pwd` not yet run.
+- Visitors can no longer list accounts. Sign-in code must prove identity to the server before reading `users` (`scbSignInFirst`). Password hashes are off the shared list (`migrate pwd strip`, Dec 28 2026); re-check with `migrate pwd dry`.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.
 - A new file in the repo root goes in `.vercelignore` unless the website serves it.
 - New UI strings go in `scripts/i18n/core.txt` and every `src/<code>.txt`, then `node scripts/i18n/build.js`.
@@ -148,7 +150,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Dialogs, calls, friends, lockdown, vault, admin roles, test accounts, landing art: read the HISTORY.md entry before editing.
 
 ## Tests and commands
-`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`.
+`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`, `/eta [question]` (progress and time left).
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
@@ -156,6 +158,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 3. **Auth not ready** — `firebase.auth().currentUser` is null at startup. Never read user data before `onAuthStateChanged`.
 4. **innerHTML + onclick** — CSP trap. Use `createElement` + `.onclick =` or `data-act`.
 5. **Missed CSP hash** — edited an inline script but didn't run `update-csp-hashes.ps1`. App freezes on splash.
+6. **Full storage** — `localStorage.setItem` throws. Use `saveLocal(key,value)`, or your own `try` when the failure needs handling.
 
 ## Product rules
 - **No money features, ever.** No payments, crypto, NFTs, tipping, subscriptions, premium tiers, or ads. Don't propose or build them.
@@ -178,6 +181,7 @@ Do not implement any of the above until Steve explicitly says SCB is ready.
 
 ## User preferences (Steve)
 - Push immediately after every commit — never leave things unpushed.
+- Before committing any new or changed text (app wording, docs, notes, comments, commit and PR text), run the `humanizer:humanizer` skill on it.
 - Stay in the same chat session, don't start fresh.
 - Fix issues AND improvements in the same session.
 - Fill gaps without asking (tests, the Testing tab's checklist and quick checks, changelog, these notes, stale wording), then say what was added. Still ask before anything live: deploys, database rules, flags, user data.

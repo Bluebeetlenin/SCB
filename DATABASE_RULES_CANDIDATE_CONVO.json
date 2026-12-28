@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "users": {
-      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null)",
+      ".read": "(root.child('lockdown').child('active').val() != true || (auth != null && auth.token.number == '2015')) && (auth != null && auth.token.number != null)",
       ".indexOn": [
         "number",
         "linkedSoCloudyBro",

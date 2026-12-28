@@ -324,7 +324,7 @@ function forgetAccount(number){
 }
 function addAnotherAccount(){
   if(me) _saveAccountToAccounts(me);
-  localStorage.setItem('cc_after_login_switch','1');
+  saveLocal('cc_after_login_switch','1');
   logOut();
 }
 function hideSettings(){hideAll();showMainEmpty();}
@@ -428,10 +428,10 @@ function getDashboardLayout(){
       return resolved;
     }
   }catch(e){}
-  localStorage.setItem('cc_dashboard_size_migrated_v1','1');
+  saveLocal('cc_dashboard_size_migrated_v1','1');
   return defaultLayout();
 }
-function saveDashboardLayout(layout){ localStorage.setItem('cc_dashboard_layout_v2',JSON.stringify(layout)); }
+function saveDashboardLayout(layout){ saveLocal('cc_dashboard_layout_v2',JSON.stringify(layout)); }
 function showMainEmpty(){
   document.getElementById('main-empty').style.display='flex';
   // .visible is purely a marker for the phone CSS's :has(#main-empty.visible)

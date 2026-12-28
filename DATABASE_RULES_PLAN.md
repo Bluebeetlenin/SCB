@@ -7,7 +7,7 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 | Piece | Switch | Tests |
 |-------|--------|-------|
 | Load only a user's own chats | `convo_index` feature flag | `node scripts/local-test/convo-index.test.js` |
-| Member-only chat reading, two stages built from the live rules (Dec 25 2026) | `DATABASE_RULES_CANDIDATE_CONVOINDEX.json` (adds the chat index, takes nothing away), then `DATABASE_RULES_CANDIDATE_CONVO.json` (members and admins only); `node scripts/build-candidate-convo-rules.js` | `node scripts/local-test/rules-candidate-convo.test.js` (emulator). NOT published: follow "Member-only chats" below |
+| Member-only chat reading, two stages built from the live rules (Dec 25 2026) | `DATABASE_RULES_CANDIDATE_CONVOINDEX.json` (adds the chat index, takes nothing away), then `DATABASE_RULES_CANDIDATE_CONVO.json` (members and admins only); `node scripts/build-candidate-convo-rules.js` | `node scripts/local-test/rules-candidate-convo.test.js` (emulator). PUBLISHED, both stages (CONVO confirmed live Dec 28 2026) |
 | Rules candidate: the admin branch of `users/$uid.write` can no longer touch `adminAccess` or `pwd`, closing a self-escalation-to-owner / owner-password-takeover hole any admin level has today (found Dec 21 2026) | `DATABASE_RULES_CANDIDATE_ADMIN.json`, built by `node scripts/build-candidate-admin-rules.js` from the live-reads candidate | `node scripts/local-test/rules-candidate-admin.test.js` (emulator). NOT published — no migration needed, just Steve's "do it" |
 | Rules candidate: a plain anonymous session (no sign-up) can no longer read `conversations`, `calls`, `voice`, `races`, `syntax_meetings`, `feedback`, `invites`, `leaderboards`, `presence`, `user_stats`, `read_receipts` or `updates` (found Dec 21 2026) | `DATABASE_RULES_CANDIDATE_NOANON.json`, built by `node scripts/build-candidate-noanon-rules.js`, chained from `CANDIDATE_ADMIN.json` | `node scripts/local-test/rules-candidate-noanon.test.js` (emulator). NOT published — no migration needed, just Steve's "do it". Does not touch `users`/`admin_site` (still need an anonymous read for sign-up and the update banner) or scope `conversations` to members (that's `CANDIDATE_CONVO` above) |
 | Account sign-up bootstrap (number + password hash) moved from a direct anonymous client write to a Worker route with its own admin access, closing a hole where anyone could squat any free number ahead of its real owner (found Dec 21 2026) | Worker `POST /signup/bootstrap`, version `2026-12-21-signup-bootstrap-1` — built, NOT deployed | `node worker/test/signup-bootstrap.test.mjs`. Client already calls it (`_signupBootstrap()` in `js/core/encryption.js`, called from `signUp()` in `js/auth/account.js`) — the old client-writable rule exceptions on `users/$uid` and `users_private/$uid` stay in the rules for now (removing them is a separate, later rules step, once the Worker route is live and confirmed working) |
@@ -34,6 +34,15 @@ The detailed analysis, draft rules and findings are kept out of this public repo
 5. Only then change the database rules (a separate, reviewed step).
 
 Never turn `private_secrets` on before step 3.
+
+## Hidden account list (Dec 26 2026)
+DONE: published Dec 26. Visitor reads of `users` answer 401; the live login check passed.
+1. Merge the app change (it works under the old rules too).
+2. DONE Dec 26: Worker `2026-12-26-hidden-accounts-1` is live (`/health` shows it).
+3. Console: paste `DATABASE_RULES_CANDIDATE_HIDELIST.json`, Publish.
+4. Check in a private window: log in by number, by email, with Google, and with a 2FA account. Signed out, `users.json` must be refused.
+
+Undo: paste `DATABASE_RULES_CANDIDATE_FRIENDS.json`. In the member-only chats steps below, the undo for step 2 is now HIDELIST, not FRIENDS.
 
 ## Member-only chats
 

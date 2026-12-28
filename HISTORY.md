@@ -124,4 +124,44 @@ Dated notes moved out of CLAUDE.md. Search, do not read whole. Newer lines overr
 
 - Dec 25 2026: long dashes rewritten in app text (and `core.txt` keys); all comments removed from `worker/worker.js` (tokens identical), so tests must slice it on code, never on comment text.
 - Worker `2026-12-25-server-2fa-3` DEPLOYED Dec 25 2026 with the owner's approval (live hash equalled the merged `worker/worker.js`, 17 bindings kept, live login check passed on the second run; the first failed only on friends still "loading" on phone). Rollback = version id `f26e9458-e310-44b9-9cdb-67305aa1d4ee` (`2026-12-23-token-reuse-1`).
+- Google Stitch (Dec 25 2026): no connector, but `https://stitch.googleapis.com/mcp` answers JSON-RPC `tools/call` from cloud sessions (key saved on the environment). `generate_screen_from_text` draws; fetch results with `download_file`. Used for the contact-panel and avatar button layout; SCB project `6134488226420943527`.
+- Emoji art (Dec 26 2026): 356 Twemoji SVGs (CC BY 4.0, owner's choice over the Stitch drawings) in `emoji/`, taken from `@iconify-json/twemoji`; `js/ui/emoji-art.js` swaps them in (`scb-e` wraps the real character). A new emoji in the UI needs its Twemoji file and an entry in `SCB_EMOJI_ART` (test `emoji-art.test.js`). Keep the credit (landing footer, Settings, THIRD_PARTY_NOTICES.md). Typing boxes, menus, tooltips and browser notifications keep the device emoji.
+
+- Profile picture choices (Dec 26 2026): 75 solid white icons on coloured circles in `js/auth/avatar-art.js`, mostly Fluent Emoji high-contrast (MIT), with replacements from game-icons.net (CC BY 3.0, keep the credit), Material Design Icons and Phosphor where the first choice did not read as its name; each is measured and fitted to the same size. The owner rejected cartoon faces (childish), muted colours (dull) and busy detail. Letter gradients stay. Saved as a 160px PNG, so existing pictures are unchanged. Test `avatar-art.test.js`.
+
+## Front page loading (Dec 26 2026)
+The LiveKit library is fetched by `loadLiveKitSdk()` (js/safety/family-meetings.js) when a call starts, so `livekitConfigured()` no longer needs it to be present. The Turnstile script is fetched by `js/safety/moderation.js` only when `#signup-view` is on screen. Google Fonts load as `media="print"` and `js/landing.js` switches them on. Test: `lazy-load.test.js`. Not done: minifying (files are served compressed, and there is no build step), splitting app scripts (shared global scope), allowing apis.google.com in the CSP (nothing uses it). A preload for the hero image was tried and measured no gain.
+
+## Account list hidden from visitors (Dec 26 2026)
+Built, not live until the owner deploys the Worker and pastes the rules. The app now signs in with the server first (`scbSignInFirst`) and reads the account afterwards: password, 2FA, Google (new `POST /google-lookup`), passkeys. Recovery already worked this way. A saved login whose session lapsed is signed out with a message (`scbSessionLapsed`). If the server doesn't answer, the old read-first path still runs, so it keeps working under the old rules. Worker `2026-12-26-hidden-accounts-1`. Rules: `DATABASE_RULES_CANDIDATE_HIDELIST.json` (live FRIENDS + `users` needs a signed-in account); CONVOINDEX and CONVO carry the same line so pasting them later doesn't reopen it. Tests: `signin-first.test.js`, `rules-candidate-hidelist.test.js`, `worker/test/google-lookup.test.mjs`.
+- Worker `2026-12-26-hidden-accounts-1` DEPLOYED Dec 26 2026 with the owner's approval (live hash equals the merged `worker/worker.js`, 17 bindings kept, `/health` and live login check passed). It also carries `2026-12-25-plain-text-4`, which had not been deployed. Rollback = version id `654484c6-216c-460d-8160-b8ac63d001f8` (`2026-12-25-server-2fa-3`). Next: the owner pastes HIDELIST.
+- HIDELIST published by the owner Dec 26 2026. Checked live: no session and an anonymous session both get 401 on `users`; live login check passed. Not checked live: Google, passkey and two-factor log-in. The console warning `update at /user_convos failed` is the chat index backfill, refused until CONVOINDEX is published: harmless.
+
+## Dec 27 2026: smoother messages, scan cover, word filter, Klipy
+- `renderMessages` animates only rows it has not drawn before (`msg-new`) and keeps loaded GIF images. Test `message-motion.test.js`.
+- Received files are blurred with a spinner while scanned (`.scb-scanning`); flagged ones stay covered (`.scb-flagged`). Test `file-scan-cover.test.js`.
+- Word filter matches disguised spellings (`badWordPattern`). Test `word-filter.test.js`.
+- GIF search: the Worker uses Klipy (`api.klipy.com/v2`, Tenor-style) when `KLIPY_KEY` or `GIF_SCB` is set, else GIPHY. Route stays `/giphy`. Needs a Worker deploy (`2026-12-27-klipy-gifs-1`). Klipy keys start at 100 requests an hour until production access is granted. Test `klipy-gifs.test.mjs`.
+
+## Dec 27 2026: public copy
+- `scripts/make-public-copy.js <folder>` writes the project without history or internal notes (131/131 checks passed on the copy). Do chat privacy step 4 before anything is made public. Rules drafts are still in the copy.
+
+## Dec 27 2026: gauntlet layers 11 to 20
+Ten new layers in `scripts/gauntlet-layers/`, listed in the gauntlet skill. The first run found one app bug: with browser storage full, `setTheme` and `showSettings` threw. `app-helper.js` now takes `who`, `context` and `init`.
+
+## Dec 28 2026: full browser storage
+36 writes had no error handling. They now go through `saveLocal(key,value)` (`js/core/config.js`), which returns false and tells the person once. A PIN that can't be saved is no longer reported as set. Test: `storage-full.test.js`.
+
+## Dec 28 2026: member-only chats are live
+The owner published `DATABASE_RULES_CANDIDATE_CONVO.json` and reported that everything works. The live rules were read back and match that file. `security-scan.test.js` now attacks these rules. Undo: paste CONVOINDEX.
+
+## Dec 28 2026: password hashes off the shared list
+The owner ran `migrate pwd dry`, `copy` and `strip` in Admin > Testing. Result: 15 accounts, 0 hashes on the shared list, 15 private, 2 changed, 0 failed. Run `dry` again after an hour and after a day. Undo: `migrate pwd restore`.
+
+## Dec 28 2026: repository made public
+The owner switched this repository to public. Chat reading and password hashes were closed first. The clean-copy route (`make-public-copy.js`) was not used.
+
+## Dec 28 2026: hash refresh opens a pull request
+`refresh-sri-hashes.yml` used to push to `scb/main`, which the new branch ruleset refuses. It now pushes `bot/sri-hashes` and opens a pull request for the owner to check. Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings. Checks don't start on a bot's pull request until it is closed and reopened. Test: `sri-workflow.test.js`.
+
 - **Daily inquiry Dec 26 2026.** (1) The Worker decided "this is a passkey sign-in" from the mere presence of `passkeyAssertion`, not from which proof it checked. Fixed in `checkTwoFactor` (Worker `2026-12-26-2fa-proof-1`, NOT deployed, needs "do it"). Test: `worker/test/two-factor.test.mjs`. (2) Open: `/mint-token` takes the token's `email` from the public record only, which has had no email since the Dec 19 strip, so parent approval (Worker `/parent/*` and the `auth.token.email` rules) cannot match a parent. Needs a decision on a server-verified email; see the Daily inquiry issue (#150).

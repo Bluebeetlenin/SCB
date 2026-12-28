@@ -5,7 +5,7 @@
 // Run: node scripts/local-test/security-scan.test.js
 const {chromium}=require('playwright'); const {openApp}=require('./app-helper');
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const LIVE='DATABASE_RULES_CANDIDATE_FRIENDS.json';
+const LIVE='DATABASE_RULES_CANDIDATE_CONVO.json';
 const root=path.join(__dirname,'../..'); const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const known=(closed,m)=>console.log(closed?'  PASS '+m:'  WARN known gap, still open: '+m);
@@ -68,7 +68,7 @@ const JAR=path.join(os.homedir(),'.cache/firebase/emulators/firebase-database-em
 if(!fs.existsSync(JAR)) console.log('  WARN not checked: database emulator jar not found');
 else{
   const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
-  const jwt=(n,prov)=>b64({alg:'none',typ:'JWT'})+'.'+b64({iat:1,exp:9999999999,user_id:'u'+n,sub:'u'+n,uid:'u'+n,number:String(n),firebase:{sign_in_provider:prov||'custom',identities:{}}})+'.';
+  const jwt=(n,prov)=>b64({alg:'none',typ:'JWT'})+'.'+b64({iat:1,exp:9999999999,user_id:'u'+n,sub:'u'+n,uid:'u'+n,...(prov==='anonymous'?{}:{number:String(n)}),firebase:{sign_in_provider:prov||'custom',identities:{}}})+'.';
   const req=(m,u,body,auth)=>new Promise((res,rej)=>{const r=http.request({host:'127.0.0.1',port:PORT,path:u+'?ns='+NS+(auth&&auth!=='owner'?'&auth='+auth:''),method:m,headers:auth==='owner'?{Authorization:'Bearer owner'}:{}},x=>{x.resume();x.on('end',()=>res(x.statusCode<300));});r.on('error',rej);if(body!==undefined)r.write(JSON.stringify(body));r.end();});
   const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
   try{
@@ -92,7 +92,7 @@ else{
     await refused(A,'DELETE','/conversations/theirs.json',undefined,'a stranger cannot delete a chat');
     await refused(A,'DELETE','/conversations.json',undefined,'nobody wipes all chats');
     known(!await req('GET','/conversations/theirs.json',undefined,A),'a stranger cannot read a chat (DATABASE_RULES_PLAN.md, "Member-only chats")');
-    known(!await req('GET','/users.json',undefined,ANON),'a visitor cannot list accounts (sign-up needs it today)');
+    await refused(ANON,'GET','/users.json',undefined,'a visitor cannot list accounts');
   }finally{ emu.kill(); }
 }
 console.log(failed?'\n'+failed+' FAILED':'\nall passed'); process.exit(failed?1:0);
