@@ -3,7 +3,6 @@ name: Remote Deploy to Firebase
 on:
   push:
     branches:
-      - claude/file-error-check-test-41ozdr
       - scb/main
     paths:
       - 'SoCloudyBro.html'
@@ -13,6 +12,8 @@ on:
 
 jobs:
   deploy:
+    # Only what has been merged goes to users, however the run was started.
+    if: github.ref == 'refs/heads/scb/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

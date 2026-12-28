@@ -9,3 +9,4 @@ package.json
 .env.*
 .dev.vars
 *.pem
+PRIVATE-NOTES.md
