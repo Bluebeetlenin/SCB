@@ -154,3 +154,6 @@ Ten new layers in `scripts/gauntlet-layers/`, listed in the gauntlet skill. The 
 
 ## Dec 28 2026: member-only chats are live
 The owner published `DATABASE_RULES_CANDIDATE_CONVO.json` and reported that everything works. The live rules were read back and match that file. `security-scan.test.js` now attacks these rules. Undo: paste CONVOINDEX.
+
+## Dec 28 2026: password hashes off the shared list
+The owner ran `migrate pwd dry`, `copy` and `strip` in Admin > Testing. Result: 15 accounts, 0 hashes on the shared list, 15 private, 2 changed, 0 failed. Run `dry` again after an hour and after a day. Undo: `migrate pwd restore`.
