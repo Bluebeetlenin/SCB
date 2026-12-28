@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "చాలా GIFలు పక్కన దాగిపోయేవి",
  "Scroll down to see them all": "అన్నీ చూడటానికి కిందకు స్క్రోల్ చేయండి",
  "Opening a shared file asked about an external link": "షేర్ చేసిన ఫైల్ తెరిస్తే బయటి లింక్ గురించి అడిగేది",
- "Files from your chats open straight away": "చాట్ ఫైల్‌లు ఇప్పుడు నేరుగా తెరుచుకుంటాయి"
+ "Files from your chats open straight away": "చాట్ ఫైల్‌లు ఇప్పుడు నేరుగా తెరుచుకుంటాయి",
+ "Some changes can't be saved on this device. Free up storage space.": "కొన్ని మార్పులు ఈ పరికరంలో సేవ్ కావు. కొంత స్థలం ఖాళీ చేయండి.",
+ "Full device storage broke the theme switch and Settings": "పరికర స్టోరేజ్ నిండితే థీమ్ మార్పు, సెట్టింగ్‌లు పని చేయలేదు",
+ "Both work, and you are told what can't be saved": "రెండూ ఇప్పుడు పని చేస్తాయి, సేవ్ కానిది మీకు చెబుతాం"
 }

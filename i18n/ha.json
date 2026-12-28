@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "Yawancin GIF suna ɓoye a gefe",
  "Scroll down to see them all": "Gungura ƙasa don ganin su duka",
  "Opening a shared file asked about an external link": "Buɗe fayil da aka raba yana tambaya kan hanyar waje",
- "Files from your chats open straight away": "Fayilolin hirarka suna buɗewa kai tsaye"
+ "Files from your chats open straight away": "Fayilolin hirarka suna buɗewa kai tsaye",
+ "Some changes can't be saved on this device. Free up storage space.": "Ba za a iya ajiye wasu canje-canje a wannan na’urar ba. Ka rage abubuwa don samun sarari.",
+ "Full device storage broke the theme switch and Settings": "Cikar ma’ajiyar na’ura ta hana canza jigo da buɗe saituna",
+ "Both work, and you are told what can't be saved": "Duka suna aiki yanzu, kuma za a gaya maka abin da ba a ajiye ba"
 }

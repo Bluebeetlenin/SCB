@@ -711,5 +711,8 @@
  "Most GIF results were hidden off to the side": "বেশিরভাগ GIF ফলাফল পাশে লুকিয়ে ছিল",
  "Scroll down to see them all": "সব দেখতে নিচে স্ক্রল করুন",
  "Opening a shared file asked about an external link": "শেয়ার করা ফাইল খুলতে বাইরের লিঙ্কের প্রশ্ন আসত",
- "Files from your chats open straight away": "চ্যাটের ফাইল এখন সরাসরি খোলে"
+ "Files from your chats open straight away": "চ্যাটের ফাইল এখন সরাসরি খোলে",
+ "Some changes can't be saved on this device. Free up storage space.": "কিছু পরিবর্তন এই ডিভাইসে সেভ করা যাচ্ছে না। কিছু জায়গা খালি করুন।",
+ "Full device storage broke the theme switch and Settings": "ডিভাইসের স্টোরেজ ভরে গেলে থিম বদল আর সেটিংস কাজ করত না",
+ "Both work, and you are told what can't be saved": "দুটোই এখন কাজ করে, আর কী সেভ হচ্ছে না তা জানানো হয়"
 }
