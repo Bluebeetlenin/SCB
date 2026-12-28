@@ -151,3 +151,6 @@ Ten new layers in `scripts/gauntlet-layers/`, listed in the gauntlet skill. The 
 
 ## Dec 28 2026: full browser storage
 36 writes had no error handling. They now go through `saveLocal(key,value)` (`js/core/config.js`), which returns false and tells the person once. A PIN that can't be saved is no longer reported as set. Test: `storage-full.test.js`.
+
+## Dec 28 2026: member-only chats are live
+The owner published `DATABASE_RULES_CANDIDATE_CONVO.json` and reported that everything works. The live rules were read back and match that file. `security-scan.test.js` now attacks these rules. Undo: paste CONVOINDEX.
