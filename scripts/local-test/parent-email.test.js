@@ -23,6 +23,7 @@ async function fresh(num,flag,anon){
       if(u.includes('/parent/')||u.includes('/admin/parent-email')){ __posts.push({path:u.split(location.origin.length?'/':'/').slice(3).join('/'),body:JSON.parse(init.body)}); return new Response(JSON.stringify(__reply.body),{status:__reply.status}); }
       return real(url,init); };
     window.openModal=()=>{}; window.closeModal=()=>{};
+    window._parentProof=async()=>({otpChallenge:'ch',otpCode:'123456'}); // the emailed code has its own test (session-safety)
     __fake.reset();
   },[num,flag,anon]);
   return p;
@@ -65,9 +66,9 @@ await p.evaluate(()=>{ __reply={status:403,body:{error:'Not the registered paren
 ok(await p.evaluate(()=>__toasts.some(x=>/Approval failed/.test(x))),'a refusal is shown as a failure');
 p=await fresh(1,true,true); await p.evaluate(()=>approveChildAccount(2001));
 ok(await p.evaluate(()=>__posts.length===0&&__toasts.some(x=>/Approval failed/.test(x))),'a signed-out/anonymous session is stopped before asking the Worker');
-p=await fresh(1,false); await p.evaluate(()=>{ window.confirm=()=>true; });
+p=await fresh(1,false); await p.evaluate(()=>{ __reply={status:200,body:{ok:true,children:[]}}; window.confirm=()=>true; __fake.log.length=0; });
 await p.evaluate(()=>approveChildAccount(2001));
-ok(await p.evaluate(()=>__posts.length===0&&__fake.get('users/2001/parentalConsentStatus')==='approved'&&__fake.get('users/2001/parentNumber')===1),'flag off: the old direct write still works');
+ok(await p.evaluate(()=>__posts.some(x=>x.path.endsWith('parent/decide')&&x.body.otpCode==='123456')&&!__fake.log.some(x=>x.op==='write'&&x.path.startsWith('/users/2001'))),'flag off: approval goes to the Worker too, with the proof, and the browser writes nothing');
 
 console.log('the child\'s own waiting screen');
 p=await fresh(2002,true); await p.evaluate(()=>{ me.parentalConsentStatus='pending'; me.parentEmail=''; });

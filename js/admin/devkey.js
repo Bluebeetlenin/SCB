@@ -6,7 +6,9 @@ const DEVKEY_ACTIONS=['adminDeleteUser','adminReleaseNumber','adminBan','adminUn
   'adminUnverify','submitAdminResetAccount','adminNuclearReset','adminCodePublish','adminCodeClearOverride','adminCleanFirebase',
   'adminMoveParentEmails','adminMoveDeviceHistory','adminMovePasskeys','adminRemoveFaceData','adminBackfillMemberSets',
   'adminMigrateReportsAndBlacklist','savePermissions','revokeAllPermissions','toggleFeatureFlag','resolveReport',
-  'setFeedbackStatus','resolveSpamFlag','grantGlobalBadge','revokeGlobalBadge','scbReleaseLockdown'];
+  'setFeedbackStatus','resolveSpamFlag','grantGlobalBadge','revokeGlobalBadge','scbReleaseLockdown',
+  'scbStartLockdown','scbDownloadBackup','scbMigrateWrite',
+  'scbClearErrorLog','deleteTestAccount'];
 let _devKeyInside=0;
 
 async function _devKeyCall(body){

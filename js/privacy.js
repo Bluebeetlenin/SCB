@@ -496,39 +496,11 @@ async function _sweepSelfDestructAccounts(){
   try{
     const lastSwept=Number(localStorage.getItem('cc_last_self_destruct_sweep')||0);
     if(Date.now()-lastSwept<SELF_DESTRUCT_SWEEP_INTERVAL_MS) return;
+    // The server works out who is due and removes them: browsers may not rewrite other accounts.
+    const r=await _parentWorker('admin/self-destruct',{});
+    if(!r.ok) throw new Error(r.error||('error '+r.status));
     localStorage.setItem('cc_last_self_destruct_sweep',String(Date.now()));
-    const users=await getUsers();
-    const now=Date.now();
-    let anyDestroyed=false;
-    for(const u of users){
-      if(!u||!u.selfDestructMonths||u.deleted||u.number===ADMIN_NUMBER) continue;
-      const thresholdMs=u.selfDestructMonths*30*86400000;
-      // Prefer lastActive (privacy-pref-independent) over lastSeen, which
-      // freezes for any user who has turned off "show online status" —
-      // see registerOrUpdate()'s comment on the lastActive field.
-      const lastActive=u.lastActive||u.lastSeen||u.createdAt||0;
-      if(!lastActive||now-lastActive<thresholdMs) continue;
-      // Immutable log entry BEFORE anonymizing — this is the only remaining
-      // record of who this account was, so it has to be written first.
-      try{
-        // .push() isn't covered by the global Firebase timeout guard (see its
-        // installer comment near `const fbdb=...`) — guarded individually here.
-        await _withFirebaseTimeout(fbdb.ref('admin_site/self_destructed_log').push({
-          number:u.number, name:dec(u.name)||('#'+u.number), lastSeen:lastActive,
-          selfDestructMonths:u.selfDestructMonths, destroyedAt:now,
-          devices:u.devices?Object.values(u.devices).map(d=>d&&d.label).filter(Boolean):[],
-        }),'Self-destruct log write',10000);
-      }catch(e){ console.warn('Self-destruct log write failed (non-fatal):',e.message); }
-      u.name=enc('Deleted User'); u.bio=''; u.customStatus=''; u.avatar=''; u.pwd=''; u.email=''; u.birthdate='';
-      u.blocked=[]; u.blockedCalls=[]; u.blockedMessages=[]; u.deleted=true; u.devices={};
-      u.totpEnabled=false; u.totpSecret=''; u.faceMfaEnabled=false; u.faceDescriptor=null;
-      u.googleSub=null; u.googleEmail=''; u.linkedSyntaxAccount=null; u.linkedSyntaxAccountName='';
-      u.selfDestructMonths=0;
-      delete u.e2eEnc; delete u.e2eEncG; delete u.avatar3d;
-      await fbdb.ref(USERS_PRIVATE+'/'+u.number).update({e2eEnc:null,e2eEncG:null,totpSecret:null}).catch(e=>console.warn('Could not clear private key copies',e.message));
-      anyDestroyed=true;
-    }
-    if(anyDestroyed) await saveUsers(users);
+    if(r.data&&r.data.destroyed) usersCache=[];
   }catch(e){ console.warn('Self-destruct sweep failed (non-fatal):',e.message); }
 }
 function openSelfDestructedLog(){
@@ -539,10 +511,10 @@ function openSelfDestructedLog(){
     if(snap&&snap.exists()) snap.forEach(child=>entries.unshift({_key:child.key,...child.val()}));
     const rows=entries.length
       ? entries.map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
-          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${esc(e.name||'Unknown')} <span style="color:var(--muted);font-size:11px">#${e.number}</span></div>
-          <div style="font-size:11px;color:var(--muted)">Destroyed ${new Date(e.destroyedAt).toLocaleString()} · inactive ${e.selfDestructMonths}mo · last seen ${e.lastSeen?new Date(e.lastSeen).toLocaleDateString():'?'}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${esc(dec(e.name)||'Unknown')} <span style="color:var(--muted);font-size:11px">#${esc(e.number)}</span></div>
+          <div style="font-size:11px;color:var(--muted)">Destroyed ${new Date(e.destroyedAt).toLocaleString()} · inactive ${esc(String(e.selfDestructMonths))}mo · last seen ${e.lastSeen?new Date(e.lastSeen).toLocaleDateString():'?'}</div>
           ${(e.devices||[]).length?'<div style="font-size:10px;color:var(--muted)">Devices: '+esc(e.devices.join(', '))+'</div>':''}</div>
-          <button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="${e.number}" onclick="adminBanDestroyedAccount(Number(this.dataset.number))">🚫 Ban #${e.number}</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="${esc(e.number)}" onclick="adminBanDestroyedAccount(Number(this.dataset.number))">🚫 Ban #${esc(e.number)}</button>
         </div>`).join('')
       : '<div style="color:var(--muted);font-size:13px;padding:12px 0">No accounts have self-destructed yet.</div>';
     const dlg=document.createElement('div');
@@ -1019,7 +991,7 @@ async function openSafetyNumbers(){
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;min-width:300px;max-width:90vw;box-shadow:var(--shadow-lg);text-align:center">
     <div style="font-size:28px;margin-bottom:8px">🔐</div>
     <h3 style="margin:0 0 6px;font-size:15px">Security verification</h3>
-    <p style="font-size:12px;color:var(--muted);margin:0 0 16px">Compare this code with <b>#${otherNum}</b> over a call or in person. If it matches on both devices, your chat is secure.</p>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 16px">Compare this code with <b>#${esc(otherNum)}</b> over a call or in person. If it matches on both devices, your chat is secure.</p>
     <div style="font-family:monospace;font-size:17px;font-weight:700;letter-spacing:0.08em;background:var(--surface2);border-radius:var(--r-sm);padding:14px;word-break:break-all;color:var(--accent)">${esc(fp)}</div>
     <p style="font-size:11px;color:var(--muted);margin:10px 0 16px">If the codes don\'t match, someone may be intercepting your messages.</p>
     <button class="btn btn-full" onclick="this.closest('div[style*=fixed]').remove()">Close</button>

@@ -24,6 +24,7 @@ async function scenario(env){
   // The Worker's own outbound calls: Google token exchange, signing keys, and the database (the page's fake).
   globalThis.fetch=async(url,init={})=>{ const u=new URL(url); const json=(x,st=200,h={})=>new Response(JSON.stringify(x),{status:st,headers:h});
     if(u.hostname==='oauth2.googleapis.com') return json({access_token:'tok'});
+    if(u.hostname==='api.emailjs.com'){ await p.evaluate(c=>{ window.__mailed=c; },JSON.parse(init.body).template_params.code); return json({}); }
     if(u.hostname==='www.googleapis.com'&&u.pathname.includes('securetoken')) return json({keys:[jwk]});
     if(u.hostname.endsWith('firebasedatabase.app')){
       const pth=decodeURIComponent(u.pathname).replace(/\.json$/,'').split('/').filter(Boolean).join('/'); const m=init.method||'GET';
@@ -32,7 +33,7 @@ async function scenario(env){
       if(m==='DELETE'){ await p.evaluate(x=>__fake.seed({[x]:null}),pth); return json(null); }
     }
     throw new Error('unexpected Worker fetch '+url); };
-  const ENV={SERVICE_ACCOUNT_JSON:SA,FIREBASE_PROJECT_ID:PROJECT,...env};
+  const ENV={SERVICE_ACCOUNT_JSON:SA,FIREBASE_PROJECT_ID:PROJECT,EMAILJS_SERVICE_ID:'s',EMAILJS_TEMPLATE_ID:'t',EMAILJS_PUBLIC_KEY:'u',EMAILJS_PRIVATE_KEY:'k',...env};
   await p.exposeFunction('__workerFetch',async(url,method,headers,body)=>{
     const res=await worker.fetch(new Request(url,{method,headers:{...headers,'CF-Connecting-IP':'203.0.113.9'},body:method==='GET'?undefined:body}),ENV);
     return {status:res.status,body:await res.text()}; });
@@ -94,6 +95,7 @@ await p.evaluate(async()=>{
     'users/2002':{number:2002,name:'Kid Two',birthdate:'2015-03-03',parentalConsentStatus:'pending'},'users_private/2002':{parentEmail:'someone@else.com'}});
   _featureFlagsCache={private_parent_email:true}; await firebase.auth().signInAnonymously();
   window.me={number:1,name:'Parent',email:'parent@x.com'};
+  window.prompt=()=>window.__mailed;   // the parent types the code from their email
   window.__up=await _tryUpgradeToCustomAuth(1,{password:'parentpass1'});
   document.getElementById('parental-approval-list')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'parental-approval-list'}));
 });

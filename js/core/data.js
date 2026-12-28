@@ -480,10 +480,13 @@ async function getUsers(){
   if(!val){ usersCache=[]; _usersCacheSnapshot=[]; return usersCache; }
   // Support both legacy monolithic format {users:[...]} and new per-number format {<number>:{...}}
   if(val&&val.users!==undefined){
-    usersCache=(Array.isArray(val.users)?val.users:Object.values(val.users||{})).filter(Boolean);
+    usersCache=(Array.isArray(val.users)?val.users:Object.values(val.users||{}));
   } else {
-    usersCache=Object.values(val||{}).filter(u=>u&&u.number!=null);
+    // The key is the account number, so a record cannot claim another one.
+    usersCache=Object.entries(val||{}).filter(([,u])=>u&&u.number!=null)
+      .map(([k,u])=>{ if(/^[1-9]\d*$/.test(k)) u.number=Number(k); return u; });
   }
+  usersCache=usersCache.map(u=>scbCleanRecord('user',u)).filter(Boolean);
   await _hydrateOwnPrivateFields(usersCache);
   // Callers mutate the objects in usersCache directly (fetch, change one
   // field, save back), so usersCache itself can't serve as the "what did
@@ -687,11 +690,19 @@ function restorePin(number){
   saveLocal('cc_pin',saved);
   localStorage.removeItem('cc_pin_'+number);
 }
+// The database keeps its own sign-in. End it before reloading, or the next person at this
+// device could still read the account from the browser. `first` gets a moment to finish.
+async function scbEndSession(first){
+  const soon=ms=>new Promise(r=>setTimeout(r,ms));
+  try{ await Promise.race([first, soon(2500)]); }catch(e){}
+  try{ await Promise.race([firebase.auth().signOut(), soon(2500)]); }catch(e){}
+  location.reload();
+}
 function forceLocalLogout(reason){
   try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch{}
   alert(scbErr('SCB-AUTH-01',reason||'This device was signed out remotely.'));
   clearLocalSessionPreservingE2EKeys();
-  location.reload();
+  scbEndSession();
 }
 // Security feature 19/32: remote wipe. Unlike forceLocalLogout() above,
 // this deliberately does NOT preserve the local E2E keys — the whole point
@@ -701,7 +712,7 @@ function forceRemoteWipeLocal(){
   try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch{}
   alert(scbErr('SCB-AUTH-24','This device was remotely wiped from your account. Its local data, including cached messages and encryption keys, has been cleared.'));
   localStorage.clear();
-  location.reload();
+  scbEndSession();
 }
 async function remoteWipeSessionEntry(id,label){
   if(!confirm('Remotely wipe "'+(label||'this device')+'"?\n\nIt will be signed out AND have its local data fully cleared, including cached messages and encryption keys. The next time it checks in (usually within a minute). Meant for a lost or stolen device.\n\nThis cannot be undone.')) return;
@@ -1007,6 +1018,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // concurrently overwrite each other's changes with stale full-array snapshots.
   await movePublicKeyBackups(u);
   await movePublicTotpSecret(u);
+  await movePublicSecQuestions(u);
   await movePublicParentEmail(u);
   await _persistOwnRecord(u);
   // Mirror sensitive auth fields to the private node (read-restricted to the
@@ -1038,9 +1050,15 @@ async function heartbeat(){
     const mySnap=await fbdb.ref(USERS_BIN+'/'+me.number).get();
     if(mySnap.exists()&&mySnap.val()&&mySnap.val().number!=null){
       u=mySnap.val();
+      u.number=me.number;
+      scbCleanRecord('user',u);
     } else {
       const all=await getUsers();
       u=all.find(x=>x.number===me.number)||null;
+    }
+    if(u&&(u.banned||u.deleted)){
+      forceLocalLogout(u.banned?'This account has been suspended.':'This account was deleted.');
+      return;
     }
     if(u){
       if(getPrivacyPref('showOnline',true)) u.lastSeen=Date.now(); // Online Status off: stays where it was
@@ -1061,6 +1079,140 @@ function lookupUser(num){const n=Number(num);return usersCache.find(u=>Number(u.
 
 // -- CONVOS --------------------------------------------------------------------
 function dmKey(a,b){return 'dm_'+[Number(a),Number(b)].sort((x,y)=>x-y).join('_');}
+// -- RECORD CLEANING -----------------------------------------------------------
+// Another client can write almost anything into a chat or account record, so the
+// parts the app puts into markup are forced into a safe shape as they load.
+// Message text, names and encrypted fields are left alone: those are escaped
+// where they are shown. Every check tests the type first, so a strange value
+// can never throw and leave the rest of a record unchecked.
+const _SCB_GAME_ROLES=['werewolf','villager','seer'];
+const _SCB_ID_RE=/^[A-Za-z0-9_.:+=\-]{1,200}$/, _SCB_DIGITS_RE=/^\d{1,15}$/;
+function scbSafeId(v){ return typeof v==='string'||typeof v==='number'?String(v).replace(/[^A-Za-z0-9_.:+=\-]/g,'_').slice(0,200):''; }
+// A chat whose key could not have come from the app is left out altogether.
+function scbKeyOk(c){ return !!c&&(c.key===undefined||c.key===null||(typeof c.key==='string'&&_SCB_ID_RE.test(c.key))); }
+function scbSafeIcon(v){ return typeof v==='string'&&v.length<=24&&!/[<>"'`\\]/.test(v)?v:''; }
+function scbSafeColor(v){ return typeof v==='string'&&/^(#[0-9a-f]{3,8}|[a-z]{1,30}|(rgb|hsl)a?\([0-9.,%\s\/]{1,60}\)|var\(--[a-z0-9-]{1,40}\))$/i.test(v)?v:''; }
+function scbSafeAvatar(v){
+  if(typeof v!=='string') return '';
+  if(v===''||v==='__cloudy__') return v;
+  return /^data:image\/[a-z0-9.+\-]+;base64,[a-z0-9+\/=]*$/i.test(v)||/^https:\/\/[^\s"'<>`\\]+$/i.test(v)?v:'';
+}
+// A link from a record, for href or src: no script or page schemes.
+function scbSafeLink(v){
+  if(typeof v!=='string') return '';
+  const flat=v.replace(/[\u0000-\u0020]/g,'');
+  const scheme=/^([a-z][a-z0-9+.\-]*):/i.exec(flat);
+  if(!scheme) return v;
+  if(!/^(https?|blob|data)$/i.test(scheme[1])) return '';
+  return /^data:(text\/(html|xml|javascript)|image\/svg|application\/(xhtml|xml|javascript))/i.test(flat)?'':v;
+}
+// An account number, or null when the value is not one.
+function _scbPerson(v){
+  if(typeof v==='number') return Number.isFinite(v)?v:null;
+  if(typeof v!=='string'||!_SCB_DIGITS_RE.test(v)) return null;
+  return v.length>1&&v[0]==='0'?v:Number(v);
+}
+function _scbNumber(v){ const n=typeof v==='string'&&v.trim()?Number(v):v; return typeof n==='number'&&Number.isFinite(n)?n:null; }
+function _scbWord(v){ return typeof v==='string'&&/^[A-Za-z0-9_\-]{1,30}$/.test(v)?v:null; }
+function _scbList(v){ return Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]); }
+function _scbPeople(v){ return _scbList(v).map(_scbPerson).filter(n=>n!==null); }
+function _scbRecords(v){ return _scbList(v).filter(x=>x&&typeof x==='object'); }
+// Cleans one field if it is there. A null result removes the field: an
+// undefined value would make the next save fail.
+function _scbFix(o,k,clean){
+  if(!o||typeof o!=='object'||o[k]===undefined||o[k]===null) return;
+  const v=clean(o[k]);
+  if(v===null||v===undefined) delete o[k]; else o[k]=v;
+}
+// A {key: value} table, keyed by account number unless keyRe says otherwise.
+function _scbMap(v,clean,keyRe){
+  if(!v||typeof v!=='object') return null;
+  for(const k of Object.keys(v)){
+    const x=(keyRe||_SCB_DIGITS_RE).test(k)&&v[k]!==null?clean(v[k]):null;
+    if(x===null||x===undefined) delete v[k]; else v[k]=x;
+  }
+  return v;
+}
+function _scbGameRole(v){ return _SCB_GAME_ROLES.includes(v)?v:'villager'; }
+function _scbCleanGame(g){
+  if(!g||typeof g!=='object') return null;
+  _scbFix(g,'id',scbSafeId); _scbFix(g,'type',_scbWord); _scbFix(g,'phase',_scbWord);
+  ['hostId','setterId','turn'].forEach(k=>_scbFix(g,k,_scbPerson));
+  _scbFix(g,'winner',v=>_scbPerson(v)!==null?_scbPerson(v):_scbWord(v));
+  ['players','winnerIds'].forEach(k=>_scbFix(g,k,_scbPeople));
+  ['round','roundIdx','startAt'].forEach(k=>_scbFix(g,k,_scbNumber));
+  _scbFix(g,'questionOrder',v=>_scbList(v).map(_scbNumber).filter(n=>n!==null));
+  ['scores','answered','finishTimes'].forEach(k=>_scbFix(g,k,v=>_scbMap(v,_scbNumber)));
+  _scbFix(g,'roles',v=>_scbMap(v,_scbGameRole));
+  _scbFix(g,'alive',v=>_scbMap(v,x=>!!x));
+  _scbFix(g.night,'wolfTargets',v=>_scbMap(v,_scbPerson));
+  if(g.night&&g.night.seerCheck){ const s=g.night.seerCheck; _scbFix(s,'by',_scbPerson); _scbFix(s,'target',_scbPerson); _scbFix(s,'result',_scbGameRole); }
+  _scbFix(g.day,'votes',v=>_scbMap(v,_scbPerson));
+  return g;
+}
+function _scbCleanMessage(m){
+  if(!m||typeof m!=='object') return;
+  ['id','channelId','threadOf'].forEach(k=>_scbFix(m,k,scbSafeId));
+  _scbFix(m,'from',v=>_scbPerson(v)!==null?_scbPerson(v):0);
+  _scbFix(m,'initiator',_scbPerson);
+  _scbFix(m,'type',_scbWord); _scbFix(m,'callType',_scbWord); _scbFix(m,'duration',_scbNumber);
+  _scbFix(m,'seen',_scbPeople);
+  _scbFix(m,'reactions',r=>{ if(typeof r!=='object') return null; Object.keys(r).forEach(k=>{ r[k]=_scbPeople(r[k]); }); return r; });
+  _scbFix(m,'replyTo',q=>{ _scbFix(q,'id',scbSafeId); _scbFix(q,'from',_scbPerson); return q; });
+  if(m.poll&&typeof m.poll==='object'){ _scbFix(m.poll,'id',scbSafeId); _scbRecords(m.poll.options).forEach(o=>_scbFix(o,'votes',_scbPeople)); }
+  _scbFix(m,'file',f=>{
+    if(typeof f!=='object') return null;
+    _scbFix(f,'url',scbSafeLink); _scbFix(f,'size',_scbNumber);
+    _scbFix(f,'type',v=>typeof v==='string'&&/^[^<>]{0,200}$/.test(v)?v:'');
+    return f;
+  });
+  _scbFix(m,'game',_scbCleanGame);
+}
+// The one place a loaded record is made safe. kind is 'convo' or 'user'; the
+// record is changed in place and returned, or null when it cannot be used.
+function scbCleanRecord(kind,r){
+  if(!r||typeof r!=='object') return null;
+  _scbFix(r,'avatar',scbSafeAvatar);
+  if(kind==='user'){
+    if(r.number!==undefined&&r.number!==null){ const n=_scbPerson(r.number); if(n===null) return null; r.number=n; }
+    _scbFix(r,'childOf',_scbPerson); _scbFix(r,'linkedParent',_scbPerson);
+    _scbFix(r,'themeColors',c=>c&&scbSafeColor(c.primary)&&scbSafeColor(c.secondary||c.primary)?c:null);
+    _scbFix(r,'globalBadges',list=>_scbRecords(list).map(b=>{ _scbFix(b,'id',scbSafeId); _scbFix(b,'icon',scbSafeIcon); return b; }));
+    _scbFix(r,'selectedBadge',s=>{ _scbFix(s,'serverKey',scbSafeId); _scbFix(s,'badgeId',scbSafeId); return s; });
+    return r;
+  }
+  _scbFix(r,'type',_scbWord); _scbFix(r,'inviteCode',scbSafeId);
+  ['participants','members','admins','coadmins','pendingApproval'].forEach(k=>_scbFix(r,k,_scbPeople));
+  _scbFix(r,'channels',list=>_scbRecords(list).map(c=>{
+    _scbFix(c,'id',scbSafeId); _scbFix(c,'type',v=>_scbWord(v)||'text');
+    _scbFix(c,'emoji',v=>scbSafeIcon(v)||null); _scbFix(c,'order',_scbNumber);
+    return c;
+  }));
+  const ranks=list=>_scbRecords(list).map(b=>{
+    _scbFix(b,'id',scbSafeId); _scbFix(b,'icon',scbSafeIcon);
+    _scbFix(b,'color',v=>scbSafeColor(v)||null); _scbFix(b,'priority',_scbNumber);
+    _scbFix(b.criteria,'type',_scbWord); _scbFix(b.criteria,'days',_scbNumber); _scbFix(b.criteria,'count',_scbNumber);
+    return b;
+  });
+  _scbFix(r,'roles',ranks); _scbFix(r,'badges',ranks);
+  _scbFix(r,'memberRoles',t=>_scbMap(t,scbSafeId));
+  _scbFix(r,'memberBadges',t=>_scbMap(t,v=>_scbList(v).map(scbSafeId)));
+  _scbFix(r,'memberJoinedAt',t=>_scbMap(t,_scbNumber));
+  _scbFix(r,'memberMsgCount',t=>_scbMap(t,_scbNumber));
+  _scbFix(r,'pinnedByChannel',t=>_scbMap(t,scbSafeId,_SCB_ID_RE));
+  _scbFix(r,'joinRequests',list=>_scbRecords(list).filter(q=>_scbPerson(q.number)!==null).map(q=>{ q.number=_scbPerson(q.number); return q; }));
+  _scbFix(r,'autoModWords',list=>_scbList(list).filter(w=>typeof w==='string'));
+  _scbList(r.messages).forEach(_scbCleanMessage);
+  return r;
+}
+// A chat is where it is stored: a record cannot claim another chat's key. The
+// old single-list format is read only when there is nothing else.
+function scbRawChats(val){
+  if(!val||typeof val!=='object') return [];
+  const byPath=Object.entries(val).filter(([k,c])=>k!=='conversations'&&c&&c.key).map(([k,c])=>{ c.key=k; return c; });
+  if(byPath.length||val.conversations===undefined) return byPath;
+  return Object.values(val.conversations||{});
+}
 // Shared by getConvos() (initial load / 25s poll) AND _scbApplyConvoSnapshot()
 // (the realtime .on('value') listener) — these used to duplicate this logic,
 // and the realtime path silently drifted out of sync with a fix made to the
@@ -1069,6 +1221,8 @@ function dmKey(a,b){return 'dm_'+[Number(a),Number(b)].sort((x,y)=>x-y).join('_'
 // by both closes that gap for good instead of requiring the two to be
 // "kept in step" by hand.
 function _normalizeConvo(c){
+  // First, so nothing below can stop half way and leave a value unchecked.
+  scbCleanRecord('convo',c);
   // Firebase Realtime Database drops empty arrays entirely on write, so any
   // conversation with zero messages comes back with `messages` missing
   // (undefined) instead of `[]` — normalize that here, once, at the source,
@@ -1237,18 +1391,8 @@ async function getConvos(){
   }
   _convoIndexActive=indexed;
   if(!indexed) _backfillConvoIndexOnce(val);
-  let rawArr=[];
-  if(val){
-    if(val.conversations!==undefined){
-      // Legacy monolithic format: {conversations:[...]}
-      rawArr=Array.isArray(val.conversations)?val.conversations:Object.values(val.conversations||{});
-    } else if(typeof val==='object'){
-      // New per-key format: {<convoKey>:{...convo...}}
-      rawArr=Object.values(val).filter(c=>c&&c.key);
-    }
-  }
   // Strip falsy slots (Firebase can introduce null gaps in arrays)
-  convosCache=rawArr.filter(Boolean);
+  convosCache=scbRawChats(val).filter(scbKeyOk);
   convosCache.forEach(c=>{
     // Wrapped per-conversation: a bug or corrupted field in one conversation
     // (e.g. a group's malformed data) must never block loading/opening any
@@ -1273,6 +1417,43 @@ function _maySaveConvo(c,before){
   const everyone=roster(c).concat(roster(before));
   // Old chats with no member list stay writable.
   return !everyone.length||everyone.includes(Number(me.number));
+}
+// The database refuses a whole batch when any one chat in it is out of date
+// (someone else changed the group meanwhile). Chats then go one at a time, and a
+// refused one is redone as this device's own changes on top of the server's copy.
+function _mergeConvo(before,mine,server){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const was=before||{}, out={...server};
+  for(const k of new Set([...Object.keys(was),...Object.keys(mine)])){
+    if(k==='messages'||same(was[k],mine[k])) continue;
+    if(mine[k]===undefined) delete out[k]; else out[k]=mine[k];
+  }
+  const byId=c=>new Map(Object.values((c&&c.messages)||{}).filter(Boolean).map(m=>[m.id,m]));
+  const B=byId(was), M=byId(mine);
+  const msgs=Object.values(server.messages||{}).filter(Boolean)
+    .filter(m=>!(B.has(m.id)&&!M.has(m.id)))
+    .map(m=>M.has(m.id)&&!same(B.get(m.id),M.get(m.id))?M.get(m.id):m);
+  const have=new Set(msgs.map(m=>m.id));
+  for(const [id,m] of M) if(!B.has(id)&&!have.has(id)) msgs.push(m);
+  out.messages=msgs;
+  return out;
+}
+async function _saveConvosOneByOne(updates,prevByKey){
+  let failed=null;
+  for(const [key,mine] of Object.entries(updates)){
+    if(key==='conversations') continue;
+    try{ await fbdb.ref(CONVOS_BIN).update({[key]:mine}); }
+    catch(e){
+      try{
+        const now=(await fbdb.ref(CONVOS_BIN+'/'+key).get()).val();
+        if(!now) throw e;
+        const merged=_mergeConvo(prevByKey.get(key),mine,now);
+        await fbdb.ref(CONVOS_BIN).update({[key]:merged});
+        updates[key]=merged;
+      }catch(e2){ failed=e2; delete updates[key]; }
+    }
+  }
+  if(failed) throw failed;
 }
 function saveConvos(){
   // Coalesce rapid-fire saves (typing, votes, sends) into a single PUT request to cut JSON traffic
@@ -1354,7 +1535,12 @@ function saveConvos(){
         // Firebase treats null as "delete". Without this, getConvos() would keep finding
         // the old key and re-reading stale data, making new messages vanish on reload.
         convoUpdates['conversations']=null;
-        await fbdb.ref(CONVOS_BIN).update(convoUpdates); _saveConvosPending=null; _convosDirty=false;
+        try{ await fbdb.ref(CONVOS_BIN).update(convoUpdates); }
+        catch(e){
+          if(!/permission_denied/i.test(String((e&&(e.code||e.message))||''))) throw e;
+          await _saveConvosOneByOne(convoUpdates,prevByKey);
+        }
+        _saveConvosPending=null; _convosDirty=false;
         _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
         _convosCacheSnapshot=JSON.parse(JSON.stringify(convosCache));
         resolve(); }

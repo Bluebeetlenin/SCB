@@ -202,7 +202,7 @@ async function renderAdminSpamTab(){
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0">
           ${(!f.resolved&&hasPermission('spam_resolve'))?`<button class="btn btn-ghost btn-sm" data-key="${esc(f._key)}" onclick="resolveSpamFlag(this.dataset.key,this)">Dismiss</button>`:''}
-          ${hasPermission('users_ban')?`<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="${f.number}" onclick="adminBan(Number(this.dataset.number))">Ban</button>`:''}
+          ${hasPermission('users_ban')?`<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="${esc(f.number)}" onclick="adminBan(Number(this.dataset.number))">Ban</button>`:''}
         </div>
       </div>`;
     }).join('');
@@ -613,7 +613,7 @@ renderSidebar = function(){
       div.innerHTML='<div class="call-log-icon" style="'+color+'">'+icon+'</div>'
         +'<div class="call-log-info"><div class="call-log-name" style="'+color+'">'+esc(name)+'</div>'
         +'<div class="call-log-meta">'+esc(metaStr)+'</div></div>'
-        +'<button class="call-log-callback" data-number="'+num+'" data-act="callLogCallback">'+esc(scbT('call_back'))+'</button>';
+        +'<button class="call-log-callback" data-number="'+esc(num)+'" data-act="callLogCallback">'+esc(scbT('call_back'))+'</button>';
       list.appendChild(div);
     });
     return;

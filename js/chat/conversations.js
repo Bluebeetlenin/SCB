@@ -157,7 +157,7 @@ async function _origOpenChat(c){
   // Header
   const _bizUser = c.type!=='group'&&c.number ? lookupUser(c.number) : null;
   const _bizActive = _bizUser && _bizUser.bizProfile && _bizUser.bizProfile.enabled;
-  document.getElementById('chat-header-name').innerHTML=esc(dec(c.name)||c.name)+(c.number?' · #'+c.number:'')+(c.type!=='group'&&c.number?verifiedBadge(c.number)+equippedBadgeHtml(c.number):'') + (_bizActive ? ' <span class="biz-badge" title="Business account" style="cursor:pointer" data-number="'+c.number+'" data-act="bizView">BIZ</span>' : '');
+  document.getElementById('chat-header-name').innerHTML=esc(dec(c.name)||c.name)+(c.number?' · #'+esc(c.number):'')+(c.type!=='group'&&c.number?verifiedBadge(c.number)+equippedBadgeHtml(c.number):'') + (_bizActive ? ' <span class="biz-badge" title="Business account" style="cursor:pointer" data-number="'+esc(c.number)+'" data-act="bizView">BIZ</span>' : '');
   // DMs: a 1-on-1 chat has no per-message sender name/avatar to click (that's
   // only shown in groups), so the header — already styled "Click for info"
   // but with nothing actually wired to it — is the one place to reach the
@@ -378,7 +378,7 @@ function openNewGroup(preselectContact,asServer){
   }else{
     dmContacts.forEach(c=>{
       const row=document.createElement('div');row.className='sb-item';row.style.borderRadius='var(--r-xs)';row.style.cursor='pointer';
-      row.innerHTML=`<div class="avatar" style="width:30px;height:30px;font-size:12px;background:linear-gradient(135deg,#0078d4,#6264a0);color:#fff">${c.name.charAt(0).toUpperCase()}</div><span style="font-size:13px">${esc(c.name)} <span style="color:var(--muted)">#${c.number}</span></span>`;
+      row.innerHTML=`<div class="avatar" style="width:30px;height:30px;font-size:12px;background:linear-gradient(135deg,#0078d4,#6264a0);color:#fff">${esc(c.name.charAt(0).toUpperCase())}</div><span style="font-size:13px">${esc(c.name)} <span style="color:var(--muted)">#${esc(c.number)}</span></span>`;
       row.onclick=()=>toggleMember(c,row);
       pick.appendChild(row);
       if(preselectContact&&c.number===preselectContact.number) toggleMember(c,row);

@@ -235,20 +235,20 @@ async function renderAdminUsersTab(){
           +(banned?' <span style="font-size:10px;background:var(--danger);color:#fff;border-radius:4px;padding:1px 5px">Banned</span>':'')
           +(shadowMuted?' <span style="font-size:10px;background:var(--warn);color:#fff;border-radius:4px;padding:1px 5px" title="Their messages silently never deliver. They are not told">🔇 Shadow-muted</span>':'')
           +'</div>'
-          +'<div style="font-size:11px;color:var(--muted);margin-top:1px">#'+u.number+(joinDate?' · joined '+joinDate:'')+'</div>'
+          +'<div style="font-size:11px;color:var(--muted);margin-top:1px">#'+esc(u.number)+(joinDate?' · joined '+joinDate:'')+'</div>'
           +'</div></div>'
           +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
-          +'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminMessage(Number(this.dataset.number))" title="Open DM">💬 Message</button>'
-          +'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="openUserRecordModal(Number(this.dataset.number))" title="Full record: profile, reports, flags, notes">📋 Record</button>'
-          +(hasPermission('badges_grant')?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="openGrantBadgeModal(Number(this.dataset.number))" title="Grant an individual badge">🏅 Badges</button>':'')
-          +(me.number===ADMIN_NUMBER?(verified?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnverify(Number(this.dataset.number))">✓ Unverify</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminVerify(Number(this.dataset.number))">☑️ Verify</button>'):'')
-          +(hasPermission('users_ban')?(banned?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnban(Number(this.dataset.number))">✅ Unban</button>':'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+u.number+'" onclick="adminBan(Number(this.dataset.number))">🚫 Ban</button>'):'')
-          +(hasPermission('users_ban')&&!isAdmin?(shadowMuted?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminUnshadowMute(Number(this.dataset.number))">🔈 Un-shadow-mute</button>':'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminShadowMute(Number(this.dataset.number))" title="Their messages will silently never deliver. No ban notice shown to them">🔇 Shadow-mute</button>'):'')
-          +(hasPermission('users_ban')&&!isAdmin&&!shadowMuted?'<select class="sel-sm" data-number="'+u.number+'" data-change="shadowMuteHours" style="width:auto;padding:5px 8px;font-size:12px" title="Shadow-mute for a fixed window, lifts automatically"><option value="">⏱️ Mute for...</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select>':'')
-          +(!isAdmin&&me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" style="color:var(--accent)" data-number="'+u.number+'" data-name="'+esc(rawName)+'" data-perms="'+esc(JSON.stringify((u.adminAccess&&u.adminAccess.permissions)||[]))+'" data-roletag="'+esc((u.adminAccess&&u.adminAccess.roleTag)||'')+'" data-expires="'+(Number(u.adminAccess&&u.adminAccess.expiresAt)||0)+'" onclick="openPermissionEditor(Number(this.dataset.number),this.dataset.name,JSON.parse(this.dataset.perms),this.dataset.roletag)" title="Manage admin access">'+(u.adminAccess&&(u.adminAccess.permissions||[]).length?'🔑 Perms':'🔑 Grant')+'</button>':'')
-          +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+u.number+'" onclick="adminResetAccount(Number(this.dataset.number))" title="Clear profile for a fresh start">🔄 Reset</button>':'')
-          +(me.number===ADMIN_NUMBER&&u.deleted&&!isAdmin?'<button class="btn btn-ghost btn-sm" data-act="adminReleaseNumber" data-number="'+u.number+'" title="Free this number so someone can sign up with it">🔓 Release #</button>':'')
-          +(Number(u.number)!==ADMIN_NUMBER&&hasPermission('users_delete')&&(!targetHasAdminAccess||me.number===ADMIN_NUMBER)?'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+u.number+'" data-name="'+esc(rawName)+'" onclick="adminDeleteUser(Number(this.dataset.number),this.dataset.name)">🗑️ Delete</button>':'')
+          +'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminMessage(Number(this.dataset.number))" title="Open DM">💬 Message</button>'
+          +'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="openUserRecordModal(Number(this.dataset.number))" title="Full record: profile, reports, flags, notes">📋 Record</button>'
+          +(hasPermission('badges_grant')?'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="openGrantBadgeModal(Number(this.dataset.number))" title="Grant an individual badge">🏅 Badges</button>':'')
+          +(me.number===ADMIN_NUMBER?(verified?'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminUnverify(Number(this.dataset.number))">✓ Unverify</button>':'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminVerify(Number(this.dataset.number))">☑️ Verify</button>'):'')
+          +(hasPermission('users_ban')?(banned?'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminUnban(Number(this.dataset.number))">✅ Unban</button>':'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+esc(u.number)+'" onclick="adminBan(Number(this.dataset.number))">🚫 Ban</button>'):'')
+          +(hasPermission('users_ban')&&!isAdmin?(shadowMuted?'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminUnshadowMute(Number(this.dataset.number))">🔈 Un-shadow-mute</button>':'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminShadowMute(Number(this.dataset.number))" title="Their messages will silently never deliver. No ban notice shown to them">🔇 Shadow-mute</button>'):'')
+          +(hasPermission('users_ban')&&!isAdmin&&!shadowMuted?'<select class="sel-sm" data-number="'+esc(u.number)+'" data-change="shadowMuteHours" style="width:auto;padding:5px 8px;font-size:12px" title="Shadow-mute for a fixed window, lifts automatically"><option value="">⏱️ Mute for...</option><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select>':'')
+          +(!isAdmin&&me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" style="color:var(--accent)" data-number="'+esc(u.number)+'" data-name="'+esc(rawName)+'" data-perms="'+esc(JSON.stringify((u.adminAccess&&u.adminAccess.permissions)||[]))+'" data-roletag="'+esc((u.adminAccess&&u.adminAccess.roleTag)||'')+'" data-expires="'+(Number(u.adminAccess&&u.adminAccess.expiresAt)||0)+'" onclick="openPermissionEditor(Number(this.dataset.number),this.dataset.name,JSON.parse(this.dataset.perms),this.dataset.roletag)" title="Manage admin access">'+(u.adminAccess&&(u.adminAccess.permissions||[]).length?'🔑 Perms':'🔑 Grant')+'</button>':'')
+          +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+esc(u.number)+'" onclick="adminResetAccount(Number(this.dataset.number))" title="Clear profile for a fresh start">🔄 Reset</button>':'')
+          +(me.number===ADMIN_NUMBER&&u.deleted&&!isAdmin?'<button class="btn btn-ghost btn-sm" data-act="adminReleaseNumber" data-number="'+esc(u.number)+'" title="Free this number so someone can sign up with it">🔓 Release #</button>':'')
+          +(Number(u.number)!==ADMIN_NUMBER&&hasPermission('users_delete')&&(!targetHasAdminAccess||me.number===ADMIN_NUMBER)?'<button class="btn btn-ghost btn-sm" style="color:var(--danger)" data-number="'+esc(u.number)+'" data-name="'+esc(rawName)+'" onclick="adminDeleteUser(Number(this.dataset.number),this.dataset.name)">🗑️ Delete</button>':'')
           +'</div></div>';
       }).join('');
   }catch(e){
@@ -263,7 +263,7 @@ async function renderAdminGroupsTab(){
   try{
     if(!convosCache) await getConvos();
     // With the chat index on, the cache holds only the admin's own chats.
-    const all=isFeatureEnabled('convo_index',false)?Object.values(await getBin(CONVOS_BIN)).filter(c=>c&&c.key):(convosCache||[]);
+    const all=isFeatureEnabled('convo_index',false)?scbRawChats(await getBin(CONVOS_BIN)).filter(scbKeyOk).map(c=>{ _normalizeConvo(c); return c; }):(convosCache||[]);
     const groups=all.filter(c=>c.type==='group'||(c.key&&c.key.startsWith('grp_')));
     if(!groups.length){ body.innerHTML='<div style="padding:10px;color:var(--muted)">No groups yet.</div>'; return; }
     body.innerHTML=groups.map(g=>{
@@ -334,6 +334,8 @@ async function adminDeleteUser(number,name){
       const allUsers=await getUsers();
       for(const u of allUsers){
         if(!u||Number(u.number)===Number(number)) continue;
+        // Only the owner may write the owner's own contacts; a refusal would stop the rest.
+        if(Number(u.number)===ADMIN_NUMBER&&me.number!==ADMIN_NUMBER) continue;
         const list=u.prefs&&Array.isArray(u.prefs.contacts)?u.prefs.contacts:null;
         if(!list) continue;
         const filtered=list.filter(c=>c&&Number(c.number)!==Number(number));
@@ -473,17 +475,17 @@ async function renderAdminReportsTab(){
       const categoryLabel=REPORT_CATEGORY_LABELS[r.category]||r.category;
       const evidence=Array.isArray(r.evidence)?r.evidence:[];
       return '<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;'+(open?'':'opacity:.55')+'">'
-        +'<div style="font-size:12px;font-weight:600">Reported: '+esc(r.reportedName||'Unknown')+' (#'+r.reportedNumber+')'
+        +'<div style="font-size:12px;font-weight:600">Reported: '+esc(r.reportedName||'Unknown')+' (#'+esc(r.reportedNumber)+')'
         +(categoryLabel?' <span style="font-size:10px;font-weight:600;background:var(--surface2);color:var(--text2);border-radius:999px;padding:1px 8px;margin-left:4px">'+esc(categoryLabel)+'</span>':'')
         +'</div>'
-        +'<div style="font-size:11px;color:var(--muted);margin:2px 0">By '+esc(r.reporterName||'')+' (#'+r.reporterNumber+') · '+new Date(r.time).toLocaleString()+'</div>'
+        +'<div style="font-size:11px;color:var(--muted);margin:2px 0">By '+esc(r.reporterName||'')+' (#'+esc(r.reporterNumber)+') · '+new Date(r.time).toLocaleString()+'</div>'
         +'<div style="font-size:12px;margin:6px 0">'+esc(r.reason||'')+'</div>'
         +(evidence.length?('<details style="margin:6px 0"><summary style="cursor:pointer;font-size:11px;color:var(--accent)">📎 '+evidence.length+' message(s) attached as evidence</summary>'
           +'<div style="margin-top:6px;font-size:11px;color:var(--text2);background:var(--surface2);border-radius:6px;padding:8px;max-height:160px;overflow-y:auto">'
-          +evidence.map(m=>'<div style="margin-bottom:4px"><b>#'+m.from+'</b> · '+new Date(m.time).toLocaleTimeString()+': '+esc(m.text)+'</div>').join('')
+          +evidence.filter(Boolean).map(m=>'<div style="margin-bottom:4px"><b>#'+esc(m.from)+'</b> · '+new Date(m.time).toLocaleTimeString()+': '+esc(m.text)+'</div>').join('')
           +'</div></details>'):'')
         +'<div style="display:flex;gap:6px">'
-        +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+r.reportedNumber+'" onclick="openAdminPanel(Number(this.dataset.number))">View user</button>':'')
+        +(me.number===ADMIN_NUMBER?'<button class="btn btn-ghost btn-sm" data-number="'+esc(r.reportedNumber)+'" onclick="openAdminPanel(Number(this.dataset.number))">View user</button>':'')
         +(hasPermission('reports_resolve')?(open?'<button class="btn btn-ghost btn-sm" data-id="'+esc(r.id)+'" onclick="resolveReport(this.dataset.id)">✅ Mark resolved</button>':'<span style="font-size:11px;color:var(--muted)">Resolved</span>'):(open?'':'<span style="font-size:11px;color:var(--muted)">Resolved</span>'))
         +'</div></div>';
     }).join('');

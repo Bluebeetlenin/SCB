@@ -22,6 +22,31 @@ function _scbNorm(s){
   if(/%[0-9a-f]{2}/i.test(s)){ try{ s=decodeURIComponent(s.replace(/%(?![0-9a-f]{2})/gi,'%25')); }catch(e){} }
   return s;
 }
+// A regex cannot tell where a tag ends when a quoted value holds a ">", so tags
+// are also read by the browser's own parser. A DOMParser document is inert:
+// nothing in it runs or loads. Tags are renamed first so that no element changes
+// how the text after it is read, and the text is also tried as if it sat inside
+// a quoted value. Returns a rule code, or null.
+function _scbParsedThreat(text){
+  if(!/<[a-z]/i.test(text)||typeof DOMParser==='undefined') return null;
+  const flat=text.replace(/<(\/?)(?=[a-z])/gi,'<$1x-').replace(/<(?=[!?]|\/(?![a-z]))/gi,'<x-c ');
+  for(const lead of ['','<x-lead a="',"<x-lead a='"]){
+    // The closing characters finish a tag the text leaves open.
+    const doc=new DOMParser().parseFromString(lead+flat+'"\'>','text/html');
+    for(const el of doc.getElementsByTagName('*')){
+      if(el.localName==='x-lead') continue;
+      for(const a of el.attributes){
+        if(/^on[a-z]{3,}$/.test(a.name)) return 'event-handler';
+        if(a.name==='srcdoc') return 'srcdoc';
+        if(!/^(href|src|action|formaction|xlink:href|data|poster|background)$/.test(a.name)) continue;
+        const v=a.value.replace(/[\u0000-\u0020]/g,'');
+        if(/^(javascript|vbscript):/i.test(v)) return 'script-url';
+        if(/^data:(text\/html|application\/(x-)?javascript|text\/javascript|image\/svg\+xml)/i.test(v)) return 'data-url';
+      }
+    }
+  }
+  return null;
+}
 // Text: returns {ok:true} or {ok:false, code, reason}
 function scbScanText(text){
   const raw=String(text==null?'':text);
@@ -37,6 +62,9 @@ function scbScanText(text){
     ['embedded-payload',/[A-Za-z0-9+\/]{4000,}={0,2}/]
   ];
   for(const [code,re] of rules){ if(re.test(s)) return {ok:false,code,reason:SCB_GUARD_WHY[code]}; }
+  // Both forms: decoding an entity can move where a quoted value ends.
+  const parsed=_scbParsedThreat(raw)||(s!==raw?_scbParsedThreat(s):null);
+  if(parsed) return {ok:false,code:parsed,reason:SCB_GUARD_WHY[parsed]};
   return {ok:true};
 }
 function _scbExtOf(name){ const m=/\.([a-z0-9]{1,8})$/i.exec(String(name||'')); return m?m[1].toLowerCase():''; }
@@ -97,6 +125,18 @@ function scbScanIncoming(m){
   };
   return walk(m,'',0);
 }
+// What is shown in place of a blocked message. Nothing is copied over as it
+// came: each value is rebuilt as a plain id or number.
+function _scbBlockedStub(m){
+  const id=v=>typeof v==='string'||typeof v==='number'?scbSafeId(v):undefined;
+  const num=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&/^\d{1,15}$/.test(v)?Number(v):0;
+  const x=m&&typeof m==='object'?m:{};
+  const out={id:id(x.id),from:num(x.from),time:num(x.time),text:'\u26D4 Blocked: this message contained unsafe content.',scbBlocked:true};
+  // A list that is already all numbers is kept as the same array, so read receipts still save.
+  if(Array.isArray(x.seen)) out.seen=x.seen.every(n=>typeof n==='number'&&Number.isFinite(n))?x.seen:x.seen.map(num).filter(Boolean);
+  if(x.channelId) out.channelId=id(x.channelId);
+  return out;
+}
 // -- reporting --------------------------------------------------------------
 const _scbReported={};
 function scbReportIncident(kind,reason,id){
@@ -149,7 +189,7 @@ function _scbBlockedToast(what,res,done){
         const r=scbScanIncoming(m);
         if(r.ok) return m;
         scbReportIncident('incoming:'+r.code,r.reason,m&&m.id);
-        return {id:m&&m.id,from:m&&m.from,time:m&&m.time,seen:m&&m.seen,channelId:m&&m.channelId,text:'\u26D4 Blocked: this message contained unsafe content.',scbBlocked:true};
+        return _scbBlockedStub(m);
       });
       return _origRender.call(this,safe);
     };

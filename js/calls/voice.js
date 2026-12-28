@@ -26,18 +26,19 @@ function renderChannelBar(c){
   const admin=isGroupAdmin();
   const chans=sortedChannels(c);
   bar.innerHTML=chans.map((ch,i)=>{
-    const icon=ch.emoji||(ch.type==='voice'?'🔊':'#');
+    const icon=esc(ch.emoji||(ch.type==='voice'?'🔊':'#'));
+    const chId=esc(ch.id);
     const active=ch.type==='text'&&ch.id===activeChannelId;
-    const countBadge=ch.type==='voice'?'<span class="ch-voice-count" data-ch="'+ch.id+'" style="opacity:.7"></span>':'';
+    const countBadge=ch.type==='voice'?'<span class="ch-voice-count" data-ch="'+chId+'" style="opacity:.7"></span>':'';
     let adminBtns='';
     if(admin){
-      adminBtns='<span class="ch-mini-btn" data-ch-id="'+ch.id+'" onclick="event.stopPropagation();moveChannel(this.dataset.chId,-1)" title="Move left">◀</span>'
-        +'<span class="ch-mini-btn" data-ch-id="'+ch.id+'" onclick="event.stopPropagation();moveChannel(this.dataset.chId,1)" title="Move right">▶</span>'
-        +'<span class="ch-mini-btn" data-ch-id="'+ch.id+'" onclick="event.stopPropagation();changeChannelIcon(this.dataset.chId)" title="Change icon">🎨</span>'
-        +'<span class="ch-mini-btn" data-ch-id="'+ch.id+'" onclick="event.stopPropagation();renameChannelPrompt(this.dataset.chId)" title="Rename">✏️</span>'
-        +(chans.length>1?'<span class="ch-mini-btn" data-ch-id="'+ch.id+'" onclick="event.stopPropagation();deleteChannelConfirm(this.dataset.chId)" title="Delete">🗑️</span>':'');
+      adminBtns='<span class="ch-mini-btn" data-ch-id="'+chId+'" onclick="event.stopPropagation();moveChannel(this.dataset.chId,-1)" title="Move left">◀</span>'
+        +'<span class="ch-mini-btn" data-ch-id="'+chId+'" onclick="event.stopPropagation();moveChannel(this.dataset.chId,1)" title="Move right">▶</span>'
+        +'<span class="ch-mini-btn" data-ch-id="'+chId+'" onclick="event.stopPropagation();changeChannelIcon(this.dataset.chId)" title="Change icon">🎨</span>'
+        +'<span class="ch-mini-btn" data-ch-id="'+chId+'" onclick="event.stopPropagation();renameChannelPrompt(this.dataset.chId)" title="Rename">✏️</span>'
+        +(chans.length>1?'<span class="ch-mini-btn" data-ch-id="'+chId+'" onclick="event.stopPropagation();deleteChannelConfirm(this.dataset.chId)" title="Delete">🗑️</span>':'');
     }
-    return '<span class="channel-group"><span class="channel-pill'+(active?' active':'')+'" data-ch-id="'+ch.id+'" data-ch-type="'+ch.type+'" data-act="channelPill">'+icon+' '+esc(ch.name)+countBadge+'</span>'+adminBtns+'</span>';
+    return '<span class="channel-group"><span class="channel-pill'+(active?' active':'')+'" data-ch-id="'+chId+'" data-ch-type="'+esc(ch.type)+'" data-act="channelPill">'+icon+' '+esc(ch.name)+countBadge+'</span>'+adminBtns+'</span>';
   }).join('')
   + (admin?'<span class="channel-add-btn" onclick="openAddChannelModal()" title="Add channel">+</span>':'');
 }

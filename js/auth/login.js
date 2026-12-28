@@ -504,7 +504,8 @@ async function saveSecurityQuestions(){
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
     const secQuestions=[{q:q1Text,hash:hash1},{q:q2Text,hash:hash2}];
-    if(u) u.secQuestions=secQuestions;
+    await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/secQuestions').set(secQuestions);
+    if(u) u.secQuestions=secQuestions.map(x=>({q:x.q}));
     await saveUsers(users);
     me.secQuestions=secQuestions; saveStorage();
     closeModal('secq-setup-modal');
@@ -1642,6 +1643,12 @@ async function submitChangePassword(){
     await fbdb.ref(USERS_PRIVATE+'/'+me.number+'/pwd').set(hashed);
     if(_pubHas) await fbdb.ref('users/'+me.number).update({pwd:hashed});
     me.pwd=hashed; saveStorage();
+    // Lock the message-key backup with the new password, so the old one no longer opens it.
+    _loginRawPwd=nw;
+    try{
+      const k=localStorage.getItem('cc_e2e_priv_'+me.number);
+      if(k) await _syncE2EKeyToCloud(nw,me.number,JSON.parse(k));
+    }catch(e){ console.warn('key backup not re-locked',e&&e.message); }
     closeModal('change-password-modal');
     showToast('Password updated','Your new password is active.');
     _logSecurityEvent('password_change').catch(()=>{});
@@ -1767,7 +1774,7 @@ function logOut(){
   // finishes. Fire it off and don't block on it; at worst a stale device
   // entry lingers in the account's device list until the next successful
   // logout or a manual revoke, which is harmless.
-  (async()=>{
+  const tidy=(async()=>{
     try{
       const users = await getUsers();
       const u = users.find(x=>x.number===me.number);
@@ -1783,7 +1790,7 @@ function logOut(){
   // clearLocalSessionPreservingE2EKeys for why: a plain localStorage.clear()
   // here would silently destroy previously sent/received message content).
   clearLocalSessionPreservingE2EKeys();
-  location.reload();
+  scbEndSession(tidy);
 }
 // Show/hide toggle shared by every real password field in the app (sign up,
 // log in, change password, recovery, child-profile and parent/Syntax linking
@@ -1855,6 +1862,7 @@ function lockForgotPin(){
     hideLockScreen();
     me=null;
     localStorage.removeItem('cc_me');
+    try{ firebase.auth().signOut().then(()=>firebase.auth().signInAnonymously()).catch(()=>{}); }catch(e){}
     openModal('setup-modal');
     if(typeof switchAuthTab==='function') switchAuthTab('login');
   }

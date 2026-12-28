@@ -83,10 +83,11 @@ async function scbDownloadBackup(){
     const first=await _scbLockdownCall('lockdown/export',{});
     if(!first.ok||!first.data||!Array.isArray(first.data.nodes)) throw new Error(first.error||'No node list');
     let firstNode=true;
+    const ticket=first.data.ticket;
     for(const node of first.data.nodes){
       let after=null, merged={}, guard=0;
       for(;;){
-        const r=await _scbLockdownCall('lockdown/export',after===null?{node}:{node,after});
+        const r=await _scbLockdownCall('lockdown/export',after===null?{node,ticket}:{node,after,ticket});
         if(!r.ok||!r.data||typeof r.data.data!=='object') throw new Error(r.error||('Could not read '+node));
         Object.assign(merged,r.data.data);
         if(r.data.next==null||++guard>5000) break; after=r.data.next;
@@ -104,9 +105,8 @@ async function scbDownloadBackup(){
 async function scbReleaseLockdown(){
   if(!scbIsOwner()) return;
   if(!confirm('Bring SoCloudyBro back online for everyone?')) return;
-  let r=await _scbLockdownCall('lockdown/release',{});
-  if(!r.ok){ try{ await fbdb.ref('lockdown/active').set(false); r={ok:true}; }catch(e){} }
-  if(typeof showToast==='function') showToast(r.ok?'Back online':'Could not bring it back',r.ok?'Everyone can sign in again.':'Try again.');
+  const r=await _scbLockdownCall('lockdown/release',{});
+  if(typeof showToast==='function') showToast(r.ok?'Back online':'Could not bring it back',r.ok?'Everyone can sign in again.':(r.error||'Try again.'));
 }
 // An alert from the Worker (five blocked items in ten minutes): the owner decides.
 function scbWatchSecurityAlert(){

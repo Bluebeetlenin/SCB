@@ -27,7 +27,7 @@ async function openAdminPanel(reportedNum){
     const isBanned=!!(u&&u.banned);
     body.innerHTML=`
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-        <div class="avatar" style="width:48px;height:48px;background:var(--accent);color:#fff;font-size:18px">${u?(dec(u.name)||'?').charAt(0).toUpperCase():'?'}</div>
+        <div class="avatar" style="width:48px;height:48px;background:var(--accent);color:#fff;font-size:18px">${u?esc((dec(u.name)||'?').charAt(0).toUpperCase()):'?'}</div>
         <div>
           <div style="font-size:15px;font-weight:600">${esc(u?dec(u.name):'Unknown')}</div>
           <div style="font-size:12px;color:var(--muted)">#${reportedNum}</div>
@@ -840,11 +840,11 @@ async function renderAdminFeedbackTab(){
       </div>
       <div id="fb-admin-list">
         ${items.map(item=>`
-          <div class="fb-admin-card" data-type="${item.type}" data-status="${item.status||'new'}" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px">
+          <div class="fb-admin-card" data-type="${esc(item.type)}" data-status="${esc(item.status||'new')}" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
               <span style="font-size:16px">${typeIcons[item.type]||'📝'}</span>
-              <span style="font-weight:600;font-size:13px;flex:1">${item.fromName?esc(item.fromName):'User #'+item.from} ${item.type==='rate'&&item.rating?'<span style="color:#f5c542">'+('★').repeat(item.rating)+'</span>':''}</span>
-              <span style="font-size:10px;color:${statusColor[item.status||'new']||'var(--muted)'};font-weight:600;text-transform:uppercase;letter-spacing:.04em">${item.status||'new'}</span>
+              <span style="font-weight:600;font-size:13px;flex:1">${item.fromName?esc(item.fromName):'User #'+esc(item.from)} ${item.type==='rate'&&item.rating?'<span style="color:#f5c542">'+('★').repeat(Math.min(5,Math.max(0,Math.floor(Number(item.rating)||0))))+'</span>':''}</span>
+              <span style="font-size:10px;color:${statusColor[item.status||'new']||'var(--muted)'};font-weight:600;text-transform:uppercase;letter-spacing:.04em">${esc(item.status||'new')}</span>
               <span style="font-size:10px;color:var(--muted)">${new Date(item.time).toLocaleString()}</span>
             </div>
             ${item.errorCode?`<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Error: <code style="color:var(--text2)">${esc(item.errorCode)}</code></div>`:''}
@@ -1316,7 +1316,7 @@ async function sendAdminWeeklyDigest(btn){
     const topReports=(reports||[]).filter(r=>r.status!=='resolved').slice(0,5)
       // <br>-joined rather than \n-joined: this value is dropped into an HTML
       // email template on the Web3Forms dashboard, where newlines collapse.
-      .map(r=>`• ${r.reportedName||'Unknown'} (#${r.reportedNumber||'?'}): ${r.reason||'no reason given'}`).join('<br>')||'None';
+      .map(r=>`• ${esc(r.reportedName||'Unknown')} (#${esc(r.reportedNumber||'?')}): ${esc(r.reason||'no reason given')}`).join('<br>')||'None';
 
     // Sent as structured fields (not one flat `message` blob) so the Weekly
     // Digest email template's {{merge_tags}} on the Web3Forms dashboard
@@ -1376,7 +1376,7 @@ async function sendAdminWeeklyDigestSilent(){
   const messagesWeek=convos.reduce((sum,c)=>sum+((c.messages||[]).filter(m=>m&&m.time&&(now-m.time)<weekMs).length),0);
   const reportsOpen=(reports||[]).filter(r=>r.status!=='resolved').length;
   const topReports=(reports||[]).filter(r=>r.status!=='resolved').slice(0,5)
-    .map(r=>`• ${r.reportedName||'Unknown'} (#${r.reportedNumber||'?'}): ${r.reason||'no reason given'}`).join('<br>')||'None';
+    .map(r=>`• ${esc(r.reportedName||'Unknown')} (#${esc(r.reportedNumber||'?')}): ${esc(r.reason||'no reason given')}`).join('<br>')||'None';
   // Structured fields, matching the Weekly Digest template's merge tags — see
   // the comment in sendAdminWeeklyDigest().
   await sendWeb3Form({
