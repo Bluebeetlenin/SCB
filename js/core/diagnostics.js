@@ -105,7 +105,8 @@ const SCB_CHECKS = [
     run:async()=>{
       if(!me||!me.number) return {pass:false,detail:'Not signed in'};
       try{
-        await firebase.database().ref('users/'+me.number+'/lastSeen').set(Date.now());
+        // Online Status off: write lastActive instead, so the check doesn't show them online.
+        await firebase.database().ref('users/'+me.number+(getPrivacyPref('showOnline',true)?'/lastSeen':'/lastActive')).set(Date.now());
         return {pass:true,detail:'Write succeeded'};
       }catch(e){return {pass:false,detail:e.message};}
     }
