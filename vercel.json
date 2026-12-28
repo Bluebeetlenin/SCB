@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npx -y esbuild@0.25.10 js/*.js js/*/*.js --minify --charset=utf8 --outdir=js --outbase=js --allow-overwrite && npx -y esbuild@0.25.10 css/*.css --minify --outdir=css --allow-overwrite",
+  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/",

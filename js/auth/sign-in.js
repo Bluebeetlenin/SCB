@@ -65,7 +65,16 @@ function decodeGoogleIdToken(jwt){
 // The GIS script is loaded async/defer, so it may not be there when this runs.
 // Poll briefly rather than racing it, and give up cleanly so the UI can say so
 // instead of waiting forever.
+// Google's script is fetched here, after the page has loaded, so it doesn't slow the first paint.
+let _googleGsiAsked=false;
+function loadGoogleIdentity(){
+  if(_googleGsiAsked||googleGsiLoaded()) return;
+  _googleGsiAsked=true;
+  const add=()=>{ const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; document.head.appendChild(s); };
+  if(document.readyState==='complete') add(); else window.addEventListener('load',add,{once:true});
+}
 function whenGoogleIdentityReady(cb){
+  loadGoogleIdentity();
   if(googleGsiLoaded()){ cb(true); return; }
   const deadline=Date.now()+8000;
   const tick=setInterval(()=>{
