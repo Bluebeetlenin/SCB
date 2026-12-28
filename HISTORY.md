@@ -171,3 +171,6 @@ The owner switched this repository to public. Chat reading and password hashes w
 
 ## Server invite max uses (Dec 27 2026, daily inquiry)
 The person joining cannot write the chat, so their `inviteUsed++` was never saved and the limit never ran out. `approveJoinRequest` now counts it and syncs `invite_codes`. A limit blocks new requests; requests already waiting can still be approved. `conversations/<id>/joinRequests` is writable by any signed-in account with no `.validate`, so the panel keeps only requests with an integer number. Test `group-invites.test.js`.
+
+## Dec 28 2026: licence and branch ruleset
+`LICENSE` says all rights reserved. The owner added a ruleset on `scb/main` (no deletion or force-push, pull request with 0 approvals, `full-check` required), so the notes no longer say to push there.

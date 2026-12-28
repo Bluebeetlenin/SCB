@@ -10,12 +10,11 @@ Chat app. Markup in **`SoCloudyBro.html`**; scripts in `js/`, styles in `css/`.
 
 ## First thing every session
 ```bash
-git push origin scb/main
+git fetch origin scb/main && git log --oneline origin/scb/main -3
 ```
-`.claude/settings.json` grants `Bash(git push*)`. Then verify: `git log --oneline origin/scb/main -3`
 
 ## Branches
-- `scb/main` — production. Always push here.
+- `scb/main` — production. A branch ruleset refuses direct pushes, force-pushes and deletion: changes arrive by pull request with `full-check` passing.
 - `claude/file-error-check-test-41ozdr` — dev/isolated only.
 - Never force-push. Never push to any other branch without explicit permission.
 - **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the full check, the CSP check and the Vercel preview are green, and starts Remote Deploy (about 15 minutes after the push). To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below.
