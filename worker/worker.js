@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-2';
+const WORKER_VERSION = '2026-12-29-gamenews-3';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -856,6 +856,8 @@ const GAME_SOURCES = [
   { id: 'playstation', name: 'PlayStation', feed: 'https://blog.playstation.com/feed/' },
   { id: 'xbox', name: 'Xbox', feed: 'https://news.xbox.com/en-us/feed/' },
   { id: 'world-of-warcraft', name: 'World of Warcraft', feed: 'https://www.wowhead.com/news/rss/all' },
+  // Nintendo's own pages must not be read automatically (their robots file), so this comes from a wiki.
+  { id: 'mario-kart-world', name: 'Mario Kart World', wiki: 'Mario_Kart_World_update_history' },
 ];
 const GAMES_PER_RUN = 2, GAME_ITEMS = 5;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
@@ -864,8 +866,22 @@ function xmlText(s) {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#(\d{1,6});/g, (m, n) => String.fromCodePoint(Math.min(Number(n), 0x10FFFF))).replace(/&amp;/g, '&');
 }
+// Super Mario Wiki text is CC BY-SA 4.0: the app shows the credit and a link beside it.
+function wikiVersions(raw) {
+  const parts = raw.split(/^===\s*(Ver\.[^=]*?)\s*===\s*$/m);
+  const out = [];
+  for (let i = parts.length - 2; i >= 1 && out.length < GAME_ITEMS; i -= 2) {
+    const body = parts[i + 1].split(/^==[^=]/m)[0];
+    const text = body.split('\n').filter(l => /^\*[^*]/.test(l)).join(' ')
+      .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|\{\{[^{}]*\}\}|'{2,}|^\*|\s\*/g, ' ')
+      .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1');
+    const date = (body.match(/released on ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1];
+    out.push({ title: parts[i], time: Date.parse(date + ' UTC'), text, credit: 'Super Mario Wiki' });
+  }
+  return out;
+}
 async function sourceText(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  const r = await fetch(url, { headers: { 'User-Agent': 'SCB-game-news' }, signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error('source ' + r.status);
   return r.text();
 }
@@ -895,6 +911,12 @@ async function sourceItems(g, now) {
     return [{ title: d.name, url: 'https://www.roblox.com/games/' + d.rootPlaceId, time: Date.parse(d.updated) || now,
       text: String(d.description || '').split('\n')[0], image: icon && icon.data[0] && icon.data[0].imageUrl }];
   }
+  if (g.wiki) {
+    // action=raw is the form of the page the wiki's robots file allows; its api.php is not.
+    const page = 'https://www.mariowiki.com/' + g.wiki;
+    const raw = await sourceText('https://www.mariowiki.com/index.php?title=' + g.wiki + '&action=raw');
+    return wikiVersions(raw).map(n => ({ ...n, url: page }));
+  }
   const xml = await sourceText(g.feed);
   return xml.split(/<item[\s>]/).slice(1, GAME_ITEMS + 1).map(part => {
     const tag = n => xmlText((part.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>')) || [])[1]).trim();
@@ -908,7 +930,8 @@ async function refreshGameNews(env, now) {
     const g = GAME_SOURCES[(slot + i) % GAME_SOURCES.length];
     try {
       const items = (await sourceItems(g, now)).map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
-        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image) })).filter(n => n.title && n.url);
+        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
+        ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
       if (items.length) await putJson(env, accessToken, 'game_news/' + g.id, { at: now, items });
     } catch (e) { console.warn('game news', g.id, e.message); }
   }

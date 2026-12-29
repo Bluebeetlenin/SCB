@@ -51,10 +51,13 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.hostname === 'games.roblox.com') return res({ data: [{ name: 'Blox', rootPlaceId: 1, updated: '2026-12-04T00:00:00Z', description: 'Event\nmore' }] });
   if (u.hostname === 'thumbnails.roblox.com') return res({ data: [{ imageUrl: 'https://tr.rbxcdn.com/x.png' }] });
   if (/playstation|xbox|wowhead/.test(u.hostname)) return res('<rss><channel><item>\n<title><![CDATA[Big &amp; new]]></title><link>https://blog.test/1</link><pubDate>Mon, 28 Dec 2026 17:00:00 +0000</pubDate><description><![CDATA[<p>Hello</p>]]></description></item></channel></rss>');
+  if (u.hostname === 'www.mariowiki.com') return res(u.pathname === '/index.php' && u.search.endsWith('action=raw') ? "==Versions==\n===Ver. 1.0.0===\nAn update was released on May 1, 2026.\n*Old\n===Ver. 1.1.0===\nAn update was released on June 2, 2026.\n*Fixed [[Item Box|item box]]es.<ref>x</ref>\n**Note: hidden\n==References==\n*not this" : '');
   return steamFetch(url, init);
 };
-for (let run = 0; run < 8; run++) await worker.scheduled({ scheduledTime: run * 15 * 60 * 1000 }, env);
-ok(Object.keys(saved).length === 16, 'eight runs cover all sixteen games: ' + Object.keys(saved).length);
+for (let run = 0; run < 9; run++) await worker.scheduled({ scheduledTime: run * 15 * 60 * 1000 }, env);
+ok(Object.keys(saved).length === 17, 'nine runs cover all seventeen games: ' + Object.keys(saved).length);
+const kart = saved['game_news/mario-kart-world'].items;
+ok(kart[0].title === 'Ver. 1.1.0' && kart[0].text === 'Fixed item boxes.' && kart[0].credit === 'Super Mario Wiki' && kart.length === 2, 'wiki versions are newest first, plain and credited: ' + JSON.stringify(kart[0]));
 ok(saved['game_news/candy-crush'].items[0].text === 'New levels' && saved['game_news/candy-crush'].items[0].image === '', 'stored text is plain and a bad picture address is dropped');
 ok(saved['game_news/league-of-legends'].items[0].url === 'https://www.leagueoflegends.com/en-us/news/p1', 'patch links are made whole');
 ok(saved['game_news/xbox'].items[0].title === 'Big & new' && saved['game_news/xbox'].items[0].text === 'Hello', 'feeds are read');

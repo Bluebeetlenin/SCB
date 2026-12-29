@@ -374,6 +374,7 @@ const CHANGELOG_VERSION='2026.12.29';
 const CHANGELOG=[
   {version:'2026.12.29',items:[
     {icon:'sliders',error:'Game news covered Steam games only',fix:'Follow Fortnite, Candy Crush, Valorant and more'},
+    {icon:'sliders',error:'Mario Kart World was missing from game news',fix:'Follow it, with notes from Super Mario Wiki'},
   ]},
   {version:'2026.12.28',items:[
     {icon:'sliders',error:'Game Updates had no news about your games',fix:'Follow Steam games to see their announcements'},
