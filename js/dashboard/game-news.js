@@ -74,7 +74,8 @@ function gameNewsCard(item,name){
   card.appendChild(art);
   const game=_gameEl('div','update-card-channel',name); game.translate=false; card.appendChild(game);
   card.appendChild(_gameEl('div','update-card-title',item.title));
-  if(item.text) card.appendChild(_gameEl('div','update-card-body',item.text));
+  // Steam leaves backslashes behind where the text had its own markup.
+  if(item.text) card.appendChild(_gameEl('div','update-card-body',item.text.replace(/\\+/g,' ').trim()));
   card.appendChild(_gameEl('div','update-card-time',new Date(item.time).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
   if(/^https:\/\//.test(item.url)){
     const a=_gameEl('a','game-card-link','Read on Steam');
