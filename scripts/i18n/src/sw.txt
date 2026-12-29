@@ -731,14 +731,12 @@
 730|Bado hakuna michezo.
 731|Imeshindikana kuhifadhi. Jaribu tena.
 732|Orodha inabeba michezo 10. Ondoa mmoja kwanza.
-733|30 bora kwenye Roblox
-734|Husasishwa kila mwezi
-735|Onyesha zaidi
-736|Onyesha kidogo
-737|Fuata
-738|Michezo yote
-739|Onyesha mchezo huu tu
-740|Kuhusu mchezo huu
-741|Ilisasishwa mwisho
-742|Fungua mchezo
-743|Bado hakuna habari za mchezo huu.
+733|Onyesha zaidi
+734|Onyesha kidogo
+735|Fuata
+736|Michezo yote
+737|Onyesha mchezo huu tu
+738|Kuhusu mchezo huu
+739|Ilisasishwa mwisho
+740|Fungua mchezo
+741|Bado hakuna habari za mchezo huu.

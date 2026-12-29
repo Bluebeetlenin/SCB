@@ -731,14 +731,12 @@
 730|Noch keine Spiele.
 731|Speichern fehlgeschlagen. Versuch es noch einmal.
 732|Eine Liste fasst bis zu 10 Spiele. Entferne zuerst eines.
-733|Top 30 auf Roblox
-734|Monatlich aktualisiert
-735|Mehr anzeigen
-736|Weniger anzeigen
-737|Folgen
-738|Alle Spiele
-739|Nur dieses Spiel zeigen
-740|Über dieses Spiel
-741|Zuletzt aktualisiert
-742|Spiel öffnen
-743|Noch keine Neuigkeiten zu diesem Spiel.
+733|Mehr anzeigen
+734|Weniger anzeigen
+735|Folgen
+736|Alle Spiele
+737|Nur dieses Spiel zeigen
+738|Über dieses Spiel
+739|Zuletzt aktualisiert
+740|Spiel öffnen
+741|Noch keine Neuigkeiten zu diesem Spiel.

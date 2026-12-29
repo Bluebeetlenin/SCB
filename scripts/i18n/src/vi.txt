@@ -731,14 +731,12 @@
 730|Chưa có trò chơi nào.
 731|Không lưu được. Hãy thử lại.
 732|Mỗi danh sách chứa tối đa 10 trò chơi. Hãy xóa bớt một trò.
-733|Top 30 trên Roblox
-734|Cập nhật hằng tháng
-735|Xem thêm
-736|Thu gọn
-737|Theo dõi
-738|Tất cả trò chơi
-739|Chỉ hiện trò chơi này
-740|Về trò chơi này
-741|Cập nhật lần cuối
-742|Mở trò chơi
-743|Chưa có tin về trò chơi này.
+733|Xem thêm
+734|Thu gọn
+735|Theo dõi
+736|Tất cả trò chơi
+737|Chỉ hiện trò chơi này
+738|Về trò chơi này
+739|Cập nhật lần cuối
+740|Mở trò chơi
+741|Chưa có tin về trò chơi này.

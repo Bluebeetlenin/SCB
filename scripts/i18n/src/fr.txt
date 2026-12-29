@@ -731,14 +731,12 @@
 730|Aucun jeu pour le moment.
 731|Enregistrement impossible. Réessayez.
 732|Une liste contient jusqu’à 10 jeux. Retirez-en un d’abord.
-733|Top 30 sur Roblox
-734|Mis à jour chaque mois
-735|Voir plus
-736|Voir moins
-737|Suivre
-738|Tous les jeux
-739|Afficher seulement ce jeu
-740|À propos de ce jeu
-741|Dernière mise à jour
-742|Ouvrir le jeu
-743|Pas encore de nouvelles pour ce jeu.
+733|Voir plus
+734|Voir moins
+735|Suivre
+736|Tous les jeux
+737|Afficher seulement ce jeu
+738|À propos de ce jeu
+739|Dernière mise à jour
+740|Ouvrir le jeu
+741|Pas encore de nouvelles pour ce jeu.

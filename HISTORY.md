@@ -220,3 +220,4 @@ Richer game news and Roblox Top 30 (Dec 29 2026): items carry `images` (up to 3)
 - The app asks `/gamenews` for three games at a time: whole Steam posts are too much to parse for ten at once on the free plan's CPU limit.
 - Quoted replies: the author's name comes from `replyTo.from` when drawn (`quoteAuthor`), and `quotePending` opens a quote on a message whose text is already held.
 - The 3D avatar editor and viewer are removed (owner's request). Saved pictures stay; `users/<n>/avatar3d` data is left in place and still cleared when an account is deleted.
+- The Top 30 is not shown as a list (owner, Dec 29 2026): it only drives which Roblox games the timer covers and search finds. The app no longer calls `/gametop`.

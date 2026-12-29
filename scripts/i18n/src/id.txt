@@ -731,14 +731,12 @@
 730|Belum ada game.
 731|Gagal menyimpan. Coba lagi.
 732|Satu daftar memuat maksimal 10 game. Hapus satu dulu.
-733|30 teratas di Roblox
-734|Diperbarui tiap bulan
-735|Lihat lagi
-736|Lihat lebih sedikit
-737|Ikuti
-738|Semua game
-739|Tampilkan game ini saja
-740|Tentang game ini
-741|Terakhir diperbarui
-742|Buka game
-743|Belum ada berita untuk game ini.
+733|Lihat lagi
+734|Lihat lebih sedikit
+735|Ikuti
+736|Semua game
+737|Tampilkan game ini saja
+738|Tentang game ini
+739|Terakhir diperbarui
+740|Buka game
+741|Belum ada berita untuk game ini.
