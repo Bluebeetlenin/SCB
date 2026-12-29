@@ -766,6 +766,7 @@ function openUserProfile(number) {
   const joinedEl = document.getElementById('user-profile-joined');
   joinedEl.textContent = u.createdAt ? 'Joined ' + new Date(u.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '';
   renderProfileBadges(document.getElementById('user-profile-badges'), number, false);
+  if (typeof renderProfileGames === 'function') renderProfileGames(number);
   const msgBtn = document.getElementById('user-profile-msg-btn');
   // Messaging yourself isn't a real action — nothing else in the app
   // offers a "DM yourself" flow, so hide it rather than letting it error.

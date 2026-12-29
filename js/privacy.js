@@ -776,7 +776,7 @@ async function exportAllDataEncrypted(){
     // Build the plain export first (reuse same logic)
     if(!window.convosCache) await getConvos();
     const _me=window.me; const _cc=window.contacts||[]; const _uc=window.usersCache||[];
-    const data={exportedAt:new Date().toISOString(),app:'SoCloudyBro',profile:{name:_me.name,number:_me.number,email:_me.email||null,bio:_me.bio||''},contacts:_cc.map(c=>({type:c.type,name:c.name,number:c.number||null,key:c.key})),conversations:[]};
+    const data={exportedAt:new Date().toISOString(),app:'SoCloudyBro',profile:{name:_me.name,number:_me.number,email:_me.email||null,bio:_me.bio||'',games:_me.games||null},contacts:_cc.map(c=>({type:c.type,name:c.name,number:c.number||null,key:c.key})),conversations:[]};
     for(const c of _cc){
       const conv=(window.convosCache||[]).find(x=>x&&x.key===c.key);
       if(!conv||!conv.messages||!conv.messages.length) continue;

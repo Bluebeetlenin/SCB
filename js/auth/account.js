@@ -855,6 +855,7 @@ function updateSettingsPanel(){
   document.getElementById('settings-name-disp').textContent=me.name;
   document.getElementById('settings-num-disp').textContent='#'+me.number;
   document.getElementById('settings-bio-disp').textContent=me.bio||'No bio set';
+  if(typeof renderMyGames==='function') renderMyGames();
   renderAvatar(document.getElementById('settings-avatar'),{name:me.name,avatar:me.avatar||''},60);
   const hasPin=!!localStorage.getItem('cc_pin');
   document.getElementById('pin-status-text').textContent=hasPin?'PIN is set':'Not set';

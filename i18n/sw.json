@@ -725,5 +725,15 @@
  "No news for your games yet.": "Bado hakuna habari za michezo yako.",
  "Game news is not available right now.": "Habari za michezo hazipatikani sasa.",
  "Read on Steam": "Soma kwenye Steam",
- "Read more": "Soma zaidi"
+ "Read more": "Soma zaidi",
+ "My games": "Michezo yangu",
+ "Favourite games": "Michezo pendwa",
+ "Want to play": "Nataka kucheza",
+ "Playing now": "Ninacheza sasa",
+ "+ Add": "+ Ongeza",
+ "Unpin": "Bandua",
+ "Unfollow": "Acha kufuata",
+ "No games yet.": "Bado hakuna michezo.",
+ "Could not save. Try again.": "Imeshindikana kuhifadhi. Jaribu tena.",
+ "A list holds up to 10 games. Remove one first.": "Orodha inabeba michezo 10. Ondoa mmoja kwanza."
 }

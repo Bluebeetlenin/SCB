@@ -247,6 +247,7 @@ async function submitAdminResetAccount(){
     u.name='Reset User #'+num;
     u.bio='';
     u.customStatus='';
+    u.games=null;
     u.avatar='';
     u.themeColors=null;
     u.largeTextMode=false;

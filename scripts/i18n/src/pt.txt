@@ -725,3 +725,13 @@
 724|As notícias de jogos não estão disponíveis agora.
 725|Ler na Steam
 726|Ler mais
+727|Meus jogos
+728|Jogos favoritos
+729|Quero jogar
+730|Jogando agora
+731|+ Adicionar
+732|Desafixar
+733|Deixar de seguir
+734|Ainda não há jogos.
+735|Não foi possível salvar. Tente de novo.
+736|Uma lista aceita até 10 jogos. Remova um antes.

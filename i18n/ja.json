@@ -725,5 +725,15 @@
  "No news for your games yet.": "フォロー中のゲームのニュースはまだありません。",
  "Game news is not available right now.": "現在ゲームニュースは利用できません。",
  "Read on Steam": "Steam で読む",
- "Read more": "続きを読む"
+ "Read more": "続きを読む",
+ "My games": "マイゲーム",
+ "Favourite games": "お気に入りのゲーム",
+ "Want to play": "遊びたいゲーム",
+ "Playing now": "プレイ中",
+ "+ Add": "+ 追加",
+ "Unpin": "固定を解除",
+ "Unfollow": "フォロー解除",
+ "No games yet.": "ゲームはまだありません。",
+ "Could not save. Try again.": "保存できませんでした。もう一度お試しください。",
+ "A list holds up to 10 games. Remove one first.": "リストに入るゲームは10本までです。先に1本削除してください。"
 }

@@ -911,6 +911,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
     if(!me.name&&u.name) me.name=dec(u.name)||u.name;
     if(!me.avatar&&u.avatar) me.avatar=u.avatar;
     if(!me.bio&&u.bio) me.bio=dec(u.bio)||u.bio;
+    if(u.games) me.games=u.games; // the server's game lists are the newest
     if(!me.birthdate&&u.birthdate) me.birthdate=u.birthdate;
     // Self-heals sessions still carrying the old broken `me` shape from
     // before finishLogin() copied these fields at all (see the comment
@@ -1033,6 +1034,7 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // clearMyBadge), so me.selectedBadge is always this device's latest intent,
   // including explicitly clearing it back to null.
   payload.selectedBadge = (me.selectedBadge!==undefined) ? me.selectedBadge : ((u&&u.selectedBadge)||null);
+  payload.games = (u&&u.games) || me.games || null; // changed only from the game lists, which save directly
   if(!u){u=payload;users.push(u);}else{Object.assign(u,payload);}
   // If this device id was force-logged-out from another device/admin action,
   // clear that tombstone on a fresh explicit login (re-authenticating is what

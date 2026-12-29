@@ -725,5 +725,15 @@
  "No news for your games yet.": "আপনার গেমগুলোর এখনো কোনো খবর নেই।",
  "Game news is not available right now.": "গেমের খবর এখন পাওয়া যাচ্ছে না।",
  "Read on Steam": "Steam-এ পড়ুন",
- "Read more": "আরও পড়ুন"
+ "Read more": "আরও পড়ুন",
+ "My games": "আমার গেম",
+ "Favourite games": "প্রিয় গেম",
+ "Want to play": "খেলতে চাই",
+ "Playing now": "এখন খেলছি",
+ "+ Add": "+ যোগ করুন",
+ "Unpin": "আনপিন করুন",
+ "Unfollow": "আনফলো করুন",
+ "No games yet.": "এখনও কোনো গেম নেই।",
+ "Could not save. Try again.": "সেভ করা যায়নি। আবার চেষ্টা করুন।",
+ "A list holds up to 10 games. Remove one first.": "একটি তালিকায় ১০টি গেম রাখা যায়। আগে একটি সরান।"
 }

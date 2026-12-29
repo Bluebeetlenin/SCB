@@ -725,3 +725,13 @@
 724|Hiện không có tin tức trò chơi.
 725|Đọc trên Steam
 726|Đọc thêm
+727|Trò chơi của tôi
+728|Trò chơi yêu thích
+729|Muốn chơi
+730|Đang chơi
+731|+ Thêm
+732|Bỏ ghim
+733|Bỏ theo dõi
+734|Chưa có trò chơi nào.
+735|Không lưu được. Hãy thử lại.
+736|Mỗi danh sách chứa tối đa 10 trò chơi. Hãy xóa bớt một trò.

@@ -725,3 +725,13 @@
 724|Habari za michezo hazipatikani sasa.
 725|Soma kwenye Steam
 726|Soma zaidi
+727|Michezo yangu
+728|Michezo pendwa
+729|Nataka kucheza
+730|Ninacheza sasa
+731|+ Ongeza
+732|Bandua
+733|Acha kufuata
+734|Bado hakuna michezo.
+735|Imeshindikana kuhifadhi. Jaribu tena.
+736|Orodha inabeba michezo 10. Ondoa mmoja kwanza.
