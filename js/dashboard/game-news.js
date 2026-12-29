@@ -4,6 +4,8 @@
 
 const GAMES_KEY='scb_followed_games';
 const GAMES_MAX=10;
+const GAMES_SEEN_KEY='scb_game_seen';
+const GAMES_CHECK_MS=30*60*1000, GAMES_ALERT_GAP=24*60*60*1000;
 let _gameSearchTimer=null, _gameSearchSeq=0, _gameNewsSeq=0;
 
 function followedGames(){
@@ -27,7 +29,35 @@ function setFollowed(list){
   renderFollowed();
   loadGameNews();
 }
+// What was last seen per followed game, so only newer news raises an alert.
+// Returns the items worth telling about: at most one a day for each game (Roblox games change often).
+function _gameNewer(items,games){
+  let old={};
+  try{ old=JSON.parse(localStorage.getItem(GAMES_SEEN_KEY))||{}; }catch(e){}
+  const seen={}, fresh=[];
+  games.forEach(g=>{
+    const top=items.filter(i=>i.app===g.id).sort((a,b)=>b.time-a.time)[0], was=old[g.id];
+    if(!top){ if(was) seen[g.id]=was; return; }
+    seen[g.id]={t:Math.max(top.time,was?was.t:0),at:was?was.at:0};
+    if(was&&top.time>was.t&&Date.now()-was.at>=GAMES_ALERT_GAP){ seen[g.id].at=Date.now(); fresh.push({name:g.name,title:top.title}); }
+  });
+  saveLocal(GAMES_SEEN_KEY,JSON.stringify(seen));
+  return fresh;
+}
+async function checkGameNews(){
+  const games=followedGames();
+  if(!games.length||!navigator.onLine) return;
+  try{
+    const d=await _gameAsk('/gamenews?apps='+games.map(g=>g.id).join(','));
+    _gameNewer(d.items||[],followedGames()).forEach(n=>{
+      if(document.hidden) sendNotif(n.name,n.title);
+      else if(!shouldSuppressNotifications()) showToast(n.name,n.title);
+    });
+  }catch(e){ console.warn('game news check',e.message); }
+}
 function followGame(game){
+  // Following is the moment to ask: alerts in the background need the browser's permission.
+  if('Notification' in window&&Notification.permission==='default') Notification.requestPermission();
   const list=followedGames();
   if(!list.some(g=>g.id===game.id)){
     if(list.length>=GAMES_MAX){ showToast('Game news','You can follow up to 10 games. Remove one first.'); return; }
@@ -115,6 +145,7 @@ async function loadGameNews(){
     const d=await _gameAsk('/gamenews?apps='+games.map(g=>g.id).join(','));
     if(seq!==_gameNewsSeq) return;
     feed.textContent='';
+    _gameNewer(d.items||[],games);
     const names=new Map(games.map(g=>[g.id,g.name]));
     const items=(d.items||[]).filter(i=>names.has(i.app)).slice(0,20);
     if(!items.length) feed.appendChild(_gameEl('div','section-empty','No news for your games yet.'));
@@ -134,4 +165,6 @@ async function loadGameNews(){
   };
   const before=showUpdates;
   showUpdates=function(){ before(); renderFollowed(); loadGameNews(); };
+  setTimeout(checkGameNews,60*1000);
+  setInterval(checkGameNews,GAMES_CHECK_MS);
 })();
