@@ -126,17 +126,39 @@ function gameNewsCard(item,name){
   const card=_gameEl('div','update-card');
   const steam=Number.isInteger(item.app);
   const src=steam ? 'https://cdn.akamai.steamstatic.com/steam/apps/'+item.app+'/header.jpg' : item.image;
+  let art=null;
   if(/^https:\/\//.test(src)){
     // App icons are square; a wide banner crop would cut them.
-    const art=_gameEl('img',/mzstatic|rbxcdn/.test(src)?'game-card-icon':'game-card-art');
+    art=_gameEl('img',/mzstatic/.test(src)?'game-card-icon':'game-card-art');
     art.alt=''; art.loading='lazy'; art.src=src;
     art.onerror=()=>art.replaceWith(_gameTile(name));
     card.appendChild(art);
   } else card.appendChild(_gameTile(name));
   const game=_gameEl('div','update-card-channel',name); game.translate=false; card.appendChild(game);
   card.appendChild(_gameEl('div','update-card-title',item.title));
+  if(item.facts) card.appendChild(_gameEl('div','game-card-facts',item.facts));
   // Steam leaves backslashes behind where the text had its own markup.
-  if(item.text) card.appendChild(_gameEl('div','update-card-body',item.text.replace(/\\+/g,' ').trim()));
+  if(item.text){
+    const body=_gameEl('div','update-card-body',item.text.replace(/\\+/g,' ').trim());
+    card.appendChild(body);
+    if(item.text.length>220){
+      const more=_gameEl('button','game-card-more','Show more');
+      more.type='button';
+      more.onclick=()=>{ more.textContent=body.classList.toggle('open')?'Show less':'Show more'; };
+      card.appendChild(more);
+    }
+  }
+  const shots=(item.images||[]).filter(u=>/^https:\/\//.test(u)).slice(0,3);
+  if(shots.length){
+    const row=_gameEl('div','game-shots');
+    shots.forEach(u=>{
+      const a=_gameEl('a',''), img=_gameEl('img','game-shot');
+      a.href=u; a.target='_blank'; a.rel='noopener noreferrer';
+      img.alt=name; img.loading='lazy'; img.src=u; img.onerror=()=>a.remove();
+      a.appendChild(img); row.appendChild(a);
+    });
+    card.appendChild(row);
+  }
   card.appendChild(_gameEl('div','update-card-time',new Date(item.time).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
   if(item.credit){
     // Licensed text: name the source and link the licence.
@@ -151,6 +173,21 @@ function gameNewsCard(item,name){
     card.appendChild(a);
   }
   return card;
+}
+// The thirty most played Roblox experiences; the server refreshes the list every month.
+async function loadTopGames(){
+  const box=document.getElementById('game-top-list');
+  if(box.childElementCount) return;
+  try{
+    const d=await _gameAsk('/gametop');
+    box.textContent='';
+    (d.games||[]).filter(_isGame).slice(0,30).forEach(g=>{
+      const li=_gameEl('li'), b=_gameEl('button','btn btn-ghost btn-sm',g.name.replace(' (Roblox)',''));
+      b.type='button'; b.translate=false; b.title='Follow'; b.onclick=()=>followGame(g);
+      li.appendChild(b); box.appendChild(li);
+    });
+  }catch(e){ console.warn('top games',e.message); }
+  document.getElementById('game-top').hidden=!box.childElementCount;
 }
 async function loadGameNews(){
   const seq=++_gameNewsSeq, feed=document.getElementById('game-feed'), games=followedGames();
@@ -253,7 +290,7 @@ function renderProfileGames(number){
   const close=document.getElementById('game-list-close');
   if(close) close.onclick=()=>closeModal('game-list-modal');
   const before=showUpdates;
-  showUpdates=function(){ before(); renderFollowed(); loadGameNews(); };
+  showUpdates=function(){ before(); renderFollowed(); loadTopGames(); loadGameNews(); };
   setTimeout(checkGameNews,60*1000);
   setInterval(checkGameNews,GAMES_CHECK_MS);
 })();

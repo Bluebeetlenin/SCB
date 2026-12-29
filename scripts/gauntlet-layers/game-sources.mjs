@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const file = join(mkdtempSync(join(tmpdir(), 'scb-games-')), 'worker.mjs');
 writeFileSync(file, readFileSync(join(here, '..', '..', 'worker', 'worker.js'), 'utf8') +
-  '\nexport { GAME_SOURCES, gameUnits, appleItems, sourceItems, httpsUrl };\n');
+  '\nexport { GAME_SOURCES, gameUnits, appleItems, robloxItems, robloxTop, sourceItems, httpsUrl };\n');
 const w = await import(pathToFileURL(file).href);
 let failed = 0;
 const fail = m => { console.log('  FAIL ' + m); failed++; };
@@ -16,13 +16,17 @@ const check = (g, items) => {
   if (!good.length) return fail(g.id + ': no usable news');
   if (good.some(n => !Number(n.time))) console.log('  WARN ' + g.id + ': news without a date');
 };
-for (const unit of w.gameUnits()) {
+let top = [];
+try { top = (await w.robloxTop(Date.now())).games; console.log('  Roblox top list: ' + top.length); }
+catch (e) { fail('Roblox top list: ' + e.message); }
+for (const unit of w.gameUnits(top)) {
   const g = unit[0];
   try {
     if (g.apple) for (const [game, items] of await w.appleItems(unit)) check(game, items);
+    else if (g.roblox) for (const [game, items] of await w.robloxItems(unit)) check(game, items);
     else check(g, await w.sourceItems(g, Date.now()));
   } catch (e) { fail(unit.map(x => x.id).join(',') + ': ' + e.message); }
-  await new Promise(r => setTimeout(r, g.roblox ? 3000 : g.wiki ? 1100 : 200)); // be gentle: Roblox refuses bursts
+  await new Promise(r => setTimeout(r, g.roblox ? 2000 : g.wiki ? 1100 : 200)); // be gentle: Roblox refuses bursts
 }
 console.log('  sources read: ' + w.GAME_SOURCES.length);
 const ids = w.GAME_SOURCES.map(g => g.id), have = new Set();
