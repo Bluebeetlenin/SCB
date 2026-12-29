@@ -20,6 +20,9 @@ const r=await p.evaluate(async()=>{
   window._gameAsk=async()=>({items:[{app:'fortnite',title:'News',url:'https://www.fortnite.com/news',time:1718000000000,text:'x',image:'https://img.test/f.jpg',credit:'Super Mario Wiki'}]});
   setFollowed([{id:'fortnite',name:'Fortnite'},{id:'bad id!',name:'x'}]); await wait();
   out.other=followedGames().length+' '+(feed.querySelector('img')||{}).src+' '+[...feed.querySelectorAll('a')].map(a=>a.textContent).join(' / ');
+  window._gameAsk=async()=>({items:[{app:'hytale',title:'Notes',url:'https://hytale.com/news',time:1718000000000,text:'x',image:''}]});
+  setFollowed([{id:'hytale',name:'Super <b> Game (Roblox)'}]); await wait();
+  out.tile=(feed.querySelector('.game-card-tile')||{}).textContent+' '+!!feed.querySelector('b');
   window._gameAsk=async()=>{ throw new Error('down'); };
   setFollowed([{id:570,name:'Dota'}]); await wait();
   out.down=feed.textContent;
@@ -29,6 +32,7 @@ ok(r.title==='<b>Patch</b>'&&!r.bold&&r.saved===1,'the news shows as text');
 ok(r.body==='Cache Fixes','stray backslashes are removed: '+r.body);
 ok(r.after==='0','unfollowing clears it');
 ok(r.other==='1 https://img.test/f.jpg CC BY-SA 4.0 / Read more','a game that is not on Steam shows its own picture and link: '+r.other);
+ok(r.tile==='SBG false','a game with no picture gets its initials: '+r.tile);
 ok(/not available/.test(r.down),'a failure is shown');
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);
