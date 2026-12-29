@@ -735,3 +735,8 @@
 734|Belum ada game.
 735|Gagal menyimpan. Coba lagi.
 736|Satu daftar memuat maksimal 10 game. Hapus satu dulu.
+737|30 teratas di Roblox
+738|Diperbarui tiap bulan
+739|Lihat lagi
+740|Lihat lebih sedikit
+741|Ikuti

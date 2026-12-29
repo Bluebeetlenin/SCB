@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-7';
+const WORKER_VERSION = '2026-12-29-gamenews-8';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -107,6 +107,9 @@ export default {
       }
       if (path === '/gamesearch' && req.method === 'GET') {
         return await handleGameSearch(req, env, corsHeaders);
+      }
+      if (path === '/gametop' && req.method === 'GET') {
+        return await handleGameTop(req, env, corsHeaders);
       }
       if (path === '/gamenews' && req.method === 'GET') {
         return await handleGameNews(req, env, corsHeaders);
@@ -942,7 +945,7 @@ const GAME_SOURCES = [
   { id: 'dice-dreams', name: 'Dice Dreams', apple: 1484468651 },
   { id: 'color-block-jam', name: 'Color Block Jam', apple: 6504332779 },
 ];
-const GAMES_PER_RUN = 2, GAME_ITEMS = 5, APPLE_BATCH = 10;
+const GAME_ITEMS = 5, GAME_BATCH = 10, GAME_SHOTS = 3, ROBLOX_TOP = 30;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
 function xmlText(s) {
   return String(s || '').replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')
@@ -969,18 +972,52 @@ async function sourceText(url) {
   return r.text();
 }
 const sourceJson = async url => JSON.parse(await sourceText(url));
-// One App Store request answers for many games; asking one at a time got some of them refused.
+const bigNumber = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n));
+const gameFacts = list => list.filter(Boolean).join(' · ');
+// One request answers for many games; asking one at a time got some of them refused.
 async function appleItems(games) {
   const found = (await sourceJson('https://itunes.apple.com/lookup?country=us&id=' + games.map(g => g.apple).join(','))).results;
   return games.map(g => {
     const a = found.find(r => r.trackId === g.apple);
-    return [g, a ? [{ title: 'Version ' + a.version, url: a.trackViewUrl, time: Date.parse(a.currentVersionReleaseDate), text: a.releaseNotes, image: a.artworkUrl100 }] : []];
+    return [g, a ? [{ title: 'Version ' + a.version, url: a.trackViewUrl, time: Date.parse(a.currentVersionReleaseDate), text: a.releaseNotes,
+      image: a.artworkUrl512 || a.artworkUrl100, images: (a.screenshotUrls || []).slice(0, GAME_SHOTS),
+      facts: gameFacts([a.averageUserRating && '★ ' + a.averageUserRating.toFixed(1) + ' (' + bigNumber(a.userRatingCount || 0) + ' ratings)',
+        a.genres && a.genres.filter(x => x !== 'Games')[0], a.fileSizeBytes && Math.round(a.fileSizeBytes / 1048576) + ' MB']) }] : []];
   });
 }
-// What one turn of the timer fetches: a single game, or ten App Store games together.
-function gameUnits() {
-  const units = GAME_SOURCES.filter(g => !g.apple).map(g => [g]), apple = GAME_SOURCES.filter(g => g.apple);
-  for (let i = 0; i < apple.length; i += APPLE_BATCH) units.push(apple.slice(i, i + APPLE_BATCH));
+async function robloxItems(games) {
+  const ids = games.map(g => g.roblox).join(',');
+  const found = (await sourceJson('https://games.roblox.com/v1/games?universeIds=' + ids)).data;
+  const pictures = await sourceJson('https://thumbnails.roblox.com/v1/games/multiget/thumbnails?size=768x432&format=Png&countPerUniverse=' + (GAME_SHOTS + 1) + '&universeIds=' + ids).catch(() => null);
+  return games.map(g => {
+    const d = found.find(r => r.id === g.roblox);
+    const shots = ((((pictures && pictures.data) || []).find(p => p.universeId === g.roblox) || {}).thumbnails || []).map(t => t.imageUrl).filter(Boolean);
+    return [g, d ? [{ title: d.name, url: 'https://www.roblox.com/games/' + d.rootPlaceId, time: Date.parse(d.updated) || Date.now(),
+      text: String(d.description || '').replace(/\n+/g, ' '), image: shots[0], images: shots.slice(1),
+      facts: gameFacts([d.playing >= 0 && bigNumber(d.playing) + ' playing', d.visits && bigNumber(d.visits) + ' visits',
+        d.favoritedCount && bigNumber(d.favoritedCount) + ' favourites', d.genre_l1 || d.genre]) }] : []];
+  });
+}
+// Roblox's own "top playing now" list, read once a month. Games rated for adults are left out,
+// because children use this app.
+async function robloxTop(now) {
+  const list = (await sourceJson('https://apis.roblox.com/explore-api/v1/get-sort-content?sessionId=scb&sortId=top-playing-now')).games || [];
+  const games = list.filter(x => x && !x.isSponsored && Number.isInteger(x.universeId) && x.contentMaturity !== 'restricted').slice(0, ROBLOX_TOP).map(x => {
+    const known = GAME_SOURCES.find(g => g.roblox === x.universeId);
+    // Drop the "[NEW UPDATE]" tags and emoji that names carry.
+    const name = String(x.name || '').replace(/\[[^\]]*\]|[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return known ? { id: known.id, name: known.name, roblox: x.universeId } : { id: 'rbx-' + x.universeId, name: name + ' (Roblox)', roblox: x.universeId };
+  });
+  if (!games.length) throw new Error('empty top list');
+  return { month: new Date(now).toISOString().slice(0, 7), games };
+}
+// What one turn of the timer fetches: a single game, or ten App Store or Roblox games together.
+function gameUnits(top = []) {
+  const units = GAME_SOURCES.filter(g => !g.apple && !g.roblox).map(g => [g]);
+  const roblox = GAME_SOURCES.filter(g => g.roblox);
+  roblox.push(...top.filter(g => !roblox.some(r => r.roblox === g.roblox)));
+  for (const list of [GAME_SOURCES.filter(g => g.apple), roblox])
+    for (let i = 0; i < list.length; i += GAME_BATCH) units.push(list.slice(i, i + GAME_BATCH));
   return units;
 }
 async function sourceItems(g, now) {
@@ -998,12 +1035,6 @@ async function sourceItems(g, now) {
     const d = (await sourceJson('https://fortnite-api.com/v2/news/br?language=en')).data;
     return d.motds.slice(0, GAME_ITEMS).map(m => ({ title: m.title, url: 'https://www.fortnite.com/news', time: Date.parse(d.date), text: m.body, image: m.tileImage }));
   }
-  if (g.roblox) {
-    const d = (await sourceJson('https://games.roblox.com/v1/games?universeIds=' + g.roblox)).data[0];
-    const icon = await sourceJson('https://thumbnails.roblox.com/v1/games/icons?size=150x150&format=Png&universeIds=' + g.roblox).catch(() => null);
-    return [{ title: d.name, url: 'https://www.roblox.com/games/' + d.rootPlaceId, time: Date.parse(d.updated) || now,
-      text: String(d.description || '').split('\n')[0], image: icon && icon.data[0] && icon.data[0].imageUrl }];
-  }
   if (g.wiki) {
     // action=raw is the form of the page the wiki's robots file allows; its api.php is not.
     const page = 'https://www.mariowiki.com/' + g.wiki;
@@ -1018,31 +1049,52 @@ async function sourceItems(g, now) {
   });
 }
 async function refreshGameNews(env, now) {
-  const slot = Math.floor(now / (60 * 1000)) * GAMES_PER_RUN;
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
-  const units = gameUnits();
-  for (let i = 0; i < GAMES_PER_RUN; i++) {
-    const unit = units[(slot + i) % units.length], g = unit[0];
+  let top = await readJson(env, accessToken, 'game_news/_top').catch(() => null);
+  if (!top || top.month !== new Date(now).toISOString().slice(0, 7)) {
     try {
-      if (i && g.wiki) await new Promise(r => setTimeout(r, 1100)); // the wiki asks for a second between reads
-      const found = g.apple ? await appleItems(unit) : [[g, await sourceItems(g, now)]];
-      const saved = {};
-      for (const [game, list] of found) {
-        const items = list.map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
-          time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
-          ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
-        if (items.length) saved[game.id] = { at: now, items };
-      }
-      // PATCH replaces only the games named, so one that failed keeps its older news.
-      if (Object.keys(saved).length) await patchJson(env, accessToken, 'game_news', saved);
-    } catch (e) { console.warn('game news', unit.map(x => x.id).join(','), e.message); }
+      top = await robloxTop(now);
+      await putJson(env, accessToken, 'game_news/_top', top);
+    } catch (e) { console.warn('roblox top', e.message); } // last month's list stays
   }
+  const units = gameUnits((top && top.games) || []);
+  const unit = units[Math.floor(now / (60 * 1000)) % units.length], g = unit[0];
+  try {
+    const found = g.apple ? await appleItems(unit) : g.roblox ? await robloxItems(unit) : [[g, await sourceItems(g, now)]];
+    const saved = {};
+    for (const [game, list] of found) {
+      const items = list.map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
+        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
+        ...(n.images ? { images: n.images.map(httpsUrl).filter(Boolean).slice(0, GAME_SHOTS) } : {}),
+        ...(n.facts ? { facts: String(n.facts).slice(0, 160) } : {}),
+        ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
+      if (items.length) saved[game.id] = { at: now, items };
+    }
+    // PATCH replaces only the games named, so one that failed keeps its older news.
+    if (Object.keys(saved).length) await patchJson(env, accessToken, 'game_news', saved);
+  } catch (e) { console.warn('game news', unit.map(x => x.id).join(','), e.message); }
+}
+// The list changes monthly, so an hour's memory is plenty.
+let _topCache = { at: 0, month: '', games: [] };
+async function savedTop(env) {
+  if (Date.now() - _topCache.at < HOUR_MS && _topCache.games.length) return _topCache;
+  try {
+    const d = await readJson(env, await getAccessToken(env.SERVICE_ACCOUNT_JSON), 'game_news/_top');
+    if (d && d.games) _topCache = { at: Date.now(), month: d.month, games: d.games.map(g => ({ id: g.id, name: g.name })) };
+  } catch (e) { console.warn('roblox top', e.message); }
+  return _topCache;
+}
+async function handleGameTop(req, env, corsHeaders) {
+  if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
+  const { month, games } = await savedTop(env);
+  return jsonResp({ month, games }, 200, corsHeaders);
 }
 async function handleGameSearch(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
   if (q.length < 2) return jsonResp({ games: [] }, 200, corsHeaders);
-  const own = GAME_SOURCES.filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
+  const top = (await savedTop(env)).games.filter(t => !GAME_SOURCES.some(g => g.id === t.id));
+  const own = GAME_SOURCES.concat(top).filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
   try {
     const d = await cachedJson('https://store.steampowered.com/api/storesearch/?cc=us&l=en&term=' + encodeURIComponent(q), 86400);
     const games = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id)).slice(0, 8)
@@ -1053,11 +1105,11 @@ async function handleGameSearch(req, env, corsHeaders) {
 function plainNews(s) {
   return String(s || '').replace(/\{STEAM_[A-Z_]+\}\S*/g, ' ').replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ')
     .replace(/\[\/?[a-z*][^\]]{0,200}\]/gi, ' ').replace(/<[^>]{0,200}>/g, ' ').replace(/https?:\/\/\S+/g, ' ')
-    .replace(/\s+/g, ' ').trim().slice(0, 240);
+    .replace(/\s+/g, ' ').trim().slice(0, 600);
 }
 async function handleGameNews(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
-  const apps = [...new Set((new URL(req.url).searchParams.get('apps') || '').split(',').filter(a => /^[1-9]\d{0,9}$/.test(a) || GAME_SOURCES.some(g => g.id === a)))].slice(0, 10);
+  const apps = [...new Set((new URL(req.url).searchParams.get('apps') || '').split(',').filter(a => /^([1-9]\d{0,9}|rbx-[1-9]\d{0,15})$/.test(a) || GAME_SOURCES.some(g => g.id === a)))].slice(0, 10);
   let token = null;
   const lists = await Promise.all(apps.map(async app => {
     try {
@@ -1066,9 +1118,16 @@ async function handleGameNews(req, env, corsHeaders) {
         return Object.values((saved && saved.items) || {}).map(n => ({ ...n, app }));
       }
       // Only the developer's own announcements, not press articles.
-      const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=3&maxlength=600&feeds=steam_community_announcements`, 3600);
-      return ((d.appnews && d.appnews.newsitems) || []).map(n => ({ app: Number(app), title: String(n.title || '').slice(0, 160),
-        url: String(n.url || ''), time: Number(n.date) * 1000, text: plainNews(n.contents) })).filter(n => /^https:\/\//.test(n.url) && n.time > 0);
+      const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=5&maxlength=2000&feeds=steam_community_announcements`, 3600);
+      // A missing player count only drops that line.
+      const now = await cachedJson(`https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${app}`, 3600).catch(() => null);
+      const playing = now && now.response && now.response.player_count;
+      return ((d.appnews && d.appnews.newsitems) || []).map(n => {
+        const shots = (String(n.contents || '').match(/\{STEAM_CLAN(?:_LOC)?_IMAGE\}\/[\w/.-]+\.(?:png|jpe?g|gif|webp)/g) || [])
+          .slice(0, GAME_SHOTS).map(u => u.replace(/\{[A-Z_]+\}/, 'https://clan.akamai.steamstatic.com/images'));
+        return { app: Number(app), title: String(n.title || '').slice(0, 160), url: String(n.url || ''), time: Number(n.date) * 1000,
+          text: plainNews(n.contents), images: shots, ...(playing ? { facts: bigNumber(playing) + ' playing on Steam' } : {}) };
+      }).filter(n => /^https:\/\//.test(n.url) && n.time > 0);
     } catch (e) { return null; }
   }));
   if (apps.length && lists.every(l => l === null)) return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders);

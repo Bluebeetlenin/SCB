@@ -735,3 +735,8 @@
 734|Noch keine Spiele.
 735|Speichern fehlgeschlagen. Versuch es noch einmal.
 736|Eine Liste fasst bis zu 10 Spiele. Entferne zuerst eines.
+737|Top 30 auf Roblox
+738|Monatlich aktualisiert
+739|Mehr anzeigen
+740|Weniger anzeigen
+741|Folgen

@@ -380,6 +380,8 @@ const CHANGELOG=[
     {icon:'sliders',error:'Game news was slow and you had to go looking',fix:'It arrives within an hour, with alerts while SoCloudyBro is open'},
     {icon:'sliders',error:'Some App Store games had no news',fix:'They are now fetched together'},
     {icon:'sliders',error:'Game Updates was one long list',fix:'It has a tidier layout, and you can pin games to the top'},
+    {icon:'sliders',error:'Game news had few details',fix:'Cards now show more pictures, numbers and the full notes'},
+    {icon:'sliders',error:'Popular Roblox games were hard to find',fix:'See the top 30, refreshed monthly, in Game Updates'},
     {icon:'sliders',error:'Your profile could not show your games',fix:'Add favourites, want to play and playing now in Settings'},
   ]},
   {version:'2026.12.28',items:[

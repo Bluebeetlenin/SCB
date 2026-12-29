@@ -735,3 +735,8 @@
 734|No games yet.
 735|E no save. Try again.
 736|One list fit hold 10 games. Comot one first.
+737|Top 30 for Roblox
+738|E dey update every month
+739|Show more
+740|Show small
+741|Follow

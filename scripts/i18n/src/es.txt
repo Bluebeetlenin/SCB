@@ -735,3 +735,8 @@
 734|Aún no hay juegos.
 735|No se pudo guardar. Inténtalo de nuevo.
 736|Una lista admite hasta 10 juegos. Quita uno primero.
+737|Top 30 en Roblox
+738|Se actualiza cada mes
+739|Ver más
+740|Ver menos
+741|Seguir
