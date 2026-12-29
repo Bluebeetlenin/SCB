@@ -540,6 +540,7 @@ async function submitNewGroup(){
       if(bundle&&bundle.wrapped&&Object.keys(bundle.wrapped).length){
         c.wrappedKeys=bundle.wrapped;
         _groupAesCache[key]=bundle.groupKey;
+        _groupKeyFor.set(bundle.groupKey,(bundle.wrapped[me.number]||{}).ct||'');
       }
     }catch(e){}
     convosCache.push(c);

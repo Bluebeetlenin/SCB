@@ -221,3 +221,6 @@ Richer game news and Roblox Top 30 (Dec 29 2026): items carry `images` (up to 3)
 - Quoted replies: the author's name comes from `replyTo.from` when drawn (`quoteAuthor`), and `quotePending` opens a quote on a message whose text is already held.
 - The 3D avatar editor and viewer are removed (owner's request). Saved pictures stay; `users/<n>/avatar3d` data is left in place and still cleared when an account is deleted.
 - The Top 30 is not shown as a list (owner, Dec 29 2026): it only drives which Roblox games the timer covers and search finds. The app no longer calls `/gametop`.
+
+## Dec 30 2026: group history survives a key change (daily inquiry)
+Kicking, banning or leaving replaces the group key (`rotateGroupKey`) and the old one was dropped, so earlier messages stopped opening after a reload. `conversations/<id>/pastKeys` (newest first, 20 at most) now holds the old key's copies for members who stay; `_chatOpener` tries them when the current key fails. A cached key is reopened when the wrapped copy changes. Lost history is not recovered, and a device on an old version still drops the old key when it removes someone. Test `group-history.test.js`.
