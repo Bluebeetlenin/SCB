@@ -718,11 +718,12 @@
  "Sign Out Everywhere": "Se déconnecter partout",
  "End your sessions on all devices, including this one": "Fermez vos sessions sur tous les appareils, y compris celui-ci",
  "Sign Out All": "Tout déconnecter",
- "Follow a game on Steam": "Suivre un jeu sur Steam",
+ "Follow a game": "Suivre un jeu",
  "Search for a game": "Rechercher un jeu",
  "No games found.": "Aucun jeu trouvé.",
  "Game search is not available right now.": "La recherche de jeux est indisponible pour le moment.",
  "No news for your games yet.": "Pas encore d'actualités pour vos jeux.",
  "Game news is not available right now.": "Les actualités des jeux sont indisponibles pour le moment.",
- "Read on Steam": "Lire sur Steam"
+ "Read on Steam": "Lire sur Steam",
+ "Read more": "Lire la suite"
 }

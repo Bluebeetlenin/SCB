@@ -1,4 +1,5 @@
-// Game news: announcements for the Steam games you follow, shown above SCB's own updates.
+// Game news: announcements for the games you follow, shown above SCB's own updates.
+// A Steam game's id is a number; the other games the server knows have a short name.
 // The followed list stays on this device.
 
 const GAMES_KEY='scb_followed_games';
@@ -6,7 +7,7 @@ const GAMES_MAX=10;
 let _gameSearchTimer=null, _gameSearchSeq=0, _gameNewsSeq=0;
 
 function followedGames(){
-  try{ return (JSON.parse(localStorage.getItem(GAMES_KEY))||[]).filter(g=>g&&Number.isInteger(g.id)).slice(0,GAMES_MAX); }
+  try{ return (JSON.parse(localStorage.getItem(GAMES_KEY))||[]).filter(g=>g&&(Number.isInteger(g.id)||/^[a-z0-9-]{2,40}$/.test(g.id))).slice(0,GAMES_MAX); }
   catch(e){ return []; }
 }
 async function _gameAsk(path){
@@ -67,18 +68,22 @@ async function searchGames(q){
 }
 function gameNewsCard(item,name){
   const card=_gameEl('div','update-card');
-  const art=_gameEl('img','game-card-art');
-  art.alt=''; art.loading='lazy';
-  art.src='https://cdn.akamai.steamstatic.com/steam/apps/'+Number(item.app)+'/header.jpg';
-  art.onerror=()=>art.remove();
-  card.appendChild(art);
+  const steam=Number.isInteger(item.app);
+  const src=steam ? 'https://cdn.akamai.steamstatic.com/steam/apps/'+item.app+'/header.jpg' : item.image;
+  if(/^https:\/\//.test(src)){
+    // App icons are square; a wide banner crop would cut them.
+    const art=_gameEl('img',/mzstatic|rbxcdn/.test(src)?'game-card-icon':'game-card-art');
+    art.alt=''; art.loading='lazy'; art.src=src;
+    art.onerror=()=>art.remove();
+    card.appendChild(art);
+  }
   const game=_gameEl('div','update-card-channel',name); game.translate=false; card.appendChild(game);
   card.appendChild(_gameEl('div','update-card-title',item.title));
   // Steam leaves backslashes behind where the text had its own markup.
   if(item.text) card.appendChild(_gameEl('div','update-card-body',item.text.replace(/\\+/g,' ').trim()));
   card.appendChild(_gameEl('div','update-card-time',new Date(item.time).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
   if(/^https:\/\//.test(item.url)){
-    const a=_gameEl('a','game-card-link','Read on Steam');
+    const a=_gameEl('a','game-card-link',steam?'Read on Steam':'Read more');
     a.href=item.url; a.target='_blank'; a.rel='noopener noreferrer';
     card.appendChild(a);
   }

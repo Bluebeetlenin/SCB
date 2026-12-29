@@ -35,4 +35,35 @@ ok(r.s === 200 && asked.filter(u => u.includes('GetNewsForApp')).length === 1, '
 ok(r.d.items.length === 1 && r.d.items[0].text === 'Big fix done', 'text is plain and unsafe links are dropped: ' + JSON.stringify(r.d.items.map(i => i.text)));
 down = true;
 ok((await get('/gamenews?apps=730')).s === 502, 'Steam being down is reported');
+// ---- games that are not on Steam: the timer saves them, the app reads them back
+down = false;
+const saved = {}; const steamFetch = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url); const res = b => new Response(typeof b === 'string' ? b : JSON.stringify(b));
+  if (u.hostname.endsWith('firebasedatabase.app')) {
+    const k = u.pathname.replace(/^\/|\.json$/g, '');
+    if (init.method === 'PUT') { saved[k] = JSON.parse(init.body); return res(null); }
+    return res(saved[k] || null);
+  }
+  if (u.hostname === 'itunes.apple.com') return res({ results: [{ version: '2.0', trackViewUrl: 'https://apps.apple.com/a', currentVersionReleaseDate: '2026-12-01T00:00:00Z', releaseNotes: 'New <b>levels</b>', artworkUrl100: 'javascript:1' }] });
+  if (u.hostname.endsWith('leagueoflegends.com') || u.hostname === 'playvalorant.com') return res('<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { page: { blades: [{ type: 'articleCardGrid', items: [{ title: 'Patch 1', publishedAt: '2026-12-02T00:00:00Z', action: { payload: { url: '/en-us/news/p1' } }, description: { body: 'Notes' }, media: { url: 'https://img.test/a.jpg' } }] }] } } } }) + '</script>');
+  if (u.hostname === 'fortnite-api.com') return res({ data: { date: '2026-12-03T00:00:00Z', motds: [{ title: 'New', body: 'Stuff', tileImage: 'https://img.test/f.jpg' }] } });
+  if (u.hostname === 'games.roblox.com') return res({ data: [{ name: 'Blox', rootPlaceId: 1, updated: '2026-12-04T00:00:00Z', description: 'Event\nmore' }] });
+  if (u.hostname === 'thumbnails.roblox.com') return res({ data: [{ imageUrl: 'https://tr.rbxcdn.com/x.png' }] });
+  if (/playstation|xbox|wowhead/.test(u.hostname)) return res('<rss><channel><item>\n<title><![CDATA[Big &amp; new]]></title><link>https://blog.test/1</link><pubDate>Mon, 28 Dec 2026 17:00:00 +0000</pubDate><description><![CDATA[<p>Hello</p>]]></description></item></channel></rss>');
+  return steamFetch(url, init);
+};
+for (let run = 0; run < 8; run++) await worker.scheduled({ scheduledTime: run * 15 * 60 * 1000 }, env);
+ok(Object.keys(saved).length === 16, 'eight runs cover all sixteen games: ' + Object.keys(saved).length);
+ok(saved['game_news/candy-crush'].items[0].text === 'New levels' && saved['game_news/candy-crush'].items[0].image === '', 'stored text is plain and a bad picture address is dropped');
+ok(saved['game_news/league-of-legends'].items[0].url === 'https://www.leagueoflegends.com/en-us/news/p1', 'patch links are made whole');
+ok(saved['game_news/xbox'].items[0].title === 'Big & new' && saved['game_news/xbox'].items[0].text === 'Hello', 'feeds are read');
+r = await get('/gamenews?apps=570,fortnite,nope');
+ok(r.s === 200 && r.d.items.some(i => i.app === 'fortnite') && r.d.items.some(i => i.app === 570) && !r.d.items.some(i => i.app === 'nope'), 'saved and Steam news come back together');
+r = await get('/gamesearch?q=fort');
+ok(r.d.games[0].id === 'fortnite', 'search finds games that are not on Steam');
+const kept = JSON.stringify(saved);
+globalThis.fetch = async (url, init) => new URL(url).hostname.includes('googleapis') || String(url).includes('firebasedatabase') ? steamFetch(url, init) : new Response('', { status: 500 });
+await worker.scheduled({ scheduledTime: 0 }, env);
+ok(JSON.stringify(saved) === kept, 'a failing source keeps the older news');
 if (failed) process.exit(1); console.log('all passed');

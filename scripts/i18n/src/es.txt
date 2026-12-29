@@ -717,10 +717,11 @@
 716|Cerrar sesión en todas partes
 717|Termina tus sesiones en todos los dispositivos, incluido este
 718|Cerrar todas
-719|Sigue un juego en Steam
+719|Sigue un juego
 720|Busca un juego
 721|No se encontraron juegos.
 722|La búsqueda de juegos no está disponible ahora.
 723|Aún no hay noticias de tus juegos.
 724|Las noticias de juegos no están disponibles ahora.
 725|Leer en Steam
+726|Leer más
