@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-3';
+const WORKER_VERSION = '2026-12-29-gamenews-4';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -858,6 +858,89 @@ const GAME_SOURCES = [
   { id: 'world-of-warcraft', name: 'World of Warcraft', feed: 'https://www.wowhead.com/news/rss/all' },
   // Nintendo's own pages must not be read automatically (their robots file), so this comes from a wiki.
   { id: 'mario-kart-world', name: 'Mario Kart World', wiki: 'Mario_Kart_World_update_history' },
+  { id: 'mario-kart-8-deluxe', name: 'Mario Kart 8 Deluxe', wiki: 'Mario_Kart_8_Deluxe_update_history' },
+  { id: 'super-mario-party-jamboree', name: 'Super Mario Party Jamboree', wiki: 'Super_Mario_Party_Jamboree_update_history' },
+  { id: 'super-mario-bros-wonder', name: 'Super Mario Bros. Wonder', wiki: 'Super_Mario_Bros._Wonder_update_history' },
+  { id: 'super-mario-maker-2', name: 'Super Mario Maker 2', wiki: 'Super_Mario_Maker_2_update_history' },
+  { id: 'donkey-kong-bananza', name: 'Donkey Kong Bananza', wiki: 'Donkey_Kong_Bananza_update_history' },
+  { id: 'teamfight-tactics', name: 'Teamfight Tactics', riot: 'https://teamfighttactics.leagueoflegends.com' },
+  { id: 'wild-rift', name: 'League of Legends: Wild Rift', riot: 'https://wildrift.leagueoflegends.com' },
+  { id: 'hytale', name: 'Hytale', feed: 'https://hytale.com/rss.xml' },
+  { id: 'adopt-me', name: 'Adopt Me! (Roblox)', roblox: 383310974 },
+  { id: 'brookhaven', name: 'Brookhaven (Roblox)', roblox: 1686885941 },
+  { id: 'grow-a-garden', name: 'Grow a Garden (Roblox)', roblox: 7436755782 },
+  { id: 'pet-simulator-99', name: 'Pet Simulator 99 (Roblox)', roblox: 3317771874 },
+  { id: 'doors', name: 'DOORS (Roblox)', roblox: 2440500124 },
+  { id: 'blade-ball', name: 'Blade Ball (Roblox)', roblox: 4777817887 },
+  { id: 'bee-swarm-simulator', name: 'Bee Swarm Simulator (Roblox)', roblox: 601130232 },
+  { id: 'murder-mystery-2', name: 'Murder Mystery 2 (Roblox)', roblox: 66654135 },
+  { id: 'jailbreak', name: 'Jailbreak (Roblox)', roblox: 245662005 },
+  { id: 'arsenal', name: 'Arsenal (Roblox)', roblox: 111958650 },
+  { id: 'tower-of-hell', name: 'Tower of Hell (Roblox)', roblox: 703124385 },
+  { id: 'dress-to-impress', name: 'Dress To Impress (Roblox)', roblox: 5203828273 },
+  { id: 'fisch', name: 'Fisch (Roblox)', roblox: 5750914919 },
+  { id: 'dead-rails', name: 'Dead Rails (Roblox)', roblox: 7018190066 },
+  { id: 'rivals', name: 'RIVALS (Roblox)', roblox: 6035872082 },
+  { id: 'toilet-tower-defense', name: 'Toilet Tower Defense (Roblox)', roblox: 4778845442 },
+  { id: 'bedwars', name: 'BedWars (Roblox)', roblox: 2619619496 },
+  { id: 'da-hood', name: 'Da Hood (Roblox)', roblox: 1008451066 },
+  { id: '99-nights-in-the-forest', name: '99 Nights in the Forest (Roblox)', roblox: 7326934954 },
+  { id: 'steal-a-brainrot', name: 'Steal a Brainrot (Roblox)', roblox: 7709344486 },
+  { id: 'blue-lock-rivals', name: 'Blue Lock Rivals (Roblox)', roblox: 6325068386 },
+  { id: 'the-strongest-battlegrounds', name: 'The Strongest Battlegrounds (Roblox)', roblox: 3808081382 },
+  { id: 'natural-disaster-survival', name: 'Natural Disaster Survival (Roblox)', roblox: 65241 },
+  { id: 'work-at-a-pizza-place', name: 'Work at a Pizza Place (Roblox)', roblox: 47545 },
+  { id: 'berry-avenue', name: 'Berry Avenue (Roblox)', roblox: 3240075297 },
+  { id: 'flee-the-facility', name: 'Flee the Facility (Roblox)', roblox: 372226183 },
+  { id: 'piggy', name: 'Piggy (Roblox)', roblox: 1516533665 },
+  { id: 'anime-adventures', name: 'Anime Adventures (Roblox)', roblox: 3183403065 },
+  { id: 'king-legacy', name: 'King Legacy (Roblox)', roblox: 1451439645 },
+  { id: 'evade', name: 'Evade (Roblox)', roblox: 3647333358 },
+  { id: 'forsaken', name: 'Forsaken (Roblox)', roblox: 6331902150 },
+  { id: 'build-a-boat-for-treasure', name: 'Build A Boat For Treasure (Roblox)', roblox: 210851291 },
+  { id: 'fling-things-and-people', name: 'Fling Things and People (Roblox)', roblox: 2668101271 },
+  { id: 'welcome-to-bloxburg', name: 'Welcome to Bloxburg (Roblox)', roblox: 88070565 },
+  { id: 'fish-it', name: 'Fish It (Roblox)', roblox: 6701277882 },
+  { id: 'roblox-app', name: 'Roblox', apple: 431946152 },
+  { id: 'gossip-harbor', name: 'Gossip Harbor', apple: 1623318294 },
+  { id: 'monopoly-go', name: 'MONOPOLY GO!', apple: 1621328561 },
+  { id: 'royal-match', name: 'Royal Match', apple: 1482155847 },
+  { id: 'kingshot', name: 'Kingshot', apple: 6739554056 },
+  { id: 'whiteout-survival', name: 'Whiteout Survival', apple: 6443575749 },
+  { id: 'royal-kingdom', name: 'Royal Kingdom', apple: 1606549505 },
+  { id: 'township', name: 'Township', apple: 638689075 },
+  { id: 'last-war-survival', name: 'Last War: Survival', apple: 6448786147 },
+  { id: 'gardenscapes', name: 'Gardenscapes', apple: 1105855019 },
+  { id: 'toon-blast', name: 'Toon Blast', apple: 1176027022 },
+  { id: 'match-factory', name: 'Match Factory!', apple: 6449094229 },
+  { id: 'nyt-games-wordle', name: 'NYT Games: Wordle', apple: 307569751 },
+  { id: 'chess-com', name: 'Chess.com', apple: 329218549 },
+  { id: 'fishdom', name: 'Fishdom', apple: 664575829 },
+  { id: 'homescapes', name: 'Homescapes', apple: 1195621598 },
+  { id: 'candy-crush-soda-saga', name: 'Candy Crush Soda Saga', apple: 850417475 },
+  { id: 'call-of-duty-mobile', name: 'Call of Duty: Mobile', apple: 1287282214 },
+  { id: 'pubg-mobile', name: 'PUBG Mobile', apple: 1330123889 },
+  { id: 'dragon-ball-legends', name: 'Dragon Ball Legends', apple: 1358222641 },
+  { id: 'dragon-ball-z-dokkan-battle', name: 'Dragon Ball Z Dokkan Battle', apple: 951627425 },
+  { id: 'toy-blast', name: 'Toy Blast', apple: 890378044 },
+  { id: 'pokemon-tcg-pocket', name: 'Pokémon TCG Pocket', apple: 6479970832 },
+  { id: 'efootball', name: 'eFootball', apple: 1117270703 },
+  { id: 'ea-sports-fc-mobile', name: 'EA SPORTS FC Mobile', apple: 1094930513 },
+  { id: 'minecraft', name: 'Minecraft', apple: 479516143 },
+  { id: 'triple-match-3d', name: 'Triple Match 3D', apple: 1607122287 },
+  { id: 'block-blast', name: 'Block Blast', apple: 1617391485 },
+  { id: '8-ball-pool', name: '8 Ball Pool', apple: 543186831 },
+  { id: 'sudoku-com', name: 'Sudoku.com', apple: 1193508329 },
+  { id: 'wordscapes', name: 'Wordscapes', apple: 1207472156 },
+  { id: 'brawl-stars', name: 'Brawl Stars', apple: 1229016807 },
+  { id: 'evony', name: 'Evony', apple: 1098157959 },
+  { id: 'magic-tiles-3', name: 'Magic Tiles 3', apple: 1443446174 },
+  { id: 'paper-io-2', name: 'Paper.io 2', apple: 1423046460 },
+  { id: 'mob-control', name: 'Mob Control', apple: 1562817072 },
+  { id: 'merge-mansion', name: 'Merge Mansion', apple: 1484442152 },
+  { id: 'travel-town', name: 'Travel Town', apple: 1521236603 },
+  { id: 'dice-dreams', name: 'Dice Dreams', apple: 1484468651 },
+  { id: 'color-block-jam', name: 'Color Block Jam', apple: 6504332779 },
 ];
 const GAMES_PER_RUN = 2, GAME_ITEMS = 5;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
@@ -875,7 +958,7 @@ function wikiVersions(raw) {
     const text = body.split('\n').filter(l => /^\*[^*]/.test(l)).join(' ')
       .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|\{\{[^{}]*\}\}|'{2,}|^\*|\s\*/g, ' ')
       .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1');
-    const date = (body.match(/released on ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1];
+    const date = (body.replace(/[\[\]]/g, '').match(/released on ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1];
     out.push({ title: parts[i], time: Date.parse(date + ' UTC'), text, credit: 'Super Mario Wiki' });
   }
   return out;
@@ -920,11 +1003,11 @@ async function sourceItems(g, now) {
   const xml = await sourceText(g.feed);
   return xml.split(/<item[\s>]/).slice(1, GAME_ITEMS + 1).map(part => {
     const tag = n => xmlText((part.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>')) || [])[1]).trim();
-    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: tag('description') };
+    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: xmlText(tag('description')) }; // some feeds escape their text twice
   });
 }
 async function refreshGameNews(env, now) {
-  const slot = Math.floor(now / (15 * 60 * 1000)) * GAMES_PER_RUN;
+  const slot = Math.floor(now / (5 * 60 * 1000)) * GAMES_PER_RUN;
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   for (let i = 0; i < GAMES_PER_RUN; i++) {
     const g = GAME_SOURCES[(slot + i) % GAME_SOURCES.length];
@@ -940,7 +1023,7 @@ async function handleGameSearch(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
   if (q.length < 2) return jsonResp({ games: [] }, 200, corsHeaders);
-  const own = GAME_SOURCES.filter(g => g.name.toLowerCase().includes(q)).slice(0, 4).map(g => ({ id: g.id, name: g.name }));
+  const own = GAME_SOURCES.filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
   try {
     const d = await cachedJson('https://store.steampowered.com/api/storesearch/?cc=us&l=en&term=' + encodeURIComponent(q), 86400);
     const games = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id)).slice(0, 8)
