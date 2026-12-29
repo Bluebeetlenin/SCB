@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "بتزوّق اللوجو والألوان في الأعياد والأيام الوطنية",
  "Animated emoji": "إيموجي متحرك",
  "Emoji in messages and reactions move": "الإيموجي في الرسايل والتفاعلات بيتحرك",
- "See 3D avatar": "شوف الأفاتار الـ3D",
- "Make a 3D avatar": "اعمل أفاتار 3D",
- "Your 3D avatar": "الأفاتار الـ3D بتاعك",
  "Save as my picture": "خليها صورتي",
  "Add friend": "ضيف صاحب",
  "Meeting name (optional)": "اسم الميتنج (اختياري)",
@@ -642,7 +639,6 @@
  "Accent colour": "لون التفاصيل",
  "Not supported": "مش مدعوم",
  "Saved": "اتحفظ",
- "Your 3D avatar is now your profile picture.": "الأفاتار الـ3D بقى صورة بروفايلك.",
  "Join video call": "ادخل مكالمة الفيديو",
  "Watch stream": "اتفرج على البث",
  "Already in a meeting": "إنت في ميتنج بالفعل",
@@ -740,5 +736,11 @@
  "Updated monthly": "بتتحدث كل شهر",
  "Show more": "اعرض أكتر",
  "Show less": "اعرض أقل",
- "Follow": "تابع"
+ "Follow": "تابع",
+ "All games": "كل الألعاب",
+ "Show only this game": "اعرض اللعبة دي بس",
+ "About this game": "عن اللعبة دي",
+ "Last updated": "آخر تحديث",
+ "Open the game": "افتح اللعبة",
+ "No news for this game yet.": "مفيش أخبار للعبة دي لسه."
 }

@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-8';
+const WORKER_VERSION = '2026-12-29-gamenews-9';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -945,7 +945,7 @@ const GAME_SOURCES = [
   { id: 'dice-dreams', name: 'Dice Dreams', apple: 1484468651 },
   { id: 'color-block-jam', name: 'Color Block Jam', apple: 6504332779 },
 ];
-const GAME_ITEMS = 5, GAME_BATCH = 10, GAME_SHOTS = 3, ROBLOX_TOP = 30;
+const GAME_ITEMS = 5, GAME_BATCH = 10, ROBLOX_BATCH = 5, GAME_SHOTS = 6, GAME_TEXT = 8000, ROBLOX_TOP = 30;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
 function xmlText(s) {
   return String(s || '').replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')
@@ -958,8 +958,8 @@ function wikiVersions(raw) {
   const out = [];
   for (let i = parts.length - 2; i >= 1 && out.length < GAME_ITEMS; i -= 2) {
     const body = parts[i + 1].split(/^==[^=]/m)[0];
-    const text = body.split('\n').filter(l => /^\*[^*]/.test(l)).join(' ')
-      .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|\{\{[^{}]*\}\}|'{2,}|^\*|\s\*/g, ' ')
+    const text = body.split('\n').filter(l => /^\*[^*]/.test(l)).join('\n')
+      .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|\{\{[^{}]*\}\}|'{2,}/g, ' ').replace(/(^|\s)\*(?=\S)/g, '\n• ')
       .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1');
     const date = (body.replace(/[\[\]]/g, '').match(/released on ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1];
     out.push({ title: parts[i], time: Date.parse(date + ' UTC'), text, credit: 'Super Mario Wiki' });
@@ -985,17 +985,43 @@ async function appleItems(games) {
         a.genres && a.genres.filter(x => x !== 'Games')[0], a.fileSizeBytes && Math.round(a.fileSizeBytes / 1048576) + ' MB']) }] : []];
   });
 }
+// Roblox lists announcements oldest first, so ask only for recent ones: two months of them,
+// or a year of them for a quiet game.
+async function robloxEvents(universe, now = Date.now()) {
+  for (const days of [60, 365]) {
+    const base = 'https://apis.roblox.com/virtual-events/v1/universes/' + universe + '/virtual-events?limit=50&fromUtc=' + new Date(now - days * 86400000).toISOString();
+    let list = [], cursor = '';
+    for (let page = 0; page < 3; page++) {
+      const d = await sourceJson(base + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+      list = list.concat(d.data || []);
+      cursor = d.nextPageCursor;
+      if (!cursor) break;
+    }
+    list = list.filter(e => e && e.eventVisibility !== 'private' && e.eventStatus !== 'cancelled');
+    if (list.length) return list.sort((a, b) => (Date.parse(b.createdUtc) || 0) - (Date.parse(a.createdUtc) || 0)).slice(0, GAME_ITEMS - 1);
+  }
+  return [];
+}
+// A Roblox game's post is the game itself, then the updates its developer announced.
 async function robloxItems(games) {
   const ids = games.map(g => g.roblox).join(',');
   const found = (await sourceJson('https://games.roblox.com/v1/games?universeIds=' + ids)).data;
-  const pictures = await sourceJson('https://thumbnails.roblox.com/v1/games/multiget/thumbnails?size=768x432&format=Png&countPerUniverse=' + (GAME_SHOTS + 1) + '&universeIds=' + ids).catch(() => null);
-  return games.map(g => {
+  const pictures = await sourceJson('https://thumbnails.roblox.com/v1/games/multiget/thumbnails?size=768x432&format=Png&countPerUniverse=' + GAME_SHOTS + '&universeIds=' + ids).catch(() => null);
+  // A game whose announcements cannot be read still gets its own entry.
+  const events = await Promise.all(games.map(g => robloxEvents(g.roblox).catch(() => [])));
+  const mediaIds = events.flat().map(e => e.thumbnails && e.thumbnails[0] && e.thumbnails[0].mediaId).filter(Number.isInteger);
+  const media = mediaIds.length ? await sourceJson('https://thumbnails.roblox.com/v1/assets?size=768x432&format=Png&assetIds=' + mediaIds.join(',')).catch(() => null) : null;
+  const picture = e => ((((media && media.data) || []).find(m => m.targetId === ((e.thumbnails || [])[0] || {}).mediaId)) || {}).imageUrl;
+  return games.map((g, n) => {
     const d = found.find(r => r.id === g.roblox);
+    if (!d) return [g, []];
+    const url = 'https://www.roblox.com/games/' + d.rootPlaceId;
     const shots = ((((pictures && pictures.data) || []).find(p => p.universeId === g.roblox) || {}).thumbnails || []).map(t => t.imageUrl).filter(Boolean);
-    return [g, d ? [{ title: d.name, url: 'https://www.roblox.com/games/' + d.rootPlaceId, time: Date.parse(d.updated) || Date.now(),
-      text: String(d.description || '').replace(/\n+/g, ' '), image: shots[0], images: shots.slice(1),
+    const about = { title: d.name, url, time: Date.parse(d.updated) || Date.now(), text: d.description, image: shots[0], images: shots.slice(1), about: true,
       facts: gameFacts([d.playing >= 0 && bigNumber(d.playing) + ' playing', d.visits && bigNumber(d.visits) + ' visits',
-        d.favoritedCount && bigNumber(d.favoritedCount) + ' favourites', d.genre_l1 || d.genre]) }] : []];
+        d.favoritedCount && bigNumber(d.favoritedCount) + ' favourites', d.genre_l1 || d.genre]) };
+    return [g, [about, ...events[n].map(e => ({ title: e.displayTitle || e.title, url, time: Date.parse(e.createdUtc) || Date.parse(e.eventTime && e.eventTime.startUtc),
+      text: e.displayDescription || e.description, image: picture(e) }))]];
   });
 }
 // Roblox's own "top playing now" list, read once a month. Games rated for adults are left out,
@@ -1011,15 +1037,16 @@ async function robloxTop(now) {
   if (!games.length) throw new Error('empty top list');
   return { month: new Date(now).toISOString().slice(0, 7), games };
 }
-// What one turn of the timer fetches: a single game, or ten App Store or Roblox games together.
+// What one turn of the timer fetches: a single game, ten App Store games or five Roblox games.
 function gameUnits(top = []) {
   const units = GAME_SOURCES.filter(g => !g.apple && !g.roblox).map(g => [g]);
   const roblox = GAME_SOURCES.filter(g => g.roblox);
   roblox.push(...top.filter(g => !roblox.some(r => r.roblox === g.roblox)));
-  for (const list of [GAME_SOURCES.filter(g => g.apple), roblox])
-    for (let i = 0; i < list.length; i += GAME_BATCH) units.push(list.slice(i, i + GAME_BATCH));
+  for (const [list, size] of [[GAME_SOURCES.filter(g => g.apple), GAME_BATCH], [roblox, ROBLOX_BATCH]])
+    for (let i = 0; i < list.length; i += size) units.push(list.slice(i, i + size));
   return units;
 }
+const longer = (a, b) => (plainNews(b).length > plainNews(a).length ? b : a);
 async function sourceItems(g, now) {
   if (g.riot) {
     const html = await sourceText(g.riot + '/en-us/news/tags/patch-notes/');
@@ -1044,8 +1071,10 @@ async function sourceItems(g, now) {
   const xml = await sourceText(g.feed);
   return xml.split(/<item[\s>]/).slice(1, GAME_ITEMS + 1).map(part => {
     const tag = n => xmlText((part.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>')) || [])[1]).trim();
-    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: xmlText(tag('description')), // some feeds escape their text twice
-      image: xmlText((part.match(/<media:(?:content|thumbnail)[^>]*?\surl="([^"]+)"/) || part.match(/<img[^>]*?\ssrc="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/) || [])[1]) };
+    const pictures = [...new Set([...part.matchAll(/<media:(?:content|thumbnail)[^>]*?\surl="([^"]+)"|<img[^>]*?\ssrc="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/g)]
+      .map(m => xmlText(m[1] || m[2])))];
+    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: longer(xmlText(tag('description')), tag('content:encoded')), // some feeds escape their text twice
+      image: pictures[0], images: pictures.slice(1) };
   });
 }
 async function refreshGameNews(env, now) {
@@ -1067,6 +1096,7 @@ async function refreshGameNews(env, now) {
         time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
         ...(n.images ? { images: n.images.map(httpsUrl).filter(Boolean).slice(0, GAME_SHOTS) } : {}),
         ...(n.facts ? { facts: String(n.facts).slice(0, 160) } : {}),
+        ...(n.about ? { about: true } : {}),
         ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
       if (items.length) saved[game.id] = { at: now, items };
     }
@@ -1102,10 +1132,13 @@ async function handleGameSearch(req, env, corsHeaders) {
     return jsonResp({ games: own.concat(games) }, 200, corsHeaders);
   } catch (e) { return own.length ? jsonResp({ games: own }, 200, corsHeaders) : jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders); }
 }
+// Plain text that keeps its lines: paragraphs, headings and list points stay apart.
 function plainNews(s) {
-  return String(s || '').replace(/\{STEAM_[A-Z_]+\}\S*/g, ' ').replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ')
+  return String(s || '').replace(/\[img[^\]]*\][^\[]*\[\/img\]|\[previewyoutube[^\]]*\]\[\/previewyoutube\]/gi, ' ')
+    .replace(/\{STEAM_[A-Z_]+\}\S*/g, ' ').replace(/\[\*\]|<li[^>]{0,200}>/gi, '\n• ')
+    .replace(/\[\/?(?:p|h\d|list|olist|br)[^\]]{0,40}\]|<\/?(?:p|h\d|br|ul|ol|div)\b[^>]{0,200}>/gi, '\n')
     .replace(/\[\/?[a-z*][^\]]{0,200}\]/gi, ' ').replace(/<[^>]{0,200}>/g, ' ').replace(/https?:\/\/\S+/g, ' ')
-    .replace(/\s+/g, ' ').trim().slice(0, 600);
+    .replace(/[^\S\n]+/g, ' ').replace(/ ?\n[\n ]*/g, '\n').replace(/• *\n/g, '• ').trim().slice(0, GAME_TEXT);
 }
 async function handleGameNews(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
@@ -1118,15 +1151,15 @@ async function handleGameNews(req, env, corsHeaders) {
         return Object.values((saved && saved.items) || {}).map(n => ({ ...n, app }));
       }
       // Only the developer's own announcements, not press articles.
-      const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=5&maxlength=2000&feeds=steam_community_announcements`, 3600);
+      const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=5&maxlength=0&feeds=steam_community_announcements`, 3600);
       // A missing player count only drops that line.
       const now = await cachedJson(`https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${app}`, 3600).catch(() => null);
       const playing = now && now.response && now.response.player_count;
       return ((d.appnews && d.appnews.newsitems) || []).map(n => {
-        const shots = (String(n.contents || '').match(/\{STEAM_CLAN(?:_LOC)?_IMAGE\}\/[\w/.-]+\.(?:png|jpe?g|gif|webp)/g) || [])
-          .slice(0, GAME_SHOTS).map(u => u.replace(/\{[A-Z_]+\}/, 'https://clan.akamai.steamstatic.com/images'));
+        const body = String(n.contents || '').replace(/\{STEAM_CLAN(?:_LOC)?_IMAGE\}/g, 'https://clan.akamai.steamstatic.com/images');
+        const shots = [...new Set(body.match(/https:\/\/[^\s"'\[\]<>]+?\.(?:png|jpe?g|gif|webp)/g) || [])].slice(0, GAME_SHOTS);
         return { app: Number(app), title: String(n.title || '').slice(0, 160), url: String(n.url || ''), time: Number(n.date) * 1000,
-          text: plainNews(n.contents), images: shots, ...(playing ? { facts: bigNumber(playing) + ' playing on Steam' } : {}) };
+          text: plainNews(body), image: shots[0] || '', images: shots.slice(1), ...(playing ? { facts: bigNumber(playing) + ' playing on Steam' } : {}) };
       }).filter(n => /^https:\/\//.test(n.url) && n.time > 0);
     } catch (e) { return null; }
   }));

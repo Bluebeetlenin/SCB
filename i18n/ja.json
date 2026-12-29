@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "祝日や記念日にロゴと色を飾ります",
  "Animated emoji": "動く絵文字",
  "Emoji in messages and reactions move": "メッセージやリアクションの絵文字が動きます",
- "See 3D avatar": "3Dアバターを見る",
- "Make a 3D avatar": "3Dアバターを作る",
- "Your 3D avatar": "あなたの3Dアバター",
  "Save as my picture": "自分の写真にする",
  "Add friend": "友達に追加",
  "Meeting name (optional)": "ミーティング名（任意）",
@@ -642,7 +639,6 @@
  "Accent colour": "差し色",
  "Not supported": "非対応",
  "Saved": "保存しました",
- "Your 3D avatar is now your profile picture.": "3Dアバターがプロフィール写真になりました。",
  "Join video call": "ビデオ通話に参加",
  "Watch stream": "配信を見る",
  "Already in a meeting": "すでにミーティング中です",
@@ -740,5 +736,11 @@
  "Updated monthly": "毎月更新",
  "Show more": "もっと見る",
  "Show less": "閉じる",
- "Follow": "フォロー"
+ "Follow": "フォロー",
+ "All games": "すべてのゲーム",
+ "Show only this game": "このゲームだけを表示",
+ "About this game": "このゲームについて",
+ "Last updated": "最終更新",
+ "Open the game": "ゲームを開く",
+ "No news for this game yet.": "このゲームのニュースはまだありません。"
 }

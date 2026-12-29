@@ -553,190 +553,192 @@
 552|Yana ƙawata tambari da launuka a ranakun bukukuwa da na ƙasa
 553|Emoji masu motsi
 554|Emoji a saƙonni da martani suna motsi
-555|Duba avatar 3D
-556|Yi avatar 3D
-557|Avatar ɗinka na 3D
-558|Mai da shi hotona
-559|Ƙara aboki
-560|Sunan taro (na zaɓi)
-561|Girman kyamara
-562|Girman hira
-563|Hira
-564|Daidaita bidiyo
-565|Ba a iya ajiyewa ba
-566|An tura buƙatar abota
-567|Yanzu kun zama abokai
-568|Buƙatun abota
-569|Abokanka
-570|Babu abokai tukuna. Ƙara wani da lambarsa.
-571|Ba a kunna abokai ba tukuna. A sake gwadawa anjima.
-572|Cire
-573|Karɓi buƙatar abota
-574|An tura buƙata · Soke
-575|Duba
-576|Gajere
-577|Dogo
-578|Dunƙulen gashi
-579|Mai lanƙwasa
-580|Mohawk
-581|Jelar doki
-582|Hijabi
-583|Rawani
-584|Murmushi
-585|Babban murmushi
-586|Natsuwa
-587|Kifta ido
-588|Mamaki
-589|Riga mai hula
-590|Kwat
-591|Riga
-592|Rigar wasa
-593|Doguwar alkyabba
-594|Wando
-595|Gajeren wando
-596|Siket
-597|Hular kwano
-598|Hular sanyi
-599|Kambi
-600|Hular biki
-601|Hular Santa
-602|Doguwar hula
-603|Zagaye
-604|Murabba'i
-605|Tabarau
-606|A tsaye
-607|Ɗaga hannu
-608|Zaman lafiya
-609|Babban yatsa sama
-610|Hannaye a naɗe
-611|Hannaye a ƙugu
-612|Rawa
-613|A zaune
-614|Na'urar kunne
-615|Gyale
-616|Sarƙa
-617|Agogo
-618|Jakar baya
-619|Mayafi
-620|Fikafikai
-621|Jiki
-622|Gashi
-623|Tufafi
-624|Ƙari
-625|Tsayuwa
-626|Fata
-627|Fuska
-628|Idanu
-629|Bango
-630|Salo
-631|Launin gashi
-632|Launin mayafi da ado
-633|Tufan sama
-634|Launin sama
-635|Tufan ƙasa
-636|Launin ƙasa
-637|Hula
-638|Gilashi
-639|Kayan sawa
-640|Launin ado
-641|Ba a tallafawa
-642|An ajiye
-643|Avatar ɗinka na 3D yanzu shi ne hoton bayaninka.
-644|Shiga kiran bidiyo
-645|Kalli watsawa
-646|Kana cikin taro tuni
-647|Babu shi
-648|Kana kai-tsaye
-649|Danna Raba allo don ƙara allonka.
-650|Ba a iya farawa ba
-651|Ba a iya shiga ba
-652|Ya fara kiran bidiyo
-653|Ya fara watsawa
-654|Ya ƙare
-655|Allonka
-656|Barka da Sabuwar Shekara
-657|Barka da Kirsimeti
-658|Barka da Ranar Ƙasa ta Bahrain
-659|Barka da Diwali
-660|Barka da Halloween
-661|Barka da Ranar Godiya
-662|Barka da Ranar St Patrick
-663|Barka da Ranar Masoya
-664|Barka da Ranar 'Yanci, Afirka ta Kudu
-665|Barka da Ranar 'Yanci, Amurka
-666|Barka da Ranar Bastille
-667|Barka da Ranar 'Yanci, Indiya
-668|Barka da Sallah
-669|Barka da Sabuwar Shekarar Wata
-670|Shirin mako
-671|Juya kyamara
-672|Kiran bidiyo na shigowa…
-673|Yi watsi
-674|Shiga
-675|Kowa ya fita.
-676|Hirar da aka kulle
-677|Ba a iya sauyawa ba
-678|Wannan na’urar ba ta da wata kyamara.
-679|Wannan na’urar ba za ta iya raba allonta ba. Juya kyamara don nuna abin da ke kewaye da kai.
-680|Zane daga Twemoji da game-icons.net (CC BY)
-681|Shafin farko yana jinkirin buɗewa a waya
-682|Yanzu yana ɗora kaɗan kafin ka buƙata
-683|Emoji masu motsi sun daina motsi
-684|Sun sake motsi
-685|Wasu maɓallan mataimaki kuskure kawai suke nunawa
-686|Yanzu suna tambayar abin da suke buƙata
-687|Emoji na waya da wuya a gan shi a yanayin duhu
-688|Yanzu ya fi haske
-689|Akwatin GIF da emoji yana rufe yawancin hirar
-690|Yanzu ƙaramin akwati ne a kusurwa
-691|Wasu wasanni suna nuna kuskure maimakon wasan
-692|Yanzu suna buɗewa daidai
-693|Wasan Hangman bai ba da alama ba kuma amsawa da wuya
-694|Yanzu yana nuna haruffan alama da akwatin amsa
-695|Shiga don zato
-696|Yi zato
-697|Ba wannan kalmar ba ce
-698|Sake gwadawa.
-699|Duk hirar tana ƙyalƙyali idan saƙo ya iso
-700|Yanzu sabon saƙon ne kawai yake motsi
-701|Wasu kalaman batsa suna wuce tacewa
-702|Yanzu ana toshe rubutun da aka ɓoye ma
-703|Wasanni da GIF ba su da kyan gani
-704|Yanzu sun fi tsabta
-705|Saƙonnin duba fayil sun cika hirarka
-706|Fayiloli suna zama dusashe har sai an duba
-707|Neman GIF ya daina aiki
-708|Yanzu GIF suna zuwa daga Klipy
-709|Yawancin GIF suna ɓoye a gefe
-710|Gungura ƙasa don ganin su duka
-711|Buɗe fayil da aka raba yana tambaya kan hanyar waje
-712|Fayilolin hirarka suna buɗewa kai tsaye
-713|Ba za a iya ajiye wasu canje-canje a wannan na’urar ba. Ka rage abubuwa don samun sarari.
-714|Cikar ma’ajiyar na’ura ta hana canza jigo da buɗe saituna
-715|Duka suna aiki yanzu, kuma za a gaya maka abin da ba a ajiye ba
-716|Fita Daga Ko'ina
-717|Ƙare zamanka a duk na'urori, har da wannan
-718|Fita Duka
-719|Bi wani wasa
-720|Nemo wani wasa
-721|Ba a samu wasanni ba.
-722|Neman wasanni ba ya samuwa yanzu.
-723|Babu labarai na wasanninka tukuna.
-724|Labaran wasanni ba sa samuwa yanzu.
-725|Karanta a Steam
-726|Kara karantawa
-727|Wasannina
-728|Wasannin da na fi so
-729|Ina son yin su
-730|Ina yi yanzu
-731|+ Ƙara
-732|Cire daga sama
-733|Daina bi
-734|Babu wasa tukuna.
-735|Ba a iya ajiyewa ba. Sake gwadawa.
-736|Jeri yana ɗaukar wasanni 10. Fara cire ɗaya.
-737|Manyan 30 a Roblox
-738|Ana sabuntawa kowane wata
-739|Nuna ƙari
-740|Nuna kaɗan
-741|Bi
+555|Mai da shi hotona
+556|Ƙara aboki
+557|Sunan taro (na zaɓi)
+558|Girman kyamara
+559|Girman hira
+560|Hira
+561|Daidaita bidiyo
+562|Ba a iya ajiyewa ba
+563|An tura buƙatar abota
+564|Yanzu kun zama abokai
+565|Buƙatun abota
+566|Abokanka
+567|Babu abokai tukuna. Ƙara wani da lambarsa.
+568|Ba a kunna abokai ba tukuna. A sake gwadawa anjima.
+569|Cire
+570|Karɓi buƙatar abota
+571|An tura buƙata · Soke
+572|Duba
+573|Gajere
+574|Dogo
+575|Dunƙulen gashi
+576|Mai lanƙwasa
+577|Mohawk
+578|Jelar doki
+579|Hijabi
+580|Rawani
+581|Murmushi
+582|Babban murmushi
+583|Natsuwa
+584|Kifta ido
+585|Mamaki
+586|Riga mai hula
+587|Kwat
+588|Riga
+589|Rigar wasa
+590|Doguwar alkyabba
+591|Wando
+592|Gajeren wando
+593|Siket
+594|Hular kwano
+595|Hular sanyi
+596|Kambi
+597|Hular biki
+598|Hular Santa
+599|Doguwar hula
+600|Zagaye
+601|Murabba'i
+602|Tabarau
+603|A tsaye
+604|Ɗaga hannu
+605|Zaman lafiya
+606|Babban yatsa sama
+607|Hannaye a naɗe
+608|Hannaye a ƙugu
+609|Rawa
+610|A zaune
+611|Na'urar kunne
+612|Gyale
+613|Sarƙa
+614|Agogo
+615|Jakar baya
+616|Mayafi
+617|Fikafikai
+618|Jiki
+619|Gashi
+620|Tufafi
+621|Ƙari
+622|Tsayuwa
+623|Fata
+624|Fuska
+625|Idanu
+626|Bango
+627|Salo
+628|Launin gashi
+629|Launin mayafi da ado
+630|Tufan sama
+631|Launin sama
+632|Tufan ƙasa
+633|Launin ƙasa
+634|Hula
+635|Gilashi
+636|Kayan sawa
+637|Launin ado
+638|Ba a tallafawa
+639|An ajiye
+640|Shiga kiran bidiyo
+641|Kalli watsawa
+642|Kana cikin taro tuni
+643|Babu shi
+644|Kana kai-tsaye
+645|Danna Raba allo don ƙara allonka.
+646|Ba a iya farawa ba
+647|Ba a iya shiga ba
+648|Ya fara kiran bidiyo
+649|Ya fara watsawa
+650|Ya ƙare
+651|Allonka
+652|Barka da Sabuwar Shekara
+653|Barka da Kirsimeti
+654|Barka da Ranar Ƙasa ta Bahrain
+655|Barka da Diwali
+656|Barka da Halloween
+657|Barka da Ranar Godiya
+658|Barka da Ranar St Patrick
+659|Barka da Ranar Masoya
+660|Barka da Ranar 'Yanci, Afirka ta Kudu
+661|Barka da Ranar 'Yanci, Amurka
+662|Barka da Ranar Bastille
+663|Barka da Ranar 'Yanci, Indiya
+664|Barka da Sallah
+665|Barka da Sabuwar Shekarar Wata
+666|Shirin mako
+667|Juya kyamara
+668|Kiran bidiyo na shigowa…
+669|Yi watsi
+670|Shiga
+671|Kowa ya fita.
+672|Hirar da aka kulle
+673|Ba a iya sauyawa ba
+674|Wannan na’urar ba ta da wata kyamara.
+675|Wannan na’urar ba za ta iya raba allonta ba. Juya kyamara don nuna abin da ke kewaye da kai.
+676|Zane daga Twemoji da game-icons.net (CC BY)
+677|Shafin farko yana jinkirin buɗewa a waya
+678|Yanzu yana ɗora kaɗan kafin ka buƙata
+679|Emoji masu motsi sun daina motsi
+680|Sun sake motsi
+681|Wasu maɓallan mataimaki kuskure kawai suke nunawa
+682|Yanzu suna tambayar abin da suke buƙata
+683|Emoji na waya da wuya a gan shi a yanayin duhu
+684|Yanzu ya fi haske
+685|Akwatin GIF da emoji yana rufe yawancin hirar
+686|Yanzu ƙaramin akwati ne a kusurwa
+687|Wasu wasanni suna nuna kuskure maimakon wasan
+688|Yanzu suna buɗewa daidai
+689|Wasan Hangman bai ba da alama ba kuma amsawa da wuya
+690|Yanzu yana nuna haruffan alama da akwatin amsa
+691|Shiga don zato
+692|Yi zato
+693|Ba wannan kalmar ba ce
+694|Sake gwadawa.
+695|Duk hirar tana ƙyalƙyali idan saƙo ya iso
+696|Yanzu sabon saƙon ne kawai yake motsi
+697|Wasu kalaman batsa suna wuce tacewa
+698|Yanzu ana toshe rubutun da aka ɓoye ma
+699|Wasanni da GIF ba su da kyan gani
+700|Yanzu sun fi tsabta
+701|Saƙonnin duba fayil sun cika hirarka
+702|Fayiloli suna zama dusashe har sai an duba
+703|Neman GIF ya daina aiki
+704|Yanzu GIF suna zuwa daga Klipy
+705|Yawancin GIF suna ɓoye a gefe
+706|Gungura ƙasa don ganin su duka
+707|Buɗe fayil da aka raba yana tambaya kan hanyar waje
+708|Fayilolin hirarka suna buɗewa kai tsaye
+709|Ba za a iya ajiye wasu canje-canje a wannan na’urar ba. Ka rage abubuwa don samun sarari.
+710|Cikar ma’ajiyar na’ura ta hana canza jigo da buɗe saituna
+711|Duka suna aiki yanzu, kuma za a gaya maka abin da ba a ajiye ba
+712|Fita Daga Ko'ina
+713|Ƙare zamanka a duk na'urori, har da wannan
+714|Fita Duka
+715|Bi wani wasa
+716|Nemo wani wasa
+717|Ba a samu wasanni ba.
+718|Neman wasanni ba ya samuwa yanzu.
+719|Babu labarai na wasanninka tukuna.
+720|Labaran wasanni ba sa samuwa yanzu.
+721|Karanta a Steam
+722|Kara karantawa
+723|Wasannina
+724|Wasannin da na fi so
+725|Ina son yin su
+726|Ina yi yanzu
+727|+ Ƙara
+728|Cire daga sama
+729|Daina bi
+730|Babu wasa tukuna.
+731|Ba a iya ajiyewa ba. Sake gwadawa.
+732|Jeri yana ɗaukar wasanni 10. Fara cire ɗaya.
+733|Manyan 30 a Roblox
+734|Ana sabuntawa kowane wata
+735|Nuna ƙari
+736|Nuna kaɗan
+737|Bi
+738|Duk wasanni
+739|Nuna wannan wasan kawai
+740|Game da wannan wasa
+741|Sabuntawa ta ƙarshe
+742|Buɗe wasan
+743|Babu labarin wannan wasan tukuna.

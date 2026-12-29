@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="/css/utilities.css?v=ca7533c5bb">
 <link rel="stylesheet" href="/css/base.css?v=9f8f9105ee">
 <link rel="stylesheet" href="/css/chat.css?v=bb47390741">
-<link rel="stylesheet" href="/css/controls.css?v=4feeef66c0">
+<link rel="stylesheet" href="/css/controls.css?v=5d6fd58660">
 <link rel="stylesheet" href="/css/devices.css?v=874c0df3a2">
 <link rel="stylesheet" href="/css/theme.css?v=25f5bb85d7">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
@@ -915,7 +915,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <link rel="stylesheet" href="/css/features.css?v=44bc87beb2">
 <link rel="stylesheet" href="/css/modals.css?v=b3d811af76">
 <link rel="stylesheet" href="/css/i18n.css?v=ccfa7ad4e1">
-<link rel="stylesheet" href="/css/extras.css?v=8a03dd383f">
+<link rel="stylesheet" href="/css/extras.css?v=f616331c8a">
 <link rel="stylesheet" href="/css/polish.css?v=51ea153528">
 <link rel="stylesheet" href="/css/icons.css?v=4f54258a4f">
 
@@ -1011,7 +1011,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <a href="javascript:;" id="lp-footer-tos">Terms of Service</a>
       <a href="javascript:;" id="lp-footer-a11y">Accessibility</a>
       <a href="javascript:;" id="lp-footer-contact">Contact</a>
-      <a href="/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Art by Twemoji and game-icons.net (CC BY)</a>
+      <a class="lp-credit" href="/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Art by Twemoji and game-icons.net (CC BY)</a>
     </nav>
   </footer>
 </div>
@@ -1057,7 +1057,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
       <p><strong>Messages and calls</strong>. Your messages are stored in Firebase Realtime Database. Voice and video call streams are routed through LiveKit in real time and are not stored on our servers after the call ends. We do not read your messages.
       <br><em>Lawful basis: Performance of a contract.</em></p>
-      <p><strong>Video calls, streams, friends and avatars</strong>, Video, sound and shared screens in a call or stream pass through LiveKit and are not recorded by us. The chat shows that one was started, and while it runs a temporary marker with no name or number lets others see it is still going. If you use friends, we keep your friend list and friend requests; other users cannot see your list. If you make a 3D avatar, your choices and its picture are saved with your profile, where other users can see them.
+      <p><strong>Video calls, streams and friends</strong>, Video, sound and shared screens in a call or stream pass through LiveKit and are not recorded by us. The chat shows that one was started, and while it runs a temporary marker with no name or number lets others see it is still going. If you use friends, we keep your friend list and friend requests; other users cannot see your list. The 3D avatar editor has been removed. A picture made with it stays your profile picture until you change it.
       <br><em>Lawful basis: Performance of a contract.</em></p>
 
       <p><strong>Technical and usage data</strong>. We collect basic metadata such as timestamps, online/offline status, and connection events. This is the minimum needed to deliver messages and show you who is online.
@@ -2237,7 +2237,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div id="user-profile-games"></div>
       <button class="btn btn-full scb-u-192" id="user-profile-msg-btn" onclick="quickMessageUser(_userProfileTarget)" data-ico="chat">Message</button>
       <button type="button" class="btn btn-ghost btn-full" id="user-profile-friend-btn" style="display:none"></button>
-      <button type="button" class="btn btn-ghost btn-full" id="user-profile-3d-btn" style="display:none" data-ico="user">See 3D avatar</button>
     </div>
   </div>
 </div>
@@ -2278,7 +2277,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <div class="modal-header"><h2 id="avatar-modal-title">Choose Avatar</h2><p>Pick a preset or upload your own image.</p></div>
     <div class="modal-body scb-u-29">
       <div id="avatar-presets"></div>
-      <button type="button" class="btn btn-full" id="av3d-open-btn" style="margin-bottom:10px" data-ico="user">Make a 3D avatar</button>
       <div class="scb-u-199"><label class="btn btn-ghost btn-full scb-u-65" data-ico="archive">Upload Image<input type="file" accept="image/*" onchange="uploadAvatar(this)" style="display:none"/></label></div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('avatar-modal')">Close</button></div>
@@ -2295,20 +2293,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="error-text" id="edit-error"></div>
     </div>
     <div class="modal-footer"><button class="btn" onclick="saveProfile()">Save</button><button class="btn btn-ghost" onclick="closeModal('edit-profile-modal')">Cancel</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="av3d-modal">
-  <div class="modal av3d-box">
-    <div class="modal-header"><h2 id="av3d-title" translate="no" dir="auto">Your 3D avatar</h2><button type="button" class="modal-close" id="av3d-x" aria-label="Close">✕</button></div>
-    <div class="modal-body av3d-body">
-      <div id="av3d-stage"></div>
-      <div id="av3d-panel">
-        <div id="av3d-tabs"></div>
-        <div id="av3d-options"></div>
-      </div>
-    </div>
-    <div class="modal-footer"><button type="button" class="btn btn-ghost" id="av3d-cancel">Close</button><button type="button" class="btn" id="av3d-save">Save as my picture</button></div>
   </div>
 </div>
 
@@ -2719,27 +2703,27 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/config.js?v=faf1302a5c"></script>
 <script src="/js/core/errors.js?v=b660737e5a"></script>
 <script src="/js/core/diagnostics.js?v=66092cbd5c"></script>
-<script src="/js/core/encryption.js?v=829b9647ad"></script>
+<script src="/js/core/encryption.js?v=ebb9e836e5"></script>
 <script src="/js/core/data.js?v=7cfa202e6d"></script>
 <script src="/js/auth/login.js?v=ab7eaa66ed"></script>
 <script src="/js/auth/avatar-art.js?v=21ae338783"></script>
 <script src="/js/auth/account.js?v=ee8ce66b53"></script>
 <script src="/js/chat/conversations.js?v=a780371248"></script>
 <script src="/js/calls/voice.js?v=17a7b68cdd"></script>
-<script src="/js/chat/message-actions.js?v=3b4ca89565"></script>
+<script src="/js/chat/message-actions.js?v=5a09c00955"></script>
 <script src="/js/dashboard/dashboard.js?v=81cd57ed31"></script>
-<script src="/js/dashboard/game-news.js?v=044418df76"></script>
+<script src="/js/dashboard/game-news.js?v=93e0a776b8"></script>
 <script src="/js/notifications.js?v=1d65a6751d"></script>
 <script src="/js/social/profiles-groups.js?v=af9e4394cb"></script>
-<script src="/js/chat/extras.js?v=35e0a70da4"></script>
+<script src="/js/chat/extras.js?v=ad6000ef13"></script>
 <script src="/js/games.js?v=d50879d4b4"></script>
 <script src="/js/admin/panel.js?v=4d4fe2eabc"></script>
 <script src="/js/admin/tools.js?v=9cb4cd298e"></script>
-<script src="/js/admin/testing.js?v=b20cd249ef"></script>
+<script src="/js/admin/testing.js?v=77c62c34d2"></script>
 <script src="/js/assistant.js?v=f3f822b83f"></script>
 <script src="/js/safety/moderation.js?v=3ed808e505"></script>
 <script src="/js/safety/family-meetings.js?v=816cc5c500"></script>
-<script src="/js/ui/enhancements.js?v=b91cb290b8"></script>
+<script src="/js/ui/enhancements.js?v=93e1409332"></script>
 <script src="/js/auth/sign-in.js?v=b6bbe35b80"></script>
 <script src="/js/ui/widgets.js?v=4758cfefd0"></script>
 
@@ -3050,8 +3034,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/ui/buttons.js?v=fec476ddf1"></script>
 <script src="/js/admin/devkey.js?v=ee95e42f2a"></script>
 <script src="/js/calls/live-rooms.js?v=a3bd7b7bae"></script>
-<script src="/js/social/avatar3d-engine.js?v=b87388535a"></script>
-<script src="/js/social/avatar3d.js?v=fd756762cf"></script>
 <script src="/js/social/friends.js?v=9ccbc42166"></script>
 <script src="/js/chat/fun-emoji.js?v=2700f0b763"></script>
 <script src="/js/ui/emoji-art.js?v=78e236f063"></script>

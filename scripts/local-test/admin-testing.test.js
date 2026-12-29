@@ -17,7 +17,7 @@ await p.screenshot({path:(process.argv[2]||'/tmp')+'/testing-tab.png'});
 await p.evaluate(()=>{ [...document.querySelectorAll('#admin-dashboard-body button')].find(x=>/Run quick checks/.test(x.textContent)).click(); });
 await p.waitForTimeout(3500);
 const q=await p.evaluate(()=>({rows:document.querySelectorAll('#admin-dashboard-body .scb-test-row').length,text:document.getElementById('admin-dashboard-body').textContent}));
-ok(await p.evaluate(()=>['Friends list','Stream and video call rules','Holiday looks','3D avatar builds'].every(n=>_testResults.some(r=>r.name.startsWith(n)&&r.pass))),'quick checks cover the new features'+await p.evaluate(()=>' '+JSON.stringify(_testResults.filter(r=>!r.pass))));
+ok(await p.evaluate(()=>['Friends list','Stream and video call rules','Holiday looks'].every(n=>_testResults.some(r=>r.name.startsWith(n)&&r.pass))),'quick checks cover the new features'+await p.evaluate(()=>' '+JSON.stringify(_testResults.filter(r=>!r.pass))));
 ok(q.rows>=14&&/Message encryption round-trip/.test(q.text),'quick checks list their results ('+q.rows+' rows)');
 ok(/Backup code maker and hash/.test(q.text)&&!/❌[^\n]*Backup code/.test(q.text),'backup code check does not fail');
 

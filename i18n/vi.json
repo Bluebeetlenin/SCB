@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "Trang trí logo và màu sắc vào ngày lễ và quốc khánh",
  "Animated emoji": "Biểu tượng cảm xúc động",
  "Emoji in messages and reactions move": "Biểu tượng trong tin nhắn và lượt bày tỏ cảm xúc sẽ chuyển động",
- "See 3D avatar": "Xem ảnh đại diện 3D",
- "Make a 3D avatar": "Tạo ảnh đại diện 3D",
- "Your 3D avatar": "Ảnh đại diện 3D của bạn",
  "Save as my picture": "Dùng làm ảnh của tôi",
  "Add friend": "Thêm bạn",
  "Meeting name (optional)": "Tên cuộc họp (không bắt buộc)",
@@ -642,7 +639,6 @@
  "Accent colour": "Màu điểm nhấn",
  "Not supported": "Không hỗ trợ",
  "Saved": "Đã lưu",
- "Your 3D avatar is now your profile picture.": "Ảnh đại diện 3D giờ là ảnh hồ sơ của bạn.",
  "Join video call": "Tham gia cuộc gọi video",
  "Watch stream": "Xem phát trực tiếp",
  "Already in a meeting": "Đang trong một cuộc họp",
@@ -740,5 +736,11 @@
  "Updated monthly": "Cập nhật hằng tháng",
  "Show more": "Xem thêm",
  "Show less": "Thu gọn",
- "Follow": "Theo dõi"
+ "Follow": "Theo dõi",
+ "All games": "Tất cả trò chơi",
+ "Show only this game": "Chỉ hiện trò chơi này",
+ "About this game": "Về trò chơi này",
+ "Last updated": "Cập nhật lần cuối",
+ "Open the game": "Mở trò chơi",
+ "No news for this game yet.": "Chưa có tin về trò chơi này."
 }

@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "Habille le logo et les couleurs les jours de fête et les fêtes nationales",
  "Animated emoji": "Émojis animés",
  "Emoji in messages and reactions move": "Les émojis des messages et réactions bougent",
- "See 3D avatar": "Voir l'avatar 3D",
- "Make a 3D avatar": "Créer un avatar 3D",
- "Your 3D avatar": "Votre avatar 3D",
  "Save as my picture": "Utiliser comme photo",
  "Add friend": "Ajouter en ami",
  "Meeting name (optional)": "Nom de la réunion (facultatif)",
@@ -642,7 +639,6 @@
  "Accent colour": "Couleur des détails",
  "Not supported": "Non pris en charge",
  "Saved": "Enregistré",
- "Your 3D avatar is now your profile picture.": "Votre avatar 3D est maintenant votre photo de profil.",
  "Join video call": "Rejoindre l'appel vidéo",
  "Watch stream": "Regarder la diffusion",
  "Already in a meeting": "Déjà dans une réunion",
@@ -740,5 +736,11 @@
  "Updated monthly": "Mis à jour chaque mois",
  "Show more": "Voir plus",
  "Show less": "Voir moins",
- "Follow": "Suivre"
+ "Follow": "Suivre",
+ "All games": "Tous les jeux",
+ "Show only this game": "Afficher seulement ce jeu",
+ "About this game": "À propos de ce jeu",
+ "Last updated": "Dernière mise à jour",
+ "Open the game": "Ouvrir le jeu",
+ "No news for this game yet.": "Pas encore de nouvelles pour ce jeu."
 }

@@ -553,190 +553,192 @@
 552|Hupamba nembo na rangi wakati wa sikukuu na siku za kitaifa
 553|Emoji zinazosogea
 554|Emoji kwenye ujumbe na maoni husogea
-555|Ona avatar ya 3D
-556|Tengeneza avatar ya 3D
-557|Avatar yako ya 3D
-558|Iwe picha yangu
-559|Ongeza rafiki
-560|Jina la mkutano (si lazima)
-561|Ukubwa wa kamera
-562|Ukubwa wa gumzo
-563|Gumzo
-564|Linganisha video
-565|Haikuhifadhiwa
-566|Ombi la urafiki limetumwa
-567|Sasa ni marafiki
-568|Maombi ya urafiki
-569|Marafiki wako
-570|Bado huna marafiki. Ongeza mtu kwa nambari yake.
-571|Marafiki bado haijawashwa. Jaribu tena baadaye.
-572|Ondoa
-573|Kubali ombi la urafiki
-574|Ombi limetumwa · Ghairi
-575|Tazama
-576|Fupi
-577|Ndefu
-578|Fundo
-579|Zilizojikunja
-580|Mohawk
-581|Mkia wa farasi
-582|Hijabu
-583|Kilemba
-584|Tabasamu
-585|Tabasamu pana
-586|Utulivu
-587|Kukonyeza
-588|Mshangao
-589|Sweta yenye kofia
-590|Suti
-591|Gauni
-592|Jezi
-593|Kanzu ndefu
-594|Suruali
-595|Kaptura
-596|Sketi
-597|Kofia ya kepu
-598|Kofia ya sufu
-599|Taji
-600|Kofia ya sherehe
-601|Kofia ya Santa
-602|Kofia ndefu
-603|Mviringo
-604|Mraba
-605|Miwani ya jua
-606|Kusimama
-607|Kupunga mkono
-608|Amani
-609|Dole gumba juu
-610|Mikono imekunjwa
-611|Mikono kiunoni
-612|Kucheza
-613|Kukaa
-614|Vifaa vya masikioni
-615|Skafu
-616|Mkufu
-617|Saa
-618|Begi la mgongoni
-619|Joho
-620|Mabawa
-621|Mwili
-622|Nywele
-623|Mavazi
-624|Ziada
-625|Mkao
-626|Ngozi
-627|Uso
-628|Macho
-629|Mandharinyuma
-630|Mtindo
-631|Rangi ya nywele
-632|Rangi ya kitambaa na mapambo
-633|Vazi la juu
-634|Rangi ya juu
-635|Vazi la chini
-636|Rangi ya chini
-637|Kofia
-638|Miwani
-639|Vitu vya kuvaa
-640|Rangi ya mapambo
-641|Haitumiki
-642|Imehifadhiwa
-643|Avatar yako ya 3D sasa ni picha ya wasifu wako.
-644|Jiunge na simu ya video
-645|Tazama mtiririko
-646|Tayari uko kwenye mkutano
-647|Haipatikani
-648|Uko mubashara
-649|Gusa Shiriki skrini ili kuongeza skrini yako.
-650|Haikuweza kuanza
-651|Haikuweza kujiunga
-652|Ameanzisha simu ya video
-653|Ameanzisha mtiririko
-654|Imeisha
-655|Skrini yako
-656|Heri ya Mwaka Mpya
-657|Heri ya Krismasi
-658|Heri ya Siku ya Kitaifa ya Bahrain
-659|Heri ya Diwali
-660|Heri ya Halloween
-661|Heri ya Siku ya Shukrani
-662|Heri ya Siku ya Mtakatifu Patrick
-663|Heri ya Siku ya Wapendanao
-664|Heri ya Siku ya Uhuru, Afrika Kusini
-665|Heri ya Siku ya Uhuru, Marekani
-666|Heri ya Siku ya Bastille
-667|Heri ya Siku ya Uhuru, India
-668|Eid Mubarak
-669|Heri ya Mwaka Mpya wa Mwandamo
-670|Mpango wa wiki
-671|Geuza kamera
-672|Simu ya video inaingia…
-673|Puuza
-674|Jiunge
-675|Wote wameondoka.
-676|Gumzo lililofungwa
-677|Imeshindikana kubadilisha
-678|Kifaa hiki hakina kamera nyingine.
-679|Kifaa hiki hakiwezi kushiriki skrini yake. Geuza kamera uonyeshe kilicho karibu nawe.
-680|Sanaa kutoka Twemoji na game-icons.net (CC BY)
-681|Ukurasa wa mwanzo ulikuwa mzito kufunguka kwenye simu
-682|Sasa unapakia kidogo kabla ya kuhitaji
-683|Emoji zenye mwendo ziliacha kusogea
-684|Zinasogea tena
-685|Baadhi ya vitufe vya msaidizi vilileta hitilafu tu
-686|Sasa vinauliza kinachohitajika
-687|Emoji ya simu ilikuwa vigumu kuonekana katika hali ya giza
-688|Sasa ni angavu zaidi
-689|Paneli ya GIF na emoji ilifunika sehemu kubwa ya gumzo
-690|Sasa ni kisanduku kidogo kwenye kona
-691|Baadhi ya michezo ilionyesha hitilafu badala ya mchezo
-692|Sasa inafunguka vizuri tena
-693|Hangman haikutoa vidokezo na ilikuwa vigumu kujibu
-694|Sasa inaonyesha herufi za kidokezo na kisanduku cha jibu
-695|Jiunge ubashiri
-696|Bashiri
-697|Si neno hilo
-698|Jaribu tena.
-699|Gumzo lote lilimeta ujumbe ulipofika
-700|Sasa ujumbe mpya tu ndio unasogea
-701|Baadhi ya matusi yalipita kichujio
-702|Tahajia zilizofichwa nazo zinazuiwa
-703|Michezo na GIF zilionekana za kawaida
-704|Sasa zina mwonekano safi zaidi
-705|Ujumbe wa ukaguzi wa faili ulijaza gumzo lako
-706|Faili hubaki na ukungu hadi zikaguliwe
-707|Utafutaji wa GIF ulikuwa umeacha kufanya kazi
-708|GIF sasa zinatoka Klipy
-709|GIF nyingi zilifichwa pembeni
-710|Sogeza chini uzione zote
-711|Kufungua faili iliyoshirikiwa kuliuliza kuhusu kiungo cha nje
-712|Faili za gumzo sasa zinafunguka moja kwa moja
-713|Baadhi ya mabadiliko hayawezi kuhifadhiwa kwenye kifaa hiki. Futa vitu upate nafasi.
-714|Hifadhi iliyojaa iliharibu kubadili mandhari na Mipangilio
-715|Vyote vinafanya kazi, na unaambiwa kisichoweza kuhifadhiwa
-716|Ondoka Kila Mahali
-717|Maliza vipindi vyako kwenye vifaa vyote, pamoja na hiki
-718|Ondoka Vyote
-719|Fuata mchezo
-720|Tafuta mchezo
-721|Hakuna michezo iliyopatikana.
-722|Utafutaji wa michezo haupatikani sasa.
-723|Bado hakuna habari za michezo yako.
-724|Habari za michezo hazipatikani sasa.
-725|Soma kwenye Steam
-726|Soma zaidi
-727|Michezo yangu
-728|Michezo pendwa
-729|Nataka kucheza
-730|Ninacheza sasa
-731|+ Ongeza
-732|Bandua
-733|Acha kufuata
-734|Bado hakuna michezo.
-735|Imeshindikana kuhifadhi. Jaribu tena.
-736|Orodha inabeba michezo 10. Ondoa mmoja kwanza.
-737|30 bora kwenye Roblox
-738|Husasishwa kila mwezi
-739|Onyesha zaidi
-740|Onyesha kidogo
-741|Fuata
+555|Iwe picha yangu
+556|Ongeza rafiki
+557|Jina la mkutano (si lazima)
+558|Ukubwa wa kamera
+559|Ukubwa wa gumzo
+560|Gumzo
+561|Linganisha video
+562|Haikuhifadhiwa
+563|Ombi la urafiki limetumwa
+564|Sasa ni marafiki
+565|Maombi ya urafiki
+566|Marafiki wako
+567|Bado huna marafiki. Ongeza mtu kwa nambari yake.
+568|Marafiki bado haijawashwa. Jaribu tena baadaye.
+569|Ondoa
+570|Kubali ombi la urafiki
+571|Ombi limetumwa · Ghairi
+572|Tazama
+573|Fupi
+574|Ndefu
+575|Fundo
+576|Zilizojikunja
+577|Mohawk
+578|Mkia wa farasi
+579|Hijabu
+580|Kilemba
+581|Tabasamu
+582|Tabasamu pana
+583|Utulivu
+584|Kukonyeza
+585|Mshangao
+586|Sweta yenye kofia
+587|Suti
+588|Gauni
+589|Jezi
+590|Kanzu ndefu
+591|Suruali
+592|Kaptura
+593|Sketi
+594|Kofia ya kepu
+595|Kofia ya sufu
+596|Taji
+597|Kofia ya sherehe
+598|Kofia ya Santa
+599|Kofia ndefu
+600|Mviringo
+601|Mraba
+602|Miwani ya jua
+603|Kusimama
+604|Kupunga mkono
+605|Amani
+606|Dole gumba juu
+607|Mikono imekunjwa
+608|Mikono kiunoni
+609|Kucheza
+610|Kukaa
+611|Vifaa vya masikioni
+612|Skafu
+613|Mkufu
+614|Saa
+615|Begi la mgongoni
+616|Joho
+617|Mabawa
+618|Mwili
+619|Nywele
+620|Mavazi
+621|Ziada
+622|Mkao
+623|Ngozi
+624|Uso
+625|Macho
+626|Mandharinyuma
+627|Mtindo
+628|Rangi ya nywele
+629|Rangi ya kitambaa na mapambo
+630|Vazi la juu
+631|Rangi ya juu
+632|Vazi la chini
+633|Rangi ya chini
+634|Kofia
+635|Miwani
+636|Vitu vya kuvaa
+637|Rangi ya mapambo
+638|Haitumiki
+639|Imehifadhiwa
+640|Jiunge na simu ya video
+641|Tazama mtiririko
+642|Tayari uko kwenye mkutano
+643|Haipatikani
+644|Uko mubashara
+645|Gusa Shiriki skrini ili kuongeza skrini yako.
+646|Haikuweza kuanza
+647|Haikuweza kujiunga
+648|Ameanzisha simu ya video
+649|Ameanzisha mtiririko
+650|Imeisha
+651|Skrini yako
+652|Heri ya Mwaka Mpya
+653|Heri ya Krismasi
+654|Heri ya Siku ya Kitaifa ya Bahrain
+655|Heri ya Diwali
+656|Heri ya Halloween
+657|Heri ya Siku ya Shukrani
+658|Heri ya Siku ya Mtakatifu Patrick
+659|Heri ya Siku ya Wapendanao
+660|Heri ya Siku ya Uhuru, Afrika Kusini
+661|Heri ya Siku ya Uhuru, Marekani
+662|Heri ya Siku ya Bastille
+663|Heri ya Siku ya Uhuru, India
+664|Eid Mubarak
+665|Heri ya Mwaka Mpya wa Mwandamo
+666|Mpango wa wiki
+667|Geuza kamera
+668|Simu ya video inaingia…
+669|Puuza
+670|Jiunge
+671|Wote wameondoka.
+672|Gumzo lililofungwa
+673|Imeshindikana kubadilisha
+674|Kifaa hiki hakina kamera nyingine.
+675|Kifaa hiki hakiwezi kushiriki skrini yake. Geuza kamera uonyeshe kilicho karibu nawe.
+676|Sanaa kutoka Twemoji na game-icons.net (CC BY)
+677|Ukurasa wa mwanzo ulikuwa mzito kufunguka kwenye simu
+678|Sasa unapakia kidogo kabla ya kuhitaji
+679|Emoji zenye mwendo ziliacha kusogea
+680|Zinasogea tena
+681|Baadhi ya vitufe vya msaidizi vilileta hitilafu tu
+682|Sasa vinauliza kinachohitajika
+683|Emoji ya simu ilikuwa vigumu kuonekana katika hali ya giza
+684|Sasa ni angavu zaidi
+685|Paneli ya GIF na emoji ilifunika sehemu kubwa ya gumzo
+686|Sasa ni kisanduku kidogo kwenye kona
+687|Baadhi ya michezo ilionyesha hitilafu badala ya mchezo
+688|Sasa inafunguka vizuri tena
+689|Hangman haikutoa vidokezo na ilikuwa vigumu kujibu
+690|Sasa inaonyesha herufi za kidokezo na kisanduku cha jibu
+691|Jiunge ubashiri
+692|Bashiri
+693|Si neno hilo
+694|Jaribu tena.
+695|Gumzo lote lilimeta ujumbe ulipofika
+696|Sasa ujumbe mpya tu ndio unasogea
+697|Baadhi ya matusi yalipita kichujio
+698|Tahajia zilizofichwa nazo zinazuiwa
+699|Michezo na GIF zilionekana za kawaida
+700|Sasa zina mwonekano safi zaidi
+701|Ujumbe wa ukaguzi wa faili ulijaza gumzo lako
+702|Faili hubaki na ukungu hadi zikaguliwe
+703|Utafutaji wa GIF ulikuwa umeacha kufanya kazi
+704|GIF sasa zinatoka Klipy
+705|GIF nyingi zilifichwa pembeni
+706|Sogeza chini uzione zote
+707|Kufungua faili iliyoshirikiwa kuliuliza kuhusu kiungo cha nje
+708|Faili za gumzo sasa zinafunguka moja kwa moja
+709|Baadhi ya mabadiliko hayawezi kuhifadhiwa kwenye kifaa hiki. Futa vitu upate nafasi.
+710|Hifadhi iliyojaa iliharibu kubadili mandhari na Mipangilio
+711|Vyote vinafanya kazi, na unaambiwa kisichoweza kuhifadhiwa
+712|Ondoka Kila Mahali
+713|Maliza vipindi vyako kwenye vifaa vyote, pamoja na hiki
+714|Ondoka Vyote
+715|Fuata mchezo
+716|Tafuta mchezo
+717|Hakuna michezo iliyopatikana.
+718|Utafutaji wa michezo haupatikani sasa.
+719|Bado hakuna habari za michezo yako.
+720|Habari za michezo hazipatikani sasa.
+721|Soma kwenye Steam
+722|Soma zaidi
+723|Michezo yangu
+724|Michezo pendwa
+725|Nataka kucheza
+726|Ninacheza sasa
+727|+ Ongeza
+728|Bandua
+729|Acha kufuata
+730|Bado hakuna michezo.
+731|Imeshindikana kuhifadhi. Jaribu tena.
+732|Orodha inabeba michezo 10. Ondoa mmoja kwanza.
+733|30 bora kwenye Roblox
+734|Husasishwa kila mwezi
+735|Onyesha zaidi
+736|Onyesha kidogo
+737|Fuata
+738|Michezo yote
+739|Onyesha mchezo huu tu
+740|Kuhusu mchezo huu
+741|Ilisasishwa mwisho
+742|Fungua mchezo
+743|Bado hakuna habari za mchezo huu.

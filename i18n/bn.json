@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "উৎসব ও জাতীয় দিবসে লোগো আর রং সাজায়",
  "Animated emoji": "অ্যানিমেটেড ইমোজি",
  "Emoji in messages and reactions move": "বার্তা ও প্রতিক্রিয়ার ইমোজি নড়ে",
- "See 3D avatar": "3D অবতার দেখুন",
- "Make a 3D avatar": "3D অবতার বানান",
- "Your 3D avatar": "আপনার 3D অবতার",
  "Save as my picture": "আমার ছবি হিসেবে রাখুন",
  "Add friend": "বন্ধু যোগ করুন",
  "Meeting name (optional)": "মিটিংয়ের নাম (ঐচ্ছিক)",
@@ -642,7 +639,6 @@
  "Accent colour": "সাজের রং",
  "Not supported": "সমর্থিত নয়",
  "Saved": "সেভ হয়েছে",
- "Your 3D avatar is now your profile picture.": "আপনার 3D অবতার এখন আপনার প্রোফাইল ছবি।",
  "Join video call": "ভিডিও কলে যোগ দিন",
  "Watch stream": "স্ট্রিম দেখুন",
  "Already in a meeting": "আগেই একটি মিটিংয়ে আছেন",
@@ -740,5 +736,11 @@
  "Updated monthly": "প্রতি মাসে হালনাগাদ",
  "Show more": "আরও দেখুন",
  "Show less": "কম দেখুন",
- "Follow": "ফলো করুন"
+ "Follow": "ফলো করুন",
+ "All games": "সব গেম",
+ "Show only this game": "শুধু এই গেমটি দেখান",
+ "About this game": "এই গেম সম্পর্কে",
+ "Last updated": "শেষ আপডেট",
+ "Open the game": "গেমটি খুলুন",
+ "No news for this game yet.": "এই গেমের এখনও কোনো খবর নেই।"
 }

@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "त्योहारों और राष्ट्रीय दिनों पर लोगो और रंग सजाता है",
  "Animated emoji": "एनिमेटेड इमोजी",
  "Emoji in messages and reactions move": "संदेशों और प्रतिक्रियाओं के इमोजी हिलते हैं",
- "See 3D avatar": "3D अवतार देखें",
- "Make a 3D avatar": "3D अवतार बनाएँ",
- "Your 3D avatar": "आपका 3D अवतार",
  "Save as my picture": "मेरी तस्वीर बनाएँ",
  "Add friend": "दोस्त जोड़ें",
  "Meeting name (optional)": "मीटिंग का नाम (वैकल्पिक)",
@@ -642,7 +639,6 @@
  "Accent colour": "सजावट का रंग",
  "Not supported": "समर्थित नहीं",
  "Saved": "सेव हो गया",
- "Your 3D avatar is now your profile picture.": "आपका 3D अवतार अब आपकी प्रोफ़ाइल तस्वीर है।",
  "Join video call": "वीडियो कॉल में शामिल हों",
  "Watch stream": "स्ट्रीम देखें",
  "Already in a meeting": "पहले से मीटिंग में हैं",
@@ -740,5 +736,11 @@
  "Updated monthly": "हर महीने अपडेट",
  "Show more": "और दिखाएँ",
  "Show less": "कम दिखाएँ",
- "Follow": "फ़ॉलो करें"
+ "Follow": "फ़ॉलो करें",
+ "All games": "सभी गेम",
+ "Show only this game": "सिर्फ़ यह गेम दिखाएँ",
+ "About this game": "इस गेम के बारे में",
+ "Last updated": "आखिरी अपडेट",
+ "Open the game": "गेम खोलें",
+ "No news for this game yet.": "इस गेम की अभी कोई खबर नहीं है।"
 }

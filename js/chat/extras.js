@@ -112,7 +112,7 @@ function renderMessages(msgs) {
   if (hash === lastMsgHash) return;
   lastMsgHash = hash;
   // Decrypt any pending E2E-encrypted messages, then re-render once ready
-  if (msgs && msgs.some(m => m && (m.ctext || m.cgif || m.cpoll || m.cfile || m.cevt) && !_decCache[m.id])) {
+  if (msgs && msgs.some(m => m && (m.ctext || m.cgif || m.cpoll || m.cfile || m.cevt) && !_decCache[m.id] || quotePending(m))) {
     const c = convosCache && activeConvo ? convosCache.find(x=>x&&x.key === activeConvo.key) : null;
     if (c) decryptConvoMessages(c).then(() => { lastMsgHash = ''; renderMessages(c.messages); });
   }

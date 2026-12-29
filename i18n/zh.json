@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "在节日和国庆日装点徽标和颜色",
  "Animated emoji": "动态表情",
  "Emoji in messages and reactions move": "消息和回应中的表情会动",
- "See 3D avatar": "查看 3D 头像",
- "Make a 3D avatar": "制作 3D 头像",
- "Your 3D avatar": "你的 3D 头像",
  "Save as my picture": "设为我的头像",
  "Add friend": "添加好友",
  "Meeting name (optional)": "会议名称（可选）",
@@ -642,7 +639,6 @@
  "Accent colour": "点缀颜色",
  "Not supported": "不支持",
  "Saved": "已保存",
- "Your 3D avatar is now your profile picture.": "你的 3D 头像已设为个人头像。",
  "Join video call": "加入视频通话",
  "Watch stream": "观看直播",
  "Already in a meeting": "已在会议中",
@@ -740,5 +736,11 @@
  "Updated monthly": "每月更新",
  "Show more": "展开",
  "Show less": "收起",
- "Follow": "关注"
+ "Follow": "关注",
+ "All games": "所有游戏",
+ "Show only this game": "只看这个游戏",
+ "About this game": "关于这个游戏",
+ "Last updated": "最后更新",
+ "Open the game": "打开游戏",
+ "No news for this game yet.": "这个游戏暂时没有消息。"
 }
