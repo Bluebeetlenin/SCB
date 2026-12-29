@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="/css/utilities.css?v=ca7533c5bb">
 <link rel="stylesheet" href="/css/base.css?v=9f8f9105ee">
 <link rel="stylesheet" href="/css/chat.css?v=bb47390741">
-<link rel="stylesheet" href="/css/controls.css?v=dd3582da62">
+<link rel="stylesheet" href="/css/controls.css?v=c20c6cc70c">
 <link rel="stylesheet" href="/css/devices.css?v=874c0df3a2">
 <link rel="stylesheet" href="/css/theme.css?v=25f5bb85d7">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114">
@@ -454,6 +454,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
           </div>
           <button class="btn btn-ghost btn-sm" onclick="openEditProfile()">Edit Profile</button>
           <button type="button" class="btn btn-ghost btn-sm" id="friends-open-btn">Friends</button>
+          <div class="scb-u-54 game-lists-head">My games</div>
+          <div id="my-games"></div>
           <div class="scb-u-53" id="scb-accounts-section">
             <div class="scb-u-54">Saved Accounts</div>
             <div id="scb-accounts-list"><div class="scb-u-55">No other accounts saved.</div></div>
@@ -1049,7 +1051,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <h3 class="scb-u-117">3. What Data We Collect and Why</h3>
       <p>We only collect information that is necessary to provide the service.</p>
 
-      <p><strong>Account information</strong>, When you register, you choose a display name and receive a unique SCB Number (a numeric identifier, similar to a phone number for the app). You may optionally add a profile photo, a short bio, and your birthday. If you sign in with Google, we receive your Google display name and email address from Google. We do not store your Google password.
+      <p><strong>Account information</strong>, When you register, you choose a display name and receive a unique SCB Number (a numeric identifier, similar to a phone number for the app). You may optionally add a profile photo, a short bio, your birthday, and lists of games for your profile, which others can see. If you sign in with Google, we receive your Google display name and email address from Google. We do not store your Google password.
       <br><em>Lawful basis (GDPR): Performance of a contract (Article 6(1)(b)).</em></p>
 
       <p><strong>Messages and calls</strong>. Your messages are stored in Firebase Realtime Database. Voice and video call streams are routed through LiveKit in real time and are not stored on our servers after the call ends. We do not read your messages.
@@ -2231,10 +2233,22 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <div class="scb-u-190" id="user-profile-bio"></div>
       <div class="scb-u-191" id="user-profile-joined"></div>
       <div id="user-profile-badges"></div>
+      <div id="user-profile-games"></div>
       <button class="btn btn-full scb-u-192" id="user-profile-msg-btn" onclick="quickMessageUser(_userProfileTarget)" data-ico="chat">Message</button>
       <button type="button" class="btn btn-ghost btn-full" id="user-profile-friend-btn" style="display:none"></button>
       <button type="button" class="btn btn-ghost btn-full" id="user-profile-3d-btn" style="display:none" data-ico="user">See 3D avatar</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="game-list-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header"><h2 id="game-list-title">My games</h2></div>
+    <div class="modal-body">
+      <div class="field"><label for="game-list-search">Search for a game</label><input type="text" id="game-list-search" maxlength="60" autocomplete="off"/></div>
+      <div id="game-list-results" class="game-chips"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-ghost" id="game-list-close">Cancel</button></div>
   </div>
 </div>
 
@@ -2705,26 +2719,26 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/errors.js?v=b660737e5a"></script>
 <script src="/js/core/diagnostics.js?v=66092cbd5c"></script>
 <script src="/js/core/encryption.js?v=829b9647ad"></script>
-<script src="/js/core/data.js?v=f5eaff1008"></script>
+<script src="/js/core/data.js?v=7cfa202e6d"></script>
 <script src="/js/auth/login.js?v=ab7eaa66ed"></script>
 <script src="/js/auth/avatar-art.js?v=21ae338783"></script>
-<script src="/js/auth/account.js?v=0e845d99ee"></script>
+<script src="/js/auth/account.js?v=ee8ce66b53"></script>
 <script src="/js/chat/conversations.js?v=a780371248"></script>
 <script src="/js/calls/voice.js?v=17a7b68cdd"></script>
-<script src="/js/chat/message-actions.js?v=06a7c718fd"></script>
+<script src="/js/chat/message-actions.js?v=3b4ca89565"></script>
 <script src="/js/dashboard/dashboard.js?v=81cd57ed31"></script>
-<script src="/js/dashboard/game-news.js?v=6b2c9f9022"></script>
+<script src="/js/dashboard/game-news.js?v=ae28593e57"></script>
 <script src="/js/notifications.js?v=1d65a6751d"></script>
 <script src="/js/social/profiles-groups.js?v=af9e4394cb"></script>
-<script src="/js/chat/extras.js?v=a6bb508613"></script>
+<script src="/js/chat/extras.js?v=35e0a70da4"></script>
 <script src="/js/games.js?v=d50879d4b4"></script>
-<script src="/js/admin/panel.js?v=9b2aea4923"></script>
+<script src="/js/admin/panel.js?v=4d4fe2eabc"></script>
 <script src="/js/admin/tools.js?v=9cb4cd298e"></script>
 <script src="/js/admin/testing.js?v=b20cd249ef"></script>
 <script src="/js/assistant.js?v=f3f822b83f"></script>
 <script src="/js/safety/moderation.js?v=3ed808e505"></script>
 <script src="/js/safety/family-meetings.js?v=816cc5c500"></script>
-<script src="/js/ui/enhancements.js?v=c6efc8d8fb"></script>
+<script src="/js/ui/enhancements.js?v=fa0df99544"></script>
 <script src="/js/auth/sign-in.js?v=b6bbe35b80"></script>
 <script src="/js/ui/widgets.js?v=4758cfefd0"></script>
 
@@ -2943,7 +2957,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=d4e380b1a7"></script>
+<script src="/js/privacy.js?v=ee6d91c392"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">

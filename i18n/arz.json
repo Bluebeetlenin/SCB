@@ -725,5 +725,15 @@
  "No news for your games yet.": "مفيش أخبار لألعابك لسه.",
  "Game news is not available right now.": "أخبار الألعاب مش متاحة دلوقتي.",
  "Read on Steam": "اقرا على Steam",
- "Read more": "اقرا أكتر"
+ "Read more": "اقرا أكتر",
+ "My games": "ألعابي",
+ "Favourite games": "الألعاب المفضلة",
+ "Want to play": "نفسي ألعبها",
+ "Playing now": "بلعبها دلوقتي",
+ "+ Add": "+ ضيف",
+ "Unpin": "فك التثبيت",
+ "Unfollow": "إلغاء المتابعة",
+ "No games yet.": "لسه مفيش ألعاب.",
+ "Could not save. Try again.": "الحفظ ماتمش. جرب تاني.",
+ "A list holds up to 10 games. Remove one first.": "القايمة بتاخد 10 ألعاب. شيل واحدة الأول."
 }

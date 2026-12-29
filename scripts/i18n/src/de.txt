@@ -725,3 +725,13 @@
 724|Spiele-News sind gerade nicht verfügbar.
 725|Auf Steam lesen
 726|Mehr lesen
+727|Meine Spiele
+728|Lieblingsspiele
+729|Will ich spielen
+730|Spiele ich gerade
+731|+ Hinzufügen
+732|Lösen
+733|Nicht mehr folgen
+734|Noch keine Spiele.
+735|Speichern fehlgeschlagen. Versuch es noch einmal.
+736|Eine Liste fasst bis zu 10 Spiele. Entferne zuerst eines.

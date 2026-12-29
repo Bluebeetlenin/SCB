@@ -725,5 +725,15 @@
  "No news for your games yet.": "आपके गेम की अभी कोई खबर नहीं है।",
  "Game news is not available right now.": "गेम समाचार अभी उपलब्ध नहीं हैं।",
  "Read on Steam": "Steam पर पढ़ें",
- "Read more": "और पढ़ें"
+ "Read more": "और पढ़ें",
+ "My games": "मेरे गेम",
+ "Favourite games": "पसंदीदा गेम",
+ "Want to play": "खेलना चाहता हूँ",
+ "Playing now": "अभी खेल रहा हूँ",
+ "+ Add": "+ जोड़ें",
+ "Unpin": "अनपिन करें",
+ "Unfollow": "अनफ़ॉलो करें",
+ "No games yet.": "अभी कोई गेम नहीं।",
+ "Could not save. Try again.": "सेव नहीं हो सका। फिर कोशिश करें।",
+ "A list holds up to 10 games. Remove one first.": "एक सूची में 10 गेम तक आते हैं। पहले एक हटाएँ।"
 }

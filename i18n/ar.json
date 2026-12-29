@@ -725,5 +725,15 @@
  "No news for your games yet.": "لا توجد أخبار لألعابك بعد.",
  "Game news is not available right now.": "أخبار الألعاب غير متاحة الآن.",
  "Read on Steam": "اقرأ على Steam",
- "Read more": "اقرأ المزيد"
+ "Read more": "اقرأ المزيد",
+ "My games": "ألعابي",
+ "Favourite games": "الألعاب المفضلة",
+ "Want to play": "أريد لعبها",
+ "Playing now": "ألعبها الآن",
+ "+ Add": "+ إضافة",
+ "Unpin": "إلغاء التثبيت",
+ "Unfollow": "إلغاء المتابعة",
+ "No games yet.": "لا توجد ألعاب بعد.",
+ "Could not save. Try again.": "تعذر الحفظ. حاول مرة أخرى.",
+ "A list holds up to 10 games. Remove one first.": "تتسع القائمة لعشر ألعاب. أزل واحدة أولاً."
 }

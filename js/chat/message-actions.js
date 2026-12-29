@@ -504,7 +504,7 @@ async function exportAllData(){
     const data={
       exportedAt:new Date().toISOString(),
       app:'SoCloudyBro',
-      profile:{name:me.name,number:me.number,email:me.email||null,bio:me.bio||''},
+      profile:{name:me.name,number:me.number,email:me.email||null,bio:me.bio||'',games:me.games||null},
       contacts:contacts.map(c=>({type:c.type,name:c.name,number:c.number||null,key:c.key})),
       conversations:[]
     };

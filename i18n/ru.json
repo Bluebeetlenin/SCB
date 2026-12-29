@@ -725,5 +725,15 @@
  "No news for your games yet.": "Новостей по вашим играм пока нет.",
  "Game news is not available right now.": "Новости игр сейчас недоступны.",
  "Read on Steam": "Читать в Steam",
- "Read more": "Читать далее"
+ "Read more": "Читать далее",
+ "My games": "Мои игры",
+ "Favourite games": "Любимые игры",
+ "Want to play": "Хочу сыграть",
+ "Playing now": "Сейчас играю",
+ "+ Add": "+ Добавить",
+ "Unpin": "Открепить",
+ "Unfollow": "Отписаться",
+ "No games yet.": "Игр пока нет.",
+ "Could not save. Try again.": "Не удалось сохранить. Попробуйте ещё раз.",
+ "A list holds up to 10 games. Remove one first.": "В списке может быть до 10 игр. Сначала удалите одну."
 }

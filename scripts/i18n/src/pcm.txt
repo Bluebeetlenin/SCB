@@ -725,3 +725,13 @@
 724|Game news no dey work now.
 725|Read am for Steam
 726|Read more
+727|My games
+728|Games wey I like pass
+729|I wan play am
+730|I dey play am now
+731|+ Add
+732|Comot pin
+733|Stop to follow
+734|No games yet.
+735|E no save. Try again.
+736|One list fit hold 10 games. Comot one first.

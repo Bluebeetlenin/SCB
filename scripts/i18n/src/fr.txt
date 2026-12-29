@@ -725,3 +725,13 @@
 724|Les actualités des jeux sont indisponibles pour le moment.
 725|Lire sur Steam
 726|Lire la suite
+727|Mes jeux
+728|Jeux préférés
+729|Envie d’y jouer
+730|En cours
+731|+ Ajouter
+732|Désépingler
+733|Ne plus suivre
+734|Aucun jeu pour le moment.
+735|Enregistrement impossible. Réessayez.
+736|Une liste contient jusqu’à 10 jeux. Retirez-en un d’abord.

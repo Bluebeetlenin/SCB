@@ -725,3 +725,13 @@
 724|Berita game tidak tersedia saat ini.
 725|Baca di Steam
 726|Baca selengkapnya
+727|Game saya
+728|Game favorit
+729|Ingin dimainkan
+730|Sedang dimainkan
+731|+ Tambah
+732|Lepas sematan
+733|Berhenti mengikuti
+734|Belum ada game.
+735|Gagal menyimpan. Coba lagi.
+736|Satu daftar memuat maksimal 10 game. Hapus satu dulu.
