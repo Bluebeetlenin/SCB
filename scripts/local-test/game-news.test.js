@@ -56,12 +56,12 @@ const r=await p.evaluate(async()=>{
   closeModal('user-profile-modal');
   document.querySelector('#my-games [aria-label^=Remove]').click(); await wait();
   out.removed=((await stored()).fav||[]).length+' '+!!(await stored()).at;
-  window._gameAsk=async p=>p==='/gametop'?{games:[{id:'rbx-5',name:'<i>Hit</i> (Roblox)'}]}
+  window._gameAsk=async p=>p.startsWith('/gametop')?{games:[]}
     :{items:[{app:'rbx-5',title:'Hit',url:'https://x.test/1',time:6000,text:'word '.repeat(80),facts:'2K playing',image:'https://img.test/a.jpg',images:['https://img.test/b.jpg','javascript:1']},
       {app:'rbx-5',about:true,title:'Hit',url:'https://x.test/1',time:5000,text:'About it',image:'',images:[]}]};
   localStorage.removeItem('scb_followed_games');
   showUpdates(); await wait();
-  document.querySelector('#game-top-list button').click(); await wait();
+  setFollowed([{id:'rbx-5',name:'<i>Hit</i> (Roblox)'}]); await wait();
   out.rich=[feed.querySelector('.game-card-facts').textContent,feed.querySelectorAll('.game-shot').length,feed.querySelectorAll('article').length,feed.querySelectorAll('.game-update').length,!!document.querySelector('#game-top i'),followedGames()[0].id].join(' ');
   window._gameAsk=async()=>{ throw new Error('down'); };
   setFollowed([{id:570,name:'Dota'}]); await wait();
@@ -82,7 +82,7 @@ ok(r.list==='true 1','a game added to a list is saved, and its name shows as tex
 ok(r.profile==='Favourite games<b>Dota</b> false','the profile shows the list: '+r.profile);
 ok(r.kept===1,'saving the account keeps the lists: '+r.kept);
 ok(r.removed==='0 true','removing is saved, and an empty record stays: '+r.removed);
-ok(r.rich==='2K playing 1 1 2 false rbx-5','a top game can be followed and gets one post with its update and its description: '+r.rich);
+ok(r.rich==='2K playing 1 1 2 false rbx-5','a Top 30 game gets one post with its update and its description: '+r.rich);
 ok(/not available/.test(r.down),'a failure is shown');
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);

@@ -221,21 +221,6 @@ function gamePost(items,name){
   }
   return card;
 }
-// The thirty most played Roblox experiences; the server refreshes the list every month.
-async function loadTopGames(){
-  const box=document.getElementById('game-top-list');
-  if(box.childElementCount) return;
-  try{
-    const d=await _gameAsk('/gametop');
-    box.textContent='';
-    (d.games||[]).filter(_isGame).slice(0,30).forEach(g=>{
-      const li=_gameEl('li'), b=_gameEl('button','btn btn-ghost btn-sm',g.name.replace(' (Roblox)',''));
-      b.type='button'; b.translate=false; b.title='Follow'; b.onclick=()=>followGame(g);
-      li.appendChild(b); box.appendChild(li);
-    });
-  }catch(e){ console.warn('top games',e.message); }
-  document.getElementById('game-top').hidden=!box.childElementCount;
-}
 async function loadGameNews(){
   const seq=++_gameNewsSeq, feed=document.getElementById('game-feed'), games=followedGames();
   feed.textContent='';
@@ -345,7 +330,7 @@ function renderProfileGames(number){
   const close=document.getElementById('game-list-close');
   if(close) close.onclick=()=>closeModal('game-list-modal');
   const before=showUpdates;
-  showUpdates=function(){ before(); renderFollowed(); loadTopGames(); loadGameNews(); };
+  showUpdates=function(){ before(); renderFollowed(); loadGameNews(); };
   setTimeout(checkGameNews,60*1000);
   setInterval(checkGameNews,GAMES_CHECK_MS);
 })();

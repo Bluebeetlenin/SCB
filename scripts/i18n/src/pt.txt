@@ -731,14 +731,12 @@
 730|Ainda não há jogos.
 731|Não foi possível salvar. Tente de novo.
 732|Uma lista aceita até 10 jogos. Remova um antes.
-733|Top 30 no Roblox
-734|Atualizado todo mês
-735|Ver mais
-736|Ver menos
-737|Seguir
-738|Todos os jogos
-739|Mostrar só este jogo
-740|Sobre este jogo
-741|Última atualização
-742|Abrir o jogo
-743|Ainda não há notícias deste jogo.
+733|Ver mais
+734|Ver menos
+735|Seguir
+736|Todos os jogos
+737|Mostrar só este jogo
+738|Sobre este jogo
+739|Última atualização
+740|Abrir o jogo
+741|Ainda não há notícias deste jogo.

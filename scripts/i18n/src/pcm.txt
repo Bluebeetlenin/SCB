@@ -731,14 +731,12 @@
 730|No games yet.
 731|E no save. Try again.
 732|One list fit hold 10 games. Comot one first.
-733|Top 30 for Roblox
-734|E dey update every month
-735|Show more
-736|Show small
-737|Follow
-738|All di games
-739|Show only dis game
-740|About dis game
-741|Last update
-742|Open di game
-743|No news for dis game yet.
+733|Show more
+734|Show small
+735|Follow
+736|All di games
+737|Show only dis game
+738|About dis game
+739|Last update
+740|Open di game
+741|No news for dis game yet.
