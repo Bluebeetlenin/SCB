@@ -947,11 +947,23 @@ async function getConvoAesKey(c){
 }
 
 // -- decrypted-message cache & accessor helpers (with legacy fallback) ------
+// A reply's quoted line is sealed with the chat key too. It is opened even for a message whose
+// own text is already held, such as one just sent from this device.
+function quotePending(m){
+  if(!(m&&m.replyTo&&m.replyTo.cq)) return false;
+  const d=_decCache[m.id];
+  return !d||!(d.quote||d.quoteFailed);
+}
+async function _openQuote(m,key,entry){
+  if(!(m.replyTo&&m.replyTo.cq)||entry.quote||entry.quoteFailed) return;
+  if(key){ try{ entry.quote=JSON.parse(await aesDec(key,m.replyTo.cq)); }catch{} }
+  if(!entry.quote) entry.quoteFailed=true;
+}
 async function decryptConvoMessages(c){
   if(!c||!c.messages) return;
   const key=await getConvoAesKey(c);
   for(const m of c.messages){
-    if(_decCache[m.id]) continue;
+    if(_decCache[m.id]){ await _openQuote(m,key,_decCache[m.id]); continue; }
     const entry={};
     // An E2E message can't be decrypted if the key can't be derived (no key
     // at all) or the derived key doesn't match what it was encrypted with
@@ -975,7 +987,7 @@ async function decryptConvoMessages(c){
       }catch{}
     }
     if(m.cevt&&key){ try{ entry.event=JSON.parse(await aesDec(key,m.cevt)); }catch{} }
-    if(m.replyTo&&m.replyTo.cq&&key){ try{ entry.quote=JSON.parse(await aesDec(key,m.replyTo.cq)); }catch{} }
+    await _openQuote(m,key,entry);
     // Cache failures too: an uncached message makes renderMessages() ask for
     // decryption again straight away, forever.
     if(m.cgif||m.cfile||m.cpoll||m.cevt){ if(!Object.keys(entry).length) entry.textFailed=true; }
@@ -983,13 +995,18 @@ async function decryptConvoMessages(c){
   }
 }
 
+// Everyone who reads a quote sees its author's name, never a word like "yourself".
+function quoteAuthor(from,saved){
+  const u=from&&(from===me.number?me:lookupUser(from));
+  return String((u&&dec(u.name))||(saved&&saved!=='yourself'?saved:'')||(from?'#'+from:''));
+}
 // The quoted line above a reply. Older messages stored it under the app-wide key.
 function msgQuote(m){
   const r=(m&&m.replyTo)||{};
   const q=_decCache[m&&m.id]&&_decCache[m.id].quote;
-  if(q) return {name:String(q.name||''),snippet:String(q.snippet||'')};
-  if(r.cq) return {name:'',snippet:'🔒 Encrypted message'};
-  return {name:String(dec(r.name||'')||''),snippet:String(dec(r.snippet||'')||'')};
+  if(q) return {name:quoteAuthor(r.from,q.name),snippet:String(q.snippet||'')};
+  if(r.cq) return {name:quoteAuthor(r.from,''),snippet:'🔒 Encrypted message'};
+  return {name:quoteAuthor(r.from,String(dec(r.name||'')||'')),snippet:String(dec(r.snippet||'')||'')};
 }
 function msgText(m){
   if(!m) return '';

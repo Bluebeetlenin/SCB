@@ -382,6 +382,12 @@ const CHANGELOG=[
     {icon:'sliders',error:'Game Updates was one long list',fix:'It has a tidier layout, and you can pin games to the top'},
     {icon:'sliders',error:'Game news had few details',fix:'Cards now show more pictures, numbers and the full notes'},
     {icon:'sliders',error:'Popular Roblox games were hard to find',fix:'See the top 30, refreshed monthly, in Game Updates'},
+    {icon:'sliders',error:'Updates were cut into small boxes',fix:'Each game now has one full post with dates, notes and pictures'},
+    {icon:'sliders',error:'The 3D avatar editor added little',fix:'Removed. A picture you saved with it stays'},
+    {icon:'chat',error:'A quoted reply could show "Encrypted message"',fix:'Quoted text now opens with the chat'},
+    {icon:'chat',error:'A reply could say "yourself" to someone else',fix:'Quoted replies now show the sender\'s name'},
+    {icon:'sliders',error:'Pinning sat on the game buttons',fix:'Pin a game from search or from the corner of its post'},
+    {icon:'sliders',error:'Other games showed with the one you picked',fix:'Tap a game to see only that one'},
     {icon:'sliders',error:'Your profile could not show your games',fix:'Add favourites, want to play and playing now in Settings'},
   ]},
   {version:'2026.12.28',items:[

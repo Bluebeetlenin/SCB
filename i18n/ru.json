@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "Украшает логотип и цвета в праздники и национальные дни",
  "Animated emoji": "Анимированные эмодзи",
  "Emoji in messages and reactions move": "Эмодзи в сообщениях и реакциях двигаются",
- "See 3D avatar": "Смотреть 3D-аватар",
- "Make a 3D avatar": "Создать 3D-аватар",
- "Your 3D avatar": "Ваш 3D-аватар",
  "Save as my picture": "Сделать моим фото",
  "Add friend": "Добавить в друзья",
  "Meeting name (optional)": "Название встречи (необязательно)",
@@ -642,7 +639,6 @@
  "Accent colour": "Цвет деталей",
  "Not supported": "Не поддерживается",
  "Saved": "Сохранено",
- "Your 3D avatar is now your profile picture.": "Ваш 3D-аватар теперь фото профиля.",
  "Join video call": "Войти в видеозвонок",
  "Watch stream": "Смотреть трансляцию",
  "Already in a meeting": "Вы уже на встрече",
@@ -740,5 +736,11 @@
  "Updated monthly": "Обновляется ежемесячно",
  "Show more": "Показать больше",
  "Show less": "Свернуть",
- "Follow": "Подписаться"
+ "Follow": "Подписаться",
+ "All games": "Все игры",
+ "Show only this game": "Показать только эту игру",
+ "About this game": "Об этой игре",
+ "Last updated": "Последнее обновление",
+ "Open the game": "Открыть игру",
+ "No news for this game yet.": "Пока нет новостей об этой игре."
 }

@@ -32,7 +32,7 @@ let r = await get('/gamesearch?q=dota');
 ok(r.s === 200 && r.d.games.length === 1 && r.d.games[0].id === 570, 'search returns games only');
 r = await get('/gamenews?apps=570,abc,../x,570');
 ok(r.s === 200 && asked.filter(u => u.includes('GetNewsForApp')).length === 1, 'only whole numbers reach Steam, once each');
-ok(r.d.items.length === 1 && r.d.items[0].text === 'Big fix done', 'text is plain and unsafe links are dropped: ' + JSON.stringify(r.d.items.map(i => i.text)));
+ok(r.d.items.length === 1 && r.d.items[0].text === 'Big\nfix done', 'text is plain and unsafe links are dropped: ' + JSON.stringify(r.d.items.map(i => i.text)));
 down = true;
 ok((await get('/gamenews?apps=730')).s === 502, 'Steam being down is reported');
 // ---- games that are not on Steam: the timer saves them, the app reads them back
@@ -50,6 +50,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.hostname.endsWith('leagueoflegends.com') || u.hostname === 'playvalorant.com') return res('<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { page: { blades: [{ type: 'articleCardGrid', items: [{ title: 'Patch 1', publishedAt: '2026-12-02T00:00:00Z', action: { payload: { url: '/en-us/news/p1' } }, description: { body: 'Notes' }, media: { url: 'https://img.test/a.jpg' } }] }] } } } }) + '</script>');
   if (u.hostname === 'fortnite-api.com') return res({ data: { date: '2026-12-03T00:00:00Z', motds: [{ title: 'New', body: 'Stuff', tileImage: 'https://img.test/f.jpg' }] } });
   const asIds = () => u.searchParams.get('universeIds').split(',').map(Number);
+  if (u.pathname.includes('virtual-events')) return res({ data: [{ displayTitle: 'OLD NEWS', createdUtc: '2024-01-01T00:00:00Z' }, { displayTitle: 'DRAGON UPDATE', createdUtc: '2026-12-05T00:00:00Z', displayDescription: 'Coming soon.\n\n- New map'.replace('- ', '<li>'), thumbnails: [{ mediaId: 9 }] }] });
+  if (u.pathname === '/v1/assets') return res({ data: [{ targetId: 9, imageUrl: 'https://tr.rbxcdn.com/e.png' }] });
   if (u.hostname === 'apis.roblox.com') return res({ games: [
     { universeId: 994732206, name: 'Blox Fruits', contentMaturity: 'mild' },
     { universeId: 5, name: '[\u{1F381} SALE] New \u{1F332} Hit', contentMaturity: 'mild' },
@@ -67,19 +69,21 @@ ok(top && top.games.map(g => g.id + '|' + g.name).join() === 'blox-fruits|Blox F
 const count = Object.keys(saved).filter(k => k !== 'game_news/_top').length;
 ok(count === 101, 'twenty eight runs cover all hundred games and the new top one: ' + count);
 const hit = saved['game_news/rbx-5'].items[0];
-ok(hit.image === 'https://tr.rbxcdn.com/a.png' && hit.images.join() === 'https://tr.rbxcdn.com/b.png' && hit.facts === '2K playing · 2.0B visits · RPG' && hit.text === 'Event more', 'Roblox games carry pictures and numbers: ' + JSON.stringify(hit));
+const news = saved['game_news/rbx-5'].items[1];
+ok(news && news.title === 'DRAGON UPDATE' && news.text === 'Coming soon.\n• New map' && news.image === 'https://tr.rbxcdn.com/e.png', 'and the developer\'s update announcements: ' + JSON.stringify(news));
+ok(hit.image === 'https://tr.rbxcdn.com/a.png' && hit.images.join() === 'https://tr.rbxcdn.com/b.png' && hit.facts === '2K playing · 2.0B visits · RPG' && hit.text === 'Event\nmore', 'Roblox games carry pictures and numbers: ' + JSON.stringify(hit));
 const candy = saved['game_news/candy-crush'].items[0];
 ok(candy.images.join() === 'https://img.test/s1.jpg' && candy.facts === '★ 4.7 (1.2M ratings) · Puzzle · 100 MB', 'App Store games carry screenshots and numbers: ' + JSON.stringify(candy));
 const kart = saved['game_news/mario-kart-world'].items;
-ok(kart[0].title === 'Ver. 1.1.0' && kart[0].text === 'Fixed item boxes.' && kart[0].credit === 'Super Mario Wiki' && kart.length === 2, 'wiki versions are newest first, plain and credited: ' + JSON.stringify(kart[0]));
+ok(kart[0].title === 'Ver. 1.1.0' && kart[0].text === '• Fixed item boxes.' && kart[0].credit === 'Super Mario Wiki' && kart.length === 2, 'wiki versions are newest first, plain and credited: ' + JSON.stringify(kart[0]));
 ok(saved['game_news/candy-crush'].items[0].text === 'New levels' && saved['game_news/candy-crush'].items[0].image === '', 'stored text is plain and a bad picture address is dropped');
 ok(saved['game_news/league-of-legends'].items[0].url === 'https://www.leagueoflegends.com/en-us/news/p1', 'patch links are made whole');
-ok(saved['game_news/xbox'].items[0].title === 'Big & new' && saved['game_news/xbox'].items[0].text === "Hello '" && saved['game_news/xbox'].items[0].image === 'https://img.test/feed.jpg', 'feeds are read, with their picture');
+ok(saved['game_news/xbox'].items[0].title === 'Big & new' && saved['game_news/xbox'].items[0].text === "Hello\n'" && saved['game_news/xbox'].items[0].image === 'https://img.test/feed.jpg', 'feeds are read, with their picture');
 r = await get('/gamenews?apps=570,fortnite,nope');
 ok(r.s === 200 && r.d.items.some(i => i.app === 'fortnite') && r.d.items.some(i => i.app === 570) && !r.d.items.some(i => i.app === 'nope'), 'saved and Steam news come back together');
 r = await get('/gametop');
 ok(r.s === 200 && r.d.games.length === 2 && r.d.games[1].id === 'rbx-5', 'the app can read the top list');
-ok((await get('/gamenews?apps=rbx-5')).d.items.length === 1, 'and follow a game from it');
+ok((await get('/gamenews?apps=rbx-5')).d.items.length === 3, 'and follow a game from it');
 r = await get('/gamesearch?q=fort');
 ok(r.d.games[0].id === 'fortnite', 'search finds games that are not on Steam');
 const kept = JSON.stringify(saved);

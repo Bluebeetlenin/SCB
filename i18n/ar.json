@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "تزيّن الشعار والألوان في الأعياد والأيام الوطنية",
  "Animated emoji": "رموز تعبيرية متحركة",
  "Emoji in messages and reactions move": "تتحرك الرموز في الرسائل والتفاعلات",
- "See 3D avatar": "عرض الصورة ثلاثية الأبعاد",
- "Make a 3D avatar": "أنشئ صورة ثلاثية الأبعاد",
- "Your 3D avatar": "صورتك ثلاثية الأبعاد",
  "Save as my picture": "احفظها كصورتي",
  "Add friend": "إضافة صديق",
  "Meeting name (optional)": "اسم الاجتماع (اختياري)",
@@ -642,7 +639,6 @@
  "Accent colour": "لون التفاصيل",
  "Not supported": "غير مدعوم",
  "Saved": "تم الحفظ",
- "Your 3D avatar is now your profile picture.": "صورتك ثلاثية الأبعاد هي الآن صورة ملفك.",
  "Join video call": "انضم إلى مكالمة الفيديو",
  "Watch stream": "شاهد البث",
  "Already in a meeting": "أنت في اجتماع بالفعل",
@@ -740,5 +736,11 @@
  "Updated monthly": "تُحدَّث شهرياً",
  "Show more": "عرض المزيد",
  "Show less": "عرض أقل",
- "Follow": "متابعة"
+ "Follow": "متابعة",
+ "All games": "كل الألعاب",
+ "Show only this game": "عرض هذه اللعبة فقط",
+ "About this game": "عن هذه اللعبة",
+ "Last updated": "آخر تحديث",
+ "Open the game": "فتح اللعبة",
+ "No news for this game yet.": "لا أخبار لهذه اللعبة بعد."
 }

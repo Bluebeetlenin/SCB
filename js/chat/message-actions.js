@@ -67,8 +67,7 @@ function ctxAction(action){
   ctxMsg=null;
 }
 function startReply(msg){
-  const u=msg.from===me.number?me:(lookupUser(msg.from)||{});
-  const name=msg.from===me.number?'yourself':(dec(u.name)||('#'+msg.from));
+  const name=quoteAuthor(msg.from,'');
   const snippet=(msgHasGif(msg)?'GIF':msgHasPoll(msg)?'📊 '+((msgPollData(msg)||{}).question||'Poll'):msgFileData(msg)?'📎 '+((msgFileData(msg)||{}).name||'Attachment'):msgText(msg)).substring(0,100);
   replyingTo={id:msg.id,from:msg.from,name,snippet};
   document.getElementById('reply-preview-text').innerHTML='Replying to <b>'+esc(name)+'</b>: '+esc(snippet);

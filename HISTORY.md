@@ -210,3 +210,13 @@ App Store batching and gauntlet layer 21 (Dec 29 2026): the timer asks Apple for
 Game pins and profile game lists (Dec 29 2026): pins are a `pin` flag in the local followed list. Profile lists live at `users/<number>/games` ({at, fav, want, playing}), written directly by `setGameList`; `registerOrUpdate` takes the server copy. `at` stops RTDB dropping an all-empty record, which would let a stale device restore old entries. Test: `game-news.test.js`.
 
 Richer game news and Roblox Top 30 (Dec 29 2026): items carry `images` (up to 3) and `facts`. The timer does one unit per minute (a single source, or ten App Store or Roblox games), about 26 minutes a round. `game_news/_top` = Roblox "top-playing-now", refreshed when the month changes, adult-rated and sponsored entries left out; ids `rbx-<universeId>` unless already in `GAME_SOURCES`; `/gametop` serves it. Wiki games have no pictures (box art is not covered by the licence). Worker `2026-12-29-gamenews-8` DEPLOYED Dec 29 2026 with the owner's approval (script SHA-256 equal to `worker/worker.js`, 17 bindings kept; rollback = version id `8544e6de-95b4-498d-969f-611b5ded4091`, schedule unchanged).
+
+## Dec 29 2026: one post per game
+
+- Worker `2026-12-29-gamenews-9` DEPLOYED Dec 29 2026 with the owner's approval (script SHA-256 equal to `worker/worker.js`, 17 bindings kept; rollback = version id `f74da896-2459-4f1f-9f42-38d18f8b6943`, schedule unchanged).
+
+- A game is one full-width post: picture, numbers, each update with its date, pictures and full text, then the description. Tapping a followed game shows only that one. Pin is on the post, not the chip.
+- Roblox lists virtual events oldest first and ignores sort parameters; ask with `fromUtc` (`robloxEvents`). Five Roblox games per timer turn.
+- The app asks `/gamenews` for three games at a time: whole Steam posts are too much to parse for ten at once on the free plan's CPU limit.
+- Quoted replies: the author's name comes from `replyTo.from` when drawn (`quoteAuthor`), and `quotePending` opens a quote on a message whose text is already held.
+- The 3D avatar editor and viewer are removed (owner's request). Saved pictures stay; `users/<n>/avatar3d` data is left in place and still cleared when an account is deleted.

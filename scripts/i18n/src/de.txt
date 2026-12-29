@@ -553,190 +553,192 @@
 552|Schmückt Logo und Farben an Feiertagen und Nationalfeiertagen
 553|Animierte Emojis
 554|Emojis in Nachrichten und Reaktionen bewegen sich
-555|3D-Avatar ansehen
-556|3D-Avatar erstellen
-557|Dein 3D-Avatar
-558|Als mein Bild speichern
-559|Freund hinzufügen
-560|Name des Meetings (optional)
-561|Kameragröße
-562|Chatgröße
-563|Chat
-564|Video einpassen
-565|Speichern fehlgeschlagen
-566|Freundschaftsanfrage gesendet
-567|Ihr seid jetzt Freunde
-568|Freundschaftsanfragen
-569|Deine Freunde
-570|Noch keine Freunde. Füge jemanden über die Nummer hinzu.
-571|Freunde ist noch nicht aktiviert. Bitte später erneut versuchen.
-572|Entfernen
-573|Freundschaftsanfrage annehmen
-574|Anfrage gesendet · Abbrechen
-575|Ansehen
-576|Kurz
-577|Lang
-578|Dutt
-579|Lockig
-580|Irokese
-581|Pferdeschwanz
-582|Hidschab
-583|Turban
-584|Lächeln
-585|Grinsen
-586|Ruhig
-587|Zwinkern
-588|Überrascht
-589|Kapuzenpulli
-590|Anzug
-591|Kleid
-592|Trikot
-593|Langes Gewand
-594|Hose
-595|Shorts
-596|Rock
-597|Kappe
-598|Mütze
-599|Krone
-600|Partyhut
-601|Weihnachtsmütze
-602|Zylinder
-603|Rund
-604|Eckig
-605|Sonnenbrille
-606|Stehen
-607|Winken
-608|Peace
-609|Daumen hoch
-610|Arme verschränkt
-611|Hände in die Hüften
-612|Tanzen
-613|Sitzen
-614|Kopfhörer
-615|Schal
-616|Halskette
-617|Armbanduhr
-618|Rucksack
-619|Umhang
-620|Flügel
-621|Körper
-622|Haare
-623|Kleidung
-624|Extras
-625|Pose
-626|Haut
-627|Gesicht
-628|Augen
-629|Hintergrund
-630|Stil
-631|Haarfarbe
-632|Farbe für Tuch und Akzente
-633|Oberteil
-634|Farbe oben
-635|Unterteil
-636|Farbe unten
-637|Hut
-638|Brille
-639|Zubehör
-640|Akzentfarbe
-641|Nicht unterstützt
-642|Gespeichert
-643|Dein 3D-Avatar ist jetzt dein Profilbild.
-644|Videoanruf beitreten
-645|Stream ansehen
-646|Bereits in einem Meeting
-647|Nicht verfügbar
-648|Du bist live
-649|Tippe auf Bildschirm teilen, um deinen Bildschirm hinzuzufügen.
-650|Start fehlgeschlagen
-651|Beitritt fehlgeschlagen
-652|Hat einen Videoanruf gestartet
-653|Hat einen Stream gestartet
-654|Beendet
-655|Dein Bildschirm
-656|Frohes neues Jahr
-657|Frohe Weihnachten
-658|Frohen Nationalfeiertag, Bahrain
-659|Frohes Diwali
-660|Frohes Halloween
-661|Frohes Thanksgiving
-662|Frohen St. Patrick's Day
-663|Frohen Valentinstag
-664|Frohen Freiheitstag, Südafrika
-665|Frohen Unabhängigkeitstag, USA
-666|Frohen französischen Nationalfeiertag
-667|Frohen Unabhängigkeitstag, Indien
-668|Eid Mubarak
-669|Frohes Mondneujahr
-670|Wochenplanung
-671|Kamera wechseln
-672|Eingehender Videoanruf…
-673|Ignorieren
-674|Beitreten
-675|Alle haben den Anruf verlassen.
-676|Gesperrter Chat
-677|Wechsel nicht möglich
-678|Dieses Gerät hat keine andere Kamera.
-679|Dieses Gerät kann seinen Bildschirm nicht teilen. Wechsle die Kamera, um deine Umgebung zu zeigen.
-680|Grafiken von Twemoji und game-icons.net (CC BY)
-681|Die Startseite öffnete auf Handys langsam
-682|Sie lädt jetzt weniger, bevor du es brauchst
-683|Animierte Emojis bewegten sich nicht mehr
-684|Sie bewegen sich wieder
-685|Einige Tasten des Assistenten zeigten nur einen Fehler
-686|Jetzt fragen sie nach, was fehlt
-687|Das Telefon-Emoji war im dunklen Modus schwer zu sehen
-688|Es ist jetzt heller
-689|Das Fenster für GIFs und Emojis verdeckte fast den ganzen Chat
-690|Es ist jetzt ein kleines Feld in der Ecke
-691|Einige Spiele zeigten statt des Spiels einen Fehler
-692|Sie öffnen sich wieder richtig
-693|Galgenmännchen gab keine Hinweise und das Antworten war schwer
-694|Es zeigt Hilfsbuchstaben und hat ein Antwortfeld
-695|Mitraten
-696|Raten
-697|Nicht das Wort
-698|Versuch es noch einmal.
-699|Beim Eintreffen einer Nachricht flackerte der ganze Chat
-700|Jetzt bewegt sich nur die neue Nachricht
-701|Einige Schimpfwörter kamen durch den Filter
-702|Auch verschleierte Schreibweisen werden blockiert
-703|Spiele und GIFs sahen schlicht aus
-704|Sie sehen jetzt aufgeräumter aus
-705|Hinweise zum Dateiscan überfüllten deine Chats
-706|Dateien bleiben bis zur Prüfung unscharf
-707|Die GIF-Suche funktionierte nicht mehr
-708|GIFs kommen jetzt von Klipy
-709|Die meisten GIF-Treffer waren seitlich versteckt
-710|Scrolle nach unten, um alle zu sehen
-711|Beim Öffnen geteilter Dateien kam eine Link-Warnung
-712|Dateien aus deinen Chats öffnen sich direkt
-713|Einige Änderungen lassen sich auf diesem Gerät nicht speichern. Gib Speicherplatz frei.
-714|Bei vollem Speicher gingen Design-Wechsel und Einstellungen nicht
-715|Beides funktioniert, und du erfährst, was nicht gespeichert wird
-716|Überall abmelden
-717|Beende deine Sitzungen auf allen Geräten, auch auf diesem
-718|Alle abmelden
-719|Einem Spiel folgen
-720|Nach einem Spiel suchen
-721|Keine Spiele gefunden.
-722|Die Spielesuche ist gerade nicht verfügbar.
-723|Noch keine Neuigkeiten zu deinen Spielen.
-724|Spiele-News sind gerade nicht verfügbar.
-725|Auf Steam lesen
-726|Mehr lesen
-727|Meine Spiele
-728|Lieblingsspiele
-729|Will ich spielen
-730|Spiele ich gerade
-731|+ Hinzufügen
-732|Lösen
-733|Nicht mehr folgen
-734|Noch keine Spiele.
-735|Speichern fehlgeschlagen. Versuch es noch einmal.
-736|Eine Liste fasst bis zu 10 Spiele. Entferne zuerst eines.
-737|Top 30 auf Roblox
-738|Monatlich aktualisiert
-739|Mehr anzeigen
-740|Weniger anzeigen
-741|Folgen
+555|Als mein Bild speichern
+556|Freund hinzufügen
+557|Name des Meetings (optional)
+558|Kameragröße
+559|Chatgröße
+560|Chat
+561|Video einpassen
+562|Speichern fehlgeschlagen
+563|Freundschaftsanfrage gesendet
+564|Ihr seid jetzt Freunde
+565|Freundschaftsanfragen
+566|Deine Freunde
+567|Noch keine Freunde. Füge jemanden über die Nummer hinzu.
+568|Freunde ist noch nicht aktiviert. Bitte später erneut versuchen.
+569|Entfernen
+570|Freundschaftsanfrage annehmen
+571|Anfrage gesendet · Abbrechen
+572|Ansehen
+573|Kurz
+574|Lang
+575|Dutt
+576|Lockig
+577|Irokese
+578|Pferdeschwanz
+579|Hidschab
+580|Turban
+581|Lächeln
+582|Grinsen
+583|Ruhig
+584|Zwinkern
+585|Überrascht
+586|Kapuzenpulli
+587|Anzug
+588|Kleid
+589|Trikot
+590|Langes Gewand
+591|Hose
+592|Shorts
+593|Rock
+594|Kappe
+595|Mütze
+596|Krone
+597|Partyhut
+598|Weihnachtsmütze
+599|Zylinder
+600|Rund
+601|Eckig
+602|Sonnenbrille
+603|Stehen
+604|Winken
+605|Peace
+606|Daumen hoch
+607|Arme verschränkt
+608|Hände in die Hüften
+609|Tanzen
+610|Sitzen
+611|Kopfhörer
+612|Schal
+613|Halskette
+614|Armbanduhr
+615|Rucksack
+616|Umhang
+617|Flügel
+618|Körper
+619|Haare
+620|Kleidung
+621|Extras
+622|Pose
+623|Haut
+624|Gesicht
+625|Augen
+626|Hintergrund
+627|Stil
+628|Haarfarbe
+629|Farbe für Tuch und Akzente
+630|Oberteil
+631|Farbe oben
+632|Unterteil
+633|Farbe unten
+634|Hut
+635|Brille
+636|Zubehör
+637|Akzentfarbe
+638|Nicht unterstützt
+639|Gespeichert
+640|Videoanruf beitreten
+641|Stream ansehen
+642|Bereits in einem Meeting
+643|Nicht verfügbar
+644|Du bist live
+645|Tippe auf Bildschirm teilen, um deinen Bildschirm hinzuzufügen.
+646|Start fehlgeschlagen
+647|Beitritt fehlgeschlagen
+648|Hat einen Videoanruf gestartet
+649|Hat einen Stream gestartet
+650|Beendet
+651|Dein Bildschirm
+652|Frohes neues Jahr
+653|Frohe Weihnachten
+654|Frohen Nationalfeiertag, Bahrain
+655|Frohes Diwali
+656|Frohes Halloween
+657|Frohes Thanksgiving
+658|Frohen St. Patrick's Day
+659|Frohen Valentinstag
+660|Frohen Freiheitstag, Südafrika
+661|Frohen Unabhängigkeitstag, USA
+662|Frohen französischen Nationalfeiertag
+663|Frohen Unabhängigkeitstag, Indien
+664|Eid Mubarak
+665|Frohes Mondneujahr
+666|Wochenplanung
+667|Kamera wechseln
+668|Eingehender Videoanruf…
+669|Ignorieren
+670|Beitreten
+671|Alle haben den Anruf verlassen.
+672|Gesperrter Chat
+673|Wechsel nicht möglich
+674|Dieses Gerät hat keine andere Kamera.
+675|Dieses Gerät kann seinen Bildschirm nicht teilen. Wechsle die Kamera, um deine Umgebung zu zeigen.
+676|Grafiken von Twemoji und game-icons.net (CC BY)
+677|Die Startseite öffnete auf Handys langsam
+678|Sie lädt jetzt weniger, bevor du es brauchst
+679|Animierte Emojis bewegten sich nicht mehr
+680|Sie bewegen sich wieder
+681|Einige Tasten des Assistenten zeigten nur einen Fehler
+682|Jetzt fragen sie nach, was fehlt
+683|Das Telefon-Emoji war im dunklen Modus schwer zu sehen
+684|Es ist jetzt heller
+685|Das Fenster für GIFs und Emojis verdeckte fast den ganzen Chat
+686|Es ist jetzt ein kleines Feld in der Ecke
+687|Einige Spiele zeigten statt des Spiels einen Fehler
+688|Sie öffnen sich wieder richtig
+689|Galgenmännchen gab keine Hinweise und das Antworten war schwer
+690|Es zeigt Hilfsbuchstaben und hat ein Antwortfeld
+691|Mitraten
+692|Raten
+693|Nicht das Wort
+694|Versuch es noch einmal.
+695|Beim Eintreffen einer Nachricht flackerte der ganze Chat
+696|Jetzt bewegt sich nur die neue Nachricht
+697|Einige Schimpfwörter kamen durch den Filter
+698|Auch verschleierte Schreibweisen werden blockiert
+699|Spiele und GIFs sahen schlicht aus
+700|Sie sehen jetzt aufgeräumter aus
+701|Hinweise zum Dateiscan überfüllten deine Chats
+702|Dateien bleiben bis zur Prüfung unscharf
+703|Die GIF-Suche funktionierte nicht mehr
+704|GIFs kommen jetzt von Klipy
+705|Die meisten GIF-Treffer waren seitlich versteckt
+706|Scrolle nach unten, um alle zu sehen
+707|Beim Öffnen geteilter Dateien kam eine Link-Warnung
+708|Dateien aus deinen Chats öffnen sich direkt
+709|Einige Änderungen lassen sich auf diesem Gerät nicht speichern. Gib Speicherplatz frei.
+710|Bei vollem Speicher gingen Design-Wechsel und Einstellungen nicht
+711|Beides funktioniert, und du erfährst, was nicht gespeichert wird
+712|Überall abmelden
+713|Beende deine Sitzungen auf allen Geräten, auch auf diesem
+714|Alle abmelden
+715|Einem Spiel folgen
+716|Nach einem Spiel suchen
+717|Keine Spiele gefunden.
+718|Die Spielesuche ist gerade nicht verfügbar.
+719|Noch keine Neuigkeiten zu deinen Spielen.
+720|Spiele-News sind gerade nicht verfügbar.
+721|Auf Steam lesen
+722|Mehr lesen
+723|Meine Spiele
+724|Lieblingsspiele
+725|Will ich spielen
+726|Spiele ich gerade
+727|+ Hinzufügen
+728|Lösen
+729|Nicht mehr folgen
+730|Noch keine Spiele.
+731|Speichern fehlgeschlagen. Versuch es noch einmal.
+732|Eine Liste fasst bis zu 10 Spiele. Entferne zuerst eines.
+733|Top 30 auf Roblox
+734|Monatlich aktualisiert
+735|Mehr anzeigen
+736|Weniger anzeigen
+737|Folgen
+738|Alle Spiele
+739|Nur dieses Spiel zeigen
+740|Über dieses Spiel
+741|Zuletzt aktualisiert
+742|Spiel öffnen
+743|Noch keine Neuigkeiten zu diesem Spiel.

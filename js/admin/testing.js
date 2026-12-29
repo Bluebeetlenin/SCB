@@ -53,7 +53,6 @@ const SCB_TEST_CHECKLIST = [
   { area:'extras', group:'Friends, avatars and holidays', items:[
     'Send, accept and remove a friend request',
     'Birthday banner shows for friends only',
-    '3D avatar: change clothes, hat and pose, save it, see it on the profile',
     'Holiday colours show on a holiday, and the off switch works',
     'Emoji move in messages, and the off switch works'
   ]},
@@ -218,10 +217,7 @@ const SCB_QUICK_TESTS = [
   { name:'Screen sharing on this device', run:async()=>canShareScreen()?{pass:true,detail:'available'}:{pass:true,warn:true,detail:'not on this device; Flip camera is offered instead'} },
   { name:'Holiday looks', run:async()=>{
       const o=scbOccasionFor(new Date(2026,11,25));
-      return o&&o.id==='christmas'?{pass:true,detail:'25 December picks Christmas'}:{pass:false,detail:'wrong look for 25 December'}; } },
-  { name:'3D avatar builds', run:async()=>{
-      const n=buildAvatarParts(avatarConfig(null)).length;
-      return n>0?{pass:true,detail:n+' parts (nothing saved)'}:{pass:false,detail:'no parts'}; } }
+      return o&&o.id==='christmas'?{pass:true,detail:'25 December picks Christmas'}:{pass:false,detail:'wrong look for 25 December'}; } }
 ];
 
 window.__scbCspHits = window.__scbCspHits || [];

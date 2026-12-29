@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "تہواروں اور قومی دنوں پر لوگو اور رنگ سجاتا ہے",
  "Animated emoji": "متحرک ایموجی",
  "Emoji in messages and reactions move": "پیغامات اور ردعمل کے ایموجی حرکت کرتے ہیں",
- "See 3D avatar": "3D اوتار دیکھیں",
- "Make a 3D avatar": "3D اوتار بنائیں",
- "Your 3D avatar": "آپ کا 3D اوتار",
  "Save as my picture": "میری تصویر بنائیں",
  "Add friend": "دوست شامل کریں",
  "Meeting name (optional)": "میٹنگ کا نام (اختیاری)",
@@ -642,7 +639,6 @@
  "Accent colour": "تفصیل کا رنگ",
  "Not supported": "معاونت نہیں",
  "Saved": "محفوظ ہو گیا",
- "Your 3D avatar is now your profile picture.": "آپ کا 3D اوتار اب آپ کی پروفائل تصویر ہے۔",
  "Join video call": "ویڈیو کال میں شامل ہوں",
  "Watch stream": "اسٹریم دیکھیں",
  "Already in a meeting": "پہلے ہی میٹنگ میں ہیں",
@@ -740,5 +736,11 @@
  "Updated monthly": "ہر ماہ اپ ڈیٹ",
  "Show more": "مزید دکھائیں",
  "Show less": "کم دکھائیں",
- "Follow": "فالو کریں"
+ "Follow": "فالو کریں",
+ "All games": "تمام گیمز",
+ "Show only this game": "صرف یہ گیم دکھائیں",
+ "About this game": "اس گیم کے بارے میں",
+ "Last updated": "آخری اپ ڈیٹ",
+ "Open the game": "گیم کھولیں",
+ "No news for this game yet.": "اس گیم کی ابھی کوئی خبر نہیں۔"
 }

@@ -54,7 +54,7 @@ Go through every feature area and look at the screen, not only at errors:
 3. **Chats**: DM, group, channels, server; send, edit, delete, reply, react, forward, pin, copy, disappearing and self-destruct messages, attachments, GIFs, voice messages, polls, events (+ calendar file), search, note to self, drafts, unread counts, message requests stay hidden until accepted, locked chats, archive, favourites, mute.
 4. **Calls**: 1:1 voice and video, ringing, hang up, call links (`#call=CODE`), voice channels, group video calls and streams from DM and group headers (30 limit, join card, watch-only viewer, resize camera and chat) (`live-rooms.test.js`).
 5. **Meetings**: lobby, create, join by code, grid, count, chat, mute/camera, screen share, leave (see Layer 4).
-6. **Social**: profiles, hover card (once, closes on leave), bio, badges, groups (roles, invites, banners, members), friends/contacts (request, accept, remove, birthday banners friends only) (`friends-occasions.test.js`), 3D avatar editor and viewer (every option draws, saves, frees the renderer) (`avatar3d.test.js`), holiday looks on each listed date, animated emoji and their off switch.
+6. **Social**: profiles, hover card (once, closes on leave), bio, badges, groups (roles, invites, banners, members), friends/contacts (request, accept, remove, birthday banners friends only) (`friends-occasions.test.js`), holiday looks on each listed date, animated emoji and their off switch.
 7. **Family and safety**: Family & Parental Controls, parent approval, reports, blocks, shadow mute, moderation.
 8. **Privacy**: consent, privacy policy, data export and delete, encryption key change banner.
 9. **Cloudy assistant**: open, typed and voice commands, wake word, never acts on a guessed person.

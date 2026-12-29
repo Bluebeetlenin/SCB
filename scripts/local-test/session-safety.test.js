@@ -20,6 +20,12 @@ const r=await p.evaluate(async()=>{
   out.quoteOldKeyOpens=String(dec((sent.replyTo||{}).snippet||'')||'').includes('pizza');
   delete _decCache[sent.id]; await decryptConvoMessages(chat);
   out.quoteShown=msgQuote(sent).snippet;
+  // A message whose text is already held, as after sending it, still opens its quote.
+  _decCache[sent.id]={text:'held'}; await decryptConvoMessages(chat);
+  out.quoteHeld=msgQuote(sent).snippet;
+  // A quote saved as "yourself" still names its author to whoever reads it.
+  lookupUser=(k=>n=>n==='4321'?{name:enc('Zed')}:k(n))(lookupUser);
+  out.quoteName=msgQuote({id:'q1',replyTo:{id:'q0',from:'4321',name:enc('yourself'),snippet:enc('hi')}}).name;
   window.getConvoAesKey=realKey;
 
   // A group's meeting code comes from its key, not from its ID.
@@ -67,6 +73,8 @@ const r=await p.evaluate(async()=>{
 ok(!/pizza|Bob/.test(r.quoteStored)&&/"cq"/.test(r.quoteStored)&&!/"snippet"/.test(r.quoteStored),'a reply quote is stored under the chat key only');
 ok(!r.quoteOldKeyOpens,'the app-wide key cannot open it');
 ok(r.quoteShown==='secret pizza plan','and it still shows in the chat');
+ok(String(r.quoteHeld).includes('pizza'),'a quote opens even when the message text is already held: '+r.quoteHeld);
+ok(r.quoteName==='Zed','a quoted reply shows the sender\'s name: '+r.quoteName);
 ok(/^GRP-[A-Z2-9]{12}$/.test(r.code1)&&r.code1===r.code1b,'members get the same group meeting code');
 ok(r.code2!==r.code1&&!r.code1.includes('900000'),'it changes with the key and says nothing about the group ID');
 ok(!/hash/.test(r.publicQ)&&/v3\$a/.test(r.privateQ),'recovery answers are kept only in the owner-only record');

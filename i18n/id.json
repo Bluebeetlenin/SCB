@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "Menghias logo dan warna pada hari raya dan hari nasional",
  "Animated emoji": "Emoji bergerak",
  "Emoji in messages and reactions move": "Emoji di pesan dan reaksi bergerak",
- "See 3D avatar": "Lihat avatar 3D",
- "Make a 3D avatar": "Buat avatar 3D",
- "Your 3D avatar": "Avatar 3D Anda",
  "Save as my picture": "Jadikan foto saya",
  "Add friend": "Tambah teman",
  "Meeting name (optional)": "Nama rapat (opsional)",
@@ -642,7 +639,6 @@
  "Accent colour": "Warna aksen",
  "Not supported": "Tidak didukung",
  "Saved": "Tersimpan",
- "Your 3D avatar is now your profile picture.": "Avatar 3D Anda sekarang menjadi foto profil.",
  "Join video call": "Gabung panggilan video",
  "Watch stream": "Tonton siaran",
  "Already in a meeting": "Sudah dalam rapat",
@@ -740,5 +736,11 @@
  "Updated monthly": "Diperbarui tiap bulan",
  "Show more": "Lihat lagi",
  "Show less": "Lihat lebih sedikit",
- "Follow": "Ikuti"
+ "Follow": "Ikuti",
+ "All games": "Semua game",
+ "Show only this game": "Tampilkan game ini saja",
+ "About this game": "Tentang game ini",
+ "Last updated": "Terakhir diperbarui",
+ "Open the game": "Buka game",
+ "No news for this game yet.": "Belum ada berita untuk game ini."
 }

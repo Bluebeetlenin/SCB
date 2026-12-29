@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "పండుగలు, జాతీయ దినాల్లో లోగో, రంగులను అలంకరిస్తుంది",
  "Animated emoji": "కదిలే ఎమోజీలు",
  "Emoji in messages and reactions move": "సందేశాలు, స్పందనల్లోని ఎమోజీలు కదులుతాయి",
- "See 3D avatar": "3D అవతార్ చూడండి",
- "Make a 3D avatar": "3D అవతార్ తయారు చేయండి",
- "Your 3D avatar": "మీ 3D అవతార్",
  "Save as my picture": "నా చిత్రంగా సేవ్ చేయి",
  "Add friend": "స్నేహితుడిని చేర్చు",
  "Meeting name (optional)": "సమావేశం పేరు (ఐచ్ఛికం)",
@@ -642,7 +639,6 @@
  "Accent colour": "అలంకరణ రంగు",
  "Not supported": "మద్దతు లేదు",
  "Saved": "సేవ్ అయింది",
- "Your 3D avatar is now your profile picture.": "మీ 3D అవతార్ ఇప్పుడు మీ ప్రొఫైల్ చిత్రం.",
  "Join video call": "వీడియో కాల్‌లో చేరండి",
  "Watch stream": "స్ట్రీమ్ చూడండి",
  "Already in a meeting": "ఇప్పటికే సమావేశంలో ఉన్నారు",
@@ -740,5 +736,11 @@
  "Updated monthly": "ప్రతి నెలా అప్‌డేట్",
  "Show more": "మరింత చూపు",
  "Show less": "తక్కువ చూపు",
- "Follow": "ఫాలో చేయి"
+ "Follow": "ఫాలో చేయి",
+ "All games": "అన్ని గేమ్‌లు",
+ "Show only this game": "ఈ గేమ్‌ను మాత్రమే చూపించు",
+ "About this game": "ఈ గేమ్ గురించి",
+ "Last updated": "చివరి అప్‌డేట్",
+ "Open the game": "గేమ్ తెరవండి",
+ "No news for this game yet.": "ఈ గేమ్ వార్తలు ఇంకా లేవు."
 }

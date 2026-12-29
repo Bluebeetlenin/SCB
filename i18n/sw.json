@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "Hupamba nembo na rangi wakati wa sikukuu na siku za kitaifa",
  "Animated emoji": "Emoji zinazosogea",
  "Emoji in messages and reactions move": "Emoji kwenye ujumbe na maoni husogea",
- "See 3D avatar": "Ona avatar ya 3D",
- "Make a 3D avatar": "Tengeneza avatar ya 3D",
- "Your 3D avatar": "Avatar yako ya 3D",
  "Save as my picture": "Iwe picha yangu",
  "Add friend": "Ongeza rafiki",
  "Meeting name (optional)": "Jina la mkutano (si lazima)",
@@ -642,7 +639,6 @@
  "Accent colour": "Rangi ya mapambo",
  "Not supported": "Haitumiki",
  "Saved": "Imehifadhiwa",
- "Your 3D avatar is now your profile picture.": "Avatar yako ya 3D sasa ni picha ya wasifu wako.",
  "Join video call": "Jiunge na simu ya video",
  "Watch stream": "Tazama mtiririko",
  "Already in a meeting": "Tayari uko kwenye mkutano",
@@ -740,5 +736,11 @@
  "Updated monthly": "Husasishwa kila mwezi",
  "Show more": "Onyesha zaidi",
  "Show less": "Onyesha kidogo",
- "Follow": "Fuata"
+ "Follow": "Fuata",
+ "All games": "Michezo yote",
+ "Show only this game": "Onyesha mchezo huu tu",
+ "About this game": "Kuhusu mchezo huu",
+ "Last updated": "Ilisasishwa mwisho",
+ "Open the game": "Fungua mchezo",
+ "No news for this game yet.": "Bado hakuna habari za mchezo huu."
 }

@@ -107,39 +107,49 @@ select{cursor:pointer}
 .update-card-title{font-size:14px;font-weight:600;margin-bottom:4px}
 .update-card-body{font-size:13px;color:var(--text2);line-height:1.6}
 .update-card-features{margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--text2);line-height:1.7}
-#game-news{padding:14px 16px 0;max-width:1040px;margin:0 auto;box-sizing:border-box}
-#updates-feed{max-width:1040px;margin:0 auto}
-#game-results,#game-followed,.game-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
-#game-results:empty,#game-followed:empty{display:none}
+#game-news{padding:14px 16px 0;box-sizing:border-box}
+#game-followed,.game-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+#game-followed:empty,#game-results:empty{display:none}
+#game-results,#game-list-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px;margin-bottom:12px}
+.game-result{display:flex;align-items:flex-start;gap:6px;min-width:0;padding:6px;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface)}
+.game-result:hover{border-color:var(--accent)}
+.game-result-name{flex:1;min-width:0;min-height:44px;padding:4px 8px;border:0;background:none;color:var(--text);font:inherit;font-size:13px;font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.game-result-pin{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 9px;border:1px solid var(--border2);border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.game-result-pin:hover{color:var(--accent);border-color:var(--accent)}
 .game-chip{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:3px 4px 3px 12px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);font-size:12px}
 .game-chip.pinned{border-color:var(--accent)}
 .game-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .game-chip-btn{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}
 .game-chip-btn:hover{background:var(--surface2);color:var(--text)}
 .game-chip.pinned .game-chip-btn[data-ico=pin]{color:var(--accent)}
-#game-feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}
-#game-feed>.section-empty{grid-column:1/-1}
-#game-feed .update-card{display:flex;flex-direction:column;margin:0;min-width:0}
+#game-feed{display:flex;flex-direction:column;gap:16px}
+#game-feed .update-card{display:flex;flex-direction:column;margin:0;min-width:0;padding:18px}
 #game-feed .update-card.pinned{border-color:var(--accent)}
-#game-feed .update-card-title,#game-feed .update-card-body{overflow-wrap:anywhere}
-#game-feed .update-card-body{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.game-card-art,.game-card-icon,.game-card-tile{width:100%;aspect-ratio:460/215;border-radius:var(--r-sm);margin-bottom:10px}
+#game-feed .update-card-channel{margin:0 0 4px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--text)}
+#game-feed .update-card-title{font-size:17px;overflow-wrap:anywhere}
+#game-feed .update-card-body{font-size:14px;white-space:pre-line;overflow-wrap:anywhere;margin-top:10px}
+#game-feed .update-card-time{font-size:12px;margin-top:4px}
+#game-feed .update-card{position:relative}
+#game-feed .game-pin{position:absolute;top:28px;right:28px;z-index:1;background:var(--surface);box-shadow:var(--shadow-lg)}
+.game-update{display:flex;flex-direction:column;border-top:1px solid var(--border);padding-top:16px;margin-top:16px}
+.game-about-head{margin:20px 0 0;font-size:13px;color:var(--muted)}
+.game-about-head+.game-update{border-top:0;padding-top:0;margin-top:4px}
+.game-card-art,.game-card-icon,.game-card-tile{width:100%;aspect-ratio:460/215;max-height:420px;border-radius:var(--r-sm);margin-bottom:12px}
 .game-card-art,.game-card-icon{display:block;height:auto}
 .game-card-art{object-fit:cover}
 .game-card-icon{object-fit:contain;background:var(--surface2);padding:12px;box-sizing:border-box}
 .game-card-tile{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;letter-spacing:2px;color:#fff;background:linear-gradient(135deg,hsl(var(--hue) 55% 42%),hsl(var(--hue) 60% 24%))}
-.game-card-facts{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px}
-#game-feed .update-card-body.open{display:block}
-.game-card-more{align-self:flex-start;border:0;background:none;padding:4px 0;font-size:12px;color:var(--accent);cursor:pointer}
-.game-shots{display:flex;gap:6px;overflow-x:auto;margin-top:10px}
-.game-shots a{flex:0 0 auto}
-.game-shot{display:block;height:96px;width:auto;max-width:180px;object-fit:cover;border-radius:var(--r-sm)}
+.game-card-facts{font-size:12px;font-weight:600;color:var(--muted)}
+.game-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px;margin-top:10px}
+.game-shot{display:block;width:100%;height:220px;object-fit:contain;background:var(--surface2);border-radius:var(--r-sm)}
+.game-card-link{align-self:flex-start;padding-top:10px;font-size:13px;color:var(--accent)}
+.game-chip.on{background:var(--surface2);border-color:var(--accent)}
+button.game-chip-name{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;min-height:28px}
 #game-top{margin-bottom:12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);padding:0 12px}
 #game-top summary{padding:11px 0;cursor:pointer;font-size:13px;font-weight:600}
 #game-top summary small{margin-left:8px;font-weight:400;color:var(--muted)}
 #game-top-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:6px 12px;margin:0 0 12px;padding-left:24px;font-size:12px;color:var(--muted)}
 #game-top-list button{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.game-card-link{display:inline-block;margin-top:auto;padding-top:8px;font-size:12px;color:var(--accent)}
 #my-games,.game-lists-head{margin-left:16px;margin-right:16px}
 .game-lists-head{margin-top:14px}
 .game-list{margin-bottom:6px}

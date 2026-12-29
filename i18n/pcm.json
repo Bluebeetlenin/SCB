@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "E dey dress up di logo and colours for holidays and national days",
  "Animated emoji": "Emoji wey dey move",
  "Emoji in messages and reactions move": "Emoji for messages and reactions dey move",
- "See 3D avatar": "See 3D avatar",
- "Make a 3D avatar": "Make 3D avatar",
- "Your 3D avatar": "Your 3D avatar",
  "Save as my picture": "Use am as my picture",
  "Add friend": "Add padi",
  "Meeting name (optional)": "Meeting name (if you like)",
@@ -642,7 +639,6 @@
  "Accent colour": "Design colour",
  "Not supported": "E no support",
  "Saved": "E don save",
- "Your 3D avatar is now your profile picture.": "Your 3D avatar don turn your profile picture.",
  "Join video call": "Join video call",
  "Watch stream": "Watch stream",
  "Already in a meeting": "You dey inside meeting already",
@@ -740,5 +736,11 @@
  "Updated monthly": "E dey update every month",
  "Show more": "Show more",
  "Show less": "Show small",
- "Follow": "Follow"
+ "Follow": "Follow",
+ "All games": "All di games",
+ "Show only this game": "Show only dis game",
+ "About this game": "About dis game",
+ "Last updated": "Last update",
+ "Open the game": "Open di game",
+ "No news for this game yet.": "No news for dis game yet."
 }

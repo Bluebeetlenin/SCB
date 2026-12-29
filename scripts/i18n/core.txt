@@ -553,9 +553,6 @@ Holiday themes
 Dresses up the logo and colours on holidays and national days
 Animated emoji
 Emoji in messages and reactions move
-See 3D avatar
-Make a 3D avatar
-Your 3D avatar
 Save as my picture
 Add friend
 Meeting name (optional)
@@ -641,7 +638,6 @@ Wearables
 Accent colour
 Not supported
 Saved
-Your 3D avatar is now your profile picture.
 Join video call
 Watch stream
 Already in a meeting
@@ -740,3 +736,9 @@ Updated monthly
 Show more
 Show less
 Follow
+All games
+Show only this game
+About this game
+Last updated
+Open the game
+No news for this game yet.

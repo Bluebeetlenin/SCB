@@ -554,9 +554,6 @@
  "Dresses up the logo and colours on holidays and national days": "Yana ƙawata tambari da launuka a ranakun bukukuwa da na ƙasa",
  "Animated emoji": "Emoji masu motsi",
  "Emoji in messages and reactions move": "Emoji a saƙonni da martani suna motsi",
- "See 3D avatar": "Duba avatar 3D",
- "Make a 3D avatar": "Yi avatar 3D",
- "Your 3D avatar": "Avatar ɗinka na 3D",
  "Save as my picture": "Mai da shi hotona",
  "Add friend": "Ƙara aboki",
  "Meeting name (optional)": "Sunan taro (na zaɓi)",
@@ -642,7 +639,6 @@
  "Accent colour": "Launin ado",
  "Not supported": "Ba a tallafawa",
  "Saved": "An ajiye",
- "Your 3D avatar is now your profile picture.": "Avatar ɗinka na 3D yanzu shi ne hoton bayaninka.",
  "Join video call": "Shiga kiran bidiyo",
  "Watch stream": "Kalli watsawa",
  "Already in a meeting": "Kana cikin taro tuni",
@@ -740,5 +736,11 @@
  "Updated monthly": "Ana sabuntawa kowane wata",
  "Show more": "Nuna ƙari",
  "Show less": "Nuna kaɗan",
- "Follow": "Bi"
+ "Follow": "Bi",
+ "All games": "Duk wasanni",
+ "Show only this game": "Nuna wannan wasan kawai",
+ "About this game": "Game da wannan wasa",
+ "Last updated": "Sabuntawa ta ƙarshe",
+ "Open the game": "Buɗe wasan",
+ "No news for this game yet.": "Babu labarin wannan wasan tukuna."
 }

@@ -553,190 +553,192 @@
 552|Enfeita o logótipo e as cores em feriados e dias nacionais
 553|Emojis animados
 554|Os emojis nas mensagens e reações mexem-se
-555|Ver avatar 3D
-556|Criar um avatar 3D
-557|O teu avatar 3D
-558|Usar como a minha foto
-559|Adicionar amigo
-560|Nome da reunião (opcional)
-561|Tamanho da câmara
-562|Tamanho da conversa
-563|Conversa
-564|Ajustar vídeo
-565|Não foi possível guardar
-566|Pedido de amizade enviado
-567|Agora são amigos
-568|Pedidos de amizade
-569|Os teus amigos
-570|Ainda sem amigos. Adiciona alguém pelo número.
-571|Os amigos ainda não estão ativos. Tenta mais tarde.
-572|Remover
-573|Aceitar pedido de amizade
-574|Pedido enviado · Cancelar
-575|Ver
-576|Curto
-577|Comprido
-578|Coque
-579|Encaracolado
-580|Moicano
-581|Rabo de cavalo
-582|Hijab
-583|Turbante
-584|Sorriso
-585|Sorriso largo
-586|Calmo
-587|Piscadela
-588|Surpreso
-589|Camisola com capuz
-590|Fato
-591|Vestido
-592|Camisola desportiva
-593|Túnica comprida
-594|Calças
-595|Calções
-596|Saia
-597|Boné
-598|Gorro
-599|Coroa
-600|Chapéu de festa
-601|Gorro de Pai Natal
-602|Cartola
-603|Redondos
-604|Quadrados
-605|Óculos de sol
-606|De pé
-607|Acenar
-608|Paz
-609|Polegar para cima
-610|Braços cruzados
-611|Mãos na cintura
-612|Dançar
-613|Sentado
-614|Auscultadores
-615|Cachecol
-616|Colar
-617|Relógio
-618|Mochila
-619|Capa
-620|Asas
-621|Corpo
-622|Cabelo
-623|Roupa
-624|Extras
-625|Pose
-626|Pele
-627|Rosto
-628|Olhos
-629|Fundo
-630|Estilo
-631|Cor do cabelo
-632|Cor do véu e detalhes
-633|Parte de cima
-634|Cor de cima
-635|Parte de baixo
-636|Cor de baixo
-637|Chapéu
-638|Óculos
-639|Acessórios
-640|Cor dos detalhes
-641|Não suportado
-642|Guardado
-643|O teu avatar 3D é agora a tua foto de perfil.
-644|Entrar na videochamada
-645|Ver transmissão
-646|Já estás numa reunião
-647|Não disponível
-648|Estás em direto
-649|Toca em Partilhar ecrã para juntar o teu ecrã.
-650|Não foi possível iniciar
-651|Não foi possível entrar
-652|Iniciou uma videochamada
-653|Iniciou uma transmissão
-654|Terminado
-655|O teu ecrã
-656|Feliz Ano Novo
-657|Feliz Natal
-658|Feliz Dia Nacional do Barém
-659|Feliz Diwali
-660|Feliz Halloween
-661|Feliz Dia de Ação de Graças
-662|Feliz Dia de São Patrício
-663|Feliz Dia dos Namorados
-664|Feliz Dia da Liberdade, África do Sul
-665|Feliz Dia da Independência, EUA
-666|Feliz Dia da Bastilha
-667|Feliz Dia da Independência, Índia
-668|Eid Mubarak
-669|Feliz Ano Novo Lunar
-670|Planeamento semanal
-671|Virar câmera
-672|Chamada de vídeo recebida…
-673|Ignorar
-674|Entrar
-675|Todos saíram.
-676|Conversa bloqueada
-677|Não foi possível trocar
-678|Este aparelho não tem outra câmera.
-679|Este aparelho não pode compartilhar a tela. Vire a câmera para mostrar o que está ao seu redor.
-680|Arte do Twemoji e game-icons.net (CC BY)
-681|A página inicial demorava a abrir no telefone
-682|Agora carrega menos antes de você precisar
-683|Os emojis animados tinham parado de se mexer
-684|Voltaram a mexer
-685|Alguns botões do assistente só mostravam um erro
-686|Agora perguntam o que falta
-687|O emoji de telefone mal se via no modo escuro
-688|Agora está mais claro
-689|O painel de GIF e emojis tapava quase toda a conversa
-690|Agora é uma caixa pequena no canto
-691|Alguns jogos mostravam um erro em vez do jogo
-692|Voltaram a abrir corretamente
-693|A forca não dava pistas e era difícil responder
-694|Mostra letras de pista e tem uma caixa de resposta
-695|Entrar para adivinhar
-696|Adivinhar
-697|Não é a palavra
-698|Tente novamente.
-699|A conversa toda piscava quando chegava uma mensagem
-700|Agora só a mensagem nova se mexe
-701|Alguns palavrões passavam pelo filtro
-702|Grafias disfarçadas também são bloqueadas
-703|Os jogos e GIF tinham um visual simples
-704|Agora têm um visual mais limpo
-705|Os avisos de verificação enchiam as conversas
-706|Os arquivos ficam desfocados até a verificação
-707|A busca de GIF tinha parado de funcionar
-708|Os GIF agora vêm do Klipy
-709|A maioria dos GIF ficava escondida ao lado
-710|Role para baixo para ver todos
-711|Abrir um arquivo compartilhado avisava de link externo
-712|Os arquivos das conversas abrem direto
-713|Algumas alterações não podem ser salvas neste dispositivo. Libere espaço.
-714|Armazenamento cheio quebrava a troca de tema e as Configurações
-715|Os dois funcionam, e avisamos o que não pode ser salvo
-716|Sair de Todos os Lugares
-717|Encerre suas sessões em todos os dispositivos, inclusive neste
-718|Sair de Todos
-719|Siga um jogo
-720|Procure um jogo
-721|Nenhum jogo encontrado.
-722|A busca de jogos não está disponível agora.
-723|Ainda não há notícias dos seus jogos.
-724|As notícias de jogos não estão disponíveis agora.
-725|Ler na Steam
-726|Ler mais
-727|Meus jogos
-728|Jogos favoritos
-729|Quero jogar
-730|Jogando agora
-731|+ Adicionar
-732|Desafixar
-733|Deixar de seguir
-734|Ainda não há jogos.
-735|Não foi possível salvar. Tente de novo.
-736|Uma lista aceita até 10 jogos. Remova um antes.
-737|Top 30 no Roblox
-738|Atualizado todo mês
-739|Ver mais
-740|Ver menos
-741|Seguir
+555|Usar como a minha foto
+556|Adicionar amigo
+557|Nome da reunião (opcional)
+558|Tamanho da câmara
+559|Tamanho da conversa
+560|Conversa
+561|Ajustar vídeo
+562|Não foi possível guardar
+563|Pedido de amizade enviado
+564|Agora são amigos
+565|Pedidos de amizade
+566|Os teus amigos
+567|Ainda sem amigos. Adiciona alguém pelo número.
+568|Os amigos ainda não estão ativos. Tenta mais tarde.
+569|Remover
+570|Aceitar pedido de amizade
+571|Pedido enviado · Cancelar
+572|Ver
+573|Curto
+574|Comprido
+575|Coque
+576|Encaracolado
+577|Moicano
+578|Rabo de cavalo
+579|Hijab
+580|Turbante
+581|Sorriso
+582|Sorriso largo
+583|Calmo
+584|Piscadela
+585|Surpreso
+586|Camisola com capuz
+587|Fato
+588|Vestido
+589|Camisola desportiva
+590|Túnica comprida
+591|Calças
+592|Calções
+593|Saia
+594|Boné
+595|Gorro
+596|Coroa
+597|Chapéu de festa
+598|Gorro de Pai Natal
+599|Cartola
+600|Redondos
+601|Quadrados
+602|Óculos de sol
+603|De pé
+604|Acenar
+605|Paz
+606|Polegar para cima
+607|Braços cruzados
+608|Mãos na cintura
+609|Dançar
+610|Sentado
+611|Auscultadores
+612|Cachecol
+613|Colar
+614|Relógio
+615|Mochila
+616|Capa
+617|Asas
+618|Corpo
+619|Cabelo
+620|Roupa
+621|Extras
+622|Pose
+623|Pele
+624|Rosto
+625|Olhos
+626|Fundo
+627|Estilo
+628|Cor do cabelo
+629|Cor do véu e detalhes
+630|Parte de cima
+631|Cor de cima
+632|Parte de baixo
+633|Cor de baixo
+634|Chapéu
+635|Óculos
+636|Acessórios
+637|Cor dos detalhes
+638|Não suportado
+639|Guardado
+640|Entrar na videochamada
+641|Ver transmissão
+642|Já estás numa reunião
+643|Não disponível
+644|Estás em direto
+645|Toca em Partilhar ecrã para juntar o teu ecrã.
+646|Não foi possível iniciar
+647|Não foi possível entrar
+648|Iniciou uma videochamada
+649|Iniciou uma transmissão
+650|Terminado
+651|O teu ecrã
+652|Feliz Ano Novo
+653|Feliz Natal
+654|Feliz Dia Nacional do Barém
+655|Feliz Diwali
+656|Feliz Halloween
+657|Feliz Dia de Ação de Graças
+658|Feliz Dia de São Patrício
+659|Feliz Dia dos Namorados
+660|Feliz Dia da Liberdade, África do Sul
+661|Feliz Dia da Independência, EUA
+662|Feliz Dia da Bastilha
+663|Feliz Dia da Independência, Índia
+664|Eid Mubarak
+665|Feliz Ano Novo Lunar
+666|Planeamento semanal
+667|Virar câmera
+668|Chamada de vídeo recebida…
+669|Ignorar
+670|Entrar
+671|Todos saíram.
+672|Conversa bloqueada
+673|Não foi possível trocar
+674|Este aparelho não tem outra câmera.
+675|Este aparelho não pode compartilhar a tela. Vire a câmera para mostrar o que está ao seu redor.
+676|Arte do Twemoji e game-icons.net (CC BY)
+677|A página inicial demorava a abrir no telefone
+678|Agora carrega menos antes de você precisar
+679|Os emojis animados tinham parado de se mexer
+680|Voltaram a mexer
+681|Alguns botões do assistente só mostravam um erro
+682|Agora perguntam o que falta
+683|O emoji de telefone mal se via no modo escuro
+684|Agora está mais claro
+685|O painel de GIF e emojis tapava quase toda a conversa
+686|Agora é uma caixa pequena no canto
+687|Alguns jogos mostravam um erro em vez do jogo
+688|Voltaram a abrir corretamente
+689|A forca não dava pistas e era difícil responder
+690|Mostra letras de pista e tem uma caixa de resposta
+691|Entrar para adivinhar
+692|Adivinhar
+693|Não é a palavra
+694|Tente novamente.
+695|A conversa toda piscava quando chegava uma mensagem
+696|Agora só a mensagem nova se mexe
+697|Alguns palavrões passavam pelo filtro
+698|Grafias disfarçadas também são bloqueadas
+699|Os jogos e GIF tinham um visual simples
+700|Agora têm um visual mais limpo
+701|Os avisos de verificação enchiam as conversas
+702|Os arquivos ficam desfocados até a verificação
+703|A busca de GIF tinha parado de funcionar
+704|Os GIF agora vêm do Klipy
+705|A maioria dos GIF ficava escondida ao lado
+706|Role para baixo para ver todos
+707|Abrir um arquivo compartilhado avisava de link externo
+708|Os arquivos das conversas abrem direto
+709|Algumas alterações não podem ser salvas neste dispositivo. Libere espaço.
+710|Armazenamento cheio quebrava a troca de tema e as Configurações
+711|Os dois funcionam, e avisamos o que não pode ser salvo
+712|Sair de Todos os Lugares
+713|Encerre suas sessões em todos os dispositivos, inclusive neste
+714|Sair de Todos
+715|Siga um jogo
+716|Procure um jogo
+717|Nenhum jogo encontrado.
+718|A busca de jogos não está disponível agora.
+719|Ainda não há notícias dos seus jogos.
+720|As notícias de jogos não estão disponíveis agora.
+721|Ler na Steam
+722|Ler mais
+723|Meus jogos
+724|Jogos favoritos
+725|Quero jogar
+726|Jogando agora
+727|+ Adicionar
+728|Desafixar
+729|Deixar de seguir
+730|Ainda não há jogos.
+731|Não foi possível salvar. Tente de novo.
+732|Uma lista aceita até 10 jogos. Remova um antes.
+733|Top 30 no Roblox
+734|Atualizado todo mês
+735|Ver mais
+736|Ver menos
+737|Seguir
+738|Todos os jogos
+739|Mostrar só este jogo
+740|Sobre este jogo
+741|Última atualização
+742|Abrir o jogo
+743|Ainda não há notícias deste jogo.

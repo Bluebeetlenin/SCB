@@ -553,190 +553,192 @@
 552|E dey dress up di logo and colours for holidays and national days
 553|Emoji wey dey move
 554|Emoji for messages and reactions dey move
-555|See 3D avatar
-556|Make 3D avatar
-557|Your 3D avatar
-558|Use am as my picture
-559|Add padi
-560|Meeting name (if you like)
-561|Camera size
-562|Chat size
-563|Chat
-564|Fit video
-565|E no gree save
-566|You don send friend request
-567|Una don turn padi
-568|Friend requests
-569|Your padi dem
-570|No padi yet. Add person with dia number.
-571|Friends never on yet. Abeg try again later.
-572|Comot am
-573|Accept friend request
-574|Request don go · Cancel
-575|See
-576|Short
-577|Long
-578|Bun
-579|Curly
-580|Mohawk
-581|Ponytail
-582|Hijab
-583|Turban
-584|Smile
-585|Big smile
-586|Calm
-587|Wink
-588|Surprise
-589|Hoodie
-590|Suit
-591|Gown
-592|Jersey
-593|Long robe
-594|Trouser
-595|Short knicker
-596|Skirt
-597|Cap
-598|Winter cap
-599|Crown
-600|Party cap
-601|Santa cap
-602|Tall hat
-603|Round
-604|Square
-605|Sun glass
-606|Stand
-607|Wave
-608|Peace
-609|Thumb up
-610|Fold hand
-611|Hand for waist
-612|Dance
-613|Sidon
-614|Headphone
-615|Scarf
-616|Neck chain
-617|Wrist watch
-618|Backpack
-619|Cape
-620|Wings
-621|Body
-622|Hair
-623|Cloth
-624|Extra tins
-625|Pose
-626|Skin
-627|Face
-628|Eye
-629|Background
-630|Style
-631|Hair colour
-632|Cover and design colour
-633|Top
-634|Top colour
-635|Bottom
-636|Bottom colour
-637|Hat
-638|Glasses
-639|Tins to wear
-640|Design colour
-641|E no support
-642|E don save
-643|Your 3D avatar don turn your profile picture.
-644|Join video call
-645|Watch stream
-646|You dey inside meeting already
-647|E no dey available
-648|You dey live
-649|Press Share screen to add your screen.
-650|E no gree start
-651|You no fit join
-652|E don start video call
-653|E don start stream
-654|E don end
-655|Your screen
-656|Happy New Year
-657|Merry Christmas
-658|Happy Bahrain National Day
-659|Happy Diwali
-660|Happy Halloween
-661|Happy Thanksgiving
-662|Happy St Patrick Day
-663|Happy Valentine Day
-664|Happy Freedom Day, South Africa
-665|Happy Independence Day, USA
-666|Happy Bastille Day
-667|Happy Independence Day, India
-668|Eid Mubarak
-669|Happy Lunar New Year
-670|Week plan
-671|Turn camera
-672|Video call dey come…
-673|Ignore am
-674|Join
-675|Everybody don commot.
-676|Chat wey lock
-677|E no fit change
-678|Dis device no get anoda camera.
-679|Dis device no fit share e screen. Turn di camera make you show wetin dey around you.
-680|Art na from Twemoji and game-icons.net (CC BY)
-681|Front page dey slow to open for phone
-682|Now e dey load small before you need am
-683|Emoji wey dey move don stop to move
-684|Dem dey move again
-685|Some assistant button dey only bring error
-686|Now dem dey ask for wetin dem need
-687|Phone emoji hard to see for dark mode
-688|E don bright pass now
-689|Di GIF and emoji box dey cover most of di chat
-690|Now na small box for di corner
-691|Some games dey show error instead of di game
-692|Dem dey open well again
-693|Hangman no dey give clue and e hard to answer
-694|Now e dey show clue letters and get answer box
-695|Join make you guess
-696|Guess
-697|No be di word
-698|Try again.
-699|Di whole chat dey blink when message land
-700|Now na only di new message dey move
-701|Some bad words dey pass di filter
-702|We don block di disguise spelling too
-703|Games and GIF look plain
-704|Now dem look clean pass
-705|File scan message dey choke your chat
-706|File go dey blur till dem check am
-707|GIF search don stop to work
-708|GIF dey come from Klipy now
-709|Most GIF dey hide for side
-710|Scroll down make you see all
-711|To open shared file dey ask about outside link
-712|File from your chat dey open straight
-713|Some change no fit save for dis device. Make space small.
-714|Wen phone storage full, theme button and Settings spoil
-715|Di two dey work now, and we go tell you wetin no save
-716|Comot From Everywhere
-717|End your sessions for all device, plus dis one
-718|Comot All
-719|Follow one game
-720|Search for one game
-721|We no see any game.
-722|Game search no dey work now.
-723|No news for your games yet.
-724|Game news no dey work now.
-725|Read am for Steam
-726|Read more
-727|My games
-728|Games wey I like pass
-729|I wan play am
-730|I dey play am now
-731|+ Add
-732|Comot pin
-733|Stop to follow
-734|No games yet.
-735|E no save. Try again.
-736|One list fit hold 10 games. Comot one first.
-737|Top 30 for Roblox
-738|E dey update every month
-739|Show more
-740|Show small
-741|Follow
+555|Use am as my picture
+556|Add padi
+557|Meeting name (if you like)
+558|Camera size
+559|Chat size
+560|Chat
+561|Fit video
+562|E no gree save
+563|You don send friend request
+564|Una don turn padi
+565|Friend requests
+566|Your padi dem
+567|No padi yet. Add person with dia number.
+568|Friends never on yet. Abeg try again later.
+569|Comot am
+570|Accept friend request
+571|Request don go · Cancel
+572|See
+573|Short
+574|Long
+575|Bun
+576|Curly
+577|Mohawk
+578|Ponytail
+579|Hijab
+580|Turban
+581|Smile
+582|Big smile
+583|Calm
+584|Wink
+585|Surprise
+586|Hoodie
+587|Suit
+588|Gown
+589|Jersey
+590|Long robe
+591|Trouser
+592|Short knicker
+593|Skirt
+594|Cap
+595|Winter cap
+596|Crown
+597|Party cap
+598|Santa cap
+599|Tall hat
+600|Round
+601|Square
+602|Sun glass
+603|Stand
+604|Wave
+605|Peace
+606|Thumb up
+607|Fold hand
+608|Hand for waist
+609|Dance
+610|Sidon
+611|Headphone
+612|Scarf
+613|Neck chain
+614|Wrist watch
+615|Backpack
+616|Cape
+617|Wings
+618|Body
+619|Hair
+620|Cloth
+621|Extra tins
+622|Pose
+623|Skin
+624|Face
+625|Eye
+626|Background
+627|Style
+628|Hair colour
+629|Cover and design colour
+630|Top
+631|Top colour
+632|Bottom
+633|Bottom colour
+634|Hat
+635|Glasses
+636|Tins to wear
+637|Design colour
+638|E no support
+639|E don save
+640|Join video call
+641|Watch stream
+642|You dey inside meeting already
+643|E no dey available
+644|You dey live
+645|Press Share screen to add your screen.
+646|E no gree start
+647|You no fit join
+648|E don start video call
+649|E don start stream
+650|E don end
+651|Your screen
+652|Happy New Year
+653|Merry Christmas
+654|Happy Bahrain National Day
+655|Happy Diwali
+656|Happy Halloween
+657|Happy Thanksgiving
+658|Happy St Patrick Day
+659|Happy Valentine Day
+660|Happy Freedom Day, South Africa
+661|Happy Independence Day, USA
+662|Happy Bastille Day
+663|Happy Independence Day, India
+664|Eid Mubarak
+665|Happy Lunar New Year
+666|Week plan
+667|Turn camera
+668|Video call dey come…
+669|Ignore am
+670|Join
+671|Everybody don commot.
+672|Chat wey lock
+673|E no fit change
+674|Dis device no get anoda camera.
+675|Dis device no fit share e screen. Turn di camera make you show wetin dey around you.
+676|Art na from Twemoji and game-icons.net (CC BY)
+677|Front page dey slow to open for phone
+678|Now e dey load small before you need am
+679|Emoji wey dey move don stop to move
+680|Dem dey move again
+681|Some assistant button dey only bring error
+682|Now dem dey ask for wetin dem need
+683|Phone emoji hard to see for dark mode
+684|E don bright pass now
+685|Di GIF and emoji box dey cover most of di chat
+686|Now na small box for di corner
+687|Some games dey show error instead of di game
+688|Dem dey open well again
+689|Hangman no dey give clue and e hard to answer
+690|Now e dey show clue letters and get answer box
+691|Join make you guess
+692|Guess
+693|No be di word
+694|Try again.
+695|Di whole chat dey blink when message land
+696|Now na only di new message dey move
+697|Some bad words dey pass di filter
+698|We don block di disguise spelling too
+699|Games and GIF look plain
+700|Now dem look clean pass
+701|File scan message dey choke your chat
+702|File go dey blur till dem check am
+703|GIF search don stop to work
+704|GIF dey come from Klipy now
+705|Most GIF dey hide for side
+706|Scroll down make you see all
+707|To open shared file dey ask about outside link
+708|File from your chat dey open straight
+709|Some change no fit save for dis device. Make space small.
+710|Wen phone storage full, theme button and Settings spoil
+711|Di two dey work now, and we go tell you wetin no save
+712|Comot From Everywhere
+713|End your sessions for all device, plus dis one
+714|Comot All
+715|Follow one game
+716|Search for one game
+717|We no see any game.
+718|Game search no dey work now.
+719|No news for your games yet.
+720|Game news no dey work now.
+721|Read am for Steam
+722|Read more
+723|My games
+724|Games wey I like pass
+725|I wan play am
+726|I dey play am now
+727|+ Add
+728|Comot pin
+729|Stop to follow
+730|No games yet.
+731|E no save. Try again.
+732|One list fit hold 10 games. Comot one first.
+733|Top 30 for Roblox
+734|E dey update every month
+735|Show more
+736|Show small
+737|Follow
+738|All di games
+739|Show only dis game
+740|About dis game
+741|Last update
+742|Open di game
+743|No news for dis game yet.
