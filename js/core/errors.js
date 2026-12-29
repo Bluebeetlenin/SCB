@@ -562,6 +562,8 @@ function _logError(code, message, detail, context, healed, stack){
   // Fire-and-forget; never blocks the caller; skips if not signed in yet.
   if(typeof fbdb!=='undefined' && typeof me!=='undefined' && me && me.number){
     const fbEntry={...entry}; delete fbEntry.stack;
+    // Firebase refuses a whole record that holds an undefined field.
+    Object.keys(fbEntry).forEach(k=>{ if(fbEntry[k]===undefined) delete fbEntry[k]; });
     fbEntry.user=me.number;
     try{ fbdb.ref('errors').push(fbEntry).catch(()=>{}); }catch{}
   }

@@ -112,7 +112,7 @@ const SCB_CHECKS = [
     }
   },
   { id:'fb.rules_errors', cat:'Firebase', name:'errors/ path is writable',
-    async:true, warn:true,
+    async:true,
     run:async()=>{
       if(!me||!me.number) return {pass:true,detail:'Not signed in: skipped'};
       try{
@@ -120,7 +120,7 @@ const SCB_CHECKS = [
         await ref.set({ts:Date.now(),code:'DIAG-TEST',user:me.number});
         await ref.remove();
         return {pass:true,detail:'Write+delete succeeded'};
-      }catch(e){return {pass:true,detail:'errors/ path not writable (optional) — '+e.message};}
+      }catch(e){return {pass:true,warn:true,detail:'errors/ path not writable (optional): '+e.message};}
     }
   },
 
@@ -199,6 +199,8 @@ const SCB_CHECKS = [
       const scripts=[...document.querySelectorAll('script[src]')];
       const mismatches=SCB_SRI_PINS.filter(pin=>{
         const tag=scripts.find(s=>s.src===pin.url);
+        // The call library is only loaded when a call starts, so check the hash its loader will use.
+        if(!tag && typeof LIVEKIT_SDK_URL==='string' && pin.url===LIVEKIT_SDK_URL) return pin.hash!==LIVEKIT_SDK_SRI;
         return !tag || tag.getAttribute('integrity')!==pin.hash;
       });
       return {pass:mismatches.length===0, detail:mismatches.length? mismatches.map(p=>p.label).join(', ')+', missing or mismatched integrity attribute in the HTML' : 'All '+SCB_SRI_PINS.length+' pinned script tags carry the correct integrity attribute'};
