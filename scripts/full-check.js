@@ -4,7 +4,8 @@
  * no real data. Usage: node scripts/full-check.js [--quick]
  * Exit code 1 if anything fails. Add new tests to the lists below.
  */
-const { spawnSync } = require('child_process');
+const { spawnSync, spawn } = require('child_process');
+const os = require('os');
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');
 const quick = process.argv.includes('--quick');
@@ -150,19 +151,43 @@ const needles = changed.filter(f => /^(js|css|worker|scripts)\//.test(f) && fs.e
 const CORE = /^(guards|exposure|secret-scan|security-scan|security-regress|content-guard|reaction-xss|public-pii-guard|smoke|walkthrough|ui-crawl|features|features-logic|integration|devices|convo-index|modal-stack|rules|rules-attack)\.test\./;
 const wanted = (f, dir) => !onlyChanged || CORE.test(f) || changed.includes(dir + '/' + f) || needles.some(n => fs.readFileSync(path.join(root, dir, f), 'utf8').includes(n));
 run('CSP hashes match vercel.json', 'python3', ['scripts/csp_check.py', 'repo']);
+// The test files run several at a time. Those using the database emulator share its port, so they take turns.
+const jobs = [];
 for (const f of fs.readdirSync(path.join(root, 'scripts/local-test')).filter(f => f.endsWith('.test.js')).sort()) {
   if (quick && !/integration|devices|convo-index/.test(f)) continue;
   if (!wanted(f, 'scripts/local-test')) continue;
-  run('local-test/' + f, 'node', ['scripts/local-test/' + f], { timeout: 300000 });
+  jobs.push({ name: 'local-test/' + f, file: 'scripts/local-test/' + f, timeout: 300000, alone: /^(rules|security-scan)/.test(f) });
 }
-for (const f of fs.readdirSync(path.join(root, 'worker/test')).filter(f => f.endsWith('.mjs') && wanted(f, 'worker/test')).sort()) run('worker/test/' + f, 'node', ['worker/test/' + f]);
+for (const f of fs.readdirSync(path.join(root, 'worker/test')).filter(f => f.endsWith('.mjs') && wanted(f, 'worker/test')).sort()) jobs.push({ name: 'worker/test/' + f, file: 'worker/test/' + f, timeout: 240000 });
 
-// Report
-let failed = 0;
-console.log('\nSCB full check' + (quick ? ' (quick)' : '') + (onlyChanged ? ' (changed only)' : '') + '\n');
-for (const r of results) {
-  if (!r.ok || verbose) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + '  (' + (r.ms / 1000).toFixed(1) + 's)');
-  if (!r.ok) { failed++; console.log(r.out.split('\n').slice(-25).map(l => '     ' + l).join('\n')); }
+const runFile = job => new Promise(done => {
+  const t = Date.now();
+  const child = spawn('node', [job.file], { cwd: root, timeout: job.timeout });
+  let out = '';
+  const keep = d => { out = (out + d).slice(-20000); };
+  child.stdout.setEncoding('utf8').on('data', keep);
+  child.stderr.setEncoding('utf8').on('data', keep);
+  const end = ok => { job.result = { name: job.name, ok, ms: Date.now() - t, out: out.trim() }; done(); };
+  child.on('error', e => { keep(String(e)); end(false); });
+  child.on('close', code => end(code === 0));
+});
+async function runFiles() {
+  const lanes = Math.max(1, Number(process.env.SCB_CHECK_JOBS) || Math.min(4, os.cpus().length));
+  const shared = jobs.filter(j => !j.alone), alone = jobs.filter(j => j.alone);
+  let next = 0;
+  const lane = async () => { while (next < shared.length) await runFile(shared[next++]); };
+  await Promise.all([...Array(lanes)].map(lane).concat((async () => { for (const j of alone) await runFile(j); })()));
+  results.push(...jobs.map(j => j.result));
 }
-console.log('\n' + (results.length - failed) + '/' + results.length + ' passed' + (failed ? ', ' + failed + ' FAILED' : ''));
-process.exit(failed ? 1 : 0);
+
+runFiles().then(() => {
+  // Report
+  let failed = 0;
+  console.log('\nSCB full check' + (quick ? ' (quick)' : '') + (onlyChanged ? ' (changed only)' : '') + '\n');
+  for (const r of results) {
+    if (!r.ok || verbose) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + '  (' + (r.ms / 1000).toFixed(1) + 's)');
+    if (!r.ok) { failed++; console.log(r.out.split('\n').slice(-25).map(l => '     ' + l).join('\n')); }
+  }
+  console.log('\n' + (results.length - failed) + '/' + results.length + ' passed' + (failed ? ', ' + failed + ' FAILED' : ''));
+  process.exit(failed ? 1 : 0);
+});

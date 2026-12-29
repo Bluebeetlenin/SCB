@@ -717,5 +717,12 @@
  "Both work, and you are told what can't be saved": "రెండూ ఇప్పుడు పని చేస్తాయి, సేవ్ కానిది మీకు చెబుతాం",
  "Sign Out Everywhere": "అన్ని చోట్ల నుండి సైన్ అవుట్",
  "End your sessions on all devices, including this one": "ఈ పరికరంతో సహా అన్ని పరికరాల్లో మీ సెషన్లను ముగించండి",
- "Sign Out All": "అన్నింటి నుండి సైన్ అవుట్"
+ "Sign Out All": "అన్నింటి నుండి సైన్ అవుట్",
+ "Follow a game on Steam": "Steam లో ఒక గేమ్‌ను ఫాలో అవ్వండి",
+ "Search for a game": "గేమ్ కోసం వెతకండి",
+ "No games found.": "గేమ్‌లు ఏవీ కనబడలేదు.",
+ "Game search is not available right now.": "గేమ్ శోధన ప్రస్తుతం అందుబాటులో లేదు.",
+ "No news for your games yet.": "మీ గేమ్‌ల వార్తలు ఇంకా లేవు.",
+ "Game news is not available right now.": "గేమ్ వార్తలు ప్రస్తుతం అందుబాటులో లేవు.",
+ "Read on Steam": "Steam లో చదవండి"
 }

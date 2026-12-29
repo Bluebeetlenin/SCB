@@ -158,7 +158,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Dialogs, calls, friends, lockdown, vault, admin roles, test accounts, landing art: read the HISTORY.md entry before editing.
 
 ## Tests and commands
-`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`, `/eta [question]` (progress and time left).
+`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). It runs up to 4 test files at once (`SCB_CHECK_JOBS=1` for one at a time); tests named `rules*` take turns for the emulator port. `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`, `/eta [question]` (progress and time left).
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
