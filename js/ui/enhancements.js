@@ -376,6 +376,7 @@ const CHANGELOG=[
     {icon:'sliders',error:'Game news covered Steam games only',fix:'Follow Fortnite, Candy Crush, Valorant and more'},
     {icon:'sliders',error:'Mario Kart World was missing from game news',fix:'Follow it, with notes from Super Mario Wiki'},
     {icon:'sliders',error:'Only a few games outside Steam had news',fix:'A hundred now, including Roblox games'},
+    {icon:'sliders',error:'Some game news had no picture',fix:'Every card now has one'},
   ]},
   {version:'2026.12.28',items:[
     {icon:'sliders',error:'Game Updates had no news about your games',fix:'Follow Steam games to see their announcements'},

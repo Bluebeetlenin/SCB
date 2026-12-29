@@ -66,6 +66,16 @@ async function searchGames(q){
     box.appendChild(_gameEl('div','section-empty','Game search is not available right now.'));
   }
 }
+// A game with no picture of its own gets a tile with its initials, coloured by its name.
+function _gameTile(name){
+  const initials=name.replace(/\(.*\)/,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase();
+  const tile=_gameEl('div','game-card-tile',initials);
+  tile.translate=false; tile.setAttribute('aria-hidden','true');
+  let hue=0;
+  for(const c of name) hue=(hue*31+c.charCodeAt(0))%360;
+  tile.style.setProperty('--hue',hue);
+  return tile;
+}
 function gameNewsCard(item,name){
   const card=_gameEl('div','update-card');
   const steam=Number.isInteger(item.app);
@@ -74,9 +84,9 @@ function gameNewsCard(item,name){
     // App icons are square; a wide banner crop would cut them.
     const art=_gameEl('img',/mzstatic|rbxcdn/.test(src)?'game-card-icon':'game-card-art');
     art.alt=''; art.loading='lazy'; art.src=src;
-    art.onerror=()=>art.remove();
+    art.onerror=()=>art.replaceWith(_gameTile(name));
     card.appendChild(art);
-  }
+  } else card.appendChild(_gameTile(name));
   const game=_gameEl('div','update-card-channel',name); game.translate=false; card.appendChild(game);
   card.appendChild(_gameEl('div','update-card-title',item.title));
   // Steam leaves backslashes behind where the text had its own markup.

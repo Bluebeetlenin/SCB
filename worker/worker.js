@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-4';
+const WORKER_VERSION = '2026-12-29-gamenews-5';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1003,7 +1003,8 @@ async function sourceItems(g, now) {
   const xml = await sourceText(g.feed);
   return xml.split(/<item[\s>]/).slice(1, GAME_ITEMS + 1).map(part => {
     const tag = n => xmlText((part.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>')) || [])[1]).trim();
-    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: xmlText(tag('description')) }; // some feeds escape their text twice
+    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: xmlText(tag('description')), // some feeds escape their text twice
+      image: xmlText((part.match(/<media:(?:content|thumbnail)[^>]*?\surl="([^"]+)"/) || part.match(/<img[^>]*?\ssrc="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/) || [])[1]) };
   });
 }
 async function refreshGameNews(env, now) {
