@@ -54,7 +54,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.hostname === 'www.mariowiki.com') return res(u.pathname === '/index.php' && u.search.endsWith('action=raw') ? "==Versions==\n===Ver. 1.0.0===\nAn update was released on May 1, 2026.\n*Old\n===Ver. 1.1.0===\nAn update was released on June 2, [[2026]].\n*Fixed [[Item Box|item box]]es.<ref>x</ref>\n**Note: hidden\n==References==\n*not this" : '');
   return steamFetch(url, init);
 };
-for (let run = 0; run < 50; run++) await worker.scheduled({ scheduledTime: run * 5 * 60 * 1000 }, env);
+for (let run = 0; run < 50; run++) await worker.scheduled({ scheduledTime: run * 60 * 1000 }, env);
 ok(Object.keys(saved).length === 100, 'fifty runs cover all hundred games: ' + Object.keys(saved).length);
 const kart = saved['game_news/mario-kart-world'].items;
 ok(kart[0].title === 'Ver. 1.1.0' && kart[0].text === 'Fixed item boxes.' && kart[0].credit === 'Super Mario Wiki' && kart.length === 2, 'wiki versions are newest first, plain and credited: ' + JSON.stringify(kart[0]));

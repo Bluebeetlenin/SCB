@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-5';
+const WORKER_VERSION = '2026-12-29-gamenews-6';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1008,11 +1008,12 @@ async function sourceItems(g, now) {
   });
 }
 async function refreshGameNews(env, now) {
-  const slot = Math.floor(now / (5 * 60 * 1000)) * GAMES_PER_RUN;
+  const slot = Math.floor(now / (60 * 1000)) * GAMES_PER_RUN;
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   for (let i = 0; i < GAMES_PER_RUN; i++) {
     const g = GAME_SOURCES[(slot + i) % GAME_SOURCES.length];
     try {
+      if (i && g.wiki) await new Promise(r => setTimeout(r, 1100)); // the wiki asks for a second between reads
       const items = (await sourceItems(g, now)).map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
         time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
         ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);

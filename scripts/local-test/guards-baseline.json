@@ -7,6 +7,7 @@
   "js/chat/extras.js": 1,
   "js/core/data.js": 1,
   "js/dashboard/dashboard.js": 1,
+  "js/dashboard/game-news.js": 1,
   "js/notifications.js": 3,
   "js/safety/lockdown.js": 1,
   "js/ui/widgets.js": 2
@@ -18,7 +19,7 @@
   "js/auth/account.js": 4,
   "js/auth/login.js": 4,
   "js/auth/sign-in.js": 1,
-  "js/chat/conversations.js": 2,
+  "js/chat/conversations.js": 1,
   "js/chat/message-actions.js": 3,
   "js/core/data.js": 1,
   "js/core/diagnostics.js": 2,
