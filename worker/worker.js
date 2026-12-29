@@ -947,7 +947,7 @@ const GAME_SOURCES = [
   { id: 'dice-dreams', name: 'Dice Dreams', apple: 1484468651 },
   { id: 'color-block-jam', name: 'Color Block Jam', apple: 6504332779 },
 ];
-const GAME_ITEMS = 5, GAME_BATCH = 10, ROBLOX_BATCH = 5, GAME_SHOTS = 6, GAME_TEXT = 8000, ROBLOX_TOP = 30;
+const GAME_ITEMS = 5, GAME_BATCH = 10, ROBLOX_BATCH = 3, GAME_SHOTS = 6, GAME_TEXT = 8000, ROBLOX_TOP = 30;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
 function xmlText(s) {
   return String(s || '').replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')
@@ -978,7 +978,7 @@ const bigNumber = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 
 const gameFacts = list => list.filter(Boolean).join(' · ');
 // One request answers for many games; asking one at a time got some of them refused.
 async function appleItems(games) {
-  const found = (await sourceJson('https://itunes.apple.com/lookup?country=us&id=' + games.map(g => g.apple).join(','))).results;
+  const found = (await sourceJson(ALLOWED_ORIGIN + '/api/appstore?ids=' + games.map(g => g.apple).join(','))).results;
   return games.map(g => {
     const a = found.find(r => r.trackId === g.apple);
     return [g, a ? [{ title: 'Version ' + a.version, url: a.trackViewUrl, time: Date.parse(a.currentVersionReleaseDate), text: a.releaseNotes,
