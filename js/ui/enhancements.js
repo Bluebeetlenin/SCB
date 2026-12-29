@@ -370,11 +370,8 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.29';
+const CHANGELOG_VERSION='2026.12.28';
 const CHANGELOG=[
-  {version:'2026.12.29',items:[
-    {icon:'sliders',error:'Only Steam games could be followed',fix:'Follow Fortnite, League of Legends, Candy Crush and more'},
-  ]},
   {version:'2026.12.28',items:[
     {icon:'sliders',error:'Game Updates had no news about your games',fix:'Follow Steam games to see their announcements'},
     {icon:'lock',error:'A lost or shared device stayed signed in',fix:'Settings now has Sign Out Everywhere'},

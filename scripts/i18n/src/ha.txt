@@ -717,11 +717,10 @@
 716|Fita Daga Ko'ina
 717|Ƙare zamanka a duk na'urori, har da wannan
 718|Fita Duka
-719|Bi wasa
+719|Bi wani wasa a Steam
 720|Nemo wani wasa
 721|Ba a samu wasanni ba.
 722|Neman wasanni ba ya samuwa yanzu.
 723|Babu labarai na wasanninka tukuna.
 724|Labaran wasanni ba sa samuwa yanzu.
 725|Karanta a Steam
-726|Kara karantawa

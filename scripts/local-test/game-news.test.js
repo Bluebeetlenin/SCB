@@ -24,13 +24,6 @@ ok(r.title==='<b>Patch</b>'&&!r.bold&&r.saved===1,'the news shows as text');
 ok(r.body==='Cache Fixes','stray backslashes are removed: '+r.body);
 ok(r.after==='0','unfollowing clears it');
 ok(/not available/.test(r.down),'a failure is shown');
-const own=await p.evaluate(async()=>{
-  window._gameAsk=async()=>({items:[{app:'candy-crush',title:'Candy Crush Saga 2',url:'https://apps.apple.com/a',time:1718000000000,text:'New',image:'https://is1.mzstatic.com/a.png'}]});
-  setFollowed([{id:'candy-crush',name:'Candy Crush Saga'},{id:'<bad>',name:'x'}]); await new Promise(r=>setTimeout(r,500));
-  const c=document.querySelector('#game-feed .update-card');
-  return {n:followedGames().length,link:c.querySelector('a').textContent,img:(c.querySelector('img')||{}).src||'removed'};
-});
-ok(own.n===1&&own.link==='Read more','a game outside Steam can be followed: '+JSON.stringify(own));
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);
 })();

@@ -1,14 +1,12 @@
-// Game news: updates for the games you follow, shown above SCB's own updates.
+// Game news: announcements for the Steam games you follow, shown above SCB's own updates.
 // The followed list stays on this device.
 
 const GAMES_KEY='scb_followed_games';
 const GAMES_MAX=10;
 let _gameSearchTimer=null, _gameSearchSeq=0, _gameNewsSeq=0;
 
-// A Steam game is a number; a game from the server's own list is a short word.
-const _gameIdOk=id=>Number.isInteger(id)||(typeof id==='string'&&/^[a-z][a-z0-9-]{1,40}$/.test(id));
 function followedGames(){
-  try{ return (JSON.parse(localStorage.getItem(GAMES_KEY))||[]).filter(g=>g&&_gameIdOk(g.id)).slice(0,GAMES_MAX); }
+  try{ return (JSON.parse(localStorage.getItem(GAMES_KEY))||[]).filter(g=>g&&Number.isInteger(g.id)).slice(0,GAMES_MAX); }
   catch(e){ return []; }
 }
 async function _gameAsk(path){
@@ -71,18 +69,16 @@ function gameNewsCard(item,name){
   const card=_gameEl('div','update-card');
   const art=_gameEl('img','game-card-art');
   art.alt=''; art.loading='lazy';
-  art.referrerPolicy='no-referrer';
+  art.src='https://cdn.akamai.steamstatic.com/steam/apps/'+Number(item.app)+'/header.jpg';
   art.onerror=()=>art.remove();
-  const src=/^https:\/\//.test(item.image)?item.image
-    :Number.isInteger(item.app)?'https://cdn.akamai.steamstatic.com/steam/apps/'+item.app+'/header.jpg':'';
-  if(src){ art.src=src; card.appendChild(art); }
+  card.appendChild(art);
   const game=_gameEl('div','update-card-channel',name); game.translate=false; card.appendChild(game);
   card.appendChild(_gameEl('div','update-card-title',item.title));
   // Steam leaves backslashes behind where the text had its own markup.
   if(item.text) card.appendChild(_gameEl('div','update-card-body',item.text.replace(/\\+/g,' ').trim()));
   card.appendChild(_gameEl('div','update-card-time',new Date(item.time).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
   if(/^https:\/\//.test(item.url)){
-    const a=_gameEl('a','game-card-link',/^https:\/\/(store\.steampowered|steamcommunity)\.com\//.test(item.url)?'Read on Steam':'Read more');
+    const a=_gameEl('a','game-card-link','Read on Steam');
     a.href=item.url; a.target='_blank'; a.rel='noopener noreferrer';
     card.appendChild(a);
   }

@@ -12,18 +12,13 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-2';
+const WORKER_VERSION = '2026-12-28-gamenews-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
 const JWKS_TTL_MS = 10 * 60 * 1000;
 
 export default {
-  // Cron trigger (wrangler.toml): keeps the stored game updates fresh.
-  async scheduled(event, env) {
-    if (env.SERVICE_ACCOUNT_JSON && env.FIREBASE_PROJECT_ID) await refreshGameNews(env);
-  },
-
   async fetch(req, env) {
     const reqOrigin = req.headers.get('Origin') || '';
     const corsHeaders = {
@@ -837,189 +832,32 @@ async function cachedJson(url, seconds) {
   if (cache) await cache.put(url, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=' + seconds } }));
   return data;
 }
-// Games with a source of their own. Their updates are kept in the database under
-// game_news/<key>, which no browser can read (only this Worker).
-const GAME_CATALOG = [
-  { key: '730', name: 'Counter-Strike 2', type: 'steam' },
-  { key: '570', name: 'Dota 2', type: 'steam' },
-  { key: '578080', name: 'PUBG: Battlegrounds', type: 'steam' },
-  { key: '1172470', name: 'Apex Legends', type: 'steam' },
-  { key: '2357570', name: 'Overwatch', type: 'steam' },
-  { key: '1938090', name: 'Call of Duty', type: 'steam' },
-  { key: 'fortnite', name: 'Fortnite', type: 'fortnite' },
-  { key: 'lol', name: 'League of Legends', type: 'riot', url: 'https://www.leagueoflegends.com/en-us/news/tags/patch-notes/' },
-  { key: 'valorant', name: 'VALORANT', type: 'riot', url: 'https://playvalorant.com/en-us/news/tags/patch-notes/' },
-  { key: 'wow', name: 'World of Warcraft', type: 'rss', url: 'https://www.wowhead.com/news/rss/all' },
-  { key: 'playstation', name: 'PlayStation news', type: 'rss', url: 'https://blog.playstation.com/feed/' },
-  { key: 'xbox', name: 'Xbox news', type: 'rss', url: 'https://news.xbox.com/en-us/feed/' },
-  { key: 'mario-kart-world', name: 'Mario Kart World', type: 'nintendo', url: 'https://en-americas-support.nintendo.com/app/answers/detail/a_id/68580' },
-  { key: 'blox-fruits', name: 'Blox Fruits (Roblox)', type: 'roblox', ref: 994732206 },
-  { key: 'candy-crush', name: 'Candy Crush Saga', type: 'apple', ref: 553834731 },
-  { key: 'subway-surfers', name: 'Subway Surfers', type: 'apple', ref: 512939461 },
-  { key: 'coin-master', name: 'Coin Master', type: 'apple', ref: 406889139 },
-  { key: 'clash-royale', name: 'Clash Royale', type: 'apple', ref: 1053012308 },
-  { key: 'clash-of-clans', name: 'Clash of Clans', type: 'apple', ref: 529479190 },
-  { key: 'pokemon-go', name: 'Pok\u00e9mon GO', type: 'apple', ref: 1094591345 },
-  { key: 'genshin-impact', name: 'Genshin Impact', type: 'apple', ref: 1517783697 },
-  { key: 'free-fire', name: 'Free Fire', type: 'apple', ref: 1300146617 },
-  { key: 'honor-of-kings', name: 'Honor of Kings', type: 'apple', ref: 1619254071 },
-];
-const GAME_BY_KEY = new Map(GAME_CATALOG.map(g => [g.key, g]));
-const GAMES_PER_RUN = 7; // plus every Apple game in one request; stays under 50 requests a run
-const GAME_ITEMS_KEPT = 5;
-const gameId = key => /^\d+$/.test(key) ? Number(key) : key;
-
 async function handleGameSearch(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
   if (q.length < 2) return jsonResp({ games: [] }, 200, corsHeaders);
-  const own = GAME_CATALOG.filter(g => g.name.toLowerCase().includes(q)).map(g => ({ id: gameId(g.key), name: g.name }));
-  let steam = [];
   try {
     const d = await cachedJson('https://store.steampowered.com/api/storesearch/?cc=us&l=en&term=' + encodeURIComponent(q), 86400);
-    steam = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id) && !GAME_BY_KEY.has(String(i.id)))
+    const games = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id)).slice(0, 8)
       .map(i => ({ id: i.id, name: String(i.name || '').slice(0, 100) }));
-  } catch (e) { if (!own.length) return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders); }
-  return jsonResp({ games: own.concat(steam).slice(0, 8) }, 200, corsHeaders);
+    return jsonResp({ games }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders); }
 }
 function plainNews(s) {
   return String(s || '').replace(/\{STEAM_[A-Z_]+\}\S*/g, ' ').replace(/\[img\][\s\S]*?\[\/img\]/gi, ' ')
     .replace(/\[\/?[a-z*][^\]]{0,200}\]/gi, ' ').replace(/<[^>]{0,200}>/g, ' ').replace(/https?:\/\/\S+/g, ' ')
     .replace(/\s+/g, ' ').trim().slice(0, 240);
 }
-async function steamNews(app) {
-  // Only the developer's own announcements, not press articles.
-  const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=3&maxlength=600&feeds=steam_community_announcements`, 3600);
-  return ((d.appnews && d.appnews.newsitems) || []).map(n => gameItem(n.title, n.url, Number(n.date) * 1000, n.contents));
-}
-function gameItem(title, url, time, text, image) {
-  const item = { title: plainTitle(title), url: String(url || ''), time: Number(time) || 0, text: plainNews(text) };
-  if (/^https:\/\//.test(image || '')) item.image = String(image);
-  return item;
-}
-const usableItems = list => list.filter(n => n.title && /^https:\/\//.test(n.url) && n.time > 0).slice(0, GAME_ITEMS_KEPT);
-function decodeXml(s) {
-  const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-  return String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, e) => {
-      if (e[0] !== '#') return named[e.toLowerCase()];
-      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
-      return n <= 0x10ffff ? String.fromCodePoint(n) : m;
-    });
-}
-function plainTitle(s) { return decodeXml(s).replace(/<[^>]{0,200}>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160); }
-async function pageText(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SCB-game-news)' }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(r.status + ' from ' + new URL(url).hostname);
-  return r.text();
-}
-function rssNews(xml) {
-  return xml.split(/<item[ >]/).slice(1, GAME_ITEMS_KEPT + 1).map(block => {
-    const tag = name => { const m = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`)); return m ? m[1] : ''; };
-    const img = block.match(/<(?:media:content|media:thumbnail|enclosure)[^>]*\burl="([^"]+)"/) || decodeXml(block).match(/<img[^>]*\bsrc=["']([^"']+)/);
-    return gameItem(tag('title'), decodeXml(tag('link')).trim(), Date.parse(tag('pubDate')), decodeXml(tag('description')), img && decodeXml(img[1]));
-  });
-}
-// The official patch-note pages carry their list as JSON inside the page.
-function riotNews(html, pageUrl) {
-  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) throw new Error('No data in ' + new URL(pageUrl).hostname);
-  const blades = JSON.parse(m[1]).props.pageProps.page.blades || [];
-  return blades.filter(b => b.type === 'articleCardGrid').flatMap(b => b.items || []).map(i => {
-    const link = i.action && i.action.payload && i.action.payload.url;
-    return gameItem(i.title, link ? new URL(link, pageUrl).href : '', Date.parse(i.publishedAt),
-      i.description && i.description.body, i.media && i.media.url);
-  });
-}
-// Nintendo's "How to update" page names the newest version and what it changed.
-function nintendoNews(html, game) {
-  const m = html.match(/Latest update: (Ver\.\s?[\d.]+) \(Released ([A-Z][a-z]+ \d{1,2}, \d{4})\)<\/h2>([\s\S]{0,1500})/);
-  if (!m) throw new Error('No version on the Nintendo page');
-  return [gameItem(`${game.name} ${m[1]}`, game.url, Date.parse(m[2] + ' UTC'), decodeXml(m[3]))];
-}
-async function fortniteNews() {
-  const d = (await (await fetch('https://fortnite-api.com/v2/news', { signal: AbortSignal.timeout(8000) })).json()).data;
-  const br = (d && d.br) || {};
-  return (br.motds || []).map(n => gameItem(n.title, 'https://www.fortnite.com/news', Date.parse(br.date), n.body, n.image));
-}
-async function robloxNews(game) {
-  const ask = async url => (await (await fetch(url, { signal: AbortSignal.timeout(8000) })).json()).data[0];
-  const [info, icon] = await Promise.all([
-    ask('https://games.roblox.com/v1/games?universeIds=' + game.ref),
-    ask(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${game.ref}&size=512x512&format=Png`).catch(() => null),
-  ]);
-  return [gameItem(info.name, 'https://www.roblox.com/games/' + Number(info.rootPlaceId), Date.parse(info.updated), info.description, icon && icon.imageUrl)];
-}
-// One request answers for every Apple game.
-async function appleNews(games) {
-  const r = await fetch('https://itunes.apple.com/lookup?country=us&id=' + games.map(g => g.ref).join(','), { signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error('Apple ' + r.status);
-  const byId = new Map(((await r.json()).results || []).map(a => [a.trackId, a]));
-  return games.map(g => {
-    const a = byId.get(g.ref);
-    if (!a) return [g, null];
-    const notes = String(a.releaseNotes || '');
-    const dull = notes.length < 220 && /bug ?fix|performance/i.test(notes); // says nothing about the game
-    return [g, dull || !notes ? [] : [gameItem(`${g.name} ${a.version}`, a.trackViewUrl, Date.parse(a.currentVersionReleaseDate), notes, a.artworkUrl512)]];
-  });
-}
-function sourceNews(game) {
-  if (game.type === 'steam') return steamNews(game.key);
-  if (game.type === 'fortnite') return fortniteNews();
-  if (game.type === 'roblox') return robloxNews(game);
-  return pageText(game.url).then(text => game.type === 'riot' ? riotNews(text, game.url)
-    : game.type === 'nintendo' ? nintendoNews(text, game) : rssNews(text));
-}
-// Older entries stay; an entry whose words have not changed keeps its first date.
-function mergeNews(old, fresh) {
-  const same = n => n.title + '\n' + n.text;
-  const known = new Map((old || []).map(n => [same(n), n]));
-  for (const n of fresh) known.set(same(n), known.has(same(n)) ? { ...n, time: known.get(same(n)).time } : n);
-  return [...known.values()].sort((a, b) => b.time - a.time).slice(0, GAME_ITEMS_KEPT);
-}
-async function refreshGameNews(env) {
-  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
-  const at = `?access_token=${accessToken}`;
-  const read = await fetch(`${dbBaseUrl(env)}/game_news.json${at}`);
-  if (!read.ok) throw new Error('game_news read ' + read.status); // never overwrite history blindly
-  const stored = (await read.json()) || {};
-  const due = GAME_CATALOG.filter(g => g.type !== 'apple')
-    .sort((a, b) => ((stored[a.key] || {}).at || 0) - ((stored[b.key] || {}).at || 0)).slice(0, GAMES_PER_RUN);
-  const apple = GAME_CATALOG.filter(g => g.type === 'apple');
-  const failed = [];
-  const results = (await Promise.all([
-    ...due.map(g => sourceNews(g).then(items => [[g, items]], e => { failed.push(`${g.key}: ${e.message}`); return [[g, null]]; })),
-    appleNews(apple).catch(e => { failed.push('apple: ' + e.message); return apple.map(g => [g, null]); }),
-  ])).flat();
-  const patch = {};
-  for (const [game, items] of results) {
-    // A source that failed keeps what it had and waits its turn again.
-    patch[game.key] = { at: Date.now(), items: mergeNews((stored[game.key] || {}).items, usableItems(items || [])) };
-  }
-  const write = await fetch(`${dbBaseUrl(env)}/game_news.json${at}`, { method: 'PATCH', body: JSON.stringify(patch) });
-  if (!write.ok) throw new Error('game_news write ' + write.status);
-  if (failed.length) console.warn('Game news sources failed: ' + failed.join('; '));
-  return { updated: results.length - failed.length, failed };
-}
-async function storedNews(env, key) {
-  try {
-    const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
-    const r = await fetch(`${dbBaseUrl(env)}/game_news/${key}.json?access_token=${accessToken}`);
-    const d = r.ok ? await r.json() : null;
-    return d && Array.isArray(d.items) ? d.items : [];
-  } catch (e) { return []; }
-}
 async function handleGameNews(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
-  const apps = [...new Set((new URL(req.url).searchParams.get('apps') || '').split(',')
-    .filter(a => GAME_BY_KEY.has(a) || /^[1-9]\d{0,9}$/.test(a)))].slice(0, 10);
+  const apps = [...new Set((new URL(req.url).searchParams.get('apps') || '').split(',').filter(a => /^[1-9]\d{0,9}$/.test(a)))].slice(0, 10);
   const lists = await Promise.all(apps.map(async app => {
-    let items = GAME_BY_KEY.has(app) ? await storedNews(env, app) : [];
-    // Any Steam game can be asked for live, also before the first scheduled run.
-    if (!items.length && /^\d+$/.test(app)) {
-      try { items = usableItems(await steamNews(app)); } catch (e) { return null; }
-    }
-    return items.map(n => ({ ...n, app: gameId(app) }));
+    try {
+      // Only the developer's own announcements, not press articles.
+      const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=3&maxlength=600&feeds=steam_community_announcements`, 3600);
+      return ((d.appnews && d.appnews.newsitems) || []).map(n => ({ app: Number(app), title: String(n.title || '').slice(0, 160),
+        url: String(n.url || ''), time: Number(n.date) * 1000, text: plainNews(n.contents) })).filter(n => /^https:\/\//.test(n.url) && n.time > 0);
+    } catch (e) { return null; }
   }));
   if (apps.length && lists.every(l => l === null)) return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders);
   return jsonResp({ items: lists.filter(Boolean).flat().sort((a, b) => b.time - a.time) }, 200, corsHeaders);

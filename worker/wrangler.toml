@@ -2,10 +2,6 @@ name = "socloudybro-firebase-rules"
 main = "worker.js"
 compatibility_date = "2024-01-01"
 
-# Refreshes the stored game updates (game_news/) once an hour.
-[triggers]
-crons = ["17 * * * *"]
-
 # Plain vars (non-secret). Set these here or override with wrangler secret put.
 [vars]
 # BLACKLIST_V2 and ENFORCE_2FA are ON in the live Worker (Dec 17/18 2026). They are set here so a plain `wrangler deploy` keeps them.

@@ -718,12 +718,11 @@
  "Sign Out Everywhere": "すべての端末からサインアウト",
  "End your sessions on all devices, including this one": "この端末を含むすべての端末のセッションを終了します",
  "Sign Out All": "すべてサインアウト",
- "Follow a game": "ゲームをフォロー",
+ "Follow a game on Steam": "Steam のゲームをフォロー",
  "Search for a game": "ゲームを検索",
  "No games found.": "ゲームが見つかりません。",
  "Game search is not available right now.": "現在ゲーム検索は利用できません。",
  "No news for your games yet.": "フォロー中のゲームのニュースはまだありません。",
  "Game news is not available right now.": "現在ゲームニュースは利用できません。",
- "Read on Steam": "Steam で読む",
- "Read more": "続きを読む"
+ "Read on Steam": "Steam で読む"
 }
