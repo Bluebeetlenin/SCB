@@ -1,0 +1,726 @@
+0|(só você vê isto)
+1|(opcional)
+2|Adicionar
+3|Adicionar opção
+4|1 hora
+5|24 horas
+6|30 dias
+7|7 dias
+8|Acessibilidade
+9|Declaração de acessibilidade
+10|Número da conta
+11|Adicionar membros
+12|Adicionar um perfil infantil
+13|Adicionar membros
+14|Exigir também uma nova senha.
+15|Faça uma pergunta ao seu grupo.
+16|Bio
+17|Cancelar
+18|Nome de exibição da criança
+19|Escolher avatar
+20|Escolha um PIN parental
+21|Clique para escolher um avatar
+22|Fechar
+23|Fechar janelas / cancelar resposta
+24|Confirmar PIN
+25|Confirmar nova senha
+26|Conectar
+27|Continuar
+28|Continuando com o Google
+29|Copiar
+30|Criar
+31|Criar grupo
+32|Criar um link de chamada
+33|Criar perfil infantil
+34|Senha atual
+35|Atualmente vinculado a
+36|Data de nascimento
+37|Dias
+38|Nome de exibição
+39|Concluído
+40|Editar perfil
+41|E-mail
+42|Ativar 2FA
+43|Esqueceu a senha?
+44|Encaminhar mensagem
+45|Começar
+46|Informações do grupo
+47|Nome do grupo
+48|Ajude-nos a melhorar o SoCloudyBro
+49|Como se conquista?
+50|Chamada de voz recebida…
+51|Sair do grupo
+52|Vincular uma conta de responsável
+53|Vincular responsável
+54|Entrar
+55|Gerenciar contas infantis
+56|Membros
+57|Nome
+58|Nova conversa
+59|Novo grupo
+60|Nova linha
+61|Nova senha
+62|Apelido
+63|Nenhuma seção correspondente
+64|Nenhum
+65|Nenhum: qualquer pessoa pode conversar
+66|Nota para mim
+67|Abrir configurações
+68|Ou entre com um código
+69|Outro
+70|Número da conta do responsável
+71|Senha da conta do responsável
+72|E-mail do responsável
+73|PIN parental
+74|Senha
+75|Pessoas que você talvez conheça
+76|Política de privacidade
+77|Recuperar conta
+78|Lembrar mais tarde
+79|Remover PIN
+80|Denunciar usuário
+81|Pedir para entrar
+82|Salvar
+83|Salvar e continuar
+84|Salvar e ativar
+85|Pesquisar mensagens
+86|Chave secreta (entrada manual)
+87|Enviar
+88|Enviar denúncia
+89|Enviar mensagem
+90|Definir PIN
+91|Cadastrar-se
+92|Entrar com o Google
+93|Iniciar conversa
+94|Comece a conversar
+95|Tirar uma foto
+96|Termos de serviço
+97|Número dele(a)
+98|Isto não pode ser desfeito.
+99|Mostrar ou ocultar a barra lateral
+100|Experimente
+101|Desvincular responsável
+102|Atualizar senha
+103|Usar outro método
+104|Código de verificação
+105|Verificar
+106|Voz
+107|Boas-vindas ao SoCloudyBro
+108|Seu número
+109|ou
+110|Atalhos de teclado
+111|Excluir conta
+112|Editar
+113|Escrever minha própria pergunta…
+114|Aceitar
+115|Recusar
+116|Novidades
+117|Personalizar a interface
+118|Jogar
+119|Aprovar conta
+120|Mensagem
+121|Arquivar
+122|Enviar imagem
+123|Fale conosco
+124|Capturar e enviar
+125|Escolher imagem
+126|Alterar senha
+127|Perguntas de segurança
+128|Entrar com uma chave de acesso
+129|Conversa bloqueada
+130|Excluir
+131|Adicionar conta
+132|Conta
+133|Adicione suas pessoas
+134|Após 12 meses de inatividade
+135|Após 3 meses de inatividade
+136|Após 6 meses de inatividade
+137|Todos
+138|Qualquer pessoa
+139|Aparência
+140|Aplicar
+141|Arquivadas
+142|Anexar arquivo
+143|Automático
+144|Toque de chamada
+145|Chamadas
+146|Alterar
+147|Registro de alterações
+148|Plano de fundo da conversa
+149|Conversas
+150|Desconectar outros
+151|Desconectar outros dispositivos
+152|Código enviado para
+153|Mensagens compactas
+154|Lista de conversas compacta
+155|Contas conectadas
+156|Contato
+157|Copiar link
+158|Crie sua conta
+159|Criptografia entre dispositivos
+160|Horário do modo escuro
+161|Dispositivos e atividade
+162|Dispositivos conectados
+163|Desconectar
+164|Não perturbe
+165|Ativar
+166|Digite seu PIN para continuar
+167|Exportar
+168|Exportar meus dados
+169|Família e controle parental
+170|Segue o sistema
+171|Esqueceu o PIN?
+172|Encaminhar
+173|GIF
+174|Status do jogo
+175|Novidades dos jogos
+176|Bom dia
+177|Conta Google
+178|Login com o Google indisponível
+179|Ajuda
+180|Veja o que está acontecendo
+181|Tela inicial
+182|Idioma
+183|Sair
+184|Carregando…
+185|Sair da conta
+186|Sair da conta
+187|Histórico de logins
+188|Deixe do seu jeito
+189|Gerenciar
+190|Gerenciar contas vinculadas
+191|Som de mensagem
+192|Solicitações de mensagem
+193|Mensagens
+194|Mensagens
+195|Música
+196|Meu lugar
+197|Próximo
+198|Nenhuma bio definida
+199|Nenhuma outra conta salva.
+200|Ninguém
+201|Supressão de ruído
+202|Não conectado
+203|Não definido
+204|Notificações
+205|Desativado
+206|Online
+207|Status online
+208|Abrir
+209|Bloqueio por PIN
+210|Chaves de acesso
+211|Escolha seu número
+212|Fixar / desafixar
+213|Jogar
+214|Cor principal
+215|Privacidade
+216|Privacidade, em termos simples
+217|Perfil
+218|Horário silencioso
+219|Confirmações de leitura
+220|Recomendado
+221|Responder
+222|Redefinir
+223|Girar
+224|Girar chaves de criptografia
+225|Segurança e dados
+226|Contas salvas
+227|Tela oculta
+228|Cor secundária
+229|Aviso de link seguro
+230|Segurança
+231|Registro de segurança
+232|Pontuação de segurança
+233|Veja o que você recebe
+234|Veja o que mudou recentemente
+235|Conta autodestrutiva
+236|Enviar código
+237|Configurar
+238|Configurar conta
+239|Configurações
+240|Entrar
+241|Entrando
+242|Texto simplificado e maior
+243|Pular
+244|Sons
+245|Comece em três passos
+246|Gesto de deslizar (celular)
+247|Tirar foto
+248|Fale com
+249|Tema
+250|Cores do tema
+251|Este dispositivo
+252|Dispositivos confiáveis
+253|Autenticação em duas etapas
+254|Digite uma mensagem…
+255|Não lidas
+256|Atualize a senha da sua conta
+257|Usuário
+258|Mensagem de visualização única
+259|Voz para texto
+260|Aguardando a aprovação do responsável
+261|Bem-vindo(a) de volta,
+262|O que é protegido
+263|Quando notificar
+264|Onde a gente se encontra?
+265|Quem pode me adicionar a grupos
+266|Quem pode ver meu número
+267|Quem pode falar com você
+268|Bom saber
+269|Você decide quem fala com você
+270|Suas pessoas estão esperando.
+271|Modo de retenção zero
+272|ℹ Informações
+273|Mensagens temporárias
+274|Pré-visualização
+275|— online
+276|Claro
+277|Favoritos
+278|Adicionar aos favoritos
+279|Selecionar
+280|Bloquear
+281|Alternar
+282|— não lida
+283|Minimizar
+284|Escuro
+285|O SoCloudyBro usa
+286|Silenciar
+287|GIFs
+288|Fixar
+289|Solte para enviar
+290|Exportar conversa
+291|Bloquear só chamadas
+292|Minha foto
+293|Câmera
+294|Bloquear só mensagens
+295|Verificar segurança
+296|Criptografada
+297|Compartilhar tela
+298|Remover contato
+299|Emoji
+300|Denunciar
+301|Expulsar
+302|4 a 8 dígitos
+303|Código de 6 dígitos
+304|Adicione um apelido…
+305|Adicionar por número, ex.: 4821
+306|Adicionar membro
+307|Pelo menos 8 caracteres
+308|Anexar arquivo (máx. 50 MB)
+309|Chave de configuração do autenticador
+310|Voltar
+311|Voltar às conversas
+312|Toque de chamada
+313|Cancelar resposta
+314|Clique para ver informações
+315|Clique para alterar o ícone do grupo
+316|Clique para escolher o avatar do grupo
+317|Fechar pesquisa
+318|Recolher
+319|Temas de cores
+320|Consentimento de cookies e armazenamento
+321|Crie uma senha
+322|Arraste para redimensionar
+323|Encerrar chamada
+324|Digite sua senha
+325|Modo foco: ocultar barra lateral
+326|Painel inicial
+327|Convidar alguém
+328|Ir para a última mensagem
+329|Atalhos de teclado (?)
+330|Jurídico e ajuda
+331|Bloquear conversa
+332|Som de mensagem
+333|Mensagem…
+334|Mais
+335|Mais opções da mensagem
+336|Mais opções
+337|Nova conversa
+338|Novo grupo
+339|Próximo resultado
+340|Notificações desta conversa
+341|Resultado anterior
+342|Nome do produto ou site
+343|Foto de perfil
+344|Fim do horário silencioso
+345|Gravar mensagem de voz
+346|Repita a nova senha
+347|Pesquisar GIFs…
+348|Pesquisar na conversa
+349|Pesquisar nesta conversa…
+350|Pesquisar seções...
+351|Autodestruição
+352|Data e hora de envio
+353|Descrição curta
+354|Mostrar senha
+355|Ação de deslizar
+356|Alternar entre modo escuro e claro
+357|Digite sua própria pergunta
+358|Chamada de voz
+359|Sua resposta
+360|Pesquisar conversas e mensagens…
+361|Grupos
+362|Clássico
+363|Oceano
+364|Floresta
+365|Pôr do sol
+366|Meia-noite
+367|Rosa
+368|Nome de usuário
+369|Usuários
+370|Visão geral
+371|suas pessoas.
+372|Mensagens, chamadas e espaços de grupo para amigos, famílias e clubes. Grátis, no seu navegador, sem nada para instalar.
+373|Para maiores de 13 anos. Menores de 18 precisam do consentimento de um responsável.
+374|Chamada de voz · 02:14
+375|Planos de fim de semana
+376|4 membros
+377|A gente ainda combinou sábado?
+378|Sim. Eu levo os jogos de tabuleiro.
+379|O parque
+380|Então é o parque. A gente se vê às 2.
+381|Maya está digitando
+382|O que você recebe
+383|Responda, reaja, fixe e edite. Pesquise nas suas conversas ou faça as mensagens desaparecerem.
+384|Chamadas e reuniões
+385|Ligue por voz para um amigo ou abra uma reunião com vídeo e compartilhamento de tela e convide pessoas por link.
+386|Canais, enquetes, eventos e menções para amigos, famílias e clubes.
+387|Fotos, arquivos e mensagens de voz
+388|Envie anexos de até 50 MB. Contas recém-criadas podem enviar arquivos depois do primeiro dia.
+389|Mensagens de pessoas novas esperam a sua aprovação. Bloqueie quem quiser e, como responsável, gerencie a conta de uma criança.
+390|Claro ou escuro, suas próprias cores e planos de fundo de conversa, e uma tela inicial que você organiza.
+391|Mensagens de texto e GIFs são criptografados no seu dispositivo quando a conversa tem chaves de criptografia configuradas.
+392|Sua senha é guardada apenas como um valor embaralhado, nunca como você a digitou.
+393|Entre com uma chave de acesso, adicione códigos de duas etapas e bloqueie conversas com um PIN.
+394|Sem anúncios, e seus dados não são vendidos.
+395|Fotos, arquivos e mensagens de voz não têm criptografia de ponta a ponta.
+396|Perfis, nomes e quem conversa com quem não ficam ocultos do serviço.
+397|O SoCloudyBro é um app pequeno cuja segurança ainda está sendo aprimorada. Não envie nada muito sensível.
+398|Digite seu nome, e-mail, data de nascimento e uma senha.
+399|Escolha qualquer número livre de 1000 a 99999. É assim que seus amigos encontram você.
+400|Compartilhe seu número, adicione o deles e comece a conversar.
+401|Leva alguns minutos e é grátis.
+402|1000–99999 · precisa ser único · é seu identificador permanente
+403|1000–99999. É um número diferente do seu número do SoCloudyBro; os dígitos podem ou não ser iguais.
+404|Uma lista de números, um por linha ou separados por vírgula
+405|Ao se cadastrar, você concorda com nossos
+406|Escolha um PIN de 4 dígitos para proteger sua conta.
+407|Escolha os contatos a adicionar a este grupo.
+408|Escolha para quem encaminhar isto.
+409|Crie uma conversa em grupo e convide seus contatos.
+410|Crie e controle perfis de crianças menores de 8 anos e defina restrições para qualquer menor de 18 que tenha vinculado você como responsável.
+411|Crie sua conta. Escolha qualquer número livre de 4 ou 5 dígitos (1000–99999): é seu identificador permanente. O e-mail é obrigatório para login e recuperação.
+412|Digite o número de alguém para iniciar uma conversa.
+413|Digite o código de 6 dígitos do app para confirmar
+414|Digite o código de 6 dígitos do seu app autenticador.
+415|Digite seu PIN para confirmar que é você
+416|Digite seu PIN para desbloquear esta conversa.
+417|Digite o número da sua conta para começar.
+418|No seu app autenticador: Adicionar conta → Inserir chave de configuração manualmente → cole isto, nome da conta SoCloudyBro.
+419|Entre com seu e-mail e senha. Se você se cadastrou antes de o e-mail ser adicionado, use a opção de número abaixo.
+420|Opcional. Um responsável vinculado pode desativar recursos específicos da sua conta.
+421|Escolha uma predefinição ou envie sua própria imagem.
+422|Separado da sua senha. Você vai precisar dele para desvincular depois.
+423|Cadastrou-se antes de o e-mail ser adicionado? Entre com seu número
+424|Alguém se cadastrou usando seu e-mail como contato de responsável.
+425|As últimas mensagens desta conversa serão anexadas como prova para quem for analisar.
+426|Isto vale para todas as conversas, grupos, reuniões e perfis do SoCloudyBro.
+427|Isto exclui sua conta imediatamente e de forma permanente. Seu perfil e seu login são removidos na hora; as mensagens que você enviou aparecerão como "Deleted User".
+428|Estas informações aparecem no seu perfil para todos verem
+429|Isto enviará um relatório por e-mail para análise.
+430|Confiar neste dispositivo por 30 dias: pule esta etapa na próxima vez
+431|Atualize seu nome de exibição e sua bio.
+432|Usado para verificar se você atende à nossa idade mínima
+433|Vídeo, voz, compartilhamento de tela e conversa em uma só sala.
+434|Qual escola do ensino fundamental você frequentou?
+435|Em que hospital você nasceu?
+436|Qual é o seu filme favorito de todos os tempos?
+437|Qual é o sobrenome de solteira da sua mãe?
+438|Que esporte você praticava na escola?
+439|Em que rua você cresceu?
+440|Qual era a marca do seu primeiro carro?
+441|Qual era o nome do seu melhor amigo de infância?
+442|Qual era o nome do seu primeiro animal de estimação?
+443|Qual era o seu apelido de infância?
+444|Qual era seu destino de férias favorito na infância?
+445|Qual é o sobrenome do seu professor favorito?
+446|Sua conta ainda não tem um e-mail cadastrado: adicione um agora para poder entrar com ele.
+447|Sua mensagem será enviada no horário que você escolher.
+448|O responsável digita isto pessoalmente: comprova que é ele e nunca é guardado.
+449|Uma lista dos dispositivos que já usaram sua conta. Remova as entradas que você não reconhece.
+450|Exclui esta conta automaticamente após um período de inatividade. Qualquer login zera a contagem.
+451|Silencia as notificações automaticamente neste intervalo todos os dias
+452|Texto maior e botões mais espaçosos em todo o app. Opcional: desativado até você ativar.
+453|Desfocar fotos de pessoas que você não conhece
+454|Paleta amigável para daltonismo
+455|Confirmar antes de abrir links externos em mensagens
+456|Confirme seu e-mail para continuar
+457|Controla quem pode adicionar você a um grupo ou servidor sem perguntar antes
+458|Controla quem vê o número da sua conta nas listas de membros de grupos compartilhados
+459|Crie um perfil para uma criança menor de 8 anos e escolha o que ela pode fazer
+460|Dispositivos que pulam o código 2FA por 30 dias depois que você marca "Confiar neste dispositivo"
+461|Não notifica quando alguém envia @everyone ou @all em um grupo
+462|Baixe todas as suas conversas, contatos e configurações em um arquivo JSON
+463|Criptografia e proteção da conta
+464|Encontrou um problema de segurança? Relate com responsabilidade, não como um bug público
+465|Algo não está funcionando? Conte para a gente
+466|Como as não lidas aparecem na aba Não lidas e no painel
+467|Deixar outras pessoas verem quando você está ativo
+468|Deixar outras pessoas verem quando você está digitando
+469|Deixar outras pessoas verem quando você leu as mensagens delas
+470|Local (para clima e relógio)
+471|Mensagens e chamadas de pessoas que você não adicionou esperam a sua aprovação
+472|Mais espaço na tela, menos distrações do navegador
+473|Não definido: é a única forma de recuperar sua conta se você esquecer a senha
+474|Nada para gerenciar nesta conta.
+475|Desativado: as mensagens têm um espaçamento confortável
+476|Desativado: use um app autenticador para uma etapa extra de login
+477|Desativado: você receberá notificações normalmente
+478|Ou verifique com o Google
+479|Remove sua conta e seus dados de forma permanente
+480|Fotos, GIFs e vídeos ficam ocultos até você tocar neles. As imagens não são analisadas.
+481|Toca um som para novas mensagens em uma conversa aberta
+482|Toca um som quando alguém envia um ping para você
+483|Logins recentes, alterações de senha e eventos de 2FA
+484|Reduz o ruído de fundo nas chamadas (vale na próxima vez que você entrar em uma)
+485|Remove da lista todas as entradas, exceto este dispositivo
+486|Substitui suas chaves agora. As mensagens enviadas antes não poderão mais ser lidas.
+487|Restrições para os menores de 18 que vincularam você como responsável
+488|Toca em chamadas de voz recebidas
+489|Veja seus últimos 5 logins e o dispositivo usado
+490|Compartilhe ideias, sugestões ou opiniões gerais
+491|Mostrar o que os contatos estão jogando
+492|Entre neste dispositivo sem senha, usando Face ID/Touch ID ou uma chave de segurança
+493|Sair da sua conta neste dispositivo
+494|Linhas menores, sem prévia da mensagem: mais conversas na tela
+495|O SoCloudyBro precisa que seu e-mail seja confirmado antes de você usar a conta. Enviaremos um código de 6 dígitos.
+496|Troca as cores de status (sucesso, aviso, perigo) por um conjunto que continua distinto com daltonismo vermelho-verde e azul-amarelo
+497|Muda automaticamente nestes horários todos os dias
+498|Conte como você avaliaria o SoCloudyBro
+499|Usar outro e-mail / reenviar
+500|Vídeo, voz, compartilhamento de tela e conversa: até 6 pessoas por sala
+501|O que se espera aqui, como relatar um problema e o que acontece depois
+502|Sua chave de descriptografia é sincronizada automaticamente: basta entrar em qualquer dispositivo para ler suas mensagens
+503|Seu responsável não aprovou esta conta. Fale com ele se achar que foi um engano.
+504|para guardar sua sessão, suas preferências e as mensagens em cache. Sem cookies de rastreamento, sem anúncios. Ao continuar, você aceita nossa
+505|— elas verão seu pedido esperando lá.
+506|Assistente de voz Cloudy: diga "Ei, Cloudy…"
+507|Criar grupo com este contato
+508|Download criptografado com uma senha que você define
+509|Mantenha a reunião em andamento e volte ao app
+510|Mensagens não lidas
+511|Atividade recente
+512|Mensagens fixadas
+513|Nada fixado ainda
+514|Contatos
+515|online
+516|Canais de voz
+517|Nenhum canal de voz
+518|Chamadas perdidas
+519|Nenhuma chamada perdida
+520|Relógio e clima
+521|Assistente Cloudy
+522|Inativo
+523|Bom dia {0}
+524|Boa tarde {0}
+525|Boa noite {0}
+526|{0} não lidas
+527|{0} online
+528|Tudo em dia
+529|Ninguém online
+530|Conta comercial
+531|Modo comercial
+532|Transforme seu perfil em uma página comercial com produtos e site
+533|Confirme sua data de nascimento
+534|Sua conta não tem nenhuma salva, então os recursos de família estão desligados. Você pode definir uma vez e não poderá mudar depois.
+535|{0} membros
+536|Você é administrador
+537|Reter mensagens de novos membros até um moderador aprovar
+538|Funções
+539|Nenhuma função ainda.
+540|Criar função
+541|(você)
+542|Sua mensagem agendada não foi enviada.
+543|Enviar agora
+544|Descartar
+545|Conexões
+546|Conversas e chamadas
+547|Criptografia
+548|Videochamada
+549|Transmitir
+550|Amigos
+551|Temas de datas festivas
+552|Enfeita o logótipo e as cores em feriados e dias nacionais
+553|Emojis animados
+554|Os emojis nas mensagens e reações mexem-se
+555|Ver avatar 3D
+556|Criar um avatar 3D
+557|O teu avatar 3D
+558|Usar como a minha foto
+559|Adicionar amigo
+560|Nome da reunião (opcional)
+561|Tamanho da câmara
+562|Tamanho da conversa
+563|Conversa
+564|Ajustar vídeo
+565|Não foi possível guardar
+566|Pedido de amizade enviado
+567|Agora são amigos
+568|Pedidos de amizade
+569|Os teus amigos
+570|Ainda sem amigos. Adiciona alguém pelo número.
+571|Os amigos ainda não estão ativos. Tenta mais tarde.
+572|Remover
+573|Aceitar pedido de amizade
+574|Pedido enviado · Cancelar
+575|Ver
+576|Curto
+577|Comprido
+578|Coque
+579|Encaracolado
+580|Moicano
+581|Rabo de cavalo
+582|Hijab
+583|Turbante
+584|Sorriso
+585|Sorriso largo
+586|Calmo
+587|Piscadela
+588|Surpreso
+589|Camisola com capuz
+590|Fato
+591|Vestido
+592|Camisola desportiva
+593|Túnica comprida
+594|Calças
+595|Calções
+596|Saia
+597|Boné
+598|Gorro
+599|Coroa
+600|Chapéu de festa
+601|Gorro de Pai Natal
+602|Cartola
+603|Redondos
+604|Quadrados
+605|Óculos de sol
+606|De pé
+607|Acenar
+608|Paz
+609|Polegar para cima
+610|Braços cruzados
+611|Mãos na cintura
+612|Dançar
+613|Sentado
+614|Auscultadores
+615|Cachecol
+616|Colar
+617|Relógio
+618|Mochila
+619|Capa
+620|Asas
+621|Corpo
+622|Cabelo
+623|Roupa
+624|Extras
+625|Pose
+626|Pele
+627|Rosto
+628|Olhos
+629|Fundo
+630|Estilo
+631|Cor do cabelo
+632|Cor do véu e detalhes
+633|Parte de cima
+634|Cor de cima
+635|Parte de baixo
+636|Cor de baixo
+637|Chapéu
+638|Óculos
+639|Acessórios
+640|Cor dos detalhes
+641|Não suportado
+642|Guardado
+643|O teu avatar 3D é agora a tua foto de perfil.
+644|Entrar na videochamada
+645|Ver transmissão
+646|Já estás numa reunião
+647|Não disponível
+648|Estás em direto
+649|Toca em Partilhar ecrã para juntar o teu ecrã.
+650|Não foi possível iniciar
+651|Não foi possível entrar
+652|Iniciou uma videochamada
+653|Iniciou uma transmissão
+654|Terminado
+655|O teu ecrã
+656|Feliz Ano Novo
+657|Feliz Natal
+658|Feliz Dia Nacional do Barém
+659|Feliz Diwali
+660|Feliz Halloween
+661|Feliz Dia de Ação de Graças
+662|Feliz Dia de São Patrício
+663|Feliz Dia dos Namorados
+664|Feliz Dia da Liberdade, África do Sul
+665|Feliz Dia da Independência, EUA
+666|Feliz Dia da Bastilha
+667|Feliz Dia da Independência, Índia
+668|Eid Mubarak
+669|Feliz Ano Novo Lunar
+670|Planeamento semanal
+671|Virar câmera
+672|Chamada de vídeo recebida…
+673|Ignorar
+674|Entrar
+675|Todos saíram.
+676|Conversa bloqueada
+677|Não foi possível trocar
+678|Este aparelho não tem outra câmera.
+679|Este aparelho não pode compartilhar a tela. Vire a câmera para mostrar o que está ao seu redor.
+680|Arte do Twemoji e game-icons.net (CC BY)
+681|A página inicial demorava a abrir no telefone
+682|Agora carrega menos antes de você precisar
+683|Os emojis animados tinham parado de se mexer
+684|Voltaram a mexer
+685|Alguns botões do assistente só mostravam um erro
+686|Agora perguntam o que falta
+687|O emoji de telefone mal se via no modo escuro
+688|Agora está mais claro
+689|O painel de GIF e emojis tapava quase toda a conversa
+690|Agora é uma caixa pequena no canto
+691|Alguns jogos mostravam um erro em vez do jogo
+692|Voltaram a abrir corretamente
+693|A forca não dava pistas e era difícil responder
+694|Mostra letras de pista e tem uma caixa de resposta
+695|Entrar para adivinhar
+696|Adivinhar
+697|Não é a palavra
+698|Tente novamente.
+699|A conversa toda piscava quando chegava uma mensagem
+700|Agora só a mensagem nova se mexe
+701|Alguns palavrões passavam pelo filtro
+702|Grafias disfarçadas também são bloqueadas
+703|Os jogos e GIF tinham um visual simples
+704|Agora têm um visual mais limpo
+705|Os avisos de verificação enchiam as conversas
+706|Os arquivos ficam desfocados até a verificação
+707|A busca de GIF tinha parado de funcionar
+708|Os GIF agora vêm do Klipy
+709|A maioria dos GIF ficava escondida ao lado
+710|Role para baixo para ver todos
+711|Abrir um arquivo compartilhado avisava de link externo
+712|Os arquivos das conversas abrem direto
+713|Algumas alterações não podem ser salvas neste dispositivo. Libere espaço.
+714|Armazenamento cheio quebrava a troca de tema e as Configurações
+715|Os dois funcionam, e avisamos o que não pode ser salvo
+716|Sair de Todos os Lugares
+717|Encerre suas sessões em todos os dispositivos, inclusive neste
+718|Sair de Todos
+719|Siga um jogo na Steam
+720|Procure um jogo
+721|Nenhum jogo encontrado.
+722|A busca de jogos não está disponível agora.
+723|Ainda não há notícias dos seus jogos.
+724|As notícias de jogos não estão disponíveis agora.
+725|Ler na Steam

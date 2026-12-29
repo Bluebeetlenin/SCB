@@ -1,0 +1,726 @@
+0|(na only you dey see am)
+1|(you fit skip am)
+2|Add
+3|Add option
+4|1 hour
+5|24 hours
+6|30 days
+7|7 days
+8|Accessibility
+9|Accessibility statement
+10|Account number
+11|Add members
+12|Add pikin profile
+13|Add members
+14|Ask for new password too.
+15|Ask your group one question.
+16|Bio
+17|Cancel
+18|Pikin display name
+19|Choose avatar
+20|Choose parent PIN
+21|Click to choose avatar
+22|Close
+23|Close windows / cancel reply
+24|Confirm PIN
+25|Confirm new password
+26|Connect
+27|Continue
+28|Dey continue with Google
+29|Copy
+30|Create
+31|Create group
+32|Create call link
+33|Create pikin profile
+34|Current password
+35|Dey linked to now
+36|Date of birth
+37|Days
+38|Display name
+39|Don finish
+40|Edit profile
+41|Email
+42|Turn on 2FA
+43|You forget password?
+44|Forward message
+45|Start
+46|Group info
+47|Group name
+48|Help us make SoCloudyBro better
+49|How you go take get am?
+50|Voice call dey enter…
+51|Leave group
+52|Link parent account
+53|Link parent
+54|Log in
+55|Manage pikin accounts
+56|Members
+57|Name
+58|New chat
+59|New group
+60|New line
+61|New password
+62|Nickname
+63|No section match
+64|None
+65|None — anybody fit chat
+66|Note to myself
+67|Open settings
+68|Or join with code
+69|Other
+70|Parent account number
+71|Parent account password
+72|Parent/guardian email
+73|Parent PIN
+74|Password
+75|People wey you fit know
+76|Privacy policy
+77|Recover account
+78|Remind me later
+79|Remove PIN
+80|Report user
+81|Ask to join
+82|Save
+83|Save and continue
+84|Save and turn on
+85|Search messages
+86|Secret key (type am yourself)
+87|Send
+88|Send report
+89|Send message
+90|Set PIN
+91|Sign up
+92|Sign in with Google
+93|Start chat
+94|Start to chat
+95|Snap photo
+96|Terms of service
+97|Their number
+98|You no fit undo this one.
+99|Open/close sidebar
+100|Try am
+101|Unlink parent
+102|Update password
+103|Use another way
+104|Verification code
+105|Verify
+106|Voice
+107|Welcome to SoCloudyBro
+108|Your number
+109|or
+110|Keyboard shortcuts
+111|Delete account
+112|Edit
+113|Write my own question…
+114|Accept
+115|Decline
+116|Wetin new
+117|Customize how e look
+118|Play game
+119|Approve account
+120|Message
+121|Archive
+122|Upload image
+123|Contact us
+124|Snap and send
+125|Choose image
+126|Change password
+127|Security questions
+128|Sign in with passkey
+129|Chat don lock
+130|Delete
+131|Add account
+132|Account
+133|Add your people
+134|After 12 months wey you no use am
+135|After 3 months wey you no use am
+136|After 6 months wey you no use am
+137|All
+138|Anybody
+139|Look
+140|Apply
+141|Archived
+142|Attach file
+143|Auto
+144|Call ringtone
+145|Calls
+146|Change
+147|Wetin change
+148|Chat background
+149|Chats
+150|Clear others
+151|Clear other devices
+152|Code don go to
+153|Compact messages
+154|Compact chat list
+155|Connected accounts
+156|Contact
+157|Copy link
+158|Create your account
+159|Encryption across devices
+160|Dark mode hours
+161|Devices and activity
+162|Devices wey dey signed in
+163|Disconnect
+164|No disturb me
+165|Turn on
+166|Enter your PIN to continue
+167|Export
+168|Export my data
+169|Family and parent controls
+170|E dey follow system
+171|You forget PIN?
+172|Forward
+173|GIF
+174|Game status
+175|Game updates
+176|Good morning
+177|Google account
+178|Google sign-in no dey available
+179|Help
+180|See wetin dey happen
+181|Home screen
+182|Language
+183|Leave
+184|E dey load…
+185|Log out
+186|Log out
+187|Login history
+188|Make am yours
+189|Manage
+190|Manage linked accounts
+191|Message sound
+192|Message requests
+193|Messages
+194|Messaging
+195|Music
+196|My place
+197|Next
+198|No bio set
+199|No other account dey saved.
+200|Nobody
+201|Noise suppression
+202|No connect
+203|No set
+204|Notifications
+205|Off
+206|Online
+207|Online status
+208|Open
+209|PIN lock
+210|Passkeys
+211|Pick your number
+212|Pin / unpin
+213|Play game
+214|Main colour
+215|Privacy
+216|Privacy, for simple language
+217|Profile
+218|Quiet hours
+219|Read receipts
+220|Recommended
+221|Reply
+222|Reset
+223|Rotate
+224|Rotate encryption keys
+225|Safety and data
+226|Saved accounts
+227|Screen don hide
+228|Second colour
+229|Secure link warning
+230|Security
+231|Security log
+232|Security score
+233|See wetin you go get
+234|See wetin just change
+235|Self-destruct account
+236|Send code
+237|Set up
+238|Set up account
+239|Settings
+240|Sign in
+241|E dey sign in
+242|Simple, bigger text
+243|Skip
+244|Sounds
+245|Start in three steps
+246|Swipe gesture (phone)
+247|Snap photo
+248|Yarn with
+249|Theme
+250|Theme colours
+251|This device
+252|Trusted devices
+253|Two-factor authentication
+254|Type message…
+255|Unread
+256|Update your account password
+257|User
+258|Message wey dem go see once
+259|Voice to text
+260|We dey wait for parent approval
+261|Welcome back,
+262|Wetin dem protect
+263|When to notify
+264|Where we go meet?
+265|Who fit add me to groups
+266|Who fit see my number
+267|Who fit reach you
+268|Wetin you suppose know
+269|Na you dey decide who go reach you
+270|Your people dey wait you.
+271|Zero retention mode
+272|ℹ Info
+273|Disappearing messages
+274|Preview
+275|— online
+276|Light
+277|Favourites
+278|Add to favourites
+279|Select
+280|Block
+281|Toggle
+282|— unread
+283|Minimise
+284|Dark
+285|SoCloudyBro dey use
+286|Mute
+287|GIFs
+288|Pin
+289|Drop am to send
+290|Export chat
+291|Block calls only
+292|My photo
+293|Camera
+294|Block messages only
+295|Verify security
+296|Encrypted
+297|Share screen
+298|Remove contact
+299|Emoji
+300|Report
+301|Kick
+302|4–8 digits
+303|6-digit code
+304|Add nickname…
+305|Add with number, like 4821
+306|Add member
+307|At least 8 characters
+308|Attach file (max 50MB)
+309|Authenticator setup key
+310|Back
+311|Back to chats
+312|Call ringtone
+313|Cancel reply
+314|Click for info
+315|Click to change group icon
+316|Click to choose group avatar
+317|Close search
+318|Collapse
+319|Colour themes
+320|Cookie and storage consent
+321|Create password
+322|Drag to resize
+323|End call
+324|Enter your password
+325|Focus mode — hide sidebar
+326|Home dashboard
+327|Invite person
+328|Jump go latest message
+329|Keyboard shortcuts (?)
+330|Legal and help
+331|Lock chat
+332|Message sound
+333|Message…
+334|More
+335|More message options
+336|More options
+337|New chat
+338|New group
+339|Next match
+340|Notifications for this chat
+341|Previous match
+342|Product or website name
+343|Profile photo
+344|Quiet hours end
+345|Record voice message
+346|Repeat new password
+347|Search GIFs…
+348|Search inside chat
+349|Search inside this chat…
+350|Search sections...
+351|Self destruct
+352|Send date and time
+353|Short description
+354|Show password
+355|Swipe action
+356|Toggle dark/light mode
+357|Type your own question
+358|Voice call
+359|Your answer
+360|Search chats and messages…
+361|Groups
+362|Classic
+363|Ocean
+364|Forest
+365|Sunset
+366|Midnight
+367|Rose
+368|Username
+369|Users
+370|Overview
+371|your people.
+372|Messages, calls and group spaces for friends, families and clubs. Free, for your browser, no need to install anything.
+373|For people wey don reach 13 and above. Anybody wey never reach 18 need permission from parent or guardian.
+374|Voice call · 02:14
+375|Weekend plans
+376|4 members
+377|We still dey for Saturday?
+378|Yes. I go bring the board games.
+379|The park
+380|Park e be. See you by 2.
+381|Maya dey type
+382|Wetin you go get
+383|Reply, react, pin and edit. Search all your chats, or set messages make dem disappear.
+384|Calls and meetings
+385|Call your padi with voice, or open meeting with video and screen sharing, then invite people with link.
+386|Channels, polls, events and mentions for friends, families and clubs.
+387|Photos, files and voice notes
+388|Send attachments reach 50 MB. New accounts fit send files after their first day.
+389|Messages from new people go wait for your approval. Block anybody, and manage pikin account as parent.
+390|Light or dark, your own colours and chat backgrounds, and home screen wey you arrange.
+391|Text messages and GIFs dey encrypted for your device when the chat get encryption keys.
+392|Dem dey keep your password as scrambled value only, no be how you type am.
+393|Sign in with passkey, add two-factor codes, and lock chats with PIN.
+394|No ads, and dem no dey sell your data.
+395|Photos, files and voice notes no get end-to-end encryption.
+396|Profiles, names and who dey talk to who no hidden from the service.
+397|SoCloudyBro na small app wey dem still dey improve im security. No send anything wey sensitive well well.
+398|Enter your name, email, birth date and password.
+399|Choose any free number from 1000 to 99999. Na how your friends go take find you.
+400|Share your number, add theirs and start to yarn.
+401|E go take few minutes, and e free.
+402|1000–99999 · must dey unique · na your permanent handle be this
+403|1000–99999. This number no be your SoCloudyBro number — e fit be the same digits or e no go be.
+404|List of numbers, one for each line or separate with comma
+405|If you sign up, you agree to our
+406|Choose 4-digit PIN to secure your account.
+407|Choose contacts to add to this group.
+408|Choose who you wan forward this to.
+409|Create group chat and invite your contacts.
+410|Create and control profiles for pikin wey never reach 8, and set restrictions for anybody under 18 wey link you as their parent.
+411|Create your account. Pick any unused 4–5 digit number (1000–99999) — na your permanent handle be am. Email dey required for login and recovery.
+412|Enter person number to start conversation.
+413|Enter the 6-digit code from the app to confirm
+414|Enter the 6-digit code from your authenticator app.
+415|Enter your PIN to confirm say na you
+416|Enter your PIN to unlock this chat.
+417|Enter your account number to begin.
+418|For your authenticator app: Add account → Enter setup key manually → paste this, account name SoCloudyBro.
+419|Log in with your email and password. If you sign up before dem add email, use the number option below.
+420|Optional. Linked parent fit turn off some features for your account.
+421|Pick preset or upload your own image.
+422|E dey separate from your password. You go need am to unlink later.
+423|You sign up before dem add email? Log in with your number
+424|Somebody sign up with your email as their parent/guardian contact.
+425|The last few messages for this chat go dey attached as evidence for the reviewer.
+426|These ones apply to every chat, group, meeting and profile for SoCloudyBro.
+427|This one go delete your account immediately and for good. Dem go remove your profile and login at once — messages wey you don send go show as "Deleted User".
+428|This info dey show for your profile make everybody see am
+429|This go send email report for review.
+430|Trust this device for 30 days — skip this step next time
+431|Update your display name and bio.
+432|Dem dey use am to confirm say you reach our minimum age
+433|Video, voice, screen sharing and chat for one room.
+434|Which primary school you attend?
+435|Which hospital dem born you for?
+436|Which be your favourite movie of all time?
+437|Wetin be your mama maiden name?
+438|Which sport you play for school?
+439|Which street you grow up for?
+440|Which make be your first car?
+441|Wetin be the name of your best childhood friend?
+442|Wetin be the name of your first pet?
+443|Wetin be your childhood nickname?
+444|Where be your favourite holiday place as pikin?
+445|Wetin be your favourite teacher last name?
+446|Your account never get email yet — add one now so you fit log in with am from now on.
+447|Dem go send your message for the time you pick.
+448|Your parent dey enter this one by themselves — e dey prove say na dem and dem no dey store am.
+449|List of devices wey don use your account. Remove any one wey you no recognise.
+450|Automatically delete this account after some time wey you no use am. Even if you just log in, e go reset the clock.
+451|Automatically silence notifications for this time range every day
+452|Bigger text and wider buttons everywhere. Optional — e dey off until you turn am on.
+453|Blur photos from people wey you no know
+454|Colour-blind friendly palette
+455|Confirm before you open external links for messages
+456|Confirm your email to continue
+457|E dey control who fit add you to group or server without asking you first
+458|E dey control who fit see your account number for shared group member lists
+459|Create profile for pikin under 8 and choose wetin dem fit do
+460|Devices wey go skip 2FA code for 30 days after you check "Trust this device"
+461|No notify you when person send @everyone or @all for group
+462|Download all your conversations, contacts, and settings as JSON file
+463|Encryption and account protection
+464|You see security wahala? Report am well — no be as public bug report
+465|You see something wey break? Tell us
+466|How unread counts dey show for Unread tab and dashboard
+467|Make others see when you dey active
+468|Make others see when you dey type
+469|Make others see when you don read their messages
+470|Location (for weather and clock)
+471|Messages and calls from people wey you never add dey wait for your approval
+472|More screen space, less browser distraction
+473|No set — na the only way to recover your account if you forget your password
+474|Nothing to manage for this account.
+475|Off — messages get comfortable space
+476|Off — use authenticator app for extra login step
+477|Off — you go get notifications as normal
+478|Or verify with Google instead
+479|Remove your account and data for good
+480|Photos, GIFs and videos go dey hidden until you tap dem. Dem no dey scan pictures.
+481|Play sound for new messages for open chat
+482|Play sound when person ping you
+483|Recent logins, password changes, and 2FA events
+484|Reduce background noise for calls (e go work next time you join one)
+485|Remove every entry except this device from the list
+486|E go replace your keys now. Messages wey dem send before no go readable again.
+487|Restrictions for the under-18s wey link you as their parent
+488|Ring for incoming voice calls
+489|See your last 5 logins and the device wey dem use
+490|Share ideas, suggestions, or general thoughts
+491|Show wetin contacts dey play
+492|Sign in for this device without password, with Face/Touch ID or security key
+493|Sign out of your account for this device
+494|Smaller rows, no message preview — put more chats for screen
+495|SoCloudyBro need make dem confirm your email before you fit use your account. We go send 6-digit code to your email.
+496|E dey swap status colours (success/warning/danger) for set wey dey clear for red-green and blue-yellow colour blindness
+497|E dey switch automatically for these times every day
+498|Tell us how you go rate SoCloudyBro
+499|Use different email / resend
+500|Video, voice, screen share and chat — reach 6 people for each room
+501|Wetin dem expect here, how to report problem, and wetin go happen next
+502|Your decryption key dey sync automatically — just log in for any device to read your messages
+503|Your parent or guardian no approve this account. Contact dem if you think say na mistake.
+504|to save your session, preferences, and cached messages. No tracking cookies, no ads. If you continue, you accept our
+505|— dem go see your request wey dey wait there.
+506|Cloudy voice assistant — talk say "Hey Cloudy…"
+507|Create group with this contact
+508|Download wey dem encrypt with password wey you set
+509|Make the meeting continue to run and go back to the app
+510|Messages wey you never read
+511|Wetin happen recently
+512|Messages wey dem pin
+513|Nothing dey pinned yet
+514|Contacts
+515|dey online
+516|Voice Channels
+517|No voice channel
+518|Calls wey you miss
+519|You no miss any call
+520|Clock & Weather
+521|Cloudy Assistant
+522|E dey rest
+523|Good morning {0}
+524|Good afternoon {0}
+525|Good evening {0}
+526|{0} never read
+527|{0} dey online
+528|You don read all
+529|Nobody dey online
+530|Business Account
+531|Business Mode
+532|Turn your profile into business page wey show your market and website
+533|Confirm your birthday
+534|Your account never save am, so family tools dey off. You fit set am once and you no go fit change am again.
+535|{0} members
+536|You be admin
+537|Hold new members message until mod approve am
+538|Roles
+539|No role yet.
+540|Create Role
+541|(you)
+542|Your scheduled message no go.
+543|Send am now
+544|Throway am
+545|Connections
+546|Chats & calls
+547|Encryption
+548|Video call
+549|Stream
+550|Padi dem
+551|Holiday themes
+552|E dey dress up di logo and colours for holidays and national days
+553|Emoji wey dey move
+554|Emoji for messages and reactions dey move
+555|See 3D avatar
+556|Make 3D avatar
+557|Your 3D avatar
+558|Use am as my picture
+559|Add padi
+560|Meeting name (if you like)
+561|Camera size
+562|Chat size
+563|Chat
+564|Fit video
+565|E no gree save
+566|You don send friend request
+567|Una don turn padi
+568|Friend requests
+569|Your padi dem
+570|No padi yet. Add person with dia number.
+571|Friends never on yet. Abeg try again later.
+572|Comot am
+573|Accept friend request
+574|Request don go · Cancel
+575|See
+576|Short
+577|Long
+578|Bun
+579|Curly
+580|Mohawk
+581|Ponytail
+582|Hijab
+583|Turban
+584|Smile
+585|Big smile
+586|Calm
+587|Wink
+588|Surprise
+589|Hoodie
+590|Suit
+591|Gown
+592|Jersey
+593|Long robe
+594|Trouser
+595|Short knicker
+596|Skirt
+597|Cap
+598|Winter cap
+599|Crown
+600|Party cap
+601|Santa cap
+602|Tall hat
+603|Round
+604|Square
+605|Sun glass
+606|Stand
+607|Wave
+608|Peace
+609|Thumb up
+610|Fold hand
+611|Hand for waist
+612|Dance
+613|Sidon
+614|Headphone
+615|Scarf
+616|Neck chain
+617|Wrist watch
+618|Backpack
+619|Cape
+620|Wings
+621|Body
+622|Hair
+623|Cloth
+624|Extra tins
+625|Pose
+626|Skin
+627|Face
+628|Eye
+629|Background
+630|Style
+631|Hair colour
+632|Cover and design colour
+633|Top
+634|Top colour
+635|Bottom
+636|Bottom colour
+637|Hat
+638|Glasses
+639|Tins to wear
+640|Design colour
+641|E no support
+642|E don save
+643|Your 3D avatar don turn your profile picture.
+644|Join video call
+645|Watch stream
+646|You dey inside meeting already
+647|E no dey available
+648|You dey live
+649|Press Share screen to add your screen.
+650|E no gree start
+651|You no fit join
+652|E don start video call
+653|E don start stream
+654|E don end
+655|Your screen
+656|Happy New Year
+657|Merry Christmas
+658|Happy Bahrain National Day
+659|Happy Diwali
+660|Happy Halloween
+661|Happy Thanksgiving
+662|Happy St Patrick Day
+663|Happy Valentine Day
+664|Happy Freedom Day, South Africa
+665|Happy Independence Day, USA
+666|Happy Bastille Day
+667|Happy Independence Day, India
+668|Eid Mubarak
+669|Happy Lunar New Year
+670|Week plan
+671|Turn camera
+672|Video call dey come…
+673|Ignore am
+674|Join
+675|Everybody don commot.
+676|Chat wey lock
+677|E no fit change
+678|Dis device no get anoda camera.
+679|Dis device no fit share e screen. Turn di camera make you show wetin dey around you.
+680|Art na from Twemoji and game-icons.net (CC BY)
+681|Front page dey slow to open for phone
+682|Now e dey load small before you need am
+683|Emoji wey dey move don stop to move
+684|Dem dey move again
+685|Some assistant button dey only bring error
+686|Now dem dey ask for wetin dem need
+687|Phone emoji hard to see for dark mode
+688|E don bright pass now
+689|Di GIF and emoji box dey cover most of di chat
+690|Now na small box for di corner
+691|Some games dey show error instead of di game
+692|Dem dey open well again
+693|Hangman no dey give clue and e hard to answer
+694|Now e dey show clue letters and get answer box
+695|Join make you guess
+696|Guess
+697|No be di word
+698|Try again.
+699|Di whole chat dey blink when message land
+700|Now na only di new message dey move
+701|Some bad words dey pass di filter
+702|We don block di disguise spelling too
+703|Games and GIF look plain
+704|Now dem look clean pass
+705|File scan message dey choke your chat
+706|File go dey blur till dem check am
+707|GIF search don stop to work
+708|GIF dey come from Klipy now
+709|Most GIF dey hide for side
+710|Scroll down make you see all
+711|To open shared file dey ask about outside link
+712|File from your chat dey open straight
+713|Some change no fit save for dis device. Make space small.
+714|Wen phone storage full, theme button and Settings spoil
+715|Di two dey work now, and we go tell you wetin no save
+716|Comot From Everywhere
+717|End your sessions for all device, plus dis one
+718|Comot All
+719|Follow one game for Steam
+720|Search for one game
+721|We no see any game.
+722|Game search no dey work now.
+723|No news for your games yet.
+724|Game news no dey work now.
+725|Read am for Steam

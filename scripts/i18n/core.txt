@@ -1,0 +1,726 @@
+(only you see this)
+(optional)
+Add
+Add Option
+1 hour
+24 hours
+30 days
+7 days
+Accessibility
+Accessibility Statement
+Account number
+Add Members
+Add a child profile
+Add members
+Also require a new password.
+Ask your group a question.
+Bio
+Cancel
+Child's display name
+Choose Avatar
+Choose a parental PIN
+Click to choose avatar
+Close
+Close modals / cancel reply
+Confirm PIN
+Confirm new password
+Connect
+Continue
+Continuing with Google
+Copy
+Create
+Create Group
+Create a call link
+Create child profile
+Current password
+Currently linked to
+Date of birth
+Days
+Display name
+Done
+Edit Profile
+Email
+Enable 2FA
+Forgot password?
+Forward message
+Get Started
+Group info
+Group name
+Help us improve SoCloudyBro
+How is it earned?
+Incoming voice call…
+Leave Group
+Link a parent account
+Link parent
+Log In
+Manage Child Accounts
+Members
+Name
+New Chat
+New Group
+New line
+New password
+Nickname
+No matching sections
+None
+None. Anyone can chat
+Note to self
+Open settings
+Or join with a code
+Other
+Parent's account number
+Parent's account password
+Parent/guardian email
+Parental PIN
+Password
+People you may know
+Privacy Policy
+Recover Account
+Remind me later
+Remove PIN
+Report User
+Request to Join
+Save
+Save & Continue
+Save & Enable
+Search messages
+Secret key (manual entry)
+Send
+Send Report
+Send message
+Set PIN
+Sign Up
+Sign in with Google
+Start Chat
+Start chatting
+Take a Photo
+Terms of Service
+Their number
+This cannot be undone.
+Toggle sidebar
+Try it out
+Unlink parent
+Update Password
+Use a different method
+Verification code
+Verify
+Voice
+Welcome to SoCloudyBro
+Your number
+or
+Keyboard Shortcuts
+Delete Account
+Edit
+Write my own question…
+Accept
+Decline
+What's New
+Customize UI
+Play a Game
+Approve account
+Message
+Archive
+Upload Image
+Contact Us
+Capture & Send
+Choose Image
+Change Password
+Security Questions
+Sign in with a passkey
+Chat Locked
+Delete
+Add Account
+Account
+Add your people
+After 12 months inactive
+After 3 months inactive
+After 6 months inactive
+All
+Anyone
+Appearance
+Apply
+Archived
+Attach file
+Auto
+Call Ringtone
+Calls
+Change
+Changelog
+Chat Background
+Chats
+Clear Others
+Clear other devices
+Code sent to
+Compact Messages
+Compact chat list
+Connected Accounts
+Contact
+Copy link
+Create your account
+Cross-Device Encryption
+Dark mode hours
+Devices and activity
+Devices signed in
+Disconnect
+Do Not Disturb
+Enable
+Enter your PIN to continue
+Export
+Export My Data
+Family & Parental Controls
+Follows system
+Forgot PIN?
+Forward
+GIF
+Game Status
+Game Updates
+Good morning
+Google Account
+Google sign-in unavailable
+Help
+Here's what's happening
+Home Screen
+Language
+Leave
+Loading…
+Log Out
+Log out
+Login History
+Make it yours
+Manage
+Manage Linked Accounts
+Message Sound
+Message requests
+Messages
+Messaging
+Music
+My place
+Next
+No bio set
+No other accounts saved.
+Nobody
+Noise suppression
+Not connected
+Not set
+Notifications
+Off
+Online
+Online Status
+Open
+PIN Lock
+Passkeys
+Pick your number
+Pin / unpin
+Play a game
+Primary colour
+Privacy
+Privacy, in plain terms
+Profile
+Quiet Hours
+Read Receipts
+Recommended
+Reply
+Reset
+Rotate
+Rotate Encryption Keys
+Safety and data
+Saved Accounts
+Screen hidden
+Secondary colour
+Secure Link Warning
+Security
+Security Log
+Security score
+See what you get
+See what's changed recently
+Self-Destruct Account
+Send code
+Set Up
+Set up account
+Settings
+Sign in
+Signing in
+Simplified, larger text
+Skip
+Sounds
+Start in three steps
+Swipe gesture (mobile)
+Take photo
+Talk to
+Theme
+Theme Colours
+This device
+Trusted Devices
+Two-Factor Authentication
+Type a message…
+Unread
+Update your account password
+User
+View-once message
+Voice to text
+Waiting for parent approval
+Welcome back,
+What's protected
+When to notify
+Where should we meet?
+Who Can Add Me to Groups
+Who Can See My Number
+Who can reach you
+Worth knowing
+You decide who reaches you
+Your people are waiting.
+Zero Retention Mode
+ℹ Info
+Disappearing messages
+Preview
+— online
+Light
+Favourites
+Add to Favourites
+Select
+Block
+Toggle
+— unread
+Minimise
+Dark
+SoCloudyBro uses
+Mute
+GIFs
+Pin
+Drop to send
+Export chat
+Block calls only
+My Photo
+Camera
+Block messages only
+Verify security
+Encrypted
+Share screen
+Remove Contact
+Emoji
+Report
+Kick
+4–8 digits
+6-digit code
+Add a nickname…
+Add by number, e.g. 4821
+Add member
+At least 8 characters
+Attach file (max 50MB)
+Authenticator setup key
+Back
+Back to chats
+Call ringtone
+Cancel reply
+Click for info
+Click to change group icon
+Click to choose group avatar
+Close search
+Collapse
+Colour themes
+Cookie and storage consent
+Create a password
+Drag to resize
+End call
+Enter your password
+Focus mode: hide sidebar
+Home dashboard
+Invite someone
+Jump to latest message
+Keyboard shortcuts (?)
+Legal and help
+Lock chat
+Message sound
+Message…
+More
+More message options
+More options
+New chat
+New group
+Next match
+Notifications for this chat
+Previous match
+Product or website name
+Profile photo
+Quiet hours end
+Record voice message
+Repeat new password
+Search GIFs…
+Search in chat
+Search in this chat…
+Search sections...
+Self destruct
+Send date and time
+Short description
+Show password
+Swipe action
+Toggle dark/light mode
+Type your own question
+Voice call
+Your answer
+Search chats and messages…
+Groups
+Classic
+Ocean
+Forest
+Sunset
+Midnight
+Rose
+Username
+Users
+Overview
+your people.
+Messages, calls and group spaces for friends, families and clubs. Free, in your browser, with nothing to install.
+For ages 13 and over. Under-18s need a parent or guardian's consent.
+Voice call · 02:14
+Weekend plans
+4 members
+Are we still on for Saturday?
+Yes. I'll bring the board games.
+The park
+Park it is. See you at 2.
+Maya is typing
+What you get
+Reply, react, pin and edit. Search across your chats, or set messages to disappear.
+Calls and meetings
+Voice call a friend, or open a meeting with video and screen sharing and invite people with a link.
+Channels, polls, events and mentions for friends, families and clubs.
+Photos, files and voice notes
+Send attachments up to 50 MB. Brand new accounts can send files after their first day.
+Messages from new people wait for your approval. Block anyone, and manage a child's account as a parent.
+Light or dark, your own colours and chat backgrounds, and a home screen you arrange.
+Text messages and GIFs are encrypted on your device when the chat has encryption keys set up.
+Your password is stored only as a scrambled value, never as you typed it.
+Sign in with a passkey, add two-factor codes, and lock chats with a PIN.
+No ads, and your data is not sold.
+Photos, files and voice notes are not end-to-end encrypted.
+Profiles, names and who talks to whom are not hidden from the service.
+SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.
+Enter your name, email, birth date and a password.
+Choose any free number from 1000 to 99999. It's how friends find you.
+Share your number, add theirs and start talking.
+It takes a few minutes, and it's free.
+1000–99999 · must be unique · this is your permanent handle
+1000–99999. This is a separate number from your SoCloudyBro number. It may or may not be the same digits.
+A list of numbers, one per line or comma-separated
+By signing up you agree to our
+Choose a 4-digit PIN to secure your account.
+Choose contacts to add to this group.
+Choose who to forward this to.
+Create a group chat and invite your contacts.
+Create and control profiles for children under 8, and set restrictions for any under-18 who has linked you as their parent.
+Create your account. Pick any unused 4–5 digit number (1000–99999). It's your permanent handle. Email is required for login and recovery.
+Enter someone's number to start a conversation.
+Enter the 6-digit code from the app to confirm
+Enter the 6-digit code from your authenticator app.
+Enter your PIN to confirm it's really you
+Enter your PIN to unlock this chat.
+Enter your account number to begin.
+In your authenticator app: Add account → Enter setup key manually → paste this, account name SoCloudyBro.
+Log in with your email and password. If you signed up before email was added, use the number option below.
+Optional. A linked parent can turn individual features off for your account.
+Pick a preset or upload your own image.
+Separate from your password. You'll need it to unlink later.
+Signed up before email was added? Log in with your number
+Someone signed up using your email as their parent/guardian contact.
+The last few messages in this chat will be attached as evidence for the reviewer.
+These apply to every chat, group, meeting and profile on SoCloudyBro.
+This immediately and permanently deletes your account. Your profile and login are removed at once, messages you've sent will show as "Deleted User".
+This info appears on your profile for everyone to see
+This will send an email report for review.
+Trust this device for 30 days, skip this step next time
+Update your display name and bio.
+Used to verify you meet our minimum age requirement
+Video, voice, screen sharing and chat in one room.
+What elementary school did you attend?
+What hospital were you born in?
+What is your all-time favourite movie?
+What is your mother's maiden name?
+What sport did you play in school?
+What street did you grow up on?
+What was the make of your first car?
+What was the name of your best childhood friend?
+What was the name of your first pet?
+What was your childhood nickname?
+What was your favourite holiday destination as a child?
+What was your favourite teacher's last name?
+Your account doesn't have an email on file yet. Add one now so you can log in with it going forward.
+Your message will be sent at the time you pick.
+Your parent enters this themselves. It proves it's really them and is never stored.
+A list of devices that have used your account. Remove entries you don't recognize.
+Automatically delete this account after a period of inactivity. Logging in at all resets the clock.
+Automatically silence notifications during this time range every day
+Bigger text and roomier buttons throughout. Optional: off unless you turn it on.
+Blur photos from people you don't know
+Colour-blind friendly palette
+Confirm before opening external links in messages
+Confirm your email to continue
+Controls who can add you to a group or server without asking first
+Controls who sees your account number in shared group member lists
+Create a profile for a child under 8 and choose what they can do
+Devices that skip the 2FA code for 30 days after you check "Trust this device"
+Don't notify you when someone sends @everyone or @all in a group
+Download all your conversations, contacts, and settings as a JSON file
+Encryption and account protection
+Found a security issue? Report it responsibly. Not as a public bug report
+Found something broken? Let us know
+How unread counts show in the Unread tab and dashboard
+Let others see when you're active
+Let others see when you're typing
+Let others see when you've read their messages
+Location (for weather & clock)
+Messages and calls from people you haven't added wait for your approval
+More screen space, fewer browser distractions
+Not set. The only way to recover your account if you forget your password
+Nothing to manage on this account.
+Off: messages have a comfortable amount of spacing
+Off. Use an authenticator app for an extra login step
+Off. You'll get notifications as normal
+Or verify with Google instead
+Permanently remove your account and data
+Photos, GIFs and videos stay hidden until you tap them. Pictures are not scanned.
+Play a sound for new messages in an open chat
+Play a sound when someone pings you
+Recent logins, password changes, and 2FA events
+Reduce background noise on calls (applies next time you join one)
+Remove every entry except this device from the list
+Replaces your keys now. Messages sent before will no longer be readable.
+Restrictions for the under-18s who have linked you as their parent
+Ring for incoming voice calls
+See your last 5 logins and the device used
+Share ideas, suggestions, or general thoughts
+Show what contacts are playing
+Sign in on this device without a password, using Face/Touch ID or a security key
+Sign out of your account on this device
+Smaller rows, no message preview, fit more chats on screen
+SoCloudyBro needs your email confirmed before you can use your account. We'll send a 6-digit code to your email.
+Swaps status colours (success/warning/danger) for a set that stays distinct under red-green and blue-yellow colour blindness
+Switches automatically at these times each day
+Tell us how you'd rate SoCloudyBro
+Use a different email / resend
+Video, voice, screen share and chat, up to 6 people per room
+What's expected here, how to report a problem, and what happens next
+Your decryption key syncs automatically. Just log in on any device to read your messages
+Your parent or guardian did not approve this account. Contact them if you think this is a mistake.
+to save your session, preferences, and cached messages. No tracking cookies, no ads. By continuing you accept our
+— they'll see your request waiting there.
+Cloudy voice assistant: say "Hey Cloudy…"
+Create group with this contact
+Download encrypted with a password you set
+Keep the meeting running and go back to the app
+Unread Messages
+Recent Activity
+Pinned Messages
+Nothing pinned yet
+Contacts
+online
+Voice Channels
+No voice channels
+Missed Calls
+No missed calls
+Clock & Weather
+Cloudy Assistant
+Idle
+Good morning {0}
+Good afternoon {0}
+Good evening {0}
+{0} unread
+{0} online
+All caught up
+No online
+Business Account
+Business Mode
+Turn your profile into a business page with product/website showcase
+Confirm your date of birth
+Your account has none saved, so family tools are off. You can set it once and it cannot be changed after.
+{0} members
+You are an admin
+Quarantine new members' messages until a mod approves them
+Roles
+No roles yet.
+Create Role
+(you)
+Your scheduled message was not sent.
+Send now
+Discard
+Connections
+Chats & calls
+Encryption
+Video call
+Stream
+Friends
+Holiday themes
+Dresses up the logo and colours on holidays and national days
+Animated emoji
+Emoji in messages and reactions move
+See 3D avatar
+Make a 3D avatar
+Your 3D avatar
+Save as my picture
+Add friend
+Meeting name (optional)
+Camera size
+Chat size
+Chat
+Fit video
+Couldn't save
+Friend request sent
+You are now friends
+Friend requests
+Your friends
+No friends yet. Add someone by their number.
+Friends isn't switched on yet. Please try again later.
+Remove
+Accept friend request
+Request sent · Cancel
+View
+Short
+Long
+Bun
+Curly
+Mohawk
+Ponytail
+Hijab
+Turban
+Smile
+Grin
+Calm
+Wink
+Surprised
+Hoodie
+Suit
+Dress
+Jersey
+Long robe
+Trousers
+Shorts
+Skirt
+Cap
+Beanie
+Crown
+Party hat
+Santa hat
+Top hat
+Round
+Square
+Sunglasses
+Stand
+Wave
+Peace
+Thumbs up
+Arms crossed
+Hands on hips
+Dance
+Sit
+Headphones
+Scarf
+Necklace
+Watch
+Backpack
+Cape
+Wings
+Body
+Hair
+Clothes
+Extras
+Pose
+Skin
+Face
+Eyes
+Background
+Style
+Hair colour
+Cover and accent colour
+Top
+Top colour
+Bottom
+Bottom colour
+Hat
+Glasses
+Wearables
+Accent colour
+Not supported
+Saved
+Your 3D avatar is now your profile picture.
+Join video call
+Watch stream
+Already in a meeting
+Not available
+You are live
+Tap Share screen to add your screen.
+Couldn't start
+Couldn't join
+Started a video call
+Started a stream
+Ended
+Your screen
+Happy New Year
+Merry Christmas
+Happy Bahrain National Day
+Happy Diwali
+Happy Halloween
+Happy Thanksgiving
+Happy St Patrick's Day
+Happy Valentine's Day
+Happy Freedom Day, South Africa
+Happy Independence Day, USA
+Happy Bastille Day
+Happy Independence Day, India
+Eid Mubarak
+Happy Lunar New Year
+Weekly planning
+Flip camera
+Incoming video call…
+Ignore
+Join
+Everyone has left.
+Locked chat
+Couldn't switch
+This device has no other camera to use.
+This device can't share its screen. Flip the camera to show what's around you.
+Art by Twemoji and game-icons.net (CC BY)
+The front page was slow to open on phones
+It now loads less before you need it
+Animated emoji had stopped moving
+They move again
+Some of the assistant buttons only gave an error
+They now ask for what they need
+The phone emoji was hard to see in dark mode
+It is now lighter
+The GIF and emoji panel covered most of the chat
+It is now a small box in the corner
+Some games showed an error instead of the game
+They open properly again
+Hangman gave no clues and was hard to answer
+It shows clue letters and has an answer box
+Join to guess
+Guess
+Not the word
+Try again.
+The whole chat flickered when a message arrived
+Only the new message moves now
+Some swear words slipped past the filter
+Disguised spellings are blocked too
+Games and GIFs looked plain
+They have a cleaner look
+File scan messages cluttered your chats
+Files stay blurred until checked
+GIF search had stopped working
+GIFs now come from Klipy
+Most GIF results were hidden off to the side
+Scroll down to see them all
+Opening a shared file asked about an external link
+Files from your chats open straight away
+Some changes can't be saved on this device. Free up storage space.
+Full device storage broke the theme switch and Settings
+Both work, and you are told what can't be saved
+Sign Out Everywhere
+End your sessions on all devices, including this one
+Sign Out All
+Follow a game on Steam
+Search for a game
+No games found.
+Game search is not available right now.
+No news for your games yet.
+Game news is not available right now.
+Read on Steam

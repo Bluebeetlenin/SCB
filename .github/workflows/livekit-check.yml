@@ -1,0 +1,45 @@
+name: LiveKit check
+
+# Manual only. Runs the real LiveKit check from a normal network (the Claude cloud sandbox blocks
+# LiveKit's media ports). Two fake browsers join ONE throwaway room "scb-audit-<random>" on the real
+# LiveKit cloud and must see each other's audio and video; the token proxy, CORS and the live CSP are
+# checked too. Uses about a minute of LiveKit time. Signs in as the live-check test account
+# (secrets SCB_NUMBER, SCB_PW), because the token proxy needs a sign-in. Nothing is printed. Scheduled and manual runs only start from the default branch (scb/main).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  livekit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/local-test/livekit-live.js
+            js/core/encryption.js
+            js/safety/family-meetings.js
+            SoCloudyBro.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the LiveKit check
+        env:
+          LIVEKIT_STRICT: '1'
+          SCB_NUMBER: ${{ secrets.SCB_NUMBER }}
+          SCB_PW: ${{ secrets.SCB_PW }}
+        shell: bash   # pipefail: a failed check must fail the job, not be hidden by tee
+        run: node scripts/local-test/livekit-live.js | tee "$RUNNER_TEMP/livekit.txt"
+      - name: Show in the run summary
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/livekit.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

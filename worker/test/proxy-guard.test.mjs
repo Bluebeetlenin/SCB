@@ -1,0 +1,56 @@
+// Sign-in and limits in front of the other Workers. Run: node worker/test/proxy-guard.test.mjs
+import { generateKeyPairSync, createSign, createHmac } from 'node:crypto';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url));
+const dir = mkdtempSync(join(tmpdir(), 'scb-guard-'));
+writeFileSync(join(dir, 'guard.mjs'), readFileSync(join(here, '..', '..', 'proxy-guard', 'guard.js'), 'utf8').replace("'./worker.js'", "'./app.mjs'"));
+writeFileSync(join(dir, 'app.mjs'), "export default { async fetch(r) { return new Response((await r.text()) || 'ok'); } };");
+const guard = (await import(pathToFileURL(join(dir, 'guard.mjs')).href)).default;
+const real = generateKeyPairSync('rsa', { modulusLength: 2048 }), fake = generateKeyPairSync('rsa', { modulusLength: 2048 });
+globalThis.fetch = async () => new Response(JSON.stringify({ keys: [{ ...real.publicKey.export({ format: 'jwk' }), kid: 'k1' }] }));
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+const token = (over = {}, key = real.privateKey) => {
+  const data = b64({ alg: 'RS256', kid: 'k1' }) + '.' + b64({ aud: 'socloudybro-b8606', iss: 'https://securetoken.google.com/socloudybro-b8606', sub: 'u1111', number: '1111', exp: Date.now() / 1000 + 600, firebase: { sign_in_provider: 'custom' }, ...over });
+  return data + '.' + createSign('RSA-SHA256').update(data).sign(key).toString('base64url');
+};
+const call = (env, tok, body = { room: 'r', identity: '1111' }) => guard.fetch(new Request('https://g.test/', { method: 'POST', headers: tok ? { Authorization: 'Bearer ' + tok } : {}, body: JSON.stringify(body) }), env);
+let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
+const LK = { GUARD_MODE: 'livekit', GUARD_ENFORCE: '1' };
+ok((await call(LK)).status === 401, 'no sign-in is refused');
+ok((await call(LK, token({}, fake.privateKey))).status === 401, 'a forged sign-in is refused');
+ok((await call(LK, token({ exp: 1 }))).status === 401, 'an expired one is refused');
+ok((await call(LK, token({ aud: 'other' }))).status === 401, 'another project is refused');
+ok((await call(LK, token({ firebase: { sign_in_provider: 'anonymous' } }))).status === 401, 'an anonymous visitor is refused');
+ok((await call(LK, token(), { room: 'r', identity: '2015' })).status === 403, 'a pass for someone else is refused');
+ok((await call(LK, token(), { room: 'r', identity: '11112' })).status === 403, 'a number that only starts like yours is refused');
+ok((await call(LK, token(), { room: 'r', identity: '1111-audit-a' })).status === 200, 'your number with a suffix is allowed');
+const good = await call(LK, token());
+ok(good.status === 200 && (await good.text()).includes('1111'), 'your own pass reaches the Worker with its body intact');
+ok((await call({ GUARD_MODE: 'livekit' })).status === 200, 'not enforcing yet: old app versions still work');
+ok((await call({ GUARD_MODE: 'google', GUARD_ENFORCE: '1' })).status === 200, 'the Google check needs no sign-in (used before an account exists)');
+let n = 0; const LIMITER = { limit: async () => ({ success: ++n <= 2 }) };
+const codes = []; for (let i = 0; i < 3; i++) codes.push((await call({ ...LK, LIMITER }, token())).status);
+ok(codes.join() === '200,200,429', 'the limit refuses once used up');
+const pre = await guard.fetch(new Request('https://g.test/', { method: 'OPTIONS' }), LK);
+ok(pre.headers.get('Access-Control-Allow-Headers').includes('Authorization'), 'the browser is allowed to send the sign-in');
+// The room size written into a meeting pass.
+writeFileSync(join(dir, 'mint.mjs'), readFileSync(join(dir, 'guard.mjs'), 'utf8').replace("'./app.mjs'", "'./lk.mjs'"));
+writeFileSync(join(dir, 'lk.mjs'), "export default { async fetch(r) { const b = await r.json(); const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url'); return new Response(JSON.stringify({ status: 'ok', token: enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub: b.identity, name: b.name, video: { room: b.room, roomJoin: true } }) + '.old' }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': 'x' } }); } };");
+const minting = (await import(pathToFileURL(join(dir, 'mint.mjs')).href)).default;
+const secret = 'test-secret-not-real';
+const pass = async (room, env = {}) => {
+  const res = await minting.fetch(new Request('https://g.test/', { method: 'POST', body: JSON.stringify({ room, identity: '1111', name: 'Zoë 😀' }) }), { GUARD_MODE: 'livekit', LIVEKIT_API_SECRET: secret, ...env });
+  const [h, p, sig] = (await res.json()).token.split('.');
+  return { res, claims: JSON.parse(Buffer.from(p, 'base64url').toString()), signed: sig === createHmac('sha256', secret).update(h + '.' + p).digest('base64url'), sig };
+};
+const vc = await pass('VC-AAAA-BBBB');
+ok(vc.claims.roomConfig?.maxParticipants === 30, 'video calls are capped at 30');
+ok((await pass('ST-AAAA')).claims.roomConfig.maxParticipants === 50, 'streams are capped at 50');
+ok((await pass('ABCD-EFGH')).claims.roomConfig.maxParticipants === 40, 'meetings are capped at 40');
+ok(vc.signed && vc.claims.video.room === 'VC-AAAA-BBBB' && vc.claims.name === 'Zoë 😀', 'the new pass is signed with the meeting secret and otherwise unchanged');
+ok(vc.res.headers.get('Access-Control-Allow-Origin') === 'x', 'the Worker\'s headers are kept');
+ok((await pass('VC-X', { LIVEKIT_API_SECRET: '' })).sig === 'old', 'without the secret the pass is passed on as it was');
+console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

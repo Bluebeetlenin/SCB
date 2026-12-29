@@ -1,0 +1,726 @@
+0|(hanya Anda yang melihat ini)
+1|(opsional)
+2|Tambah
+3|Tambah opsi
+4|1 jam
+5|24 jam
+6|30 hari
+7|7 hari
+8|Aksesibilitas
+9|Pernyataan Aksesibilitas
+10|Nomor akun
+11|Tambah anggota
+12|Tambah profil anak
+13|Tambah anggota
+14|Wajibkan juga kata sandi baru.
+15|Ajukan pertanyaan ke grup Anda.
+16|Bio
+17|Batal
+18|Nama tampilan anak
+19|Pilih avatar
+20|Pilih PIN orang tua
+21|Klik untuk memilih avatar
+22|Tutup
+23|Tutup jendela / batalkan balasan
+24|Konfirmasi PIN
+25|Konfirmasi kata sandi baru
+26|Hubungkan
+27|Lanjutkan
+28|Melanjutkan dengan Google
+29|Salin
+30|Buat
+31|Buat grup
+32|Buat tautan panggilan
+33|Buat profil anak
+34|Kata sandi saat ini
+35|Saat ini terhubung ke
+36|Tanggal lahir
+37|Hari
+38|Nama tampilan
+39|Selesai
+40|Edit profil
+41|Email
+42|Aktifkan 2FA
+43|Lupa kata sandi?
+44|Teruskan pesan
+45|Mulai
+46|Info grup
+47|Nama grup
+48|Bantu kami meningkatkan SoCloudyBro
+49|Bagaimana cara mendapatkannya?
+50|Panggilan suara masuk…
+51|Keluar dari grup
+52|Tautkan akun orang tua
+53|Tautkan orang tua
+54|Masuk
+55|Kelola akun anak
+56|Anggota
+57|Nama
+58|Obrolan baru
+59|Grup baru
+60|Baris baru
+61|Kata sandi baru
+62|Nama panggilan
+63|Tidak ada bagian yang cocok
+64|Tidak ada
+65|Tidak ada: siapa saja bisa mengobrol
+66|Catatan untuk diri sendiri
+67|Buka pengaturan
+68|Atau bergabung dengan kode
+69|Lainnya
+70|Nomor akun orang tua
+71|Kata sandi akun orang tua
+72|Email orang tua/wali
+73|PIN orang tua
+74|Kata sandi
+75|Orang yang mungkin Anda kenal
+76|Kebijakan Privasi
+77|Pulihkan akun
+78|Ingatkan nanti
+79|Hapus PIN
+80|Laporkan pengguna
+81|Minta bergabung
+82|Simpan
+83|Simpan & lanjutkan
+84|Simpan & aktifkan
+85|Cari pesan
+86|Kunci rahasia (input manual)
+87|Kirim
+88|Kirim laporan
+89|Kirim pesan
+90|Atur PIN
+91|Daftar
+92|Masuk dengan Google
+93|Mulai obrolan
+94|Mulai mengobrol
+95|Ambil foto
+96|Ketentuan Layanan
+97|Nomornya
+98|Tindakan ini tidak dapat dibatalkan.
+99|Tampilkan atau sembunyikan bilah samping
+100|Cobalah
+101|Putuskan tautan orang tua
+102|Perbarui kata sandi
+103|Gunakan metode lain
+104|Kode verifikasi
+105|Verifikasi
+106|Suara
+107|Selamat datang di SoCloudyBro
+108|Nomor Anda
+109|atau
+110|Pintasan keyboard
+111|Hapus akun
+112|Edit
+113|Tulis pertanyaan saya sendiri…
+114|Terima
+115|Tolak
+116|Yang baru
+117|Sesuaikan tampilan
+118|Main game
+119|Setujui akun
+120|Pesan
+121|Arsipkan
+122|Unggah gambar
+123|Hubungi kami
+124|Ambil & kirim
+125|Pilih gambar
+126|Ubah kata sandi
+127|Pertanyaan keamanan
+128|Masuk dengan passkey
+129|Obrolan terkunci
+130|Hapus
+131|Tambah akun
+132|Akun
+133|Tambahkan orang-orang Anda
+134|Setelah 12 bulan tidak aktif
+135|Setelah 3 bulan tidak aktif
+136|Setelah 6 bulan tidak aktif
+137|Semua
+138|Siapa saja
+139|Tampilan
+140|Terapkan
+141|Diarsipkan
+142|Lampirkan file
+143|Otomatis
+144|Nada dering panggilan
+145|Panggilan
+146|Ubah
+147|Catatan perubahan
+148|Latar belakang obrolan
+149|Obrolan
+150|Keluarkan yang lain
+151|Keluarkan perangkat lain
+152|Kode dikirim ke
+153|Pesan ringkas
+154|Daftar obrolan ringkas
+155|Akun yang terhubung
+156|Kontak
+157|Salin tautan
+158|Buat akun Anda
+159|Enkripsi lintas perangkat
+160|Jam mode gelap
+161|Perangkat dan aktivitas
+162|Perangkat yang masuk
+163|Putuskan
+164|Jangan ganggu
+165|Aktifkan
+166|Masukkan PIN Anda untuk melanjutkan
+167|Ekspor
+168|Ekspor data saya
+169|Keluarga & kontrol orang tua
+170|Mengikuti sistem
+171|Lupa PIN?
+172|Teruskan
+173|GIF
+174|Status game
+175|Pembaruan game
+176|Selamat pagi
+177|Akun Google
+178|Masuk dengan Google tidak tersedia
+179|Bantuan
+180|Ini yang sedang terjadi
+181|Layar utama
+182|Bahasa
+183|Keluar
+184|Memuat…
+185|Keluar
+186|Keluar
+187|Riwayat login
+188|Buat jadi milikmu
+189|Kelola
+190|Kelola akun tertaut
+191|Suara pesan
+192|Permintaan pesan
+193|Pesan
+194|Pesan
+195|Musik
+196|Tempatku
+197|Berikutnya
+198|Bio belum diatur
+199|Tidak ada akun lain yang disimpan.
+200|Tidak ada
+201|Peredam bising
+202|Tidak terhubung
+203|Belum diatur
+204|Notifikasi
+205|Mati
+206|Online
+207|Status online
+208|Buka
+209|Kunci PIN
+210|Passkey
+211|Pilih nomor Anda
+212|Sematkan / lepas sematan
+213|Main game
+214|Warna utama
+215|Privasi
+216|Privasi, dengan bahasa sederhana
+217|Profil
+218|Jam tenang
+219|Tanda sudah dibaca
+220|Disarankan
+221|Balas
+222|Atur ulang
+223|Putar
+224|Putar kunci enkripsi
+225|Keamanan dan data
+226|Akun tersimpan
+227|Layar disembunyikan
+228|Warna sekunder
+229|Peringatan tautan aman
+230|Keamanan
+231|Log keamanan
+232|Skor keamanan
+233|Lihat apa yang Anda dapatkan
+234|Lihat apa yang berubah baru-baru ini
+235|Akun penghancur otomatis
+236|Kirim kode
+237|Atur
+238|Atur akun
+239|Pengaturan
+240|Masuk
+241|Sedang masuk
+242|Teks sederhana dan lebih besar
+243|Lewati
+244|Suara
+245|Mulai dalam tiga langkah
+246|Gestur geser (seluler)
+247|Ambil foto
+248|Ngobrol dengan
+249|Tema
+250|Warna tema
+251|Perangkat ini
+252|Perangkat tepercaya
+253|Autentikasi dua faktor
+254|Ketik pesan…
+255|Belum dibaca
+256|Perbarui kata sandi akun Anda
+257|Pengguna
+258|Pesan sekali lihat
+259|Suara ke teks
+260|Menunggu persetujuan orang tua
+261|Selamat datang kembali,
+262|Apa yang dilindungi
+263|Kapan memberi notifikasi
+264|Bertemu di mana?
+265|Siapa yang bisa menambahkan saya ke grup
+266|Siapa yang bisa melihat nomor saya
+267|Siapa yang bisa menghubungi Anda
+268|Perlu diketahui
+269|Anda yang menentukan siapa yang bisa menghubungi
+270|Orang-orang Anda sedang menunggu.
+271|Mode tanpa retensi
+272|ℹ Info
+273|Pesan menghilang
+274|Pratinjau
+275|— online
+276|Terang
+277|Favorit
+278|Tambahkan ke favorit
+279|Pilih
+280|Blokir
+281|Alihkan
+282|— belum dibaca
+283|Perkecil
+284|Gelap
+285|SoCloudyBro menggunakan
+286|Bisukan
+287|GIF
+288|Sematkan
+289|Letakkan untuk mengirim
+290|Ekspor obrolan
+291|Blokir panggilan saja
+292|Foto saya
+293|Kamera
+294|Blokir pesan saja
+295|Verifikasi keamanan
+296|Terenkripsi
+297|Bagikan layar
+298|Hapus kontak
+299|Emoji
+300|Laporkan
+301|Keluarkan
+302|4–8 digit
+303|Kode 6 digit
+304|Tambahkan nama panggilan…
+305|Tambah dengan nomor, mis. 4821
+306|Tambah anggota
+307|Minimal 8 karakter
+308|Lampirkan file (maks. 50 MB)
+309|Kunci penyiapan autentikator
+310|Kembali
+311|Kembali ke obrolan
+312|Nada dering panggilan
+313|Batalkan balasan
+314|Klik untuk info
+315|Klik untuk mengubah ikon grup
+316|Klik untuk memilih avatar grup
+317|Tutup pencarian
+318|Ciutkan
+319|Tema warna
+320|Persetujuan cookie dan penyimpanan
+321|Buat kata sandi
+322|Seret untuk mengubah ukuran
+323|Akhiri panggilan
+324|Masukkan kata sandi Anda
+325|Mode fokus: sembunyikan bilah samping
+326|Dasbor beranda
+327|Undang seseorang
+328|Lompat ke pesan terbaru
+329|Pintasan keyboard (?)
+330|Hukum dan bantuan
+331|Kunci obrolan
+332|Suara pesan
+333|Pesan…
+334|Lainnya
+335|Opsi pesan lainnya
+336|Opsi lainnya
+337|Obrolan baru
+338|Grup baru
+339|Hasil berikutnya
+340|Notifikasi untuk obrolan ini
+341|Hasil sebelumnya
+342|Nama produk atau situs web
+343|Foto profil
+344|Akhir jam tenang
+345|Rekam pesan suara
+346|Ulangi kata sandi baru
+347|Cari GIF…
+348|Cari di obrolan
+349|Cari di obrolan ini…
+350|Cari bagian...
+351|Hancurkan otomatis
+352|Tanggal dan waktu kirim
+353|Deskripsi singkat
+354|Tampilkan kata sandi
+355|Aksi geser
+356|Alihkan mode gelap/terang
+357|Ketik pertanyaan Anda sendiri
+358|Panggilan suara
+359|Jawaban Anda
+360|Cari obrolan dan pesan…
+361|Grup
+362|Klasik
+363|Samudra
+364|Hutan
+365|Senja
+366|Tengah malam
+367|Mawar
+368|Nama pengguna
+369|Pengguna
+370|Ringkasan
+371|orang-orang Anda.
+372|Pesan, panggilan, dan ruang grup untuk teman, keluarga, dan klub. Gratis, di browser Anda, tanpa perlu memasang apa pun.
+373|Untuk usia 13 tahun ke atas. Yang berusia di bawah 18 tahun memerlukan persetujuan orang tua atau wali.
+374|Panggilan suara · 02:14
+375|Rencana akhir pekan
+376|4 anggota
+377|Kita masih jadi hari Sabtu, kan?
+378|Iya. Aku bawa permainan papan.
+379|Taman
+380|Ya sudah, di taman. Sampai jumpa jam 2.
+381|Maya sedang mengetik
+382|Yang Anda dapatkan
+383|Balas, beri reaksi, sematkan, dan edit. Cari di semua obrolan, atau atur pesan agar menghilang.
+384|Panggilan dan rapat
+385|Telepon suara teman, atau buka rapat dengan video dan berbagi layar, lalu undang orang lewat tautan.
+386|Kanal, polling, acara, dan sebutan untuk teman, keluarga, dan klub.
+387|Foto, file, dan pesan suara
+388|Kirim lampiran hingga 50 MB. Akun yang baru dibuat bisa mengirim file setelah hari pertamanya.
+389|Pesan dari orang baru menunggu persetujuan Anda. Blokir siapa saja, dan sebagai orang tua, kelola akun anak.
+390|Terang atau gelap, warna dan latar obrolan sendiri, serta layar utama yang Anda atur.
+391|Pesan teks dan GIF dienkripsi di perangkat Anda saat obrolan memiliki kunci enkripsi yang diatur.
+392|Kata sandi Anda disimpan hanya sebagai nilai yang diacak, bukan seperti yang Anda ketik.
+393|Masuk dengan passkey, tambahkan kode dua faktor, dan kunci obrolan dengan PIN.
+394|Tanpa iklan, dan data Anda tidak dijual.
+395|Foto, file, dan pesan suara tidak dienkripsi end-to-end.
+396|Profil, nama, dan siapa berbicara dengan siapa tidak disembunyikan dari layanan.
+397|SoCloudyBro adalah aplikasi kecil yang keamanannya masih terus ditingkatkan. Jangan kirim hal yang sangat sensitif.
+398|Masukkan nama, email, tanggal lahir, dan kata sandi Anda.
+399|Pilih nomor kosong mana pun dari 1000 sampai 99999. Dengan nomor itu teman bisa menemukan Anda.
+400|Bagikan nomor Anda, tambahkan nomor mereka, lalu mulai mengobrol.
+401|Hanya butuh beberapa menit, dan gratis.
+402|1000–99999 · harus unik · ini adalah pengenal permanen Anda
+403|1000–99999. Ini nomor yang terpisah dari nomor SoCloudyBro Anda; digitnya bisa sama atau berbeda.
+404|Daftar nomor, satu per baris atau dipisahkan koma
+405|Dengan mendaftar, Anda menyetujui
+406|Pilih PIN 4 digit untuk mengamankan akun Anda.
+407|Pilih kontak yang akan ditambahkan ke grup ini.
+408|Pilih kepada siapa pesan ini diteruskan.
+409|Buat obrolan grup dan undang kontak Anda.
+410|Buat dan kendalikan profil anak di bawah 8 tahun, dan atur batasan untuk siapa pun di bawah 18 tahun yang menautkan Anda sebagai orang tua.
+411|Buat akun Anda. Pilih nomor 4–5 digit yang belum dipakai (1000–99999): ini pengenal permanen Anda. Email diperlukan untuk login dan pemulihan.
+412|Masukkan nomor seseorang untuk memulai percakapan.
+413|Masukkan kode 6 digit dari aplikasi untuk mengonfirmasi
+414|Masukkan kode 6 digit dari aplikasi autentikator Anda.
+415|Masukkan PIN Anda untuk memastikan ini memang Anda
+416|Masukkan PIN Anda untuk membuka kunci obrolan ini.
+417|Masukkan nomor akun Anda untuk memulai.
+418|Di aplikasi autentikator Anda: Tambah akun → Masukkan kunci penyiapan secara manual → tempel ini, nama akun SoCloudyBro.
+419|Masuk dengan email dan kata sandi Anda. Jika Anda mendaftar sebelum email ditambahkan, gunakan opsi nomor di bawah.
+420|Opsional. Orang tua yang tertaut dapat mematikan fitur tertentu untuk akun Anda.
+421|Pilih preset atau unggah gambar Anda sendiri.
+422|Terpisah dari kata sandi Anda. Anda akan memerlukannya untuk memutuskan tautan nanti.
+423|Mendaftar sebelum email ditambahkan? Masuk dengan nomor Anda
+424|Seseorang mendaftar dengan email Anda sebagai kontak orang tua/wali.
+425|Beberapa pesan terakhir di obrolan ini akan dilampirkan sebagai bukti bagi peninjau.
+426|Ini berlaku untuk setiap obrolan, grup, rapat, dan profil di SoCloudyBro.
+427|Ini langsung menghapus akun Anda secara permanen. Profil dan login Anda dihapus seketika; pesan yang pernah Anda kirim akan tampil sebagai "Deleted User".
+428|Info ini muncul di profil Anda dan dilihat semua orang
+429|Ini akan mengirim laporan lewat email untuk ditinjau.
+430|Percayai perangkat ini selama 30 hari: lewati langkah ini lain kali
+431|Perbarui nama tampilan dan bio Anda.
+432|Digunakan untuk memverifikasi bahwa Anda memenuhi syarat usia minimum kami
+433|Video, suara, berbagi layar, dan obrolan dalam satu ruang.
+434|Sekolah dasar mana yang Anda ikuti?
+435|Di rumah sakit mana Anda lahir?
+436|Apa film favorit Anda sepanjang masa?
+437|Siapa nama gadis ibu Anda?
+438|Olahraga apa yang Anda mainkan di sekolah?
+439|Di jalan apa Anda tumbuh besar?
+440|Apa merek mobil pertama Anda?
+441|Siapa nama sahabat masa kecil Anda?
+442|Siapa nama hewan peliharaan pertama Anda?
+443|Apa nama panggilan masa kecil Anda?
+444|Apa tujuan liburan favorit Anda saat kecil?
+445|Apa nama belakang guru favorit Anda?
+446|Akun Anda belum memiliki email terdaftar: tambahkan sekarang agar bisa masuk dengan email itu.
+447|Pesan Anda akan dikirim pada waktu yang Anda pilih.
+448|Orang tua memasukkannya sendiri: ini membuktikan bahwa memang mereka dan tidak pernah disimpan.
+449|Daftar perangkat yang pernah menggunakan akun Anda. Hapus entri yang tidak Anda kenali.
+450|Hapus akun ini secara otomatis setelah jangka waktu tidak aktif. Login sekali saja akan mengatur ulang hitungannya.
+451|Bisukan notifikasi secara otomatis pada rentang waktu ini setiap hari
+452|Teks lebih besar dan tombol lebih lega di seluruh aplikasi. Opsional: mati kecuali Anda mengaktifkannya.
+453|Buramkan foto dari orang yang tidak Anda kenal
+454|Palet ramah buta warna
+455|Konfirmasi sebelum membuka tautan eksternal di pesan
+456|Konfirmasi email Anda untuk melanjutkan
+457|Mengatur siapa yang bisa menambahkan Anda ke grup atau server tanpa bertanya dulu
+458|Mengatur siapa yang melihat nomor akun Anda di daftar anggota grup bersama
+459|Buat profil untuk anak di bawah 8 tahun dan pilih apa yang boleh mereka lakukan
+460|Perangkat yang melewati kode 2FA selama 30 hari setelah Anda mencentang "Percayai perangkat ini"
+461|Jangan beri notifikasi saat seseorang mengirim @everyone atau @all di grup
+462|Unduh semua percakapan, kontak, dan pengaturan Anda sebagai file JSON
+463|Enkripsi dan perlindungan akun
+464|Menemukan masalah keamanan? Laporkan secara bertanggung jawab, bukan sebagai laporan bug publik
+465|Menemukan sesuatu yang rusak? Beri tahu kami
+466|Cara jumlah belum dibaca ditampilkan di tab Belum dibaca dan dasbor
+467|Biarkan orang lain melihat kapan Anda aktif
+468|Biarkan orang lain melihat saat Anda mengetik
+469|Biarkan orang lain melihat saat Anda sudah membaca pesan mereka
+470|Lokasi (untuk cuaca dan jam)
+471|Pesan dan panggilan dari orang yang belum Anda tambahkan menunggu persetujuan Anda
+472|Ruang layar lebih luas, gangguan browser lebih sedikit
+473|Belum diatur: satu-satunya cara memulihkan akun jika Anda lupa kata sandi
+474|Tidak ada yang perlu dikelola di akun ini.
+475|Mati: pesan memiliki jarak yang nyaman
+476|Mati: gunakan aplikasi autentikator untuk langkah login tambahan
+477|Mati: Anda akan menerima notifikasi seperti biasa
+478|Atau verifikasi dengan Google
+479|Menghapus akun dan data Anda secara permanen
+480|Foto, GIF, dan video tetap tersembunyi sampai Anda mengetuknya. Gambar tidak dipindai.
+481|Putar suara untuk pesan baru di obrolan yang terbuka
+482|Putar suara saat seseorang mem-ping Anda
+483|Login terbaru, perubahan kata sandi, dan peristiwa 2FA
+484|Kurangi bising latar pada panggilan (berlaku saat Anda bergabung berikutnya)
+485|Hapus semua entri dari daftar kecuali perangkat ini
+486|Mengganti kunci Anda sekarang. Pesan yang dikirim sebelumnya tidak lagi bisa dibaca.
+487|Batasan untuk yang berusia di bawah 18 tahun yang menautkan Anda sebagai orang tua
+488|Berdering untuk panggilan suara masuk
+489|Lihat 5 login terakhir Anda dan perangkat yang digunakan
+490|Bagikan ide, saran, atau pendapat umum
+491|Tampilkan apa yang dimainkan kontak
+492|Masuk di perangkat ini tanpa kata sandi, dengan Face ID/Touch ID atau kunci keamanan
+493|Keluar dari akun Anda di perangkat ini
+494|Baris lebih kecil, tanpa pratinjau pesan: lebih banyak obrolan di layar
+495|SoCloudyBro perlu email Anda dikonfirmasi sebelum Anda bisa memakai akun. Kami akan mengirim kode 6 digit.
+496|Mengganti warna status (berhasil/peringatan/bahaya) dengan set yang tetap berbeda untuk buta warna merah-hijau dan biru-kuning
+497|Beralih otomatis pada jam-jam ini setiap hari
+498|Beri tahu kami bagaimana Anda menilai SoCloudyBro
+499|Gunakan email lain / kirim ulang
+500|Video, suara, berbagi layar, dan obrolan: hingga 6 orang per ruang
+501|Apa yang diharapkan di sini, cara melaporkan masalah, dan apa yang terjadi selanjutnya
+502|Kunci dekripsi Anda tersinkron otomatis: cukup login di perangkat mana pun untuk membaca pesan Anda
+503|Orang tua atau wali Anda tidak menyetujui akun ini. Hubungi mereka jika Anda merasa ini kesalahan.
+504|untuk menyimpan sesi, preferensi, dan pesan yang di-cache. Tanpa cookie pelacak, tanpa iklan. Dengan melanjutkan, Anda menerima
+505|— mereka akan melihat permintaan Anda menunggu di sana.
+506|Asisten suara Cloudy: ucapkan "Hai Cloudy…"
+507|Buat grup dengan kontak ini
+508|Unduh terenkripsi dengan kata sandi yang Anda atur
+509|Biarkan rapat terus berjalan dan kembali ke aplikasi
+510|Pesan belum dibaca
+511|Aktivitas terbaru
+512|Pesan disematkan
+513|Belum ada yang disematkan
+514|Kontak
+515|online
+516|Saluran suara
+517|Tidak ada saluran suara
+518|Panggilan tak terjawab
+519|Tidak ada panggilan tak terjawab
+520|Jam & Cuaca
+521|Asisten Cloudy
+522|Diam
+523|Selamat pagi {0}
+524|Selamat siang {0}
+525|Selamat malam {0}
+526|{0} belum dibaca
+527|{0} online
+528|Semua sudah dibaca
+529|Tidak ada yang online
+530|Akun bisnis
+531|Mode bisnis
+532|Ubah profilmu menjadi halaman bisnis dengan produk dan situs web
+533|Konfirmasi tanggal lahirmu
+534|Akunmu belum menyimpan tanggal lahir, jadi fitur keluarga nonaktif. Kamu bisa mengisinya sekali dan tidak bisa diubah setelahnya.
+535|{0} anggota
+536|Kamu admin
+537|Tahan pesan anggota baru sampai moderator menyetujui
+538|Peran
+539|Belum ada peran.
+540|Buat peran
+541|(kamu)
+542|Pesan terjadwalmu tidak terkirim.
+543|Kirim sekarang
+544|Buang
+545|Koneksi
+546|Chat & panggilan
+547|Enkripsi
+548|Panggilan video
+549|Siaran
+550|Teman
+551|Tema hari raya
+552|Menghias logo dan warna pada hari raya dan hari nasional
+553|Emoji bergerak
+554|Emoji di pesan dan reaksi bergerak
+555|Lihat avatar 3D
+556|Buat avatar 3D
+557|Avatar 3D Anda
+558|Jadikan foto saya
+559|Tambah teman
+560|Nama rapat (opsional)
+561|Ukuran kamera
+562|Ukuran obrolan
+563|Obrolan
+564|Paskan video
+565|Tidak dapat menyimpan
+566|Permintaan pertemanan terkirim
+567|Kalian sekarang berteman
+568|Permintaan pertemanan
+569|Teman Anda
+570|Belum ada teman. Tambahkan seseorang lewat nomornya.
+571|Fitur teman belum diaktifkan. Coba lagi nanti.
+572|Hapus
+573|Terima permintaan pertemanan
+574|Permintaan terkirim · Batal
+575|Lihat
+576|Pendek
+577|Panjang
+578|Sanggul
+579|Keriting
+580|Mohawk
+581|Kuncir kuda
+582|Hijab
+583|Sorban
+584|Senyum
+585|Senyum lebar
+586|Tenang
+587|Kedip
+588|Terkejut
+589|Hoodie
+590|Setelan jas
+591|Gaun
+592|Jersei
+593|Jubah panjang
+594|Celana panjang
+595|Celana pendek
+596|Rok
+597|Topi bisbol
+598|Kupluk
+599|Mahkota
+600|Topi pesta
+601|Topi Santa
+602|Topi tinggi
+603|Bulat
+604|Kotak
+605|Kacamata hitam
+606|Berdiri
+607|Melambai
+608|Damai
+609|Jempol
+610|Tangan bersedekap
+611|Tangan di pinggang
+612|Menari
+613|Duduk
+614|Headphone
+615|Syal
+616|Kalung
+617|Jam tangan
+618|Ransel
+619|Jubah bahu
+620|Sayap
+621|Badan
+622|Rambut
+623|Pakaian
+624|Tambahan
+625|Pose
+626|Kulit
+627|Wajah
+628|Mata
+629|Latar
+630|Gaya
+631|Warna rambut
+632|Warna penutup dan aksen
+633|Atasan
+634|Warna atasan
+635|Bawahan
+636|Warna bawahan
+637|Topi
+638|Kacamata
+639|Barang dipakai
+640|Warna aksen
+641|Tidak didukung
+642|Tersimpan
+643|Avatar 3D Anda sekarang menjadi foto profil.
+644|Gabung panggilan video
+645|Tonton siaran
+646|Sudah dalam rapat
+647|Tidak tersedia
+648|Anda sedang siaran
+649|Ketuk Bagikan layar untuk menambahkan layar Anda.
+650|Tidak dapat memulai
+651|Tidak dapat bergabung
+652|Memulai panggilan video
+653|Memulai siaran
+654|Berakhir
+655|Layar Anda
+656|Selamat Tahun Baru
+657|Selamat Natal
+658|Selamat Hari Nasional Bahrain
+659|Selamat Diwali
+660|Selamat Halloween
+661|Selamat Thanksgiving
+662|Selamat Hari Santo Patrick
+663|Selamat Hari Valentine
+664|Selamat Hari Kebebasan, Afrika Selatan
+665|Selamat Hari Kemerdekaan, Amerika
+666|Selamat Hari Bastille
+667|Selamat Hari Kemerdekaan, India
+668|Eid Mubarak
+669|Selamat Tahun Baru Imlek
+670|Rencana mingguan
+671|Balik kamera
+672|Panggilan video masuk…
+673|Abaikan
+674|Gabung
+675|Semua sudah keluar.
+676|Chat terkunci
+677|Tidak bisa beralih
+678|Perangkat ini tidak punya kamera lain.
+679|Perangkat ini tidak bisa membagikan layarnya. Balik kamera untuk menunjukkan sekitar Anda.
+680|Gambar dari Twemoji dan game-icons.net (CC BY)
+681|Halaman depan lambat dibuka di ponsel
+682|Kini memuat lebih sedikit sebelum diperlukan
+683|Emoji animasi berhenti bergerak
+684|Sekarang bergerak lagi
+685|Beberapa tombol asisten hanya memunculkan galat
+686|Sekarang tombol itu menanyakan yang diperlukan
+687|Emoji telepon sulit terlihat di mode gelap
+688|Sekarang lebih terang
+689|Panel GIF dan emoji menutupi sebagian besar obrolan
+690|Sekarang berupa kotak kecil di pojok
+691|Beberapa game menampilkan galat, bukan gamenya
+692|Kini terbuka dengan benar lagi
+693|Hangman tidak memberi petunjuk dan sulit dijawab
+694|Kini ada huruf petunjuk dan kotak jawaban
+695|Gabung untuk menebak
+696|Tebak
+697|Bukan kata itu
+698|Coba lagi.
+699|Seluruh obrolan berkedip saat pesan masuk
+700|Kini hanya pesan baru yang bergerak
+701|Beberapa kata kasar lolos dari filter
+702|Ejaan yang disamarkan juga diblokir
+703|Game dan GIF terlihat polos
+704|Kini tampilannya lebih rapi
+705|Pesan pemindaian file memenuhi obrolan Anda
+706|File tetap buram sampai selesai diperiksa
+707|Pencarian GIF sempat tidak berfungsi
+708|GIF kini berasal dari Klipy
+709|Sebagian besar hasil GIF tersembunyi di samping
+710|Gulir ke bawah untuk melihat semuanya
+711|Membuka file bersama memunculkan peringatan tautan luar
+712|File dari obrolan kini langsung terbuka
+713|Beberapa perubahan tidak bisa disimpan di perangkat ini. Kosongkan ruang penyimpanan.
+714|Penyimpanan penuh merusak ganti tema dan Pengaturan
+715|Keduanya berfungsi, dan kamu diberi tahu apa yang tidak tersimpan
+716|Keluar di Semua Tempat
+717|Akhiri sesi Anda di semua perangkat, termasuk yang ini
+718|Keluar Semua
+719|Ikuti game di Steam
+720|Cari game
+721|Game tidak ditemukan.
+722|Pencarian game tidak tersedia saat ini.
+723|Belum ada berita untuk game Anda.
+724|Berita game tidak tersedia saat ini.
+725|Baca di Steam

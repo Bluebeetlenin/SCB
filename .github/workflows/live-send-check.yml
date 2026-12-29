@@ -1,0 +1,31 @@
+name: Live send check
+
+# By hand only: the test account sends one labelled message to the second test account on the live site.
+# It writes live data, so it has no schedule and never runs on pull requests.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: scb/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Send one test message
+        env:
+          SCB_NUMBER: ${{ secrets.SCB_NUMBER }}
+          SCB_PW: ${{ secrets.SCB_PW }}
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/live-send-check.js

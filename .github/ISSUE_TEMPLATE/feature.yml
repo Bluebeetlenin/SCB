@@ -1,0 +1,38 @@
+name: SCB feature or task
+description: One piece of work. Keep it small enough for one PR.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste passwords, keys, user data or private messages here.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, in plain words?
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      description: Add the matching label after you create the issue.
+      options:
+        - "auto-ok: copy, CSS, tests, docs"
+        - "needs-owner-ok: database rules, flags, Worker, auth, live data"
+        - "design: needs a v0 design first"
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist anyone can verify.
+      value: |
+        - [ ] 
+        - [ ] Tests added or updated
+        - [ ] `node scripts/full-check.js` passes
+        - [ ] Checked at 390px and desktop, dark and light
+    validations:
+      required: true

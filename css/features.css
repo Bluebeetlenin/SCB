@@ -1,0 +1,165 @@
+/* Message requests, photo blur, search, Note to self and group events. */
+
+/* ── Message requests ── */
+.sb-request-row,.sb-request-back{
+  display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;
+  padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;
+}
+.sb-request-row:hover,.sb-request-back:hover{border-color:var(--accent)}
+.sb-request-row b{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;text-align:center}
+.sb-request-back{justify-content:flex-start;background:transparent;border-color:transparent}
+.sb-request-av{width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface3);color:var(--text2);font-size:14px}
+#request-bar{padding:14px 16px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+#request-bar p{margin-bottom:10px;font-size:13px;color:var(--text2)}
+.request-actions{display:flex;flex-wrap:wrap;gap:8px}
+#chat-panel.is-request #chat-footer,
+#chat-panel.is-request #call-btn,
+#chat-panel.is-request #quick-group-btn,
+#chat-panel.is-request .quick-react-row{display:none!important}
+#chat-panel.is-request .msg-row .poll-card,
+#chat-panel.is-request .msg-row .game-card{pointer-events:none;opacity:.6}
+
+/* ── Blurred photos ── */
+.bubble.scb-blur{position:relative;overflow:hidden;cursor:pointer;min-width:140px;min-height:90px}
+.bubble.scb-blur img,.bubble.scb-blur video{filter:blur(28px);transform:scale(1.15);pointer-events:none}
+.scb-reveal{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;white-space:nowrap;
+  padding:7px 14px;border:0;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+
+/* ── Search results ── */
+#search-results{max-height:55vh;overflow-y:auto;flex-shrink:0}
+.search-result-count{padding:6px 12px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)}
+.search-result-text{overflow-wrap:anywhere}
+.search-result-text mark{color:inherit}
+
+/* ── Note to self ── */
+.sb-self-av{width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent);font-size:17px}
+#note-to-self-btn{margin:4px 0 8px}
+#chat-panel.is-self #call-btn,
+#chat-panel.is-self #quick-group-btn,
+#chat-panel.is-self #self-destruct-btn,
+#chat-panel.is-self #game-compose-btn,
+#chat-panel.is-self #block-menu-item,
+#chat-panel.is-self #block-calls-menu-item,
+#chat-panel.is-self #block-messages-menu-item,
+#chat-panel.is-self #safety-numbers-item,
+#chat-panel.is-self #notif-choice{display:none!important}
+
+/* ── Group events ── */
+.event-card{
+  min-width:230px;max-width:320px;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:12px;
+}
+.event-card.event-closed{opacity:.65;border-left-color:var(--muted)}
+.event-kicker{font-size:11px;font-weight:700;color:var(--accent-bright)}
+.event-title{margin:2px 0 4px;font-size:15px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.event-line{font-size:12px;color:var(--text2);overflow-wrap:anywhere}
+.event-answers{display:flex;gap:6px;margin-top:10px}
+.event-answer{
+  flex:1;padding:7px 6px;border:1px solid var(--border2);border-radius:8px;background:transparent;
+  color:var(--text2);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.event-answer:hover:not(:disabled){border-color:var(--accent)}
+.event-answer[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.event-answer:disabled{cursor:default}
+.event-links{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.event-link{padding:2px 0;border:0;background:transparent;color:var(--accent-bright);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.event-cancel{color:var(--danger)}
+
+/* ── GIF credit ── */
+#gif-attribution{padding:4px 10px 6px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-align:right}
+
+/* ── Admin: error log and publish console ── */
+.adm-pane{display:flex;flex-direction:column;gap:10px;padding:12px;min-width:0}
+.adm-stats{display:flex;flex-wrap:wrap;gap:10px}
+.adm-stat{flex:1 1 110px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-card)}
+.adm-stat.wide{flex:2 1 180px}
+.adm-stat b{font-size:20px;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+.adm-stat.wide b{font-size:13px;font-weight:600}
+.adm-stat span,.adm-label{font-size:11px;color:var(--muted)}
+.adm-stat.bad b{color:var(--danger)}
+.adm-stat.warn b{color:#e0a100}
+.adm-stat.good b{color:var(--success)}
+.adm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.adm-toolbar .btn{width:auto;margin:0}
+.adm-end{justify-content:flex-end}
+.adm-push{margin-left:auto !important}
+.adm-danger{color:var(--danger) !important}
+.adm-search{flex:1 1 180px;min-width:0;margin:0;padding:7px 10px;font:inherit;font-size:12px;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-card)}
+.adm-chips{display:flex;flex-wrap:wrap;gap:4px;padding:3px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-card)}
+.adm-chips button{border:0;border-radius:6px;padding:5px 10px;background:transparent;color:var(--text2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.adm-chips button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.adm-note{font-size:11px;line-height:1.6;color:var(--muted);padding:9px 12px;background:var(--surface2);border-radius:var(--r-card)}
+.adm-note.bad{color:var(--danger)}
+.adm-list{display:flex;flex-direction:column;max-height:min(52vh,520px);overflow-y:auto;border:1px solid var(--border);border-radius:var(--r-card)}
+.adm-empty{padding:28px 12px;text-align:center;font-size:13px;color:var(--muted)}
+.err-row{border-bottom:1px solid var(--border);flex-shrink:0}
+.err-row:last-child{border-bottom:0}
+.err-row summary{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;list-style:none}
+.err-row summary::-webkit-details-marker{display:none}
+.err-row summary:hover{background:var(--surface2)}
+.err-row code{font-family:var(--font-mono,monospace);font-size:11px;color:var(--text2);white-space:nowrap}
+.err-msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--text)}
+.err-row[open] .err-msg{white-space:normal;overflow-wrap:anywhere}
+.err-count{font-size:11px;font-weight:700;color:var(--text2)}
+.err-row time{font-size:11px;color:var(--muted);white-space:nowrap}
+.err-badge{flex:0 0 74px;text-align:center;font-size:10px;font-weight:700;padding:3px 0;border-radius:10px;color:#fff;background:var(--danger)}
+.err-badge.warn{background:#9a6b00}
+.err-badge.good{background:#1d7a45}
+.err-row dl{display:grid;grid-template-columns:80px 1fr;gap:4px 10px;margin:0;padding:0 12px 12px 96px;font-size:12px}
+.err-row dt{color:var(--muted)}
+.err-row dd{margin:0;color:var(--text2);overflow-wrap:anywhere}
+.code-box{display:flex;height:min(46vh,460px);min-height:220px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-card);overflow:hidden}
+.code-box:focus-within{border-color:var(--accent)}
+.code-gutter,#admin-code-editor{margin:0;padding:10px 8px;font-family:var(--font-mono,monospace);font-size:12px;line-height:18px}
+.code-gutter{min-width:52px;overflow:hidden;text-align:right;color:var(--muted);background:var(--surface2);border-right:1px solid var(--border);user-select:none}
+#admin-code-editor{flex:1;min-width:0;width:auto;height:100%;border:0;border-radius:0;outline:0;resize:none;background:transparent;color:var(--text);white-space:pre;overflow:auto;tab-size:2;box-shadow:none}
+.code-status{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);min-height:16px}
+.code-status .good,.code-checks .good{color:var(--success)}
+.code-status .bad,.code-checks .bad{color:var(--danger)}
+.code-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none;font-size:11px}
+.code-checks:empty{display:none}
+@media (max-width:640px){
+  .err-row summary{flex-wrap:wrap}
+  .err-msg{flex-basis:100%;order:5;white-space:normal}
+  .err-row time{margin-left:auto}
+  .err-row dl{padding-left:12px;grid-template-columns:70px 1fr}
+}
+
+/* ── Fitting phones, tablets and narrow windows ── */
+/* Tabs keep their full label and the bar scrolls when they don't all fit. */
+#settings-tab-bar .stab{flex:1 0 auto;padding-left:9px;padding-right:9px}
+/* A row's buttons wrap onto further lines instead of running off the edge. */
+.settings-row-actions{flex-wrap:wrap;max-width:100%}
+.settings-row .settings-row-actions .btn{margin:0}
+/* Tablets and narrow windows: the home screen's four columns are too thin
+   beside the chat list, so widgets flow into two. */
+@media (min-width:640px) and (max-width:1099px){
+  #dashboard-grid{grid-template-columns:1fr 1fr !important;grid-auto-rows:150px !important}
+  #dashboard-grid .dash-widget{grid-column:auto !important;grid-row:auto !important}
+}
+/* Short screens, such as a phone on its side: give the height to content. */
+@media (max-height:500px){
+  #welcome-banner{display:none}
+  #sb-titlebar{display:none}
+  #my-card{padding-top:6px;padding-bottom:6px}
+  #sidebar .sb-tabs-wrap #sb-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #sidebar #sb-bottom{padding:2px 4px}
+  #sidebar #sb-bottom .icon-btn{height:30px !important;min-height:30px}
+  #settings-tab-bar .stab .ico{display:none}
+}
+/* Narrow phones: every chat header button stays on screen, the menu included. */
+@media (max-width:639px){
+  #chat-header .header-actions{max-width:58vw !important}
+}
+@media (max-width:419px){
+  #chat-header .header-actions{gap:0 !important}
+  #chat-header .header-actions .icon-btn{min-width:32px !important;width:32px !important;padding:4px !important}
+}
+/* A received file is covered while it is being checked (and stays covered if flagged). */
+.msg-row.them .bubble.scb-scanning,.msg-row.them .bubble.scb-flagged{position:relative;min-width:120px;min-height:64px}
+.msg-row.them .bubble.scb-scanning>:not(.quick-react-row),
+.msg-row.them .bubble.scb-flagged>:not(.quick-react-row):not(.scb-file-scan-note){filter:blur(12px);pointer-events:none;user-select:none}
+.msg-row.them .bubble.scb-scanning::after{content:'';position:absolute;top:50%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:spin .8s linear infinite}

@@ -1,0 +1,76 @@
+name: Cross-browser
+
+# Loads the landing page in Chrome (Android), Safari (iPhone, WebKit) and Firefox,
+# phone and desktop, dark and light. Fails on a script or CSP error, sideways
+# scroll or a missing Sign in button, and uploads screenshots. Informational:
+# auto-merge does not wait for it. Also runs by hand (workflow_dispatch).
+
+on:
+  pull_request:
+    branches: [scb/main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-browser-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright with Chromium, WebKit and Firefox
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium webkit firefox
+      - name: Check the landing page in all three
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/cross-browser.js "$RUNNER_TEMP/cross-browser"
+      - name: Meeting video tiles play in all three
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/cross-video.js
+      - name: Languages, sideways scroll, RTL (quick set)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/lang-sweep.js --quick
+      - name: Accessibility and contrast (axe)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: |
+          npm install --no-save playwright@1.63.0 axe-core@4
+          AXE="$PWD/node_modules/axe-core/axe.min.js" node scripts/local-test/a11y-sweep.js --quick
+      - name: Feature walkthrough (every area, phone and desktop)
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node scripts/local-test/walkthrough.test.js
+      - name: Visual diff against scb/main
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" origin/scb/main
+          node scripts/local-test/visual-diff.js "$RUNNER_TEMP/base" . "$RUNNER_TEMP/visual" --quick || true
+      - name: Upload visual diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: ${{ runner.temp }}/visual/diff-*.png
+          if-no-files-found: ignore
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-browser-screenshots
+          path: ${{ runner.temp }}/cross-browser/*.png
+          if-no-files-found: ignore

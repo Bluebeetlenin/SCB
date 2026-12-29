@@ -1,0 +1,60 @@
+name: Stalled work check
+
+# Every night, finds open GitHub issues with no activity for 7 days or more
+# (pull requests and issues labelled `hold` are skipped) and keeps ONE issue
+# titled "Stalled work" up to date. It closes itself when nothing is stalled.
+# Uses the built-in GITHUB_TOKEN: no extra secret.
+# Scheduled workflows only run from the default branch (scb/main).
+
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: stalled-work
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/stalled-issues.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find stalled issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/stalled-issues.js 7 | tee "$RUNNER_TEMP/report.md"
+      - name: Show in the run summary
+        run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep one GitHub issue up to date
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="Stalled work"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title==\"$title\")][0].number // empty")
+          if head -1 "$RUNNER_TEMP/report.md" | grep -q '^Open issues with no activity'; then
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --body-file "$RUNNER_TEMP/report.md"
+            else
+              gh issue create --title "$title" --body-file "$RUNNER_TEMP/report.md"
+            fi
+          elif head -1 "$RUNNER_TEMP/report.md" | grep -q '^No stalled work'; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "Nothing is stalled any more."
+            fi
+          else
+            echo "No report to post."
+          fi
