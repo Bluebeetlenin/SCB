@@ -26,6 +26,19 @@ let bad = 0; const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n 
   t('Google configured flag true, GSI script not loaded in test', r.configured === true && r.gsi === false, JSON.stringify([r.configured, r.gsi]));
   t('email gate: old account free, new unverified gated, verified and null free', r.gateOld === false && r.gateFresh === true && r.gateVerified === false && r.gateNull === false, JSON.stringify([r.gateOld, r.gateFresh, r.gateVerified, r.gateNull]));
   t('every Google/Syntax link function exists', r.fns.length === 0, r.fns.join(','));
+  // ---- diagnostics: the call library has no script tag until a call starts
+  const cd = await p.evaluate(() => {
+    const c = SCB_CHECKS.find(x => x.id === 'cdn.tags_match_pins');
+    const pin = SCB_SRI_PINS.find(x => x.id === 'livekit');
+    const now = c.run(); const real = pin.hash; pin.hash = 'sha384-wrong'; const wrong = c.run(); pin.hash = real;
+    const sent = []; const ref = fbdb.ref.bind(fbdb);
+    fbdb.ref = path => path === 'errors' ? { push: v => { sent.push(v); return Promise.resolve(); } } : ref(path);
+    _logError('T-NODETAIL', 'no detail'); fbdb.ref = ref;
+    return { now, wrong, undef: Object.values(sent[0] || { x: undefined }).filter(v => v === undefined).length, sent: sent.length };
+  });
+  t('integrity check does not blame the call library before a call', !/livekit/.test(cd.now.detail), cd.now.detail);
+  t('integrity check still catches a wrong call-library hash', cd.wrong.pass === false && /livekit/.test(cd.wrong.detail), JSON.stringify(cd.wrong));
+  t('an error with no detail is saved without empty fields', cd.sent === 1 && cd.undef === 0, JSON.stringify([cd.sent, cd.undef]));
   // the verify path with the fake token and a verify endpoint that refuses: must fail closed, never sign in
   const v = await p.evaluate(async () => { const before = me && me.number; let res, thrown = null; try { res = await verifyGoogleCredential('not.a.jwt'); } catch (e) { thrown = String(e.message || e).slice(0, 80); } return { res: res === undefined ? null : (res && res.sub) || null, thrown, same: me && me.number === before }; });
   t('bad credential does not sign anyone in', v.res === null && v.same, JSON.stringify(v));
