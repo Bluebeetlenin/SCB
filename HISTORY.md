@@ -211,7 +211,9 @@ Game pins and profile game lists (Dec 29 2026): pins are a `pin` flag in the loc
 
 Richer game news and Roblox Top 30 (Dec 29 2026): items carry `images` (up to 3) and `facts`. The timer does one unit per minute (a single source, or ten App Store or Roblox games), about 26 minutes a round. `game_news/_top` = Roblox "top-playing-now", refreshed when the month changes, adult-rated and sponsored entries left out; ids `rbx-<universeId>` unless already in `GAME_SOURCES`; `/gametop` serves it. Wiki games have no pictures (box art is not covered by the licence). Worker `2026-12-29-gamenews-8` DEPLOYED Dec 29 2026 with the owner's approval (script SHA-256 equal to `worker/worker.js`, 17 bindings kept; rollback = version id `8544e6de-95b4-498d-969f-611b5ded4091`, schedule unchanged).
 
-## Dec 29 2026: one post per game (held, needs Worker `2026-12-29-gamenews-9`)
+## Dec 29 2026: one post per game
+
+- Worker `2026-12-29-gamenews-9` DEPLOYED Dec 29 2026 with the owner's approval (script SHA-256 equal to `worker/worker.js`, 17 bindings kept; rollback = version id `f74da896-2459-4f1f-9f42-38d18f8b6943`, schedule unchanged).
 
 - A game is one full-width post: picture, numbers, each update with its date, pictures and full text, then the description. Tapping a followed game shows only that one. Pin is on the post, not the chip.
 - Roblox lists virtual events oldest first and ignores sort parameters; ask with `fromUtc` (`robloxEvents`). Five Roblox games per timer turn.
