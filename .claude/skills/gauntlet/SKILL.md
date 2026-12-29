@@ -134,6 +134,9 @@ The Cross-browser workflow runs cross-video, lang-sweep --quick and a11y-sweep -
 | 18 | `worker-attacks.mjs` | bad input on every Worker route, offline |
 | 19 | `upgrade.js` | data stored by `scb/main` still works in this version |
 | 20 | `engines-app.js` | signed-in screens in Firefox and WebKit (needs `SCB_PW_BROWSERS`) |
+| 21 | `game-sources.mjs` | network: all game news sources answer and parse with the Worker's own code; how many games the live server has news for (`--no-live` skips it) |
+
+Game news also needs a look no script here can do (no Cloudflare access): the timer's runs in the last hour (Cloudflare GraphQL `workersInvocationsScheduled`), any not `success`, and CPU near the free plan's 10 ms. Alerts need a real device: follow a game, leave the app in a background tab.
 
 In a full run, `gauntlet.js` no longer repeats the desktop click sweep or the walkthrough: step 1 already runs both.
 
