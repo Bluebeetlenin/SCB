@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-9';
+const WORKER_VERSION = '2026-12-29-gamenews-10';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -842,6 +842,8 @@ async function cachedJson(url, seconds) {
 }
 // Games that are not on Steam. A timer saves their news in Firebase (game_news/),
 // which no browser can read or write. A source that fails keeps its older items.
+// Roblox entries here only keep a known game's id and name. Which Roblox games are covered is
+// the monthly Top 30, and nothing else.
 const GAME_SOURCES = [
   { id: 'candy-crush', name: 'Candy Crush Saga', apple: 553834731 },
   { id: 'subway-surfers', name: 'Subway Surfers', apple: 512939461 },
@@ -1040,9 +1042,7 @@ async function robloxTop(now) {
 // What one turn of the timer fetches: a single game, ten App Store games or five Roblox games.
 function gameUnits(top = []) {
   const units = GAME_SOURCES.filter(g => !g.apple && !g.roblox).map(g => [g]);
-  const roblox = GAME_SOURCES.filter(g => g.roblox);
-  roblox.push(...top.filter(g => !roblox.some(r => r.roblox === g.roblox)));
-  for (const [list, size] of [[GAME_SOURCES.filter(g => g.apple), GAME_BATCH], [roblox, ROBLOX_BATCH]])
+  for (const [list, size] of [[GAME_SOURCES.filter(g => g.apple), GAME_BATCH], [top, ROBLOX_BATCH]])
     for (let i = 0; i < list.length; i += size) units.push(list.slice(i, i + size));
   return units;
 }
@@ -1123,8 +1123,7 @@ async function handleGameSearch(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
   if (q.length < 2) return jsonResp({ games: [] }, 200, corsHeaders);
-  const top = (await savedTop(env)).games.filter(t => !GAME_SOURCES.some(g => g.id === t.id));
-  const own = GAME_SOURCES.concat(top).filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
+  const own = GAME_SOURCES.filter(g => !g.roblox).concat((await savedTop(env)).games).filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
   try {
     const d = await cachedJson('https://store.steampowered.com/api/storesearch/?cc=us&l=en&term=' + encodeURIComponent(q), 86400);
     const games = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id)).slice(0, 8)
