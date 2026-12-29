@@ -1,0 +1,41 @@
+// Layer 21: every game news source, read for real with the Worker's own code, then what the live server holds.
+// Read-only. Run: NODE_USE_ENV_PROXY=1 node scripts/gauntlet-layers/game-sources.mjs
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url));
+const file = join(mkdtempSync(join(tmpdir(), 'scb-games-')), 'worker.mjs');
+writeFileSync(file, readFileSync(join(here, '..', '..', 'worker', 'worker.js'), 'utf8') +
+  '\nexport { GAME_SOURCES, gameUnits, appleItems, sourceItems, httpsUrl };\n');
+const w = await import(pathToFileURL(file).href);
+let failed = 0;
+const fail = m => { console.log('  FAIL ' + m); failed++; };
+const check = (g, items) => {
+  const good = items.filter(n => n.title && w.httpsUrl(n.url));
+  if (!good.length) return fail(g.id + ': no usable news');
+  if (good.some(n => !Number(n.time))) console.log('  WARN ' + g.id + ': news without a date');
+};
+for (const unit of w.gameUnits()) {
+  const g = unit[0];
+  try {
+    if (g.apple) for (const [game, items] of await w.appleItems(unit)) check(game, items);
+    else check(g, await w.sourceItems(g, Date.now()));
+  } catch (e) { fail(unit.map(x => x.id).join(',') + ': ' + e.message); }
+  await new Promise(r => setTimeout(r, g.roblox ? 3000 : g.wiki ? 1100 : 200)); // be gentle: Roblox refuses bursts
+}
+console.log('  sources read: ' + w.GAME_SOURCES.length);
+const ids = w.GAME_SOURCES.map(g => g.id), have = new Set();
+try {
+  for (let i = 0; i < ids.length; i += 10) {
+    const r = await fetch('https://socloudybro-firebase-rules.steveemil7.workers.dev/gamenews?apps=' + ids.slice(i, i + 10).join(','),
+      { headers: { Origin: 'https://socloudybro.vercel.app' }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('status ' + r.status);
+    for (const n of (await r.json()).items) have.add(n.app);
+  }
+  const missing = ids.filter(i => !have.has(i));
+  if (missing.length) console.log('  WARN live server has no news for ' + missing.length + ': ' + missing.join(', '));
+  console.log('  live server has news for ' + have.size + ' of ' + ids.length);
+} catch (e) { fail('live server: ' + e.message); }
+console.log(failed ? failed + ' failed' : 'all passed');
+process.exit(failed ? 1 : 0);

@@ -42,10 +42,10 @@ globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); const res = b => new Response(typeof b === 'string' ? b : JSON.stringify(b));
   if (u.hostname.endsWith('firebasedatabase.app')) {
     const k = u.pathname.replace(/^\/|\.json$/g, '');
-    if (init.method === 'PUT') { saved[k] = JSON.parse(init.body); return res(null); }
+    if (init.method === 'PATCH') { for (const [id, v] of Object.entries(JSON.parse(init.body))) saved[k + '/' + id] = v; return res(null); }
     return res(saved[k] || null);
   }
-  if (u.hostname === 'itunes.apple.com') return res({ results: [{ version: '2.0', trackViewUrl: 'https://apps.apple.com/a', currentVersionReleaseDate: '2026-12-01T00:00:00Z', releaseNotes: 'New <b>levels</b>', artworkUrl100: 'javascript:1' }] });
+  if (u.hostname === 'itunes.apple.com') return res({ results: u.searchParams.get('id').split(',').map(id => ({ trackId: Number(id), version: '2.0', trackViewUrl: 'https://apps.apple.com/a', currentVersionReleaseDate: '2026-12-01T00:00:00Z', releaseNotes: 'New <b>levels</b>', artworkUrl100: 'javascript:1' })) });
   if (u.hostname.endsWith('leagueoflegends.com') || u.hostname === 'playvalorant.com') return res('<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { page: { blades: [{ type: 'articleCardGrid', items: [{ title: 'Patch 1', publishedAt: '2026-12-02T00:00:00Z', action: { payload: { url: '/en-us/news/p1' } }, description: { body: 'Notes' }, media: { url: 'https://img.test/a.jpg' } }] }] } } } }) + '</script>');
   if (u.hostname === 'fortnite-api.com') return res({ data: { date: '2026-12-03T00:00:00Z', motds: [{ title: 'New', body: 'Stuff', tileImage: 'https://img.test/f.jpg' }] } });
   if (u.hostname === 'games.roblox.com') return res({ data: [{ name: 'Blox', rootPlaceId: 1, updated: '2026-12-04T00:00:00Z', description: 'Event\nmore' }] });
@@ -54,8 +54,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.hostname === 'www.mariowiki.com') return res(u.pathname === '/index.php' && u.search.endsWith('action=raw') ? "==Versions==\n===Ver. 1.0.0===\nAn update was released on May 1, 2026.\n*Old\n===Ver. 1.1.0===\nAn update was released on June 2, [[2026]].\n*Fixed [[Item Box|item box]]es.<ref>x</ref>\n**Note: hidden\n==References==\n*not this" : '');
   return steamFetch(url, init);
 };
-for (let run = 0; run < 50; run++) await worker.scheduled({ scheduledTime: run * 60 * 1000 }, env);
-ok(Object.keys(saved).length === 100, 'fifty runs cover all hundred games: ' + Object.keys(saved).length);
+for (let run = 0; run < 28; run++) await worker.scheduled({ scheduledTime: run * 60 * 1000 }, env);
+ok(Object.keys(saved).length === 100, 'twenty eight runs cover all hundred games: ' + Object.keys(saved).length);
 const kart = saved['game_news/mario-kart-world'].items;
 ok(kart[0].title === 'Ver. 1.1.0' && kart[0].text === 'Fixed item boxes.' && kart[0].credit === 'Super Mario Wiki' && kart.length === 2, 'wiki versions are newest first, plain and credited: ' + JSON.stringify(kart[0]));
 ok(saved['game_news/candy-crush'].items[0].text === 'New levels' && saved['game_news/candy-crush'].items[0].image === '', 'stored text is plain and a bad picture address is dropped');

@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-6';
+const WORKER_VERSION = '2026-12-29-gamenews-7';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -942,7 +942,7 @@ const GAME_SOURCES = [
   { id: 'dice-dreams', name: 'Dice Dreams', apple: 1484468651 },
   { id: 'color-block-jam', name: 'Color Block Jam', apple: 6504332779 },
 ];
-const GAMES_PER_RUN = 2, GAME_ITEMS = 5;
+const GAMES_PER_RUN = 2, GAME_ITEMS = 5, APPLE_BATCH = 10;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
 function xmlText(s) {
   return String(s || '').replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')
@@ -969,11 +969,21 @@ async function sourceText(url) {
   return r.text();
 }
 const sourceJson = async url => JSON.parse(await sourceText(url));
+// One App Store request answers for many games; asking one at a time got some of them refused.
+async function appleItems(games) {
+  const found = (await sourceJson('https://itunes.apple.com/lookup?country=us&id=' + games.map(g => g.apple).join(','))).results;
+  return games.map(g => {
+    const a = found.find(r => r.trackId === g.apple);
+    return [g, a ? [{ title: 'Version ' + a.version, url: a.trackViewUrl, time: Date.parse(a.currentVersionReleaseDate), text: a.releaseNotes, image: a.artworkUrl100 }] : []];
+  });
+}
+// What one turn of the timer fetches: a single game, or ten App Store games together.
+function gameUnits() {
+  const units = GAME_SOURCES.filter(g => !g.apple).map(g => [g]), apple = GAME_SOURCES.filter(g => g.apple);
+  for (let i = 0; i < apple.length; i += APPLE_BATCH) units.push(apple.slice(i, i + APPLE_BATCH));
+  return units;
+}
 async function sourceItems(g, now) {
-  if (g.apple) {
-    const a = (await sourceJson('https://itunes.apple.com/lookup?country=us&id=' + g.apple)).results[0];
-    return [{ title: 'Version ' + a.version, url: a.trackViewUrl, time: Date.parse(a.currentVersionReleaseDate), text: a.releaseNotes, image: a.artworkUrl100 }];
-  }
   if (g.riot) {
     const html = await sourceText(g.riot + '/en-us/news/tags/patch-notes/');
     const data = JSON.parse(html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)[1]);
@@ -1010,15 +1020,22 @@ async function sourceItems(g, now) {
 async function refreshGameNews(env, now) {
   const slot = Math.floor(now / (60 * 1000)) * GAMES_PER_RUN;
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const units = gameUnits();
   for (let i = 0; i < GAMES_PER_RUN; i++) {
-    const g = GAME_SOURCES[(slot + i) % GAME_SOURCES.length];
+    const unit = units[(slot + i) % units.length], g = unit[0];
     try {
       if (i && g.wiki) await new Promise(r => setTimeout(r, 1100)); // the wiki asks for a second between reads
-      const items = (await sourceItems(g, now)).map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
-        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
-        ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
-      if (items.length) await putJson(env, accessToken, 'game_news/' + g.id, { at: now, items });
-    } catch (e) { console.warn('game news', g.id, e.message); }
+      const found = g.apple ? await appleItems(unit) : [[g, await sourceItems(g, now)]];
+      const saved = {};
+      for (const [game, list] of found) {
+        const items = list.map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
+          time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
+          ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
+        if (items.length) saved[game.id] = { at: now, items };
+      }
+      // PATCH replaces only the games named, so one that failed keeps its older news.
+      if (Object.keys(saved).length) await patchJson(env, accessToken, 'game_news', saved);
+    } catch (e) { console.warn('game news', unit.map(x => x.id).join(','), e.message); }
   }
 }
 async function handleGameSearch(req, env, corsHeaders) {
@@ -1659,6 +1676,10 @@ async function lockdownActive(env, accessToken) {
 }
 async function putJson(env, accessToken, path, value) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
+  if (!r.ok) throw new Error('write failed: ' + path);
+}
+async function patchJson(env, accessToken, path, value) {
+  const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (!r.ok) throw new Error('write failed: ' + path);
 }
 // Developer keys: a 10 digit code an admin is shown once and types before anything destructive.
