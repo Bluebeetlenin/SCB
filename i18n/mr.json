@@ -718,11 +718,12 @@
  "Sign Out Everywhere": "सर्व ठिकाणांहून साइन आउट करा",
  "End your sessions on all devices, including this one": "या डिव्हाइससह सर्व डिव्हाइसवरील तुमची सत्रे संपवा",
  "Sign Out All": "सर्व साइन आउट",
- "Follow a game on Steam": "Steam वरील गेम फॉलो करा",
+ "Follow a game": "गेम फॉलो करा",
  "Search for a game": "गेम शोधा",
  "No games found.": "कोणतेही गेम सापडले नाहीत.",
  "Game search is not available right now.": "गेम शोध सध्या उपलब्ध नाही.",
  "No news for your games yet.": "तुमच्या गेमची अजून कोणतीही बातमी नाही.",
  "Game news is not available right now.": "गेम बातम्या सध्या उपलब्ध नाहीत.",
- "Read on Steam": "Steam वर वाचा"
+ "Read on Steam": "Steam वर वाचा",
+ "Read more": "अधिक वाचा"
 }

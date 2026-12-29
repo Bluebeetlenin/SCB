@@ -4,6 +4,8 @@ const {chromium}=require('playwright'); const {openApp}=require('./app-helper');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 (async()=>{
 const b=await chromium.launch(); const {p,errs}=await openApp(b);
+// The picture has to load, or the app removes it.
+await p.route('https://img.test/**',x=>x.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'}));
 const r=await p.evaluate(async()=>{
   const wait=()=>new Promise(r=>setTimeout(r,500));
   window._gameAsk=async path=>path.startsWith('/gamesearch')?{games:[{id:570,name:'<img src=x>Dota'}]}
@@ -15,6 +17,9 @@ const r=await p.evaluate(async()=>{
   const out={body:feed.querySelector('.update-card-body').textContent,title:feed.querySelector('.update-card-title').textContent,bold:!!feed.querySelector('b'),saved:followedGames().length};
   document.querySelector('#game-followed button').click(); await wait();
   out.after=feed.textContent+followedGames().length;
+  window._gameAsk=async()=>({items:[{app:'fortnite',title:'News',url:'https://www.fortnite.com/news',time:1718000000000,text:'x',image:'https://img.test/f.jpg'}]});
+  setFollowed([{id:'fortnite',name:'Fortnite'},{id:'bad id!',name:'x'}]); await wait();
+  out.other=followedGames().length+' '+(feed.querySelector('img')||{}).src+' '+feed.querySelector('a').textContent;
   window._gameAsk=async()=>{ throw new Error('down'); };
   setFollowed([{id:570,name:'Dota'}]); await wait();
   out.down=feed.textContent;
@@ -23,6 +28,7 @@ const r=await p.evaluate(async()=>{
 ok(r.title==='<b>Patch</b>'&&!r.bold&&r.saved===1,'the news shows as text');
 ok(r.body==='Cache Fixes','stray backslashes are removed: '+r.body);
 ok(r.after==='0','unfollowing clears it');
+ok(r.other==='1 https://img.test/f.jpg Read more','a game that is not on Steam shows its own picture and link: '+r.other);
 ok(/not available/.test(r.down),'a failure is shown');
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);
