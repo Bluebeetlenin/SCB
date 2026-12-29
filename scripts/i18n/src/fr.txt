@@ -717,10 +717,11 @@
 716|Se déconnecter partout
 717|Fermez vos sessions sur tous les appareils, y compris celui-ci
 718|Tout déconnecter
-719|Suivre un jeu sur Steam
+719|Suivre un jeu
 720|Rechercher un jeu
 721|Aucun jeu trouvé.
 722|La recherche de jeux est indisponible pour le moment.
 723|Pas encore d'actualités pour vos jeux.
 724|Les actualités des jeux sont indisponibles pour le moment.
 725|Lire sur Steam
+726|Lire la suite

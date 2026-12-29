@@ -717,10 +717,11 @@
 716|Keluar di Semua Tempat
 717|Akhiri sesi Anda di semua perangkat, termasuk yang ini
 718|Keluar Semua
-719|Ikuti game di Steam
+719|Ikuti game
 720|Cari game
 721|Game tidak ditemukan.
 722|Pencarian game tidak tersedia saat ini.
 723|Belum ada berita untuk game Anda.
 724|Berita game tidak tersedia saat ini.
 725|Baca di Steam
+726|Baca selengkapnya

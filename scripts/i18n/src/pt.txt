@@ -717,10 +717,11 @@
 716|Sair de Todos os Lugares
 717|Encerre suas sessões em todos os dispositivos, inclusive neste
 718|Sair de Todos
-719|Siga um jogo na Steam
+719|Seguir um jogo
 720|Procure um jogo
 721|Nenhum jogo encontrado.
 722|A busca de jogos não está disponível agora.
 723|Ainda não há notícias dos seus jogos.
 724|As notícias de jogos não estão disponíveis agora.
 725|Ler na Steam
+726|Ler mais

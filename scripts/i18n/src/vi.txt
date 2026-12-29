@@ -717,10 +717,11 @@
 716|Đăng xuất mọi nơi
 717|Kết thúc phiên của bạn trên mọi thiết bị, kể cả thiết bị này
 718|Đăng xuất tất cả
-719|Theo dõi trò chơi trên Steam
+719|Theo dõi một trò chơi
 720|Tìm trò chơi
 721|Không tìm thấy trò chơi nào.
 722|Hiện không tìm kiếm trò chơi được.
 723|Chưa có tin tức về trò chơi của bạn.
 724|Hiện không có tin tức trò chơi.
 725|Đọc trên Steam
+726|Đọc thêm

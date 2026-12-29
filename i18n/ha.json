@@ -718,11 +718,12 @@
  "Sign Out Everywhere": "Fita Daga Ko'ina",
  "End your sessions on all devices, including this one": "Ƙare zamanka a duk na'urori, har da wannan",
  "Sign Out All": "Fita Duka",
- "Follow a game on Steam": "Bi wani wasa a Steam",
+ "Follow a game": "Bi wasa",
  "Search for a game": "Nemo wani wasa",
  "No games found.": "Ba a samu wasanni ba.",
  "Game search is not available right now.": "Neman wasanni ba ya samuwa yanzu.",
  "No news for your games yet.": "Babu labarai na wasanninka tukuna.",
  "Game news is not available right now.": "Labaran wasanni ba sa samuwa yanzu.",
- "Read on Steam": "Karanta a Steam"
+ "Read on Steam": "Karanta a Steam",
+ "Read more": "Kara karantawa"
 }

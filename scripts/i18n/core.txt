@@ -717,10 +717,11 @@ Both work, and you are told what can't be saved
 Sign Out Everywhere
 End your sessions on all devices, including this one
 Sign Out All
-Follow a game on Steam
+Follow a game
 Search for a game
 No games found.
 Game search is not available right now.
 No news for your games yet.
 Game news is not available right now.
 Read on Steam
+Read more

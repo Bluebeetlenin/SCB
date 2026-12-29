@@ -717,10 +717,11 @@
 716|Ondoka Kila Mahali
 717|Maliza vipindi vyako kwenye vifaa vyote, pamoja na hiki
 718|Ondoka Vyote
-719|Fuata mchezo kwenye Steam
+719|Fuatilia mchezo
 720|Tafuta mchezo
 721|Hakuna michezo iliyopatikana.
 722|Utafutaji wa michezo haupatikani sasa.
 723|Bado hakuna habari za michezo yako.
 724|Habari za michezo hazipatikani sasa.
 725|Soma kwenye Steam
+726|Soma zaidi

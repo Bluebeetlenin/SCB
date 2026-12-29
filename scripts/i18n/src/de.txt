@@ -717,10 +717,11 @@
 716|Überall abmelden
 717|Beende deine Sitzungen auf allen Geräten, auch auf diesem
 718|Alle abmelden
-719|Folge einem Spiel auf Steam
+719|Einem Spiel folgen
 720|Nach einem Spiel suchen
 721|Keine Spiele gefunden.
 722|Die Spielesuche ist gerade nicht verfügbar.
 723|Noch keine Neuigkeiten zu deinen Spielen.
 724|Spiele-News sind gerade nicht verfügbar.
 725|Auf Steam lesen
+726|Mehr lesen
