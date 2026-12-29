@@ -82,6 +82,13 @@ function gameNewsCard(item,name){
   // Steam leaves backslashes behind where the text had its own markup.
   if(item.text) card.appendChild(_gameEl('div','update-card-body',item.text.replace(/\\+/g,' ').trim()));
   card.appendChild(_gameEl('div','update-card-time',new Date(item.time).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})));
+  if(item.credit){
+    // Licensed text: name the source and link the licence.
+    const by=_gameEl('div','update-card-time',item.credit+' · '); by.translate=false;
+    const lic=_gameEl('a','','CC BY-SA 4.0');
+    lic.href='https://creativecommons.org/licenses/by-sa/4.0/'; lic.target='_blank'; lic.rel='noopener noreferrer';
+    by.appendChild(lic); card.appendChild(by);
+  }
   if(/^https:\/\//.test(item.url)){
     const a=_gameEl('a','game-card-link',steam?'Read on Steam':'Read more');
     a.href=item.url; a.target='_blank'; a.rel='noopener noreferrer';
