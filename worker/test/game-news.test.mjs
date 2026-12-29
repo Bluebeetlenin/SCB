@@ -68,6 +68,7 @@ const top = saved['game_news/_top'];
 ok(top && top.games.map(g => g.id + '|' + g.name).join() === 'blox-fruits|Blox Fruits (Roblox),rbx-5|New Hit (Roblox)', 'the top list keeps known ids, cleans names, leaves out adult and paid entries: ' + JSON.stringify(top && top.games));
 const count = Object.keys(saved).filter(k => k !== 'game_news/_top').length;
 ok(count === 66 && saved['game_news/blox-fruits'] && !saved['game_news/brookhaven'], 'every other game is covered, and only the Roblox games in the top list: ' + count);
+ok(['mario-kart-world', 'donkey-kong-bananza', 'hytale'].every(k => !saved['game_news/' + k] || saved['game_news/' + k].items[0].image), 'a source without pictures still gets one');
 const hit = saved['game_news/rbx-5'].items[0];
 const news = saved['game_news/rbx-5'].items[1];
 ok(news && news.title === 'DRAGON UPDATE' && news.text === 'Coming soon.\n• New map' && news.image === 'https://tr.rbxcdn.com/e.png', 'and the developer\'s update announcements: ' + JSON.stringify(news));
