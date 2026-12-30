@@ -118,6 +118,16 @@ ok(r.status === 200 && db.users[2001].parentalConsentStatus === 'approved', 'the
 reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }), 1: { number: 1, banned: true } }); r = await call('/parent/pending', { idToken: token() });
 ok(r.status === 403, 'a banned account is refused');
 
+console.log('a sign-in token with no email');
+reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }), 1: { number: 1 } }, { 1: { email: 'Parent@x.com' }, 7: { email: 'else@x.com' } });
+r = await call('/parent/pending', { idToken: token({ number: '1', email: '' }) });
+ok(r.status === 200 && r.body.needProof === true && r.body.children.length === 0, 'asked to prove the mailbox, and told no name or number');
+r = await call('/parent/pending', { idToken: token({ number: '7', email: '' }) }); ok(!r.body.needProof && !r.body.children.length, 'someone with another address is told nothing');
+r = await call('/parent/pending', { idToken: token({ number: '1', email: '' }), googleCredential: proof() });
+ok(r.body.children.map(c => c.number).join() === '2001', 'proof of the mailbox shows the child');
+r = await call('/parent/pending', { idToken: token({ number: '1', email: '' }), otpChallenge: 'forged', otpCode: '123456' });
+ok(r.status === 403 && r.body.needProof && !r.body.children, 'a made-up proof shows nothing');
+
 console.log('admin lookup');
 fresh(); r = await call('/admin/parent-email', { idToken: token({ number: '2015', email: 'owner@x.com' }), number: 2001 });
 ok(r.status === 200 && r.body.parentEmail === 'parent@x.com', 'the owner can read a child\'s parent email');

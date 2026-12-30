@@ -758,3 +758,5 @@
 757|Besok
 758|Teman Anda muncul di sini setelah daftar teman dimuat.
 759|Belum ada apa-apa. Teman muncul saat mereka memutar musik di Spotify atau bermain game.
+760|Sebuah akun anak menunggu persetujuanmu.
+761|Konfirmasi email saya

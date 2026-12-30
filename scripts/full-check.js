@@ -4,6 +4,7 @@
  * no real data. Usage: node scripts/full-check.js [--quick]
  * Exit code 1 if anything fails. Add new tests to the lists below.
  */
+require('./java-on-path');
 const { spawnSync, spawn } = require('child_process');
 const os = require('os');
 const fs = require('fs'), path = require('path');

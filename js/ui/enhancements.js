@@ -370,8 +370,14 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.31';
+const CHANGELOG_VERSION='2027.01.01';
 const CHANGELOG=[
+  {version:'2027.01.01',items:[
+    {icon:'phone',error:'After one call or voice chat, later calls did not ring until you reloaded',fix:'Calls keep ringing'},
+    {icon:'phone',error:'If joining a voice chat failed, the microphone could stay on',fix:'It switches off and tells you'},
+    {icon:'chat',error:'A message could vanish if two people wrote at the same moment',fix:'Both are kept'},
+    {icon:'key',error:'Parents might not be asked to approve a child account',fix:'They can confirm their email and approve it'}
+  ]},
   {version:'2026.12.31',items:[
     {icon:'sliders',error:'The home greeting was plain, and you could not tap anything on it',fix:'It now shows the date, changes with the time of day, and opens a chat when you tap a chip'}
   ]},

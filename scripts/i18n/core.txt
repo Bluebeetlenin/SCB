@@ -758,3 +758,5 @@ Today
 Tomorrow
 Your friends show up here once the friends list loads.
 Nothing right now. Friends show up when they play music on Spotify or a game.
+A child account is waiting for your approval.
+Confirm my email

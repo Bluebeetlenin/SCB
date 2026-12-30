@@ -758,3 +758,5 @@
 757|Morgen
 758|Deine Freunde erscheinen hier, sobald die Freundesliste geladen ist.
 759|Gerade nichts. Freunde erscheinen, wenn sie Musik auf Spotify hören oder spielen.
+760|Ein Kinderkonto wartet auf deine Zustimmung.
+761|Meine E-Mail bestätigen

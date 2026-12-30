@@ -234,6 +234,7 @@ async function joinVoiceChannel(channelId){
 // (DM) calls — sets up the mic, the Firebase-signaled peer mesh, and the
 // voice bar. Callers set convoKey/channelId/isDm on voiceChannelActive after.
 let _startingVoiceSession=false;
+let _voiceJoinTold=false; // the failed join already said why
 async function _startVoiceSession(path,label){
   // Reentrancy guard: voiceChannelActive (the check right below) is only
   // assigned once getUserMedia resolves, further down — it stays null for
@@ -246,6 +247,7 @@ async function _startVoiceSession(path,label){
   // the user leaves.
   if(_startingVoiceSession) return false;
   _startingVoiceSession=true;
+  _voiceJoinTold=false;
   // Never start a second session on top of a live one. joinVoiceChannel() did
   // this itself, but the DM-call path did not: accepting an incoming call
   // while already in one replaced voiceChannelActive and reset voicePeers={}
@@ -277,8 +279,20 @@ async function _startVoiceSession(path,label){
   voicePeers={};
   _startingVoiceSession=false; // voiceChannelActive now guards future calls
   const myRef=fbdb.ref(path+'/participants/'+me.number);
-  await myRef.set({name:me.name,joinedAt:Date.now()});
-  myRef.onDisconnect().remove();
+  // The voice bar (and its Leave button) only appears further down, so a refused
+  // or stuck write here must switch the microphone off again.
+  try{
+    myRef.onDisconnect().remove();
+    await _withFirebaseTimeout(myRef.set({name:me.name,joinedAt:Date.now()}),'Joining voice',10000);
+  }catch(e){
+    console.warn('voice join failed',e);
+    if(voiceChannelActive&&voiceChannelActive.sessionStart===sessionStart) leaveVoiceChannel();
+    showToast('Couldn\'t join',scbErr('SCB-CALL-09','Check your connection and try again.'));
+    _voiceJoinTold=true;
+    return false;
+  }
+  // Another join or a hang-up may have replaced this one while the write was out.
+  if(!voiceChannelActive||voiceChannelActive.sessionStart!==sessionStart){ _voiceJoinTold=true; return false; }
   // The signalling path is derived from the conversation + channel, so it is
   // IDENTICAL for every call ever placed between the same two people (or in
   // the same voice channel). leaveVoiceChannel() clears my own inbox, but a
@@ -539,12 +553,12 @@ function leaveVoiceChannel(){
   if(localScreenStream) stopScreenShare();
   _voiceRefs.forEach(({ref,event,handler})=>{ try{ ref.off(event,handler); }catch(e){} });
   _voiceRefs=[];
-  if(typeof stopWatchingIncomingCalls==='function') stopWatchingIncomingCalls();
   Object.keys(voicePeers).map(Number).forEach(teardownVoicePeer);
   voicePeers={};
   if(voiceLocalStream){ voiceLocalStream.getTracks().forEach(t=>t.stop()); voiceLocalStream=null; }
-  try{ fbdb.ref(path+'/participants/'+me.number).remove(); }catch(e){}
-  try{ fbdb.ref(path+'/signals/'+me.number).remove(); }catch(e){}
+  const gone=ref=>{ try{ Promise.resolve(fbdb.ref(ref).remove()).catch(e=>console.warn('leave: could not clear',ref,e)); }catch(e){} };
+  gone(path+'/participants/'+me.number);
+  gone(path+'/signals/'+me.number);
   if(isDm&&pairKey){ try{ fbdb.ref('calls/'+pairKey).remove(); }catch(e){} }
   voiceChannelActive=null; voiceMuted=false;
   _dmCallStartTime=null; _dmCallOtherNum=null; _dmCallConvKey=null; _dmCallIsOutgoing=false;
@@ -683,6 +697,7 @@ function watchIncomingCalls(){
   }
   const ref=fbdb.ref('calls');
   _globalCallsHandler=ref.on('value',snap=>{
+    if(!me) return;
     const all=snap.val()||{};
     if(typeof liveCallsChanged==='function') liveCallsChanged(all);
     // A call that ended was removed, so it is no longer listed: forget it, or
@@ -808,7 +823,7 @@ async function _beginDmCallSession(dmKeyStr,otherNum,otherName,pairKey){
     // "connected" call with nobody on the line, and the global in-a-call dot
     // stuck on for both numbers. Tear the record down on the way out.
     if(pairKey){ try{ await fbdb.ref('calls/'+pairKey).remove(); }catch(e){} }
-    showToast('Call ended',scbErr('SCB-CALL-09','Could not start audio on this device.'));
+    if(!_voiceJoinTold) showToast('Call ended',scbErr('SCB-CALL-09','Could not start audio on this device.'));
     _dmCallStartTime=null; _dmCallOtherNum=null; _dmCallConvKey=null;
     return;
   }

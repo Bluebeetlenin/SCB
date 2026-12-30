@@ -1872,6 +1872,8 @@ function lockForgotPin(){
     localStorage.removeItem('cc_pin');
     launched=false;
     hideLockScreen();
+    // No reload follows, so the next sign-in must attach its own call listener.
+    if(typeof stopWatchingIncomingCalls==='function') stopWatchingIncomingCalls();
     me=null;
     localStorage.removeItem('cc_me');
     try{ scbQuietSignOut().then(()=>firebase.auth().signInAnonymously()).catch(()=>{}); }catch(e){}

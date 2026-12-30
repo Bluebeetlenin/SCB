@@ -758,3 +758,5 @@
 757|Tomorrow
 758|Your friends go show here when friend list don load.
 759|Nothing now. Friends go show when dem dey play music for Spotify or play game.
+760|One pikin account dey wait make you approve am.
+761|Confirm my email

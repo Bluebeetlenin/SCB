@@ -1456,25 +1456,68 @@ function _maySaveConvo(c,before){
   // Old chats with no member list stay writable.
   return !everyone.length||everyone.includes(Number(me.number));
 }
-// The database refuses a whole batch when any one chat in it is out of date
-// (someone else changed the group meanwhile). Chats then go one at a time, and a
-// refused one is redone as this device's own changes on top of the server's copy.
-function _mergeConvo(before,mine,server){
-  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-  const was=before||{}, out={...server};
-  for(const k of new Set([...Object.keys(was),...Object.keys(mine)])){
-    if(k==='messages'||same(was[k],mine[k])) continue;
-    if(mine[k]===undefined) delete out[k]; else out[k]=mine[k];
+// Saving puts this device's own changes on top of the server's copy, so a message
+// that arrived while we were writing stays. Three-way: what we last saw, what we
+// have now, what the server has.
+function _sameValue(a,b){
+  if(a===b) return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object') return false;
+  const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+  for(const k of keys) if(!_sameValue(a[k],b[k])) return false;
+  return true;
+}
+function _merge3(was,mine,server){
+  if(_sameValue(was,mine)) return server;
+  if(_sameValue(was,server)||mine===undefined||server===undefined) return mine;
+  const plain=v=>v===undefined||(Array.isArray(v)&&v.every(x=>x===null||typeof x!=='object'));
+  if(Array.isArray(mine)&&plain(mine)&&plain(was)&&plain(server)){
+    const W=was||[];
+    const out=server.filter(x=>!(W.includes(x)&&!mine.includes(x)));
+    mine.forEach(x=>{ if(!W.includes(x)&&!out.includes(x)) out.push(x); });
+    return out;
   }
-  const byId=c=>new Map(Object.values((c&&c.messages)||{}).filter(Boolean).map(m=>[m.id,m]));
-  const B=byId(was), M=byId(mine);
-  const msgs=Object.values(server.messages||{}).filter(Boolean)
-    .filter(m=>!(B.has(m.id)&&!M.has(m.id)))
-    .map(m=>M.has(m.id)&&!same(B.get(m.id),M.get(m.id))?M.get(m.id):m);
-  const have=new Set(msgs.map(m=>m.id));
-  for(const [id,m] of M) if(!B.has(id)&&!have.has(id)) msgs.push(m);
+  const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  if(!obj(mine)||!obj(server)) return mine;
+  const out={};
+  for(const k of new Set([...Object.keys(server),...Object.keys(mine)])){
+    const v=_merge3(obj(was)?was[k]:undefined,mine[k],server[k]);
+    // Gone on one side and untouched on the other: it stays gone.
+    const gone=obj(was)&&was[k]!==undefined&&(mine[k]===undefined?_sameValue(was[k],server[k]):server[k]===undefined&&_sameValue(was[k],mine[k]));
+    if(!gone&&v!==undefined) out[k]=v;
+  }
+  return out;
+}
+const _msgKey=m=>m.id!==undefined?m.id:JSON.stringify([m.time,m.sender,m.text]);
+function _messagesById(c){ return new Map(Object.values((c&&c.messages)||{}).filter(Boolean).map(m=>[_msgKey(m),m])); }
+function _mergeConvo(before,mine,server){
+  const was=before||{};
+  const {messages:_w,...wasRest}=was, {messages:_m,...mineRest}=mine, {messages:_s,...serverRest}=server;
+  const out=_merge3(wasRest,mineRest,serverRest);
+  const B=_messagesById(was), M=_messagesById(mine), S=_messagesById(server);
+  const msgs=[];
+  for(const [id,m] of S){
+    if(B.has(id)&&!M.has(id)) continue; // deleted here
+    msgs.push(M.has(id)?_merge3(B.get(id),M.get(id),m):m);
+  }
+  let added=false;
+  for(const [id,m] of M) if(!B.has(id)&&!S.has(id)){ msgs.push(m); added=true; }
+  if(added) msgs.sort((a,b)=>(a.time||0)-(b.time||0));
   out.messages=msgs;
   return out;
+}
+// What the merge brought back from other people goes into the open chat too,
+// and into the baseline, so the next save doesn't count it as ours.
+function _adoptOthers(sent,saved){
+  const i=convosCache.findIndex(c=>c&&c.key===sent.key);
+  if(i<0) return;
+  const c=convosCache[i];
+  const known=_messagesById(sent), local=_messagesById(c);
+  const fresh=[..._messagesById(saved)].filter(([id])=>!known.has(id)&&!local.has(id)).map(([,m])=>m);
+  if(!fresh.length) return;
+  sent.messages=Object.values(sent.messages||{}).concat(JSON.parse(JSON.stringify(fresh)));
+  c.messages=Object.values(c.messages||{}).concat(fresh).sort((a,b)=>((a&&a.time)||0)-((b&&b.time)||0));
+  if(typeof activeConvo!=='undefined'&&activeConvo&&activeConvo.key===c.key&&typeof renderMessages==='function'){ lastMsgHash=''; renderMessages(c.messages); }
+  if(typeof renderSidebar==='function') renderSidebar();
 }
 async function _saveConvosOneByOne(updates,prevByKey){
   let failed=null;
@@ -1575,15 +1618,39 @@ function saveConvos(){
           if(!_maySaveConvo(c,before)) continue;
           if(!before||JSON.stringify(before)!==JSON.stringify(c)) convoUpdates[c.key]=c;
         }
+        // New chats are written as they are. Ones already on the server are
+        // merged into its copy inside a transaction, so nothing sent by someone
+        // else in the meantime is overwritten.
+        const fresh={}, changed=[];
+        for(const [key,mine] of Object.entries(convoUpdates)){
+          if(prevByKey.has(key)) changed.push([key,mine]); else fresh[key]=mine;
+        }
         // Null out the legacy nested 'conversations' array key in the same atomic update —
         // Firebase treats null as "delete". Without this, getConvos() would keep finding
         // the old key and re-reading stale data, making new messages vanish on reload.
-        convoUpdates['conversations']=null;
-        try{ await fbdb.ref(CONVOS_BIN).update(convoUpdates); }
+        fresh['conversations']=null;
+        try{ await fbdb.ref(CONVOS_BIN).update(fresh); }
         catch(e){
           if(!/permission_denied/i.test(String((e&&(e.code||e.message))||''))) throw e;
-          await _saveConvosOneByOne(convoUpdates,prevByKey);
+          await _saveConvosOneByOne(fresh,prevByKey);
         }
+        let failed=null;
+        await Promise.all(changed.map(async([key,mine])=>{
+          try{
+            const r=await fbdb.ref(CONVOS_BIN+'/'+key).transaction(server=>server===null?null:_mergeConvo(prevByKey.get(key),mine,server));
+            const saved=r.snapshot.val();
+            if(!saved){ await fbdb.ref(CONVOS_BIN).update({[key]:mine}); return; }
+            convoUpdates[key]=saved;
+            _adoptOthers(sent.find(c=>c&&c.key===key),saved);
+          }catch(e){
+            // An old chat may be writable but not readable here: write it as before.
+            if(/permission_denied/i.test(String((e&&(e.code||e.message))||''))){
+              try{ await fbdb.ref(CONVOS_BIN).update({[key]:mine}); return; }catch(e2){ failed=e2; }
+            } else failed=e;
+            delete convoUpdates[key];
+          }
+        }));
+        if(failed) throw failed;
         _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
         _convosCacheSnapshot=sent;
         }while(_saveConvosAgain);

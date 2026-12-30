@@ -758,3 +758,5 @@
 757|Ngày mai
 758|Bạn bè sẽ hiện ở đây khi danh sách bạn bè tải xong.
 759|Chưa có gì. Bạn bè hiện ra khi họ nghe nhạc trên Spotify hoặc chơi trò chơi.
+760|Một tài khoản trẻ em đang chờ bạn phê duyệt.
+761|Xác nhận email của tôi

@@ -54,7 +54,8 @@ const FAKE_LK = () => {
     }
 
     await open('dm_1111_2222'); await p.waitForTimeout(400);
-    await p.click('#video-call-btn'); await p.waitForTimeout(900);
+    await p.click('#video-call-btn');
+    await p.waitForFunction(() => meetingState, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(900);
     const st = await p.evaluate(() => meetingState && { kind: meetingState.kind, max: meetingState.max, id: meetingState.id, count: document.getElementById('scb-meeting-count').textContent });
     ok('video call opens with a limit of 30', st && st.kind === 'video' && st.max === 30 && st.count === '1 / 30', st);
     ok('the room code is random and private', st && /^VC-[A-Z2-9-]{14}$/.test(st.id), st && st.id);
