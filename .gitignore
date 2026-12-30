@@ -10,3 +10,4 @@ package.json
 .dev.vars
 *.pem
 PRIVATE-NOTES.md
+__pycache__/
