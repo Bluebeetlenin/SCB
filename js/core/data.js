@@ -1446,7 +1446,7 @@ async function getConvos(){
   return convosCache;
 }
 let _convosCacheSnapshot=[];
-let _saveConvosTimer=null, _saveConvosPending=null, _convosDirty=false;
+let _saveConvosTimer=null, _saveConvosPending=null, _convosDirty=false, _saveConvosAgain=false;
 function _maySaveConvo(c,before){
   if(!me) return true;
   if(Number(me.number)===ADMIN_NUMBER||me.adminAccess) return true;
@@ -1494,7 +1494,8 @@ async function _saveConvosOneByOne(updates,prevByKey){
 }
 function saveConvos(){
   // Coalesce rapid-fire saves (typing, votes, sends) into a single PUT request to cut JSON traffic
-  if(_saveConvosPending) return _saveConvosPending;
+  // A change made after the write has left needs one more pass, so ask for it.
+  if(_saveConvosPending){ _saveConvosAgain=true; return _saveConvosPending; }
   _saveConvosPending=new Promise((resolve,reject)=>{
     clearTimeout(_saveConvosTimer);
     _saveConvosTimer=setTimeout(async()=>{
@@ -1513,6 +1514,11 @@ function saveConvos(){
       // Clear it only once the write has settled, which is what both callers
       // already assumed it meant.
       try{
+        do{
+        _saveConvosAgain=false;
+        // What this pass sends. Comparing with memory after the write would count
+        // a change made meanwhile as saved, and it would never be sent.
+        const sent=JSON.parse(JSON.stringify(convosCache));
         // Strip local-only flags before writing — pending:true must never persist to Firebase.
         // Also prune messages that have passed their disappearing-message TTL.
         const toSave=convosCache.map(c=>{
@@ -1577,9 +1583,10 @@ function saveConvos(){
           if(!/permission_denied/i.test(String((e&&(e.code||e.message))||''))) throw e;
           await _saveConvosOneByOne(convoUpdates,prevByKey);
         }
-        _saveConvosPending=null; _convosDirty=false;
         _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
-        _convosCacheSnapshot=JSON.parse(JSON.stringify(convosCache));
+        _convosCacheSnapshot=sent;
+        }while(_saveConvosAgain);
+        _saveConvosPending=null; _convosDirty=false;
         resolve(); }
       catch(e){ _saveConvosPending=null; reject(e); }
     },350);

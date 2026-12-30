@@ -370,8 +370,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.29';
+const CHANGELOG_VERSION='2026.12.30';
 const CHANGELOG=[
+  {version:'2026.12.30',items:[
+    {icon:'chat',error:'On a slow connection, a message sent right after another could vanish',fix:'Every message now waits for its own save'},
+  ]},
   {version:'2026.12.29',items:[
     {icon:'sliders',error:'Game news covered Steam games only',fix:'Follow Fortnite, Candy Crush, Valorant and more'},
     {icon:'sliders',error:'Mario Kart World was missing from game news',fix:'Follow it, with notes from Super Mario Wiki'},
