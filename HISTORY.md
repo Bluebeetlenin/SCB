@@ -232,3 +232,7 @@ Kicking, banning or leaving replaces the group key (`rotateGroupKey`) and the ol
 
 ## Dec 30 2026: game details from IGDB
 The owner added `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` as Worker secrets (IGDB is free for non-commercial use only; recheck their terms before any donation button). With both set, the timer has one more turn that asks IGDB for every non-Roblox game by exact name (`igdbInfo`) and saves `game_news/_info`; `/gamenews` adds it to a game as an `about` item marked `info`. A name IGDB spells differently gets nothing unless the source has an `igdb` field with IGDB's spelling (eight do, from IGDB's own page titles; Match Factory!, Triple Match 3D and Travel Town were not found). Tests: `game-news.test.mjs`. Not tried against the real IGDB before deploy.
+
+## Dec 30 2026: feed cleaning once, live check and report-only notices
+- Timer turns over 10 ms CPU: all runs still report success. The PlayStation and Xbox feeds cleaned each article three times; `longer` now returns the cleaned text (about 15% less on those turns, measured off the Worker). Worker `gamenews-13`.
+- `live-check.js` now ignores report-only CSP notices, as `live-login-check.js` already did (Google's sign-in frame sends one).
