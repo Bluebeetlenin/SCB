@@ -747,5 +747,16 @@
  "Alert me about new messages": "Sanar da ni sabbin saƙonni",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Sanarwar ba ta taɓa nuna wanda ya rubuta ko abin da ya rubuta. Hirarrakin da aka kashe sautinsu suna shiru.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Wannan burauzar ba za ta iya ba. A kan iPhone, fara ƙara manhajar a allon gida.",
- "Notifications are blocked for this site in your browser settings.": "An toshe sanarwar wannan shafin a saitunan burauzarka."
+ "Notifications are blocked for this site in your browser settings.": "An toshe sanarwar wannan shafin a saitunan burauzarka.",
+ "Currently": "Yanzu",
+ "Birthdays": "Ranakun haihuwa",
+ "Game updates": "Sabbin labaran wasanni",
+ "Its news shows up here": "Labaransa za su bayyana a nan",
+ "No notes yet.": "Babu rubutu tukuna.",
+ "Write a note": "Rubuta bayani",
+ "No birthdays to show yet.": "Babu ranar haihuwa da za a nuna tukuna.",
+ "Today": "Yau",
+ "Tomorrow": "Gobe",
+ "Your friends show up here once the friends list loads.": "Abokanka za su bayyana a nan idan jerin abokai ya loda.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Babu komai yanzu. Abokai suna bayyana idan suna sauraron waƙa a Spotify ko suna wasa."
 }

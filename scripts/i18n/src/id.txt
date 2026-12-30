@@ -747,3 +747,14 @@
 746|Pemberitahuan tidak pernah menampilkan siapa atau apa yang ditulis. Obrolan yang dibisukan tetap senyap.
 747|Browser ini tidak bisa melakukannya. Di iPhone, tambahkan dulu aplikasi ke Layar Utama.
 748|Notifikasi untuk situs ini diblokir di pengaturan browser.
+749|Saat ini
+750|Ulang tahun
+751|Pembaruan game
+752|Beritanya muncul di sini
+753|Belum ada catatan.
+754|Tulis catatan
+755|Belum ada ulang tahun untuk ditampilkan.
+756|Hari ini
+757|Besok
+758|Teman Anda muncul di sini setelah daftar teman dimuat.
+759|Belum ada apa-apa. Teman muncul saat mereka memutar musik di Spotify atau bermain game.

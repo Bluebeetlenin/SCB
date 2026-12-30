@@ -246,3 +246,4 @@ The owner added `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` as Worker secrets (IGD
 
 ## Dec 30 2026: game logos
 - `gameLogo(game)` in `js/dashboard/game-news.js` draws a rounded picture beside every game name (followed games, search results, news posts, My games, profiles). Steam pictures come from the game's number; the rest from Worker `GET /gameicons` (App Store icon, Roblox icon, or the game's saved picture). Initials show when there is none. Needs Worker `2026-12-30-gameicons`. Tests: `game-news.test.js`, `worker/test/game-news.test.mjs`.
+- Same day: home widgets Currently, Birthdays, Game updates and Note to self (`js/dashboard/more-widgets.js`, loaded after `friends.js`; test `more-widgets.test.js`). Currently shows friends only: Spotify (`users/<n>/musicNowPlaying`, 5 minutes), linked Syntax games, then their "Playing now" list while online. Every widget heading now has a line icon.

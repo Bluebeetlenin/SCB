@@ -747,3 +747,14 @@
 746|L’alerte n’indique jamais qui a écrit ni ce qui a été écrit. Les discussions en sourdine restent silencieuses.
 747|Ce navigateur ne le permet pas. Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil.
 748|Les notifications de ce site sont bloquées dans les réglages du navigateur.
+749|En ce moment
+750|Anniversaires
+751|Actus des jeux
+752|Ses actus s’affichent ici
+753|Pas encore de notes.
+754|Écrire une note
+755|Aucun anniversaire à afficher pour l’instant.
+756|Aujourd’hui
+757|Demain
+758|Vos amis apparaîtront ici une fois la liste d’amis chargée.
+759|Rien pour le moment. Les amis apparaissent quand ils écoutent de la musique sur Spotify ou jouent.

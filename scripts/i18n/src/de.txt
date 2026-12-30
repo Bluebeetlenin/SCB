@@ -747,3 +747,14 @@
 746|Die Benachrichtigung zeigt nie, wer was geschrieben hat. Stummgeschaltete Chats bleiben still.
 747|Dieser Browser kann das nicht. Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu.
 748|Benachrichtigungen sind für diese Website in den Browser-Einstellungen blockiert.
+749|Gerade jetzt
+750|Geburtstage
+751|Spiele-Updates
+752|Seine Neuigkeiten erscheinen hier
+753|Noch keine Notizen.
+754|Notiz schreiben
+755|Noch keine Geburtstage anzuzeigen.
+756|Heute
+757|Morgen
+758|Deine Freunde erscheinen hier, sobald die Freundesliste geladen ist.
+759|Gerade nichts. Freunde erscheinen, wenn sie Musik auf Spotify hören oder spielen.

@@ -747,5 +747,16 @@
  "Alert me about new messages": "新着メッセージを通知する",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "通知には送信者も内容も表示されません。ミュートしたチャットは通知されません。",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "このブラウザでは利用できません。iPhoneでは、先にアプリをホーム画面に追加してください。",
- "Notifications are blocked for this site in your browser settings.": "ブラウザの設定で、このサイトの通知がブロックされています。"
+ "Notifications are blocked for this site in your browser settings.": "ブラウザの設定で、このサイトの通知がブロックされています。",
+ "Currently": "いま",
+ "Birthdays": "誕生日",
+ "Game updates": "ゲームの更新情報",
+ "Its news shows up here": "ニュースがここに表示されます",
+ "No notes yet.": "メモはまだありません。",
+ "Write a note": "メモを書く",
+ "No birthdays to show yet.": "表示する誕生日はまだありません。",
+ "Today": "今日",
+ "Tomorrow": "明日",
+ "Your friends show up here once the friends list loads.": "フレンドリストが読み込まれると、ここにフレンドが表示されます。",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "今は何もありません。フレンドがSpotifyで音楽を聴くか、ゲームをすると表示されます。"
 }

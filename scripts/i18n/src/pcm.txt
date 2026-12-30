@@ -747,3 +747,14 @@
 746|Di alert no dey ever show who write or wetin dem write. Chat wey you mute go quiet.
 747|Dis browser no fit do am. For iPhone, first add di app to your Home Screen.
 748|Your browser settings don block notification for dis site.
+749|Right now
+750|Birthdays
+751|Game updates
+752|E news go show here
+753|No note yet.
+754|Write note
+755|No birthday to show yet.
+756|Today
+757|Tomorrow
+758|Your friends go show here when friend list don load.
+759|Nothing now. Friends go show when dem dey play music for Spotify or play game.

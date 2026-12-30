@@ -747,5 +747,16 @@
  "Alert me about new messages": "Báo cho tôi khi có tin nhắn mới",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Thông báo không bao giờ hiện ai viết hay viết gì. Cuộc trò chuyện đã tắt tiếng vẫn im lặng.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Trình duyệt này không làm được. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính trước.",
- "Notifications are blocked for this site in your browser settings.": "Thông báo của trang này đang bị chặn trong cài đặt trình duyệt."
+ "Notifications are blocked for this site in your browser settings.": "Thông báo của trang này đang bị chặn trong cài đặt trình duyệt.",
+ "Currently": "Hiện tại",
+ "Birthdays": "Sinh nhật",
+ "Game updates": "Cập nhật trò chơi",
+ "Its news shows up here": "Tin tức của trò đó sẽ hiện ở đây",
+ "No notes yet.": "Chưa có ghi chú.",
+ "Write a note": "Viết ghi chú",
+ "No birthdays to show yet.": "Chưa có sinh nhật nào để hiển thị.",
+ "Today": "Hôm nay",
+ "Tomorrow": "Ngày mai",
+ "Your friends show up here once the friends list loads.": "Bạn bè sẽ hiện ở đây khi danh sách bạn bè tải xong.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Chưa có gì. Bạn bè hiện ra khi họ nghe nhạc trên Spotify hoặc chơi trò chơi."
 }
