@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-30-gamenews-12';
+const WORKER_VERSION = '2026-12-30-gamenews-13';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1053,7 +1053,8 @@ function gameUnits(top = []) {
     for (let i = 0; i < list.length; i += size) units.push(list.slice(i, i + size));
   return units;
 }
-const longer = (a, b) => (plainNews(b).length > plainNews(a).length ? b : a);
+// Returns the cleaned text: cleaning a long article is the timer's biggest cost.
+const longer = (a, b) => { const x = plainNews(a), y = plainNews(b); return y.length > x.length ? y : x; };
 async function sourceItems(g, now) {
   if (g.riot) {
     const html = await sourceText(g.riot + '/en-us/news/tags/patch-notes/');

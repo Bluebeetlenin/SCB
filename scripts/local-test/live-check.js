@@ -44,7 +44,8 @@ for(const [name,opts] of cases){
   const errs=[],csp=[],blocked=[];
   p.on('pageerror',e=>errs.push(String(e.message).slice(0,140)));
   p.on('response',r=>{ if(r.headers()['x-vercel-mitigated']) refused.add(r.url().replace(BASE,'').split('?')[0]); });
-  p.on('console',m=>{ const t=m.text(); if(/violates/i.test(t)) csp.push(t.slice(0,160)); });
+  // A report-only notice blocks nothing (Google's sign-in frame sends one).
+  p.on('console',m=>{ const t=m.text(); if(/violates/i.test(t)&&!/report[- ]only/i.test(t)) csp.push(t.slice(0,160)); });
   await p.addInitScript(()=>{ try{ localStorage.setItem('scb_storage_consent','1'); localStorage.setItem('scb_cookie_consent','1'); localStorage.setItem('cc_tutorial_done','1'); }catch(e){} });
   // Read-only: refuse anything that could write, and close live database connections.
   await p.route('**/*',r=>{ const m=r.request().method(); if(m==='GET'||m==='HEAD'||m==='OPTIONS') return r.continue(); blocked.push(m+' '+r.request().url().slice(0,80)); return r.abort(); });
