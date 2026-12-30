@@ -1736,6 +1736,7 @@ async function performScheduledAccountDeletion(){
     const users=await getUsers();
     const idx=users.findIndex(x=>x.number===me.number);
     if(idx===-1) return;
+    if(typeof pushClearAll==='function') await pushClearAll();
     users[idx]={
       number:me.number,name:enc('Deleted User'),bio:'',customStatus:'',avatar:'',
       pwd:'',email:'',birthdate:'',blocked:[],lastSeen:Date.now(),
@@ -1784,7 +1785,7 @@ function logOut(asked){
   // entry lingers in the account's device list until the next successful
   // logout or a manual revoke, which is harmless.
   const tidy=(async()=>{
-    if(typeof pushForget==='function') await pushForget();
+    const forgot = typeof pushForget==='function' ? pushForget() : null;
     try{
       const users = await getUsers();
       const u = users.find(x=>x.number===me.number);
@@ -1793,6 +1794,7 @@ function logOut(asked){
         await saveUsers(users);
       }
     }catch{}
+    await forgot;
   })();
   // Clear local session data — PIN included so reload goes straight to login —
   // but preserve the E2E key pairs so message history stays readable if this

@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-30-push-1';
+const WORKER_VERSION = '2026-12-30-push-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -495,6 +495,11 @@ function isQuietNow(q, now) {
 async function handlePushSubscribe(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await pushCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  // Account deletion: forget every device, this browser subscribed or not.
+  if (c.body.all === true && c.body.off === true) {
+    await putJson(env, accessToken, `push_subs/${c.number}`, null);
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  }
   let url; try { url = new URL(c.body.endpoint); } catch (e) { url = null; }
   if (!url || url.protocol !== 'https:' || !PUSH_HOSTS.test(url.hostname) || url.port || String(c.body.endpoint).length > 1000) return jsonResp({ error: 'This browser\'s alert service isn\'t supported.' }, 400, corsHeaders);
   const id = (await sha256Hex(c.body.endpoint)).slice(0, 32);
@@ -545,7 +550,9 @@ async function handlePushNotify(req, env, corsHeaders) {
       const devices = Object.entries(all[number].subs).filter(([, d]) => d && !(d.muted || []).includes(chat) && !isQuietNow(d.quiet, now));
       if (!devices.length) continue;
       const user = (await readJson(env, accessToken, `users/${number}`)) || {};
-      if (user.banned === true || user.deleted === true) continue;
+      // An account deleted by an admin never gets to clear its own record.
+      if (user.deleted === true) { await putJson(env, accessToken, `push_subs/${number}`, null); continue; }
+      if (user.banned === true) continue;
       if ([user.blocked, user.blockedMessages].some(l => numberList(l).includes(c.number)) || [sender.blocked, sender.blockedMessages].some(l => numberList(l).includes(number))) continue;
       await putJson(env, accessToken, `push_subs/${number}/last`, now);
       for (const [id, d] of devices.slice(0, 2)) {
@@ -2357,6 +2364,7 @@ async function handleSelfDestruct(req, env, corsHeaders) {
       const up = {};
       for (const [f, v] of Object.entries(gone)) up[`users/${u.number}/${f}`] = v;
       up[`users_private/${u.number}`] = null;
+      up[`push_subs/${u.number}`] = null;
       await patchRoot(env, accessToken, up);
       destroyed++;
     }

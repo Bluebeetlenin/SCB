@@ -31,6 +31,11 @@ let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') +
   await p.waitForTimeout(300);
   const told = calls.filter(c => c.route === 'notify');
   ok(told.length === 1 && told[0].body.chat === 'dm_1111_2222' && !told[0].body.text, 'a sent message asks for one alert, with no text: ' + told.length);
+  await p.evaluate(async () => { await (await pushBrowserSub()).unsubscribe(); await pushSync(); });
+  ok(await p.evaluate(async () => !!(await pushBrowserSub())) && calls.at(-1).route === 'subscribe', 'a subscription the browser dropped is made again');
+  await p.evaluate(() => pushClearAll());
+  ok(calls.some(c => c.body && c.body.all && c.body.off), 'account deletion clears every device');
+  await p.evaluate(async () => { const box = document.getElementById('push-toggle'); box.checked = true; await pushToggle(box); });
   await p.evaluate(async () => { const box = document.getElementById('push-toggle'); box.checked = false; await pushToggle(box); });
   ok(calls.at(-1).body.off === true && await p.evaluate(async () => !(await pushBrowserSub()) && !localStorage.getItem('scb_push')), 'switching off removes the device');
   ok(!errs.length, 'no page errors' + (errs[0] ? ': ' + errs[0] : ''));

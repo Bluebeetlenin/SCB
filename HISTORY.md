@@ -242,3 +242,4 @@ The owner added `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` as Worker secrets (IGD
 - Worker `push-1`: `/push/key`, `/push/subscribe`, `/push/notify`; needs the secret `VAPID_PRIVATE_JWK` (a P-256 private key as JWK). `push_subs/<number>` is in no database rule, so only the Worker reads it. Sign Out Everywhere clears it.
 - Limits: 8 people per message (the Worker's request budget), one alert per person per 30 seconds, mentions-only chats send none. Tests: `worker/test/push.test.mjs`, `push.test.js`.
 - `/api/appstore.js` (the function's source) now redirects to the app.
+- Same day, `push-2`: account deletion (own, admin, self-destruct) and sign-out remove the server's alert record; the service worker always shows a notice for a push (iOS drops sites that don't), closing it at once if the app is open; a subscription the browser dropped is made again.
