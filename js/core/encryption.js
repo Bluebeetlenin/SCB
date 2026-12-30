@@ -858,29 +858,47 @@ async function _wrapForMyself(rawB64){
   return payload;
 }
 
+// Which wrapped copy a cached key was opened from. Someone else removing a member
+// replaces the key, and a device still holding the old one has to notice.
+const _groupKeyFor=new WeakMap();
+async function _openWrappedKey(w){
+  const aes=w.by===me.number?await _myOwnAesKey():await getDmAesKey(w.by);
+  const rawB64=aes?await aesDec(aes,w):null;
+  return rawB64?_importRawAesKey(_unb64(rawB64)):null;
+}
+
 async function getGroupAesKey(c){
   if(!c||!c.key) return null;
-  if(_groupAesCache[c.key]) return _groupAesCache[c.key];
-  if(!c.wrappedKeys||!me) return null;
-  const w=c.wrappedKeys[me.number];
+  const cached=_groupAesCache[c.key];
+  let w=c.wrappedKeys&&me?c.wrappedKeys[me.number]:null;
+  if(cached&&(!w||!_groupKeyFor.has(cached)||_groupKeyFor.get(cached)===(w.ct||''))) return cached;
   if(!w) return null;
   try{
-    let rawB64=null;
+    let key=null;
     if(w.self){
-      rawB64=w.raw;
+      const rawB64=w.raw;
       // Older groups kept this copy readable. Lock it the next time it is used.
       const locked=rawB64?await _wrapForMyself(rawB64):null;
-      if(locked){ c.wrappedKeys[me.number]=locked; _convosDirty=true; saveConvos().catch(e=>console.warn('group key lock save failed',e)); }
+      if(locked){ w=c.wrappedKeys[me.number]=locked; _convosDirty=true; saveConvos().catch(e=>console.warn('group key lock save failed',e)); }
+      if(rawB64) key=await _importRawAesKey(_unb64(rawB64));
     }
-    else{
-      const aes=w.by===me.number?await _myOwnAesKey():await getDmAesKey(w.by);
-      if(aes) rawB64=await aesDec(aes,w);
-    }
-    if(!rawB64) return null;
-    const key=await _importRawAesKey(_unb64(rawB64));
+    else key=await _openWrappedKey(w);
+    if(!key) return null;
+    _groupKeyFor.set(key,w.ct||'');
     _groupAesCache[c.key]=key;
     return key;
   }catch{ return null; }
+}
+
+// The keys this group used before, newest first, to read what was sent with them.
+async function getGroupPastKeys(c){
+  const keys=[];
+  for(const copies of Object.values((c&&c.pastKeys)||{})){
+    const w=copies&&me?copies[me.number]:null;
+    if(!w) continue;
+    try{ const k=await _openWrappedKey(w); if(k) keys.push(k); }catch{}
+  }
+  return keys;
 }
 
 // Rewrap the existing group key for a newly-added member (requires we already hold the group key)
@@ -922,6 +940,17 @@ async function addMemberToGroupKey(c,newMemberNum){
 // them — if wrapping fails for even one remaining member, the whole
 // rotation aborts rather than silently locking that member out (same
 // safety rule addMemberToGroupKey's own comment states).
+const GROUP_PAST_KEYS = 20;
+// The outgoing key's copies for those who stay, so they can still read older messages.
+async function _keptCopies(copies, nums) {
+  const kept = {};
+  for (const num of nums) {
+    let w = copies && copies[num];
+    if (w && w.self) w = num === me.number && w.raw ? await _wrapForMyself(w.raw) : null;
+    if (w) kept[num] = w;
+  }
+  return kept;
+}
 async function rotateGroupKey(c, remainingNums) {
   if (!c || !me || !Array.isArray(remainingNums) || !remainingNums.length) return false;
   const nums = [...new Set(remainingNums.map(Number))];
@@ -930,6 +959,12 @@ async function rotateGroupKey(c, remainingNums) {
   for (const num of nums) {
     if (!bundle.wrapped[num]) return false; // couldn't wrap for someone — abort, don't half-rotate
   }
+  const past = [];
+  for (const copies of [c.wrappedKeys, ...Object.values(c.pastKeys || {})]) {
+    const kept = await _keptCopies(copies, nums);
+    if (Object.keys(kept).length) past.push(kept);
+  }
+  c.pastKeys = past.slice(0, GROUP_PAST_KEYS);
   c.wrappedKeys = bundle.wrapped;
   delete _groupAesCache[c.key]; // the old key this device has cached is now stale too
   return true;
@@ -954,16 +989,29 @@ function quotePending(m){
   const d=_decCache[m.id];
   return !d||!(d.quote||d.quoteFailed);
 }
-async function _openQuote(m,key,entry){
+// Opens what a chat sealed: with its key, or with one it used before.
+function _chatOpener(c,key){
+  let past=null;
+  return async payload=>{
+    let out=key?await aesDec(key,payload):null;
+    if(out==null&&c.pastKeys){
+      past=past||await getGroupPastKeys(c);
+      for(const k of past){ out=await aesDec(k,payload); if(out!=null) break; }
+    }
+    return out;
+  };
+}
+async function _openQuote(m,open,entry){
   if(!(m.replyTo&&m.replyTo.cq)||entry.quote||entry.quoteFailed) return;
-  if(key){ try{ entry.quote=JSON.parse(await aesDec(key,m.replyTo.cq)); }catch{} }
+  try{ entry.quote=JSON.parse(await open(m.replyTo.cq)); }catch{}
   if(!entry.quote) entry.quoteFailed=true;
 }
 async function decryptConvoMessages(c){
   if(!c||!c.messages) return;
   const key=await getConvoAesKey(c);
+  const open=_chatOpener(c,key);
   for(const m of c.messages){
-    if(_decCache[m.id]){ await _openQuote(m,key,_decCache[m.id]); continue; }
+    if(_decCache[m.id]){ await _openQuote(m,open,_decCache[m.id]); continue; }
     const entry={};
     // An E2E message can't be decrypted if the key can't be derived (no key
     // at all) or the derived key doesn't match what it was encrypted with
@@ -971,23 +1019,23 @@ async function decryptConvoMessages(c){
     // completely blank with no indication anything was wrong; textFailed
     // lets msgText() show an honest placeholder instead of nothing.
     if(m.ctext){
-      entry.text = key ? await aesDec(key,m.ctext) : null;
+      entry.text = await open(m.ctext);
       if(entry.text==null) entry.textFailed=true;
     }
-    if(m.cgif&&key){ entry.gif=await aesDec(key,m.cgif); }
-    if(m.cfile&&key){ try{ entry.file=JSON.parse(await aesDec(key,m.cfile)); }catch{} }
+    if(m.cgif&&key){ entry.gif=await open(m.cgif); }
+    if(m.cfile&&key){ try{ entry.file=JSON.parse(await open(m.cfile)); }catch{} }
     if(m.cpoll&&key){
       try{
-        const q=await aesDec(key,m.cpoll.cq);
+        const q=await open(m.cpoll.cq);
         const options=[];
         for(const o of (m.cpoll.options||[])){
-          options.push({text:await aesDec(key,o.ctext),votes:o.votes||[]});
+          options.push({text:await open(o.ctext),votes:o.votes||[]});
         }
         entry.poll={question:q,options,creator:m.cpoll.creator};
       }catch{}
     }
-    if(m.cevt&&key){ try{ entry.event=JSON.parse(await aesDec(key,m.cevt)); }catch{} }
-    await _openQuote(m,key,entry);
+    if(m.cevt&&key){ try{ entry.event=JSON.parse(await open(m.cevt)); }catch{} }
+    await _openQuote(m,open,entry);
     // Cache failures too: an uncached message makes renderMessages() ask for
     // decryption again straight away, forever.
     if(m.cgif||m.cfile||m.cpoll||m.cevt){ if(!Object.keys(entry).length) entry.textFailed=true; }

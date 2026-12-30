@@ -226,3 +226,6 @@ Richer game news and Roblox Top 30 (Dec 29 2026): items carry `images` (up to 3)
 
 ## Dec 29 2026: messages sent during a slow save
 `saveConvos()` gave a later caller the promise of a write that had already left, then marked memory as saved. The message showed as sent and was never written. It now runs another pass and records what was actually sent. Test: `save-in-flight.test.js`.
+
+## Dec 30 2026: group history survives a key change (daily inquiry)
+Kicking, banning or leaving replaces the group key (`rotateGroupKey`) and the old one was dropped, so earlier messages stopped opening after a reload. `conversations/<id>/pastKeys` (newest first, 20 at most) now holds the old key's copies for members who stay; `_chatOpener` tries them when the current key fails. A cached key is reopened when the wrapped copy changes. Lost history is not recovered, and a device on an old version still drops the old key when it removes someone. Test `group-history.test.js`.

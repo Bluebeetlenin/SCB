@@ -373,6 +373,7 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.30';
 const CHANGELOG=[
   {version:'2026.12.30',items:[
+    {icon:'chat',error:'Removing someone from a group made older messages unreadable',fix:'Everyone who stays can still read them from now on'},
     {icon:'chat',error:'On a slow connection, a message sent right after another could vanish',fix:'Every message now waits for its own save'},
   ]},
   {version:'2026.12.29',items:[
