@@ -742,3 +742,8 @@
 741|Thông tin trò chơi từ IGDB
 742|Mở trò chơi
 743|Chưa có tin về trò chơi này.
+744|Khi ứng dụng đã đóng
+745|Báo cho tôi khi có tin nhắn mới
+746|Thông báo không bao giờ hiện ai viết hay viết gì. Cuộc trò chuyện đã tắt tiếng vẫn im lặng.
+747|Trình duyệt này không làm được. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính trước.
+748|Thông báo của trang này đang bị chặn trong cài đặt trình duyệt.

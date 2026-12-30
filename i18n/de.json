@@ -742,5 +742,10 @@
  "Release date": "Erscheinungsdatum",
  "Game details from IGDB": "Spieldetails von IGDB",
  "Open the game": "Spiel öffnen",
- "No news for this game yet.": "Noch keine Neuigkeiten zu diesem Spiel."
+ "No news for this game yet.": "Noch keine Neuigkeiten zu diesem Spiel.",
+ "When the app is closed": "Wenn die App geschlossen ist",
+ "Alert me about new messages": "Bei neuen Nachrichten benachrichtigen",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Die Benachrichtigung zeigt nie, wer was geschrieben hat. Stummgeschaltete Chats bleiben still.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Dieser Browser kann das nicht. Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu.",
+ "Notifications are blocked for this site in your browser settings.": "Benachrichtigungen sind für diese Website in den Browser-Einstellungen blockiert."
 }

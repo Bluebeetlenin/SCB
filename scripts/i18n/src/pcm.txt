@@ -742,3 +742,8 @@
 741|Game details from IGDB
 742|Open di game
 743|No news for dis game yet.
+744|Wen di app don close
+745|Tell me wen new message enter
+746|Di alert no dey ever show who write or wetin dem write. Chat wey you mute go quiet.
+747|Dis browser no fit do am. For iPhone, first add di app to your Home Screen.
+748|Your browser settings don block notification for dis site.

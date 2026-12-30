@@ -742,5 +742,10 @@
  "Release date": "Tanggal rilis",
  "Game details from IGDB": "Detail game dari IGDB",
  "Open the game": "Buka game",
- "No news for this game yet.": "Belum ada berita untuk game ini."
+ "No news for this game yet.": "Belum ada berita untuk game ini.",
+ "When the app is closed": "Saat aplikasi ditutup",
+ "Alert me about new messages": "Beri tahu saya pesan baru",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Pemberitahuan tidak pernah menampilkan siapa atau apa yang ditulis. Obrolan yang dibisukan tetap senyap.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Browser ini tidak bisa melakukannya. Di iPhone, tambahkan dulu aplikasi ke Layar Utama.",
+ "Notifications are blocked for this site in your browser settings.": "Notifikasi untuk situs ini diblokir di pengaturan browser."
 }

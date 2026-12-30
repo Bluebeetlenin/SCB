@@ -742,5 +742,10 @@
  "Release date": "Tarehe ya kutolewa",
  "Game details from IGDB": "Maelezo ya mchezo kutoka IGDB",
  "Open the game": "Fungua mchezo",
- "No news for this game yet.": "Bado hakuna habari za mchezo huu."
+ "No news for this game yet.": "Bado hakuna habari za mchezo huu.",
+ "When the app is closed": "Programu ikiwa imefungwa",
+ "Alert me about new messages": "Nijulishe kuhusu ujumbe mpya",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Arifa haionyeshi kamwe aliyeandika wala alichoandika. Gumzo zilizonyamazishwa hubaki kimya.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Kivinjari hiki hakiwezi kufanya hivyo. Kwenye iPhone, kwanza ongeza programu kwenye Skrini ya Mwanzo.",
+ "Notifications are blocked for this site in your browser settings.": "Arifa za tovuti hii zimezuiwa katika mipangilio ya kivinjari."
 }

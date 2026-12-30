@@ -205,7 +205,11 @@ function sendNotif(title,body,convoKey){
     }catch(e){ console.warn('Notification failed',e); }
   };
   if('serviceWorker' in navigator && navigator.serviceWorker.controller){
-    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,options)).catch(direct);
+    navigator.serviceWorker.ready.then(reg=>{
+      // The app's own notice replaces the contentless closed-app one.
+      if(reg.getNotifications) reg.getNotifications({tag:'scb-push'}).then(old=>old.forEach(n=>n.close())).catch(()=>{});
+      return reg.showNotification(title,options);
+    }).catch(direct);
   }else{
     direct();
   }

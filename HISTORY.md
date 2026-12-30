@@ -236,3 +236,9 @@ The owner added `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` as Worker secrets (IGD
 ## Dec 30 2026: feed cleaning once, live check and report-only notices
 - Timer turns over 10 ms CPU: all runs still report success. The PlayStation and Xbox feeds cleaned each article three times; `longer` now returns the cleaned text (about 15% less on those turns, measured off the Worker). Worker `gamenews-13`.
 - `live-check.js` now ignores report-only CSP notices, as `live-login-check.js` already did (Google's sign-in frame sends one).
+
+## Dec 30 2026: alerts while the app is closed (Web Push)
+- Settings, Notifications: opt-in switch (`js/ui/push.js`, wraps `saveConvos`, mute, Do Not Disturb, quiet hours). `sw.js` shows a fixed "You have a new message"; the push itself is empty.
+- Worker `push-1`: `/push/key`, `/push/subscribe`, `/push/notify`; needs the secret `VAPID_PRIVATE_JWK` (a P-256 private key as JWK). `push_subs/<number>` is in no database rule, so only the Worker reads it. Sign Out Everywhere clears it.
+- Limits: 8 people per message (the Worker's request budget), one alert per person per 30 seconds, mentions-only chats send none. Tests: `worker/test/push.test.mjs`, `push.test.js`.
+- `/api/appstore.js` (the function's source) now redirects to the app.
