@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-30-push-2';
+const WORKER_VERSION = '2026-12-30-gameicons';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -110,6 +110,9 @@ export default {
       }
       if (path === '/gametop' && req.method === 'GET') {
         return await handleGameTop(req, env, corsHeaders);
+      }
+      if (path === '/gameicons' && req.method === 'GET') {
+        return await handleGameIcons(req, env, corsHeaders);
       }
       if (path === '/gamenews' && req.method === 'GET') {
         return await handleGameNews(req, env, corsHeaders);
@@ -1298,6 +1301,43 @@ async function handleGameTop(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const { month, games } = await savedTop(env);
   return jsonResp({ month, games }, 200, corsHeaders);
+}
+// Small square pictures shown beside a game's name. Steam games need none from here:
+// the browser builds their address from the number. A source that fails leaves its games out.
+const ICON_APPS = { fortnite: 1261357853, 'wild-rift': 1480616990, 'teamfight-tactics': 1480616748, playstation: 410896080, xbox: 736179781 };
+async function handleGameIcons(req, env, corsHeaders) {
+  if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
+  const ids = [...new Set((new URL(req.url).searchParams.get('ids') || '').split(','))].filter(x => /^[a-z0-9-]{2,40}$/.test(x)).slice(0, 30);
+  const icons = {}, apple = [], roblox = [];
+  for (const id of ids) {
+    const g = GAME_SOURCES.find(s => s.id === id);
+    const universe = g ? g.roblox : (id.match(/^rbx-(\d{1,15})$/) || [])[1];
+    const app = (g && g.apple) || ICON_APPS[id];
+    if (universe) roblox.push([id, Number(universe)]);
+    else if (app) apple.push([id, app]);
+    else if (g && g.picture) icons[id] = g.picture;
+  }
+  const asks = [];
+  for (let i = 0; i < apple.length; i += 10) {
+    const part = apple.slice(i, i + 10);
+    asks.push(cachedJson(ALLOWED_ORIGIN + '/api/appstore?ids=' + part.map(x => x[1]).join(','), 86400).then(d => {
+      for (const [id, app] of part) {
+        const a = (d.results || []).find(r => r.trackId === app);
+        const url = httpsUrl(a && (a.artworkUrl100 || a.artworkUrl512));
+        if (url) icons[id] = url;
+      }
+    }));
+  }
+  if (roblox.length) {
+    asks.push(cachedJson('https://thumbnails.roblox.com/v1/games/icons?size=150x150&format=Png&universeIds=' + roblox.map(x => x[1]).join(','), 86400).then(d => {
+      for (const [id, universe] of roblox) {
+        const url = httpsUrl(((d.data || []).find(t => t.targetId === universe) || {}).imageUrl);
+        if (url) icons[id] = url;
+      }
+    }));
+  }
+  await Promise.allSettled(asks);
+  return jsonResp({ icons }, 200, corsHeaders);
 }
 async function handleGameSearch(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);

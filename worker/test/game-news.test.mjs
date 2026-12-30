@@ -87,6 +87,19 @@ ok(r.s === 200 && r.d.games.length === 2 && r.d.games[1].id === 'rbx-5', 'the ap
 ok((await get('/gamenews?apps=rbx-5')).d.items.length === 3, 'and follow a game from it');
 r = await get('/gamesearch?q=fort');
 ok(r.d.games[0].id === 'fortnite', 'search finds games that are not on Steam');
+// ---- small pictures beside a game's name
+const beforeIcons = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url);
+  if (u.pathname === '/api/appstore') return new Response(JSON.stringify({ results: u.searchParams.get('ids').split(',').map(Number).map(trackId => ({ trackId, artworkUrl100: 'https://is1-ssl.mzstatic.com/' + trackId + '.jpg' })) }));
+  if (u.pathname === '/v1/games/icons') return new Response(JSON.stringify({ data: u.searchParams.get('universeIds').split(',').map(Number).map(targetId => ({ targetId, imageUrl: 'https://tr.rbxcdn.com/' + targetId + '.png' })) }));
+  return beforeIcons(url, init);
+};
+r = await get('/gameicons?ids=chess-com,fortnite,rbx-5,adopt-me,hytale,valorant,570,../x');
+ok(r.s === 200 && /mzstatic/.test(r.d.icons['chess-com']) && /1261357853/.test(r.d.icons.fortnite), 'App Store games get their app picture');
+ok(r.d.icons['rbx-5'].endsWith('/5.png') && r.d.icons['adopt-me'].endsWith('/383310974.png'), 'Roblox games get their own picture');
+ok(r.d.icons.hytale.startsWith('https://hytale.com/') && Object.keys(r.d.icons).length === 5, 'a game with no picture, or a bad name, is left out');
+globalThis.fetch = beforeIcons;
 // ---- IGDB: asked only when its keys are set, one request for every game
 let body = '';
 const before = globalThis.fetch;

@@ -373,6 +373,7 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.30';
 const CHANGELOG=[
   {version:'2026.12.30',items:[
+    {icon:'sliders',error:'Games were only names, so they were hard to spot',fix:'Each game now shows its picture beside its name'},
     {icon:'chat',error:'You only heard about new messages while the app was open',fix:'Turn on alerts in Settings, under Notifications, to hear about them when it is closed. The Privacy Policy says what that sends'},
     {icon:'sliders',error:'Many games told you little about themselves',fix:'Game news now shows a description, pictures and the release date where known'},
     {icon:'chat',error:'Removing someone from a group made older messages unreadable',fix:'Everyone who stays can still read them from now on'},

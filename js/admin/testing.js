@@ -35,6 +35,7 @@ const SCB_TEST_CHECKLIST = [
     'Create a group, add and remove a member',
     'After removing a member, the others can still read earlier group messages',
     'Follow Valorant or Candy Crush: About this game shows a description, pictures and a release date',
+    'Add a favourite game in Settings: its picture sits in a rounded box beside the name, there, on your profile and in Game Updates',
     'Settings, Notifications: switch on closed-app alerts on a phone, close the app, have someone message you: one alert with no name or text',
     'Message request stays hidden until accepted',
     'Unread counts go up and clear',
