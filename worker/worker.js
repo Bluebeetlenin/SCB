@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-10';
+const WORKER_VERSION = '2026-12-30-gamenews-11';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1084,6 +1084,41 @@ async function sourceItems(g, now) {
       image: pictures[0], images: pictures.slice(1) };
   });
 }
+// Descriptions, pictures and release dates come from IGDB (free for non-commercial use,
+// signed in through Twitch). One request a turn asks for every game by its exact name;
+// a name IGDB spells differently simply gets no details.
+const IGDB_SKIP = ['playstation', 'xbox', 'roblox']; // services, not games
+let _igdbToken = { value: '', until: 0 };
+async function igdbToken(env) {
+  if (Date.now() < _igdbToken.until) return _igdbToken.value;
+  const r = await fetch('https://id.twitch.tv/oauth2/token', { method: 'POST', signal: AbortSignal.timeout(8000),
+    body: new URLSearchParams({ client_id: env.IGDB_CLIENT_ID, client_secret: env.IGDB_CLIENT_SECRET, grant_type: 'client_credentials' }) });
+  if (!r.ok) throw new Error('Twitch ' + r.status);
+  const d = await r.json();
+  _igdbToken = { value: d.access_token, until: Date.now() + Math.max(0, d.expires_in - 3600) * 1000 };
+  return d.access_token;
+}
+const igdbPicture = (image, size) => (image && /^\w+$/.test(image.image_id) ? 'https://images.igdb.com/igdb/image/upload/' + size + '/' + image.image_id + '.jpg' : '');
+async function igdbInfo(env) {
+  const games = GAME_SOURCES.filter(g => !g.roblox && !IGDB_SKIP.includes(g.id));
+  const r = await fetch('https://api.igdb.com/v4/games', { method: 'POST', signal: AbortSignal.timeout(10000),
+    headers: { 'Client-ID': env.IGDB_CLIENT_ID, Authorization: 'Bearer ' + await igdbToken(env), Accept: 'application/json' },
+    body: 'fields name,summary,url,first_release_date,total_rating,total_rating_count,genres.name,platforms.abbreviation,cover.image_id,screenshots.image_id; '
+      + 'where name = (' + games.map(g => JSON.stringify(g.name)).join(',') + '); limit 500;' });
+  if (!r.ok) throw new Error('IGDB ' + r.status);
+  const found = await r.json(), info = {};
+  for (const game of games) {
+    // Several entries can share a name: the most rated one is the one people mean.
+    const d = found.filter(x => x.name === game.name).sort((a, b) => (b.total_rating_count || 0) - (a.total_rating_count || 0))[0];
+    if (!d || !d.summary) continue;
+    const pictures = (d.screenshots || []).map(x => igdbPicture(x, 't_screenshot_big')).concat(igdbPicture(d.cover, 't_cover_big')).filter(Boolean);
+    info[game.id] = { about: true, info: true, title: d.name.slice(0, 160), url: httpsUrl(d.url), time: 0,
+      released: (Number(d.first_release_date) || 0) * 1000, text: plainNews(d.summary), image: pictures[0] || '', images: pictures.slice(1, GAME_SHOTS),
+      facts: gameFacts([d.total_rating && 'IGDB ' + Math.round(d.total_rating) + '/100', d.genres && d.genres[0] && d.genres[0].name,
+        (d.platforms || []).map(p => p.abbreviation).filter(Boolean).slice(0, 4).join(', ')]).slice(0, 160) };
+  }
+  return info;
+}
 async function refreshGameNews(env, now) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   let top = await readJson(env, accessToken, 'game_news/_top').catch(() => null);
@@ -1094,8 +1129,15 @@ async function refreshGameNews(env, now) {
     } catch (e) { console.warn('roblox top', e.message); } // last month's list stays
   }
   const units = gameUnits((top && top.games) || []);
+  if (env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) units.push([{ id: 'igdb' }]);
   const unit = units[Math.floor(now / (60 * 1000)) % units.length], g = unit[0];
   try {
+    if (g.id === 'igdb') {
+      const info = await igdbInfo(env);
+      // An empty answer keeps what was saved before.
+      if (Object.keys(info).length) await putJson(env, accessToken, 'game_news/_info', info);
+      return;
+    }
     const found = g.apple ? await appleItems(unit) : g.roblox ? await robloxItems(unit) : [[g, await sourceItems(g, now)]];
     const saved = {};
     for (const [game, list] of found) {
@@ -1120,6 +1162,15 @@ async function savedTop(env) {
     if (d && d.games) _topCache = { at: Date.now(), month: d.month, games: d.games.map(g => ({ id: g.id, name: g.name })) };
   } catch (e) { console.warn('roblox top', e.message); }
   return _topCache;
+}
+let _infoCache = { at: 0, games: {} };
+async function savedInfo(env, token) {
+  if (Date.now() - _infoCache.at < HOUR_MS) return _infoCache.games;
+  try {
+    const d = await readJson(env, await token, 'game_news/_info');
+    if (d) _infoCache = { at: Date.now(), games: d };
+  } catch (e) { console.warn('game info', e.message); }
+  return _infoCache.games;
 }
 async function handleGameTop(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
@@ -1154,7 +1205,8 @@ async function handleGameNews(req, env, corsHeaders) {
     try {
       if (!/^\d+$/.test(app)) {
         const saved = await readJson(env, await (token = token || getAccessToken(env.SERVICE_ACCOUNT_JSON)), 'game_news/' + app);
-        return Object.values((saved && saved.items) || {}).map(n => ({ ...n, app }));
+        const info = (await savedInfo(env, token))[app];
+        return Object.values((saved && saved.items) || {}).concat(info || []).map(n => ({ ...n, app }));
       }
       // Only the developer's own announcements, not press articles.
       const d = await cachedJson(`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${app}&count=5&maxlength=0&feeds=steam_community_announcements`, 3600);

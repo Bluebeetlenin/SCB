@@ -738,5 +738,7 @@
 737|Onyesha mchezo huu tu
 738|Kuhusu mchezo huu
 739|Ilisasishwa mwisho
-740|Fungua mchezo
-741|Bado hakuna habari za mchezo huu.
+740|Tarehe ya kutolewa
+741|Maelezo ya mchezo kutoka IGDB
+742|Fungua mchezo
+743|Bado hakuna habari za mchezo huu.

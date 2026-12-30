@@ -739,6 +739,8 @@
  "Show only this game": "このゲームだけを表示",
  "About this game": "このゲームについて",
  "Last updated": "最終更新",
+ "Release date": "発売日",
+ "Game details from IGDB": "ゲーム情報提供：IGDB",
  "Open the game": "ゲームを開く",
  "No news for this game yet.": "このゲームのニュースはまだありません。"
 }

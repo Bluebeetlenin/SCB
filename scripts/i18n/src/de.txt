@@ -738,5 +738,7 @@
 737|Nur dieses Spiel zeigen
 738|Über dieses Spiel
 739|Zuletzt aktualisiert
-740|Spiel öffnen
-741|Noch keine Neuigkeiten zu diesem Spiel.
+740|Erscheinungsdatum
+741|Spieldetails von IGDB
+742|Spiel öffnen
+743|Noch keine Neuigkeiten zu diesem Spiel.

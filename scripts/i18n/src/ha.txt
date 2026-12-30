@@ -738,5 +738,7 @@
 737|Nuna wannan wasan kawai
 738|Game da wannan wasa
 739|Sabuntawa ta ƙarshe
-740|Buɗe wasan
-741|Babu labarin wannan wasan tukuna.
+740|Ranar fitarwa
+741|Bayanan wasa daga IGDB
+742|Buɗe wasan
+743|Babu labarin wannan wasan tukuna.

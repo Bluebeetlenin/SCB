@@ -738,5 +738,7 @@
 737|Mostrar só este jogo
 738|Sobre este jogo
 739|Última atualização
-740|Abrir o jogo
-741|Ainda não há notícias deste jogo.
+740|Data de lançamento
+741|Detalhes do jogo do IGDB
+742|Abrir o jogo
+743|Ainda não há notícias deste jogo.

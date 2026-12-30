@@ -738,5 +738,7 @@ All games
 Show only this game
 About this game
 Last updated
+Release date
+Game details from IGDB
 Open the game
 No news for this game yet.
