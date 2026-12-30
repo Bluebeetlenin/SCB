@@ -14,7 +14,7 @@ const SCB_MOVING_DATES = {
 // First match wins, so a single moving day comes before a week-long range it may
 // fall in. from/to are MM-DD and may wrap over New Year.
 const SCB_OCCASIONS = [
-  { id:'newyear',   name:'Happy New Year',        from:'12-30', to:'01-02', logo:['#f5b301','#8b3fbd'], prop:'burst' },
+  { id:'newyear',   name:'Happy New Year',        from:'12-30', to:'01-02', logo:['#6aa8e8','#c478b4'], prop:'burst' },
   { id:'christmas', name:'Merry Christmas',       from:'12-18', to:'12-26', logo:['#d42a2a','#1f7a45'], prop:'santa' },
   { id:'bahrain',   name:'Happy Bahrain National Day', from:'12-16', to:'12-17', logo:['#ce1126','#e8485a'], prop:'flagBH' },
   { id:'diwali',    name:'Happy Diwali',          moving:'diwali',  days:2, logo:['#f5a623','#c2410c'], prop:'lamp' },
@@ -37,7 +37,7 @@ const SCB_OCC_PROPS = {
   pumpkin:'<ellipse cx="12" cy="14" rx="10" ry="8" fill="#f07b12"/><path d="M11 7c0-3 1-4 3-5l1 2c-1 1-2 2-2 3z" fill="#2f7d32"/><path d="M6 12l3-2 1 3zM18 12l-3-2-1 3zM6 16c3 4 9 4 12 0l-3 1-3-1-3 1z" fill="#3a1500"/>',
   leaf:'<path d="M12 2l3 6 6-2-3 7 4 2-8 3-1 4-2-4-8-2 4-3-3-7 6 2z" fill="#d9731a"/>',
   shamrock:'<circle cx="12" cy="7" r="5" fill="#1fa35a"/><circle cx="7" cy="13" r="5" fill="#1fa35a"/><circle cx="17" cy="13" r="5" fill="#1fa35a"/><path d="M11.500 13c0 4-1 7-3 9l2 1c2-3 2.500-6 2.500-10z" fill="#0d6b36"/>',
-  burst:'<g stroke="#f5b301" stroke-width="2.400" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g>',
+  burst:'<g fill="none" stroke="#e8a900" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 3.4"><path d="M12 9V1M15 12h8M12 15v8M9 12H1M14.1 9.9l5.7-5.7M14.1 14.1l5.7 5.7M9.9 14.1l-5.7 5.7M9.9 9.9L4.2 4.2"/></g>',
   heart:'<path d="M12 21S2 14.500 2 8.500A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500C22 14.500 12 21 12 21z" fill="#e0407b"/>',
   lamp:'<path d="M2 13h20c-1 5-5 8-10 8S3 18 2 13z" fill="#c2410c"/><path d="M12 2c4 4 3 9 0 9s-4-5 0-9z" fill="#ffc233"/>',
   moon:'<path d="M15 2a10 10 0 1 0 7 15A8.500 8.500 0 0 1 15 2z" fill="#f5c542"/><path d="M18 5l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z" fill="#f5c542"/>',
@@ -80,7 +80,7 @@ function _occClear(){
   [...root.classList].filter(c=>c==='occ'||c.indexOf('occ-')===0).forEach(c=>root.classList.remove(c));
   document.querySelectorAll('.occ-prop').forEach(n=>n.remove());
   const stops=document.querySelectorAll('#scb-logo-grad stop');
-  ['#4f8ef7','#6b5de8','#8b3fbd'].forEach((c,i)=>{ if(stops[i]) stops[i].setAttribute('stop-color',c); });
+  ['#6aa8e8','#6b62e0','#c478b4'].forEach((c,i)=>{ if(stops[i]) stops[i].setAttribute('stop-color',c); });
 }
 function _occProp(o){
   const span=document.createElement('span');

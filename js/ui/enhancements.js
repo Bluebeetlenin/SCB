@@ -374,6 +374,7 @@ const CHANGELOG_VERSION='2026.12.30';
 const CHANGELOG=[
   {version:'2026.12.30',items:[
     {icon:'sliders',error:'The home screen missed things you care about',fix:'New widgets for friends’ activity, birthdays, game updates and notes'},
+    {icon:'sliders',error:'The logo and the New Year look felt plain and heavy',fix:'A new logo, and a finer firework for New Year'},
     {icon:'bug',error:'A few games, like Fortnite and Valorant, showed letters instead of a picture',fix:'They have pictures now'},
     {icon:'sliders',error:'Games were only names, so they were hard to spot',fix:'Each game now shows its picture beside its name'},
     {icon:'chat',error:'You only heard about new messages while the app was open',fix:'Turn on alerts in Settings, under Notifications, to hear about them when it is closed. The Privacy Policy says what that sends'},
