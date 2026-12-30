@@ -738,5 +738,7 @@
 737|Tampilkan game ini saja
 738|Tentang game ini
 739|Terakhir diperbarui
-740|Buka game
-741|Belum ada berita untuk game ini.
+740|Tanggal rilis
+741|Detail game dari IGDB
+742|Buka game
+743|Belum ada berita untuk game ini.

@@ -34,6 +34,7 @@ const SCB_TEST_CHECKLIST = [
     'Phone or tablet: Enter makes a new line, the button sends and saves edits; Online Status off stays off',
     'Create a group, add and remove a member',
     'After removing a member, the others can still read earlier group messages',
+    'Follow Valorant or Candy Crush: About this game shows a description, pictures and a release date',
     'Message request stays hidden until accepted',
     'Unread counts go up and clear',
     'A scheduled message missed while the app was closed offers Send now or Discard'

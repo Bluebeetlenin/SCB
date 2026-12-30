@@ -87,6 +87,27 @@ ok(r.s === 200 && r.d.games.length === 2 && r.d.games[1].id === 'rbx-5', 'the ap
 ok((await get('/gamenews?apps=rbx-5')).d.items.length === 3, 'and follow a game from it');
 r = await get('/gamesearch?q=fort');
 ok(r.d.games[0].id === 'fortnite', 'search finds games that are not on Steam');
+// ---- IGDB: asked only when its keys are set, one request for every game
+let body = '';
+const before = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url);
+  if (u.hostname === 'id.twitch.tv') return new Response(JSON.stringify({ access_token: 'igdb-tok', expires_in: 5000000 }));
+  if (u.hostname === 'api.igdb.com') { body = init.body; return new Response(JSON.stringify([
+    { name: 'Valorant', total_rating_count: 1, summary: 'A copy', url: 'https://www.igdb.com/games/copy' },
+    { name: 'Valorant', total_rating_count: 90, total_rating: 80.4, summary: 'A <b>shooter</b>', url: 'https://www.igdb.com/games/valorant', first_release_date: 1591056000,
+      genres: [{ name: 'Shooter' }], platforms: [{ abbreviation: 'PC' }], cover: { image_id: 'co1' }, screenshots: [{ image_id: 'sc1' }, { image_id: '../x' }] }])); }
+  return before(url, init);
+};
+const keyed = { ...env, IGDB_CLIENT_ID: 'id', IGDB_CLIENT_SECRET: 'sec' };
+for (let run = 0; run < 29; run++) if (!saved['game_news/_info']) await worker.scheduled({ scheduledTime: run * 60 * 1000 }, keyed);
+const info = (saved['game_news/_info'] || {}).valorant || {};
+ok(body.includes('"Valorant"') && !body.includes('"Xbox"') && !body.includes('(Roblox)'), 'IGDB is asked for games only, by name');
+ok(info.text === 'A shooter' && info.url.endsWith('/valorant') && info.released === 1591056000000 && info.facts === 'IGDB 80/100 · Shooter · PC', 'the most rated match is kept: ' + JSON.stringify(info));
+ok(info.image.endsWith('/t_screenshot_big/sc1.jpg') && info.images.join().endsWith('/t_cover_big/co1.jpg') && info.images.length === 1, 'pictures are built from checked ids');
+r = await get('/gamenews?apps=valorant');
+ok(r.d.items.some(i => i.info && i.app === 'valorant') && r.d.items.some(i => !i.info), 'the details come with the news');
+globalThis.fetch = before;
 const kept = JSON.stringify(saved);
 globalThis.fetch = async (url, init) => new URL(url).hostname.includes('googleapis') || String(url).includes('firebasedatabase') ? steamFetch(url, init) : new Response('', { status: 500 });
 await worker.scheduled({ scheduledTime: 0 }, env);

@@ -197,8 +197,9 @@ function _gameUpdate(item,name,shown){
 function gamePost(items,name){
   const card=_gameEl('article','update-card');
   const about=items.find(i=>i.about), updates=items.filter(i=>!i.about).sort((a,b)=>b.time-a.time);
-  const lead=about||updates[0], steam=Number.isInteger(lead.app);
-  const src=steam ? 'https://cdn.akamai.steamstatic.com/steam/apps/'+lead.app+'/header.jpg' : (lead.image||(updates[0]&&updates[0].image));
+  // IGDB's details sit under the news and only lead a post that has none.
+  const lead=(about&&!about.info?about:updates[0])||about, steam=Number.isInteger(lead.app);
+  const src=steam ? 'https://cdn.akamai.steamstatic.com/steam/apps/'+lead.app+'/header.jpg' : (lead.image||(updates[0]&&updates[0].image)||(about&&about.image));
   const shown=new Set([src]);
   if(_https(src)){
     // App icons are square; a wide banner crop would cut them.
@@ -208,16 +209,19 @@ function gamePost(items,name){
     card.appendChild(art);
   } else card.appendChild(_gameTile(name));
   const game=_gameEl('h3','update-card-channel',name); game.translate=false; card.appendChild(game);
-  const facts=(about&&about.facts)||(updates[0]&&updates[0].facts);
+  const facts=(about&&!about.info&&about.facts)||(updates[0]&&updates[0].facts)||(about&&about.facts);
   if(facts) card.appendChild(_gameEl('div','game-card-facts',facts));
   updates.forEach(i=>card.appendChild(_gameUpdate(i,name,shown)));
   if(about){
     card.appendChild(_gameEl('h4','game-about-head','About this game'));
     card.appendChild(_gameUpdate(about,name,shown));
-    const when=_gameEl('div','update-card-time');
-    when.append(_gameEl('span','','Last updated'),' '+_gameDate(about.time));
-    card.appendChild(when);
-    if(_https(about.url)) card.appendChild(_gameLink(about.url,'Open the game','game-card-link'));
+    const date=about.info?about.released:about.time;
+    if(date){
+      const when=_gameEl('div','update-card-time');
+      when.append(_gameEl('span','',about.info?'Release date':'Last updated'),' '+_gameDate(date));
+      card.appendChild(when);
+    }
+    if(_https(about.url)) card.appendChild(_gameLink(about.url,about.info?'Game details from IGDB':'Open the game','game-card-link'));
   }
   return card;
 }

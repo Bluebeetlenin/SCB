@@ -738,5 +738,7 @@
 737|Show only dis game
 738|About dis game
 739|Last update
-740|Open di game
-741|No news for dis game yet.
+740|Di day e komot
+741|Game details from IGDB
+742|Open di game
+743|No news for dis game yet.

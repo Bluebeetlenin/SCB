@@ -373,6 +373,7 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2026.12.30';
 const CHANGELOG=[
   {version:'2026.12.30',items:[
+    {icon:'sliders',error:'Many games told you little about themselves',fix:'Game news now shows a description, pictures and the release date where known'},
     {icon:'chat',error:'Removing someone from a group made older messages unreadable',fix:'Everyone who stays can still read them from now on'},
     {icon:'chat',error:'On a slow connection, a message sent right after another could vanish',fix:'Every message now waits for its own save'},
   ]},

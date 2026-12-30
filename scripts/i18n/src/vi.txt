@@ -738,5 +738,7 @@
 737|Chỉ hiện trò chơi này
 738|Về trò chơi này
 739|Cập nhật lần cuối
-740|Mở trò chơi
-741|Chưa có tin về trò chơi này.
+740|Ngày phát hành
+741|Thông tin trò chơi từ IGDB
+742|Mở trò chơi
+743|Chưa có tin về trò chơi này.
