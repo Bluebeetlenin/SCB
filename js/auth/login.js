@@ -1784,6 +1784,7 @@ function logOut(asked){
   // entry lingers in the account's device list until the next successful
   // logout or a manual revoke, which is harmless.
   const tidy=(async()=>{
+    if(typeof pushForget==='function') await pushForget();
     try{
       const users = await getUsers();
       const u = users.find(x=>x.number===me.number);

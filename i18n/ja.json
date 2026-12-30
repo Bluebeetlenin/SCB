@@ -742,5 +742,10 @@
  "Release date": "発売日",
  "Game details from IGDB": "ゲーム情報提供：IGDB",
  "Open the game": "ゲームを開く",
- "No news for this game yet.": "このゲームのニュースはまだありません。"
+ "No news for this game yet.": "このゲームのニュースはまだありません。",
+ "When the app is closed": "アプリを閉じているとき",
+ "Alert me about new messages": "新着メッセージを通知する",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "通知には送信者も内容も表示されません。ミュートしたチャットは通知されません。",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "このブラウザでは利用できません。iPhoneでは、先にアプリをホーム画面に追加してください。",
+ "Notifications are blocked for this site in your browser settings.": "ブラウザの設定で、このサイトの通知がブロックされています。"
 }

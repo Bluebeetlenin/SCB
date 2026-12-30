@@ -742,5 +742,10 @@
  "Release date": "रिलीज़ की तारीख",
  "Game details from IGDB": "IGDB से गेम की जानकारी",
  "Open the game": "गेम खोलें",
- "No news for this game yet.": "इस गेम की अभी कोई खबर नहीं है।"
+ "No news for this game yet.": "इस गेम की अभी कोई खबर नहीं है।",
+ "When the app is closed": "जब ऐप बंद हो",
+ "Alert me about new messages": "नए संदेशों की सूचना दें",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "सूचना में कभी नहीं दिखता कि किसने लिखा या क्या लिखा। म्यूट की गई चैट शांत रहती हैं।",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "यह ब्राउज़र ऐसा नहीं कर सकता। iPhone पर पहले ऐप को होम स्क्रीन पर जोड़ें।",
+ "Notifications are blocked for this site in your browser settings.": "ब्राउज़र सेटिंग में इस साइट की सूचनाएँ ब्लॉक हैं।"
 }

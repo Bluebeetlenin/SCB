@@ -702,8 +702,9 @@ async function scbEndSession(first){
 function forceLocalLogout(reason){
   try{ if(typeof leaveVoiceChannel==='function') leaveVoiceChannel(); }catch{}
   alert(scbErr('SCB-AUTH-01',reason||'This device was signed out remotely.'));
+  const forgot=typeof pushForget==='function'?pushForget():undefined;
   clearLocalSessionPreservingE2EKeys();
-  scbEndSession();
+  scbEndSession(forgot);
 }
 // The database changes sign-in settings (password, 2FA, passkeys, recovery) only within
 // 15 minutes of signing in. Say so before the person fills anything in.

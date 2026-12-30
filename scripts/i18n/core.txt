@@ -742,3 +742,8 @@ Release date
 Game details from IGDB
 Open the game
 No news for this game yet.
+When the app is closed
+Alert me about new messages
+The alert never shows who wrote or what they wrote. Muted chats stay quiet.
+This browser can't do that. On an iPhone, add the app to your Home Screen first.
+Notifications are blocked for this site in your browser settings.

@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-30-gamenews-13';
+const WORKER_VERSION = '2026-12-30-push-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -167,6 +167,16 @@ export default {
 
       if (path === '/sessions/revoke' && req.method === 'POST') {
         return await handleSessionsRevoke(req, env, corsHeaders);
+      }
+
+      if (path === '/push/key' && req.method === 'GET') {
+        return handlePushKey(env, corsHeaders);
+      }
+      if (path === '/push/subscribe' && req.method === 'POST') {
+        return await handlePushSubscribe(req, env, corsHeaders);
+      }
+      if (path === '/push/notify' && req.method === 'POST') {
+        return await handlePushNotify(req, env, corsHeaders);
       }
 
       if (path === '/admin/devkey' && req.method === 'POST') {
@@ -440,8 +450,112 @@ async function handleSessionsRevoke(req, env, corsHeaders) {
     });
     if (!r.ok) return jsonResp({ error: 'Could not sign out your other devices. Please try again.' }, 502, corsHeaders);
     await putJson(env, accessToken, `sessions_after/${number}`, now);
+    // Devices that were signed out stop getting alerts too.
+    await putJson(env, accessToken, `push_subs/${number}`, null).catch(e => console.warn('push clear', e.message));
     return jsonResp({ ok: true }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not sign out your other devices. Please try again.' }, 502, corsHeaders); }
+}
+// Closed-app alerts (Web Push). The push carries no content at all: the browser
+// shows a fixed "new message" line, so nothing private passes through the push service.
+// push_subs/ is in no database rule, so only this Worker can read it.
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
+const PUSH_DEVICES = 5, PUSH_PEOPLE = 8, PUSH_GAP_MS = 30 * 1000;
+const b64uBytes = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function vapidKeys(env) {
+  if (!env.VAPID_PRIVATE_JWK) return null;
+  try {
+    const jwk = JSON.parse(env.VAPID_PRIVATE_JWK);
+    const raw = new Uint8Array([4, ...new Uint8Array(base64urlDecodeToBuffer(jwk.x)), ...new Uint8Array(base64urlDecodeToBuffer(jwk.y))]);
+    return { jwk, publicKey: b64uBytes(raw) };
+  } catch (e) { console.error('VAPID key unreadable'); return null; }
+}
+function handlePushKey(env, corsHeaders) {
+  const keys = vapidKeys(env);
+  return keys ? jsonResp({ key: keys.publicKey }, 200, corsHeaders) : jsonResp({ error: 'Alerts are not set up yet.' }, 503, corsHeaders);
+}
+async function pushCaller(req, env, corsHeaders, accessToken) {
+  let body; try { body = await req.json(); } catch (e) { return { err: jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders) }; }
+  let claims; try { claims = await verifyFirebaseIdToken(body && body.idToken, env); } catch (e) { return { err: jsonResp({ error: 'Sign in again' }, 401, corsHeaders) }; }
+  const number = claims.number;
+  if (!ACCOUNT_KEY.test(number)) return { err: jsonResp({ error: 'Sign in again' }, 401, corsHeaders) };
+  if (!(await takeSlot(env, 'push_calls', number, 30, 60 * 1000))) return { err: jsonResp({ error: 'Too many requests' }, 429, corsHeaders) };
+  if (await sessionEnded(env, accessToken, claims)) return { err: jsonResp({ error: 'Sign in again' }, 401, corsHeaders) };
+  return { body, number };
+}
+function cleanQuiet(q) {
+  const ok = n => Number.isInteger(n) && n >= 0 && n < 1440;
+  return q && ok(q.from) && ok(q.to) && Number.isInteger(q.offset) && Math.abs(q.offset) <= 900 ? { from: q.from, to: q.to, offset: q.offset } : null;
+}
+function isQuietNow(q, now) {
+  if (!q || q.from === q.to) return false;
+  // offset is what Date.getTimezoneOffset() gave on that device: minutes behind UTC.
+  const local = ((Math.floor(now / 60000) - q.offset) % 1440 + 1440) % 1440;
+  return q.from < q.to ? local >= q.from && local < q.to : local >= q.from || local < q.to;
+}
+async function handlePushSubscribe(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await pushCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  let url; try { url = new URL(c.body.endpoint); } catch (e) { url = null; }
+  if (!url || url.protocol !== 'https:' || !PUSH_HOSTS.test(url.hostname) || url.port || String(c.body.endpoint).length > 1000) return jsonResp({ error: 'This browser\'s alert service isn\'t supported.' }, 400, corsHeaders);
+  const id = (await sha256Hex(c.body.endpoint)).slice(0, 32);
+  const all = (await readJson(env, accessToken, 'push_subs')) || {};
+  // One browser belongs to whoever signed in on it last.
+  for (const [number, entry] of Object.entries(all)) {
+    if (number !== c.number && entry && entry.subs && entry.subs[id]) await putJson(env, accessToken, `push_subs/${number}/subs/${id}`, null);
+  }
+  const mine = { ...((all[c.number] || {}).subs || {}) };
+  if (c.body.off === true) delete mine[id];
+  else {
+    const muted = Array.isArray(c.body.muted) ? c.body.muted.filter(k => typeof k === 'string' && /^[\w-]{1,80}$/.test(k)).slice(0, 200) : [];
+    mine[id] = { endpoint: c.body.endpoint, at: Date.now(), muted, quiet: cleanQuiet(c.body.quiet) };
+  }
+  const keep = Object.entries(mine).sort((a, b) => b[1].at - a[1].at).slice(0, PUSH_DEVICES);
+  await putJson(env, accessToken, `push_subs/${c.number}/subs`, keep.length ? Object.fromEntries(keep) : null);
+  return jsonResp({ ok: true }, 200, corsHeaders);
+}
+async function sendPush(keys, endpoint) {
+  const claim = { aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 3600, sub: ALLOWED_ORIGIN };
+  const unsigned = b64u(JSON.stringify({ alg: 'ES256', typ: 'JWT' })) + '.' + b64u(JSON.stringify(claim));
+  const key = await crypto.subtle.importKey('jwk', keys.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned));
+  const r = await fetch(endpoint, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(5000),
+    headers: { TTL: '86400', Urgency: 'high', Authorization: `vapid t=${unsigned}.${b64uBytes(sig)}, k=${keys.publicKey}` } });
+  return r.status;
+}
+const numberList = v => Object.values(v || {}).map(String);
+async function handlePushNotify(req, env, corsHeaders) {
+  const keys = vapidKeys(env);
+  if (!keys) return jsonResp({ error: 'Alerts are not set up yet.' }, 503, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await pushCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const chat = String(c.body.chat || '');
+  if (!/^[\w-]{1,80}$/.test(chat)) return jsonResp({ error: 'Unknown chat' }, 400, corsHeaders);
+  const members = await readJson(env, accessToken, `conversations/${chat}/memberSet`);
+  if (!members || !members[c.number]) return jsonResp({ error: 'Not a member of this chat' }, 403, corsHeaders);
+  if (await lockdownActive(env, accessToken)) return jsonResp({ sent: 0 }, 200, corsHeaders);
+  const sender = (await readJson(env, accessToken, `users/${c.number}`)) || {};
+  if (sender.banned === true || sender.deleted === true || sender.shadowMuted === true) return jsonResp({ sent: 0 }, 200, corsHeaders);
+  const all = (await readJson(env, accessToken, 'push_subs')) || {};
+  const now = Date.now();
+  // Only people with a device signed up cost anything, which keeps under the request limit.
+  const people = Object.keys(members).filter(n => n !== c.number && ACCOUNT_KEY.test(n) && all[n] && all[n].subs && !(now - all[n].last < PUSH_GAP_MS)).slice(0, PUSH_PEOPLE);
+  let sent = 0;
+  for (const number of people) {
+    try {
+      const devices = Object.entries(all[number].subs).filter(([, d]) => d && !(d.muted || []).includes(chat) && !isQuietNow(d.quiet, now));
+      if (!devices.length) continue;
+      const user = (await readJson(env, accessToken, `users/${number}`)) || {};
+      if (user.banned === true || user.deleted === true) continue;
+      if ([user.blocked, user.blockedMessages].some(l => numberList(l).includes(c.number)) || [sender.blocked, sender.blockedMessages].some(l => numberList(l).includes(number))) continue;
+      await putJson(env, accessToken, `push_subs/${number}/last`, now);
+      for (const [id, d] of devices.slice(0, 2)) {
+        const status = await sendPush(keys, d.endpoint);
+        if (status === 404 || status === 410) await putJson(env, accessToken, `push_subs/${number}/subs/${id}`, null);
+        else if (status < 300) sent++;
+      }
+    } catch (e) { console.warn('push', e.message); }
+  }
+  return jsonResp({ sent }, 200, corsHeaders);
 }
 async function handleParentPending(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);

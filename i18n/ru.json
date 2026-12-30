@@ -742,5 +742,10 @@
  "Release date": "Дата выхода",
  "Game details from IGDB": "Сведения об игре из IGDB",
  "Open the game": "Открыть игру",
- "No news for this game yet.": "Пока нет новостей об этой игре."
+ "No news for this game yet.": "Пока нет новостей об этой игре.",
+ "When the app is closed": "Когда приложение закрыто",
+ "Alert me about new messages": "Сообщать о новых сообщениях",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "В уведомлении не видно, кто и что написал. Чаты без звука остаются тихими.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Этот браузер так не умеет. На iPhone сначала добавьте приложение на экран «Домой».",
+ "Notifications are blocked for this site in your browser settings.": "Уведомления для этого сайта заблокированы в настройках браузера."
 }

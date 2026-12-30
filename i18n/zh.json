@@ -742,5 +742,10 @@
  "Release date": "发行日期",
  "Game details from IGDB": "游戏资料来自 IGDB",
  "Open the game": "打开游戏",
- "No news for this game yet.": "这个游戏暂时没有消息。"
+ "No news for this game yet.": "这个游戏暂时没有消息。",
+ "When the app is closed": "应用关闭时",
+ "Alert me about new messages": "有新消息时提醒我",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "提醒中绝不会显示发送者或内容。已静音的聊天保持安静。",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "此浏览器无法实现。在 iPhone 上，请先将应用添加到主屏幕。",
+ "Notifications are blocked for this site in your browser settings.": "浏览器设置中已阻止此网站的通知。"
 }

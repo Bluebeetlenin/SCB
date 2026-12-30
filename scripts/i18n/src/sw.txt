@@ -742,3 +742,8 @@
 741|Maelezo ya mchezo kutoka IGDB
 742|Fungua mchezo
 743|Bado hakuna habari za mchezo huu.
+744|Programu ikiwa imefungwa
+745|Nijulishe kuhusu ujumbe mpya
+746|Arifa haionyeshi kamwe aliyeandika wala alichoandika. Gumzo zilizonyamazishwa hubaki kimya.
+747|Kivinjari hiki hakiwezi kufanya hivyo. Kwenye iPhone, kwanza ongeza programu kwenye Skrini ya Mwanzo.
+748|Arifa za tovuti hii zimezuiwa katika mipangilio ya kivinjari.

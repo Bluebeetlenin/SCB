@@ -149,6 +149,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Destructive or editing admin actions need the developer key (`js/admin/devkey.js`, Worker `/admin/devkey`, permission `dev_key`). Add new ones to `DEVKEY_ACTIONS`. A test that calls one stubs `window.devKeyAllow` (`openApp` already does), or it waits for a code nobody types.
 - The Worker counts every sign-in try before checking it (address, address + account, account). Tests with a fake database need ETags: import `worker/test/lib/etag.mjs`.
 - Parents approve a child through the Worker with a code emailed to them; browsers never write another account's consent. Unused-account removal runs on the Worker (`/admin/self-destruct`).
+- Closed-app alerts: `js/ui/push.js`, `sw.js`, Worker `/push/*`, secret `VAPID_PRIVATE_JWK`. The push stays empty: never put names or text in it.
 - `script-src` names the exact CDN files. A new or upgraded script needs its path in `vercel.json`.
 - Uploads up to 10 MB are encrypted (`scbSealFile`) and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.

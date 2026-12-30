@@ -742,5 +742,10 @@
  "Release date": "విడుదల తేదీ",
  "Game details from IGDB": "IGDB నుండి గేమ్ వివరాలు",
  "Open the game": "గేమ్ తెరవండి",
- "No news for this game yet.": "ఈ గేమ్ వార్తలు ఇంకా లేవు."
+ "No news for this game yet.": "ఈ గేమ్ వార్తలు ఇంకా లేవు.",
+ "When the app is closed": "యాప్ మూసి ఉన్నప్పుడు",
+ "Alert me about new messages": "కొత్త సందేశాల గురించి తెలియజేయండి",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "ఎవరు రాశారో, ఏమి రాశారో నోటిఫికేషన్‌లో ఎప్పుడూ కనిపించదు. మ్యూట్ చేసిన చాట్‌లు నిశ్శబ్దంగా ఉంటాయి.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "ఈ బ్రౌజర్ ఆ పని చేయలేదు. iPhoneలో ముందుగా యాప్‌ను హోమ్ స్క్రీన్‌కు జోడించండి.",
+ "Notifications are blocked for this site in your browser settings.": "బ్రౌజర్ సెట్టింగ్‌లలో ఈ సైట్ నోటిఫికేషన్‌లు బ్లాక్ చేయబడ్డాయి."
 }

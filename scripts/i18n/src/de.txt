@@ -742,3 +742,8 @@
 741|Spieldetails von IGDB
 742|Spiel öffnen
 743|Noch keine Neuigkeiten zu diesem Spiel.
+744|Wenn die App geschlossen ist
+745|Bei neuen Nachrichten benachrichtigen
+746|Die Benachrichtigung zeigt nie, wer was geschrieben hat. Stummgeschaltete Chats bleiben still.
+747|Dieser Browser kann das nicht. Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu.
+748|Benachrichtigungen sind für diese Website in den Browser-Einstellungen blockiert.

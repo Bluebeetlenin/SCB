@@ -742,5 +742,10 @@
  "Release date": "Ngày phát hành",
  "Game details from IGDB": "Thông tin trò chơi từ IGDB",
  "Open the game": "Mở trò chơi",
- "No news for this game yet.": "Chưa có tin về trò chơi này."
+ "No news for this game yet.": "Chưa có tin về trò chơi này.",
+ "When the app is closed": "Khi ứng dụng đã đóng",
+ "Alert me about new messages": "Báo cho tôi khi có tin nhắn mới",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Thông báo không bao giờ hiện ai viết hay viết gì. Cuộc trò chuyện đã tắt tiếng vẫn im lặng.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Trình duyệt này không làm được. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính trước.",
+ "Notifications are blocked for this site in your browser settings.": "Thông báo của trang này đang bị chặn trong cài đặt trình duyệt."
 }

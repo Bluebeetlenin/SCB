@@ -742,5 +742,10 @@
  "Release date": "تاريخ الإصدار",
  "Game details from IGDB": "تفاصيل اللعبة من IGDB",
  "Open the game": "افتح اللعبة",
- "No news for this game yet.": "مفيش أخبار للعبة دي لسه."
+ "No news for this game yet.": "مفيش أخبار للعبة دي لسه.",
+ "When the app is closed": "عندما يكون التطبيق مغلقًا",
+ "Alert me about new messages": "نبّهني بالرسائل الجديدة",
+ "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "لا يُظهر التنبيه من كتب ولا ما كتبه. المحادثات المكتومة تبقى صامتة.",
+ "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "هذا المتصفح لا يدعم ذلك. على iPhone، أضف التطبيق إلى الشاشة الرئيسية أولًا.",
+ "Notifications are blocked for this site in your browser settings.": "الإشعارات محظورة لهذا الموقع في إعدادات المتصفح."
 }

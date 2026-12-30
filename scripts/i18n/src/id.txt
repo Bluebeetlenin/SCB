@@ -742,3 +742,8 @@
 741|Detail game dari IGDB
 742|Buka game
 743|Belum ada berita untuk game ini.
+744|Saat aplikasi ditutup
+745|Beri tahu saya pesan baru
+746|Pemberitahuan tidak pernah menampilkan siapa atau apa yang ditulis. Obrolan yang dibisukan tetap senyap.
+747|Browser ini tidak bisa melakukannya. Di iPhone, tambahkan dulu aplikasi ke Layar Utama.
+748|Notifikasi untuk situs ini diblokir di pengaturan browser.
