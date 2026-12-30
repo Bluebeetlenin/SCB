@@ -32,6 +32,9 @@ async function pushSync() {
   try {
     const sub = await pushBrowserSub();
     if (sub) await pushPost('subscribe', { endpoint: sub.endpoint, off: !!dndEnabled, ...pushPrefs() });
+    // The browser can drop a subscription by itself: make a new one, or show the switch as off.
+    else if (Notification.permission === 'granted') await pushEnable();
+    else { await pushForget(); const box = document.getElementById('push-toggle'); if (box) box.checked = false; }
   } catch (e) { console.warn('alert settings not saved', e.message); }
 }
 async function pushEnable() {
@@ -53,21 +56,26 @@ async function pushForget() {
     localStorage.removeItem(PUSH_FLAG);
     if (!pushSupported()) return;
     const sub = await pushBrowserSub();
-    if (sub) await sub.unsubscribe();
+    if (!sub) return;
+    // Unsubscribe first: sign-out reloads the page and may not wait for the server.
+    await sub.unsubscribe();
+    await pushPost('subscribe', { endpoint: sub.endpoint, off: true });
   } catch (e) { console.warn('alerts not switched off', e.message); }
 }
 async function pushToggle(box) {
   box.disabled = true;
   try {
     if (box.checked) await pushEnable();
-    else {
-      const sub = await pushBrowserSub();
-      if (sub) await pushPost('subscribe', { endpoint: sub.endpoint, off: true }).catch(() => {});
-      await pushForget();
-    }
+    else await pushForget();
   } catch (e) { showToast('Could not save', e.message); }
   box.checked = pushWanted();
   box.disabled = false;
+}
+
+// Account deletion removes the records for every device, not only this one.
+async function pushClearAll() {
+  await pushPost('subscribe', { off: true, all: true }).catch(e => console.warn('alert records not cleared', e.message));
+  await pushForget();
 }
 
 // After a save, tell the Worker about chats where my own new message just went out.

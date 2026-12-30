@@ -20,6 +20,17 @@ function runSw(clientsList, data) {
   t('click with no window open opens the site', l.closed && l.opened === '/', JSON.stringify(l));
   l = await runSw(false, undefined);
   t('click with no data does not crash', l.closed && l.opened === '/', JSON.stringify(l));
+  for (const open of [false, true]) {
+    const handlers = {}, shown = [], notes = [];
+    const self = { addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting() {}, registration: {
+      showNotification: (title, o) => { shown.push(o); notes.push({ closed: false, close() { this.closed = true; } }); return Promise.resolve(); },
+      getNotifications: () => Promise.resolve(notes) } };
+    const clients = { matchAll: () => Promise.resolve(open ? [{ visibilityState: 'visible' }] : []) };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8'), { self, clients });
+    let p; handlers.push({ waitUntil: x => { p = x; } }); await p;
+    t('a push always shows a notice' + (open ? ', silently and at once removed while the app is open' : ''),
+      shown.length === 1 && shown[0].silent === open && notes[0].closed === open, JSON.stringify({ shown, notes }));
+  }
 
   const b = await chromium.launch(); const { p, errs } = await openApp(b);
   await p.evaluate(() => {
