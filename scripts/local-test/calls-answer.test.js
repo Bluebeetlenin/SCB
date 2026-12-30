@@ -46,6 +46,27 @@ const ok = (name, cond, extra) => { console.log((cond ? '  PASS ' : '  FAIL ') +
   const said = await p.evaluate(async () => { let t = ''; window.showToast = a => { t = a; }; const real = _answerRingingCall; let go; _answerRingingCall = () => new Promise(r => { go = r; }); _incomingCallPairKey = '1111_2222'; _incomingCallFrom = 2222; _incomingCallFromName = 'Bob'; const done = acceptIncomingCall(); await new Promise(r => setTimeout(r, 1900)); const seen = t; go(true); await done; _answerRingingCall = real; return seen; });
   ok('answering with no connection says it is connecting', said === 'Connecting…', said);
 
+  // Leaving a voice chat or hanging up must not stop later calls from ringing.
+  await p.evaluate(async k => { cleanupIncomingWatcher(); closeModal('incoming-call-modal'); await fbdb.ref(k).remove(); voiceChannelActive = { path: 'voice/grp_one_voice', label: 'Voice', sessionStart: Date.now() }; leaveVoiceChannel(); }, KEY);
+  await ring(0);
+  ok('a call still rings after leaving a voice chat', await ringing());
+
+  // The same listener tells video call cards which calls are still going.
+  const live = await p.evaluate(async () => { await fbdb.ref('calls/live_abc/dev1').set(true); await new Promise(r => setTimeout(r, 300)); return _liveHere.abc === true; });
+  ok('and video calls started afterwards are still seen as running', live);
+
+  // A join the database refuses must not leave the microphone on with no way to leave.
+  const refused = await p.evaluate(async () => {
+    let stopped = false;
+    const stream = { getTracks: () => [{ stop: () => { stopped = true; } }], getAudioTracks: () => [] };
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => stream } });
+    __fake.denyWrite.push(/^\/voice\//);
+    const joined = await _startVoiceSession('voice/grp_one_voice', 'Voice');
+    __fake.denyWrite.pop();
+    return { joined, stopped, active: !!voiceChannelActive };
+  });
+  ok('a refused voice join switches the microphone off', !refused.joined && refused.stopped && !refused.active, refused);
+
   ok('no page errors', !errs.length, errs);
   await b.close();
   process.exit(failed ? 1 : 0);

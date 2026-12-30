@@ -249,3 +249,6 @@ The owner added `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` as Worker secrets (IGD
 - Same day: home widgets Currently, Birthdays, Game updates and Note to self (`js/dashboard/more-widgets.js`, loaded after `friends.js`; test `more-widgets.test.js`). Currently shows friends only: Spotify (`users/<n>/musicNowPlaying`, 5 minutes), linked Syntax games, then their "Playing now" list while online. Every widget heading now has a line icon.
 - Same day: Admin Panel help (`js/admin/help.js`, a collapsed line above the tabs): what the tab is for, what your permissions let you do, tap-to-explain words, and your tabs. Update `ADMIN_HELP` when a tab changes. Test: `admin-help.test.js`. No What's New line: admin only.
 - Same day: games no store pictures (Fortnite, Valorant, League of Legends, World of Warcraft) use the square `t_thumb` crop of their IGDB cover, kept a day in the Worker's memory (`igdbCovers`).
+
+## Dec 31 2026: calls stopped ringing after a voice chat (daily inquiry)
+`leaveVoiceChannel()` detached the `calls` listener that only sign-in attaches, so after any call or voice channel nothing rang and new video call cards read "Ended" until a reload. It now stays attached (every sign-out reloads the page). A refused or stuck voice join also switches the microphone off. Test `calls-answer.test.js`.

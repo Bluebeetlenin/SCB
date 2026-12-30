@@ -370,8 +370,12 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.30';
+const CHANGELOG_VERSION='2026.12.31';
 const CHANGELOG=[
+  {version:'2026.12.31',items:[
+    {icon:'phone',error:'After one call or voice chat, later calls did not ring until you reloaded',fix:'Calls keep ringing'},
+    {icon:'phone',error:'If joining a voice chat failed, the microphone could stay on',fix:'It switches off and tells you'}
+  ]},
   {version:'2026.12.30',items:[
     {icon:'sliders',error:'The home screen missed things you care about',fix:'New widgets for friends’ activity, birthdays, game updates and notes'},
     {icon:'bug',error:'A few games, like Fortnite and Valorant, showed letters instead of a picture',fix:'They have pictures now'},

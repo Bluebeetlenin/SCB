@@ -277,8 +277,17 @@ async function _startVoiceSession(path,label){
   voicePeers={};
   _startingVoiceSession=false; // voiceChannelActive now guards future calls
   const myRef=fbdb.ref(path+'/participants/'+me.number);
-  await myRef.set({name:me.name,joinedAt:Date.now()});
-  myRef.onDisconnect().remove();
+  // The voice bar (and its Leave button) only appears further down, so a refused
+  // or stuck write here must switch the microphone off again.
+  try{
+    myRef.onDisconnect().remove();
+    await _withFirebaseTimeout(myRef.set({name:me.name,joinedAt:Date.now()}),'Joining voice',10000);
+  }catch(e){
+    console.warn('voice join failed',e);
+    if(voiceChannelActive&&voiceChannelActive.sessionStart===sessionStart) leaveVoiceChannel();
+    showToast('Couldn\'t join',scbErr('SCB-CALL-09','Check your connection and try again.'));
+    return false;
+  }
   // The signalling path is derived from the conversation + channel, so it is
   // IDENTICAL for every call ever placed between the same two people (or in
   // the same voice channel). leaveVoiceChannel() clears my own inbox, but a
@@ -539,7 +548,6 @@ function leaveVoiceChannel(){
   if(localScreenStream) stopScreenShare();
   _voiceRefs.forEach(({ref,event,handler})=>{ try{ ref.off(event,handler); }catch(e){} });
   _voiceRefs=[];
-  if(typeof stopWatchingIncomingCalls==='function') stopWatchingIncomingCalls();
   Object.keys(voicePeers).map(Number).forEach(teardownVoicePeer);
   voicePeers={};
   if(voiceLocalStream){ voiceLocalStream.getTracks().forEach(t=>t.stop()); voiceLocalStream=null; }
@@ -683,6 +691,7 @@ function watchIncomingCalls(){
   }
   const ref=fbdb.ref('calls');
   _globalCallsHandler=ref.on('value',snap=>{
+    if(!me) return;
     const all=snap.val()||{};
     if(typeof liveCallsChanged==='function') liveCallsChanged(all);
     // A call that ended was removed, so it is no longer listed: forget it, or
