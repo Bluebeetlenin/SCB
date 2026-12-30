@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-30-gameicons';
+const WORKER_VERSION = '2026-12-30-gameicons-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -1224,17 +1224,33 @@ async function igdbToken(env) {
   return d.access_token;
 }
 const igdbPicture = (image, size) => (image && /^\w+$/.test(image.image_id) ? 'https://images.igdb.com/igdb/image/upload/' + size + '/' + image.image_id + '.jpg' : '');
-async function igdbInfo(env) {
-  const games = GAME_SOURCES.filter(g => !g.roblox && !IGDB_SKIP.includes(g.id));
+async function igdbAsk(env, fields, games) {
   const r = await fetch('https://api.igdb.com/v4/games', { method: 'POST', signal: AbortSignal.timeout(10000),
     headers: { 'Client-ID': env.IGDB_CLIENT_ID, Authorization: 'Bearer ' + await igdbToken(env), Accept: 'application/json' },
-    body: 'fields name,summary,url,first_release_date,total_rating,total_rating_count,genres.name,platforms.abbreviation,cover.image_id,screenshots.image_id; '
-      + 'where name = (' + games.map(g => JSON.stringify(g.igdb || g.name)).join(',') + '); limit 500;' });
+    body: 'fields ' + fields + '; where name = (' + games.map(g => JSON.stringify(g.igdb || g.name)).join(',') + '); limit 500;' });
   if (!r.ok) throw new Error('IGDB ' + r.status);
-  const found = await r.json(), info = {};
+  return r.json();
+}
+// Several entries can share a name: the most rated one is the one people mean.
+const igdbMatch = (found, game) => found.filter(x => x.name === (game.igdb || game.name)).sort((a, b) => (b.total_rating_count || 0) - (a.total_rating_count || 0))[0];
+// Every cover in one request, kept for a day.
+let _igdbCovers = { until: 0, icons: {} };
+async function igdbCovers(env) {
+  if (Date.now() < _igdbCovers.until) return _igdbCovers.icons;
+  const games = GAME_SOURCES.filter(g => !g.roblox && !IGDB_SKIP.includes(g.id));
+  const found = await igdbAsk(env, 'name,total_rating_count,cover.image_id', games), icons = {};
   for (const game of games) {
-    // Several entries can share a name: the most rated one is the one people mean.
-    const d = found.filter(x => x.name === (game.igdb || game.name)).sort((a, b) => (b.total_rating_count || 0) - (a.total_rating_count || 0))[0];
+    const url = igdbPicture((igdbMatch(found, game) || {}).cover, 't_thumb');
+    if (url) icons[game.id] = url;
+  }
+  _igdbCovers = { until: Date.now() + 24 * HOUR_MS, icons };
+  return icons;
+}
+async function igdbInfo(env) {
+  const games = GAME_SOURCES.filter(g => !g.roblox && !IGDB_SKIP.includes(g.id));
+  const found = await igdbAsk(env, 'name,summary,url,first_release_date,total_rating,total_rating_count,genres.name,platforms.abbreviation,cover.image_id,screenshots.image_id', games), info = {};
+  for (const game of games) {
+    const d = igdbMatch(found, game);
     if (!d || !d.summary) continue;
     const pictures = (d.screenshots || []).map(x => igdbPicture(x, 't_screenshot_big')).concat(igdbPicture(d.cover, 't_cover_big')).filter(Boolean);
     info[game.id] = { about: true, info: true, title: d.name.slice(0, 160), url: httpsUrl(d.url), time: 0,
@@ -1303,7 +1319,8 @@ async function handleGameTop(req, env, corsHeaders) {
   return jsonResp({ month, games }, 200, corsHeaders);
 }
 // Small square pictures shown beside a game's name. Steam games need none from here:
-// the browser builds their address from the number. A source that fails leaves its games out.
+// the browser builds their address from the number. A source that fails leaves its games out,
+// and a game no store has a picture for gets the square crop of its IGDB cover.
 const ICON_APPS = { fortnite: 1261357853, 'wild-rift': 1480616990, 'teamfight-tactics': 1480616748, playstation: 410896080, xbox: 736179781 };
 async function handleGameIcons(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
@@ -1337,6 +1354,13 @@ async function handleGameIcons(req, env, corsHeaders) {
     }));
   }
   await Promise.allSettled(asks);
+  const bare = GAME_SOURCES.filter(g => ids.includes(g.id) && !icons[g.id] && !g.roblox && !IGDB_SKIP.includes(g.id));
+  if (bare.length && env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) {
+    try {
+      const covers = await igdbCovers(env);
+      for (const g of bare) if (covers[g.id]) icons[g.id] = covers[g.id];
+    } catch (e) { console.warn('game icons', e.message); }
+  }
   return jsonResp({ icons }, 200, corsHeaders);
 }
 async function handleGameSearch(req, env, corsHeaders) {

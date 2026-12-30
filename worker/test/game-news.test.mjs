@@ -123,6 +123,8 @@ const all = saved['game_news/_info'] || {};
 ok(body.includes('"Wordle"') && Object.values(all).some(i => i.text === 'Five letters'), 'a game IGDB spells differently is found by its IGDB name');
 r = await get('/gamenews?apps=valorant');
 ok(r.d.items.some(i => i.info && i.app === 'valorant') && r.d.items.some(i => !i.info), 'the details come with the news');
+r = await (await worker.fetch(new Request('https://w.test/gameicons?ids=valorant,league-of-legends', { headers: { Origin: 'https://socloudybro.vercel.app' } }), keyed)).json();
+ok(r.icons.valorant.endsWith('/t_thumb/co1.jpg') && !r.icons['league-of-legends'], 'a game no store pictures gets its IGDB cover, cut square');
 globalThis.fetch = before;
 const kept = JSON.stringify(saved);
 globalThis.fetch = async (url, init) => new URL(url).hostname.includes('googleapis') || String(url).includes('firebasedatabase') ? steamFetch(url, init) : new Response('', { status: 500 });
