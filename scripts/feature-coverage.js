@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'); const root = path.join(__dirname, '..');
 const walk = (d, o = []) => { for (const f of fs.readdirSync(path.join(root, d))) { const p = d + '/' + f; if (fs.statSync(path.join(root, p)).isDirectory()) walk(p, o); else if (p.endsWith('.js')) o.push(p); } return o; };
 const tests = [...fs.readdirSync(path.join(root, 'scripts/local-test')).filter(f => f.endsWith('.js')).map(f => ['scripts/local-test/' + f, fs.readFileSync(path.join(root, 'scripts/local-test', f), 'utf8')]),
-  ...fs.readdirSync(path.join(root, 'worker/test')).map(f => ['worker/test/' + f, fs.readFileSync(path.join(root, 'worker/test', f), 'utf8')])];
+  ...fs.readdirSync(path.join(root, 'worker/test')).filter(f => f.endsWith('.mjs')).map(f => ['worker/test/' + f, fs.readFileSync(path.join(root, 'worker/test', f), 'utf8')])];
 // Whole-page sweeps (ui-crawl, smoke, modal-shots) touch many files without naming their functions, so they are listed apart.
 const rows = [];
 for (const f of walk('js').sort()) {

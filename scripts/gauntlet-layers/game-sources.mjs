@@ -15,6 +15,7 @@ const check = (g, items) => {
   const good = items.filter(n => n.title && w.httpsUrl(n.url));
   if (!good.length) return fail(g.id + ': no usable news');
   if (good.some(n => !Number(n.time))) console.log('  WARN ' + g.id + ': news without a date');
+  if (!g.picture && !good.some(n => w.httpsUrl(n.image))) fail(g.id + ': no picture');
 };
 let top = [];
 try { top = (await w.robloxTop(Date.now())).games; console.log('  Roblox top list: ' + top.length); }
@@ -29,17 +30,21 @@ for (const unit of w.gameUnits(top)) {
   await new Promise(r => setTimeout(r, g.roblox ? 2000 : g.wiki ? 1100 : 200)); // be gentle: Roblox refuses bursts
 }
 console.log('  sources read: ' + w.GAME_SOURCES.length);
-const ids = w.GAME_SOURCES.map(g => g.id), have = new Set();
+const ids = w.GAME_SOURCES.filter(g => !g.roblox).map(g => g.id).concat(top.map(t => t.id)), have = new Set(), full = new Set();
 try {
   for (let i = 0; i < ids.length; i += 10) {
     const r = await fetch('https://socloudybro-firebase-rules.steveemil7.workers.dev/gamenews?apps=' + ids.slice(i, i + 10).join(','),
       { headers: { Origin: 'https://socloudybro.vercel.app' }, signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error('status ' + r.status);
-    for (const n of (await r.json()).items) have.add(n.app);
+    for (const n of (await r.json()).items) { have.add(n.app); if (n.facts) full.add(n.app); }
   }
   const missing = ids.filter(i => !have.has(i));
   if (missing.length) console.log('  WARN live server has no news for ' + missing.length + ': ' + missing.join(', '));
   console.log('  live server has news for ' + have.size + ' of ' + ids.length);
+  // A source can answer this machine and refuse the server. Old entries stay, so news alone proves
+  // nothing: App Store entries must carry what the current Worker writes.
+  const stale = w.GAME_SOURCES.filter(g => g.apple && !full.has(g.id)).map(g => g.id);
+  if (stale.length) fail('live server holds no current App Store entry for ' + stale.length + ': ' + stale.slice(0, 8).join(', '));
 } catch (e) { fail('live server: ' + e.message); }
 console.log(failed ? failed + ' failed' : 'all passed');
 process.exit(failed ? 1 : 0);

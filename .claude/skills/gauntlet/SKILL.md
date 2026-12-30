@@ -92,6 +92,7 @@ Skim recent diffs (`git log -20`) for: files loaded in the wrong order, names us
 9. **Message truth:** does the error say what actually happened and what to do next?
 10. **Both sides:** is a button hidden only, or does the server refuse it too?
 11. **Docs:** do CLAUDE.md, the privacy page and help text still match?
+12. **Where it runs:** a source that answers this machine can refuse the server (the App Store gave the Worker 403 while every test passed). Check what the live server holds, in its current shape, not only that something is there.
 
 ## Layer 7b — question it (required, every run)
 Passing conditions and thresholds is not the answer. For every feature changed (and every feature in scope on a full run), stop and reason as a sceptical user, then write it down:

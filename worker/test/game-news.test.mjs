@@ -46,7 +46,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (init.method === 'PUT') { saved[k] = JSON.parse(init.body); return res(null); }
     return res(saved[k] || null);
   }
-  if (u.hostname === 'itunes.apple.com') return res({ results: u.searchParams.get('id').split(',').map(id => ({ trackId: Number(id), version: '2.0', trackViewUrl: 'https://apps.apple.com/a', currentVersionReleaseDate: '2026-12-01T00:00:00Z', releaseNotes: 'New <b>levels</b>', artworkUrl100: 'javascript:1', screenshotUrls: ['https://img.test/s1.jpg', 'javascript:2'], averageUserRating: 4.66, userRatingCount: 1200000, genres: ['Games', 'Puzzle'], fileSizeBytes: '104857600' })) });
+  if (u.pathname === '/api/appstore') return res({ results: u.searchParams.get('ids').split(',').map(id => ({ trackId: Number(id), version: '2.0', trackViewUrl: 'https://apps.apple.com/a', currentVersionReleaseDate: '2026-12-01T00:00:00Z', releaseNotes: 'New <b>levels</b>', artworkUrl100: 'javascript:1', screenshotUrls: ['https://img.test/s1.jpg', 'javascript:2'], averageUserRating: 4.66, userRatingCount: 1200000, genres: ['Games', 'Puzzle'], fileSizeBytes: '104857600' })) });
   if (u.hostname.endsWith('leagueoflegends.com') || u.hostname === 'playvalorant.com') return res('<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { page: { blades: [{ type: 'articleCardGrid', items: [{ title: 'Patch 1', publishedAt: '2026-12-02T00:00:00Z', action: { payload: { url: '/en-us/news/p1' } }, description: { body: 'Notes' }, media: { url: 'https://img.test/a.jpg' } }] }] } } } }) + '</script>');
   if (u.hostname === 'fortnite-api.com') return res({ data: { date: '2026-12-03T00:00:00Z', motds: [{ title: 'New', body: 'Stuff', tileImage: 'https://img.test/f.jpg' }] } });
   const asIds = () => u.searchParams.get('universeIds').split(',').map(Number);
@@ -67,7 +67,8 @@ for (let run = 0; run < 28; run++) await worker.scheduled({ scheduledTime: run *
 const top = saved['game_news/_top'];
 ok(top && top.games.map(g => g.id + '|' + g.name).join() === 'blox-fruits|Blox Fruits (Roblox),rbx-5|New Hit (Roblox)', 'the top list keeps known ids, cleans names, leaves out adult and paid entries: ' + JSON.stringify(top && top.games));
 const count = Object.keys(saved).filter(k => k !== 'game_news/_top').length;
-ok(count === 101, 'twenty eight runs cover all hundred games and the new top one: ' + count);
+ok(count === 66 && saved['game_news/blox-fruits'] && !saved['game_news/brookhaven'], 'every other game is covered, and only the Roblox games in the top list: ' + count);
+ok(['mario-kart-world', 'donkey-kong-bananza', 'hytale'].every(k => !saved['game_news/' + k] || saved['game_news/' + k].items[0].image), 'a source without pictures still gets one');
 const hit = saved['game_news/rbx-5'].items[0];
 const news = saved['game_news/rbx-5'].items[1];
 ok(news && news.title === 'DRAGON UPDATE' && news.text === 'Coming soon.\n• New map' && news.image === 'https://tr.rbxcdn.com/e.png', 'and the developer\'s update announcements: ' + JSON.stringify(news));

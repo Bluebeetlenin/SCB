@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-29-gamenews-9';
+const WORKER_VERSION = '2026-12-29-gamenews-10';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -842,6 +842,8 @@ async function cachedJson(url, seconds) {
 }
 // Games that are not on Steam. A timer saves their news in Firebase (game_news/),
 // which no browser can read or write. A source that fails keeps its older items.
+// Roblox entries here only keep a known game's id and name. Which Roblox games are covered is
+// the monthly Top 30, and nothing else.
 const GAME_SOURCES = [
   { id: 'candy-crush', name: 'Candy Crush Saga', apple: 553834731 },
   { id: 'subway-surfers', name: 'Subway Surfers', apple: 512939461 },
@@ -860,15 +862,22 @@ const GAME_SOURCES = [
   { id: 'xbox', name: 'Xbox', feed: 'https://news.xbox.com/en-us/feed/' },
   { id: 'world-of-warcraft', name: 'World of Warcraft', feed: 'https://www.wowhead.com/news/rss/all' },
   // Nintendo's own pages must not be read automatically (their robots file), so this comes from a wiki.
-  { id: 'mario-kart-world', name: 'Mario Kart World', wiki: 'Mario_Kart_World_update_history' },
-  { id: 'mario-kart-8-deluxe', name: 'Mario Kart 8 Deluxe', wiki: 'Mario_Kart_8_Deluxe_update_history' },
-  { id: 'super-mario-party-jamboree', name: 'Super Mario Party Jamboree', wiki: 'Super_Mario_Party_Jamboree_update_history' },
-  { id: 'super-mario-bros-wonder', name: 'Super Mario Bros. Wonder', wiki: 'Super_Mario_Bros._Wonder_update_history' },
-  { id: 'super-mario-maker-2', name: 'Super Mario Maker 2', wiki: 'Super_Mario_Maker_2_update_history' },
-  { id: 'donkey-kong-bananza', name: 'Donkey Kong Bananza', wiki: 'Donkey_Kong_Bananza_update_history' },
+  { id: 'mario-kart-world', name: 'Mario Kart World', wiki: 'Mario_Kart_World_update_history',
+    picture: 'https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/store/software/switch2/70010000095431/0485f410193ca12f92a2f615ea608bb437540f321bd05e464593c33fefa09bf2' },
+  { id: 'mario-kart-8-deluxe', name: 'Mario Kart 8 Deluxe', wiki: 'Mario_Kart_8_Deluxe_update_history',
+    picture: 'https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/store/software/switch/70010000000153/de697f487a36d802dd9a5ff0341f717c8486221f2f1219b675af37aca63bc453' },
+  { id: 'super-mario-party-jamboree', name: 'Super Mario Party Jamboree', wiki: 'Super_Mario_Party_Jamboree_update_history',
+    picture: 'https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/store/software/switch/70010000084608/ba0572bf9d840b03bf9958809943fb3c76c3adfd6d8f2704b0f1b766f8aa4027' },
+  { id: 'super-mario-bros-wonder', name: 'Super Mario Bros. Wonder', wiki: 'Super_Mario_Bros._Wonder_update_history',
+    picture: 'https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/store/software/switch/70010000068688/87e8aa5f1fdc950b88eae7d7c62ed185c8a6373c845090bbdb2e2cf039b38da1' },
+  { id: 'super-mario-maker-2', name: 'Super Mario Maker 2', wiki: 'Super_Mario_Maker_2_update_history',
+    picture: 'https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/store/software/switch/70010000018694/aac100206f1c50349fd2c48595e55603259ae60a4ab4eefc28e71f41efb78b97' },
+  { id: 'donkey-kong-bananza', name: 'Donkey Kong Bananza', wiki: 'Donkey_Kong_Bananza_update_history',
+    picture: 'https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto/f_auto/store/software/switch2/70010000096809/3c8219fbdcd3bdd0ebd6239cf32c651fe10f2157aa7730fcc6a7d96cd27460e5' },
   { id: 'teamfight-tactics', name: 'Teamfight Tactics', riot: 'https://teamfighttactics.leagueoflegends.com' },
   { id: 'wild-rift', name: 'League of Legends: Wild Rift', riot: 'https://wildrift.leagueoflegends.com' },
-  { id: 'hytale', name: 'Hytale', feed: 'https://hytale.com/rss.xml' },
+  { id: 'hytale', name: 'Hytale', feed: 'https://hytale.com/rss.xml',
+    picture: 'https://hytale.com/images/logo.webp' },
   { id: 'adopt-me', name: 'Adopt Me! (Roblox)', roblox: 383310974 },
   { id: 'brookhaven', name: 'Brookhaven (Roblox)', roblox: 1686885941 },
   { id: 'grow-a-garden', name: 'Grow a Garden (Roblox)', roblox: 7436755782 },
@@ -945,7 +954,7 @@ const GAME_SOURCES = [
   { id: 'dice-dreams', name: 'Dice Dreams', apple: 1484468651 },
   { id: 'color-block-jam', name: 'Color Block Jam', apple: 6504332779 },
 ];
-const GAME_ITEMS = 5, GAME_BATCH = 10, ROBLOX_BATCH = 5, GAME_SHOTS = 6, GAME_TEXT = 8000, ROBLOX_TOP = 30;
+const GAME_ITEMS = 5, GAME_BATCH = 10, ROBLOX_BATCH = 3, GAME_SHOTS = 6, GAME_TEXT = 8000, ROBLOX_TOP = 30;
 const httpsUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '');
 function xmlText(s) {
   return String(s || '').replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '')
@@ -976,7 +985,7 @@ const bigNumber = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 
 const gameFacts = list => list.filter(Boolean).join(' · ');
 // One request answers for many games; asking one at a time got some of them refused.
 async function appleItems(games) {
-  const found = (await sourceJson('https://itunes.apple.com/lookup?country=us&id=' + games.map(g => g.apple).join(','))).results;
+  const found = (await sourceJson(ALLOWED_ORIGIN + '/api/appstore?ids=' + games.map(g => g.apple).join(','))).results;
   return games.map(g => {
     const a = found.find(r => r.trackId === g.apple);
     return [g, a ? [{ title: 'Version ' + a.version, url: a.trackViewUrl, time: Date.parse(a.currentVersionReleaseDate), text: a.releaseNotes,
@@ -1040,9 +1049,7 @@ async function robloxTop(now) {
 // What one turn of the timer fetches: a single game, ten App Store games or five Roblox games.
 function gameUnits(top = []) {
   const units = GAME_SOURCES.filter(g => !g.apple && !g.roblox).map(g => [g]);
-  const roblox = GAME_SOURCES.filter(g => g.roblox);
-  roblox.push(...top.filter(g => !roblox.some(r => r.roblox === g.roblox)));
-  for (const [list, size] of [[GAME_SOURCES.filter(g => g.apple), GAME_BATCH], [roblox, ROBLOX_BATCH]])
+  for (const [list, size] of [[GAME_SOURCES.filter(g => g.apple), GAME_BATCH], [top, ROBLOX_BATCH]])
     for (let i = 0; i < list.length; i += size) units.push(list.slice(i, i + size));
   return units;
 }
@@ -1092,8 +1099,8 @@ async function refreshGameNews(env, now) {
     const found = g.apple ? await appleItems(unit) : g.roblox ? await robloxItems(unit) : [[g, await sourceItems(g, now)]];
     const saved = {};
     for (const [game, list] of found) {
-      const items = list.map(n => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
-        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image),
+      const items = list.map((n, at) => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
+        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image || (at === 0 ? game.picture : '')),
         ...(n.images ? { images: n.images.map(httpsUrl).filter(Boolean).slice(0, GAME_SHOTS) } : {}),
         ...(n.facts ? { facts: String(n.facts).slice(0, 160) } : {}),
         ...(n.about ? { about: true } : {}),
@@ -1123,8 +1130,7 @@ async function handleGameSearch(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const q = (new URL(req.url).searchParams.get('q') || '').trim().toLowerCase().slice(0, 60);
   if (q.length < 2) return jsonResp({ games: [] }, 200, corsHeaders);
-  const top = (await savedTop(env)).games.filter(t => !GAME_SOURCES.some(g => g.id === t.id));
-  const own = GAME_SOURCES.concat(top).filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
+  const own = GAME_SOURCES.filter(g => !g.roblox).concat((await savedTop(env)).games).filter(g => g.name.toLowerCase().includes(q)).slice(0, 8).map(g => ({ id: g.id, name: g.name }));
   try {
     const d = await cachedJson('https://store.steampowered.com/api/storesearch/?cc=us&l=en&term=' + encodeURIComponent(q), 86400);
     const games = (d.items || []).filter(i => i && i.type === 'app' && Number.isInteger(i.id)).slice(0, 8)
