@@ -97,6 +97,22 @@ function renderBirthdaysWidget(body){
   });
 }
 
+const SPOTIFY_MARK='<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M5.5 9c4.500-1.300 9.500-.900 13 1.200" stroke-width="2.200"/><path d="M6.3 12.400c3.800-1 7.900-.600 10.900 1.100" stroke-width="1.800"/><path d="M7 15.500c3-.700 6.200-.400 8.600 1" stroke-width="1.500"/></g></svg>';
+// The song's cover on the left of its name, the app it plays in on the right.
+function _dashSong(line,text,art){
+  line.textContent=''; line.className='dash-song';
+  if(/^https:\/\//.test(art||'')){
+    const cover=document.createElement('img');
+    cover.alt=''; cover.className='dash-cover'; cover.src=art; cover.onerror=()=>cover.remove();
+    line.appendChild(cover);
+  }
+  const song=document.createElement('span'), mark=document.createElement('span');
+  song.textContent=text;
+  mark.className='dash-app'; mark.title='Spotify'; mark.setAttribute('role','img'); mark.setAttribute('aria-label','Spotify');
+  mark.innerHTML=SPOTIFY_MARK;
+  line.append(song,mark);
+}
+
 // What one friend is doing, or null. Music and linked games are live; "Playing now"
 // is their own list, so it only counts while they are online.
 async function friendActivity(number){
@@ -105,7 +121,7 @@ async function friendActivity(number){
   const online=isOnline(u.lastSeen);
   try{
     const np=(await fbdb.ref(USERS_BIN+'/'+number+'/'+MUSIC_NP_PATH).get()).val();
-    if(np&&np.track&&Date.now()-np.since<=MUSIC_NP_MAX_AGE_MS) return {u,number,kind:0,text:'Listening to '+np.track+(np.artist?' · '+np.artist:'')+' on Spotify'};
+    if(np&&np.track&&Date.now()-np.since<=MUSIC_NP_MAX_AGE_MS) return {u,number,kind:0,art:np.albumArt,text:String(np.track)+(np.artist?' · '+np.artist:'')};
   }catch(e){ console.warn('friend music',e.message); }
   const live=await lookupNowPlaying(number);
   if(live) return {u,number,kind:1,text:'Playing '+live.label};
@@ -123,6 +139,7 @@ async function renderCurrentlyWidget(body){
     const name=_dashName(x.u,x.number);
     const row=_dashLine(body,_dashFace(name,x.u.avatar),name,x.text,()=>dashOpenChatByNumber(x.number),[true,true]);
     if(x.game) row.appendChild(gameLogo(x.game));
+    if(x.kind===0) _dashSong(row.querySelector('small'),x.text,x.art);
   });
 }
 
