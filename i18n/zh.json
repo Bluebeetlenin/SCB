@@ -747,5 +747,16 @@
  "Alert me about new messages": "有新消息时提醒我",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "提醒中绝不会显示发送者或内容。已静音的聊天保持安静。",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "此浏览器无法实现。在 iPhone 上，请先将应用添加到主屏幕。",
- "Notifications are blocked for this site in your browser settings.": "浏览器设置中已阻止此网站的通知。"
+ "Notifications are blocked for this site in your browser settings.": "浏览器设置中已阻止此网站的通知。",
+ "Currently": "当前动态",
+ "Birthdays": "生日",
+ "Game updates": "游戏更新",
+ "Its news shows up here": "它的新闻会显示在这里",
+ "No notes yet.": "还没有笔记。",
+ "Write a note": "写笔记",
+ "No birthdays to show yet.": "暂时没有可显示的生日。",
+ "Today": "今天",
+ "Tomorrow": "明天",
+ "Your friends show up here once the friends list loads.": "好友列表加载后，好友会显示在这里。",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "暂无动态。好友在 Spotify 听歌或玩游戏时会显示在这里。"
 }

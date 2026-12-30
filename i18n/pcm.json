@@ -747,5 +747,16 @@
  "Alert me about new messages": "Tell me wen new message enter",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Di alert no dey ever show who write or wetin dem write. Chat wey you mute go quiet.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Dis browser no fit do am. For iPhone, first add di app to your Home Screen.",
- "Notifications are blocked for this site in your browser settings.": "Your browser settings don block notification for dis site."
+ "Notifications are blocked for this site in your browser settings.": "Your browser settings don block notification for dis site.",
+ "Currently": "Right now",
+ "Birthdays": "Birthdays",
+ "Game updates": "Game updates",
+ "Its news shows up here": "E news go show here",
+ "No notes yet.": "No note yet.",
+ "Write a note": "Write note",
+ "No birthdays to show yet.": "No birthday to show yet.",
+ "Today": "Today",
+ "Tomorrow": "Tomorrow",
+ "Your friends show up here once the friends list loads.": "Your friends go show here when friend list don load.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Nothing now. Friends go show when dem dey play music for Spotify or play game."
 }

@@ -747,5 +747,16 @@
  "Alert me about new messages": "Bei neuen Nachrichten benachrichtigen",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Die Benachrichtigung zeigt nie, wer was geschrieben hat. Stummgeschaltete Chats bleiben still.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Dieser Browser kann das nicht. Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu.",
- "Notifications are blocked for this site in your browser settings.": "Benachrichtigungen sind für diese Website in den Browser-Einstellungen blockiert."
+ "Notifications are blocked for this site in your browser settings.": "Benachrichtigungen sind für diese Website in den Browser-Einstellungen blockiert.",
+ "Currently": "Gerade jetzt",
+ "Birthdays": "Geburtstage",
+ "Game updates": "Spiele-Updates",
+ "Its news shows up here": "Seine Neuigkeiten erscheinen hier",
+ "No notes yet.": "Noch keine Notizen.",
+ "Write a note": "Notiz schreiben",
+ "No birthdays to show yet.": "Noch keine Geburtstage anzuzeigen.",
+ "Today": "Heute",
+ "Tomorrow": "Morgen",
+ "Your friends show up here once the friends list loads.": "Deine Freunde erscheinen hier, sobald die Freundesliste geladen ist.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Gerade nichts. Freunde erscheinen, wenn sie Musik auf Spotify hören oder spielen."
 }

@@ -747,3 +747,14 @@
 746|Arifa haionyeshi kamwe aliyeandika wala alichoandika. Gumzo zilizonyamazishwa hubaki kimya.
 747|Kivinjari hiki hakiwezi kufanya hivyo. Kwenye iPhone, kwanza ongeza programu kwenye Skrini ya Mwanzo.
 748|Arifa za tovuti hii zimezuiwa katika mipangilio ya kivinjari.
+749|Sasa hivi
+750|Siku za kuzaliwa
+751|Masasisho ya michezo
+752|Habari zake zitaonekana hapa
+753|Bado hakuna madokezo.
+754|Andika dokezo
+755|Bado hakuna siku za kuzaliwa za kuonyesha.
+756|Leo
+757|Kesho
+758|Marafiki wako wataonekana hapa orodha ya marafiki ikipakia.
+759|Hakuna kitu kwa sasa. Marafiki huonekana wanaposikiliza muziki kwenye Spotify au kucheza mchezo.

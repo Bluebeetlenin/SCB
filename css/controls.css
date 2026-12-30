@@ -153,7 +153,15 @@ button.game-chip-name{border:0;background:none;padding:0;font:inherit;color:inhe
 .game-list-empty{font-size:12px;color:var(--muted)}
 #user-profile-games{margin-top:10px}
 #user-profile-games:empty{display:none}
-.game-list-names{font-size:13px;margin-bottom:6px;overflow-wrap:anywhere}
+.game-list-names{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere}
+.game-list-name{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%}
+.game-logo{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;overflow:hidden;background:var(--surface2);color:var(--muted);font-size:10px;font-weight:700;vertical-align:middle}
+.game-logo:empty::before{content:attr(data-initials)}
+.game-logo img{width:100%;height:100%;object-fit:cover}
+.game-chip .game-logo{margin-right:5px;width:24px;height:24px;border-radius:7px}
+.game-chip:has(.game-logo){padding-left:4px}
+.game-result-name .game-logo{margin-right:8px}
+.update-card-channel .game-logo{margin-right:8px}
 .update-card-time{font-size:10px;color:var(--muted);margin-top:8px}
 .update-try-btn{display:block;width:100%;margin-top:10px;padding:8px;border:none;border-radius:var(--r-sm);background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
 .update-try-btn:hover{filter:brightness(1.08)}

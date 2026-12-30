@@ -747,5 +747,16 @@
  "Alert me about new messages": "नवीन संदेशांची सूचना द्या",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "सूचनेत कोणी लिहिले किंवा काय लिहिले ते कधीही दिसत नाही. म्यूट केलेल्या चॅट शांत राहतात.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "हा ब्राउझर हे करू शकत नाही. iPhone वर आधी अॅप होम स्क्रीनवर जोडा.",
- "Notifications are blocked for this site in your browser settings.": "ब्राउझर सेटिंगमध्ये या साइटच्या सूचना ब्लॉक आहेत."
+ "Notifications are blocked for this site in your browser settings.": "ब्राउझर सेटिंगमध्ये या साइटच्या सूचना ब्लॉक आहेत.",
+ "Currently": "सध्या",
+ "Birthdays": "वाढदिवस",
+ "Game updates": "गेम अपडेट्स",
+ "Its news shows up here": "त्याच्या बातम्या इथे दिसतील",
+ "No notes yet.": "अजून नोंदी नाहीत.",
+ "Write a note": "नोंद लिहा",
+ "No birthdays to show yet.": "दाखवण्यासाठी अजून वाढदिवस नाहीत.",
+ "Today": "आज",
+ "Tomorrow": "उद्या",
+ "Your friends show up here once the friends list loads.": "मित्रयादी लोड झाल्यावर तुमचे मित्र इथे दिसतील.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "सध्या काही नाही. मित्र Spotify वर गाणी ऐकतात किंवा गेम खेळतात तेव्हा इथे दिसतात."
 }

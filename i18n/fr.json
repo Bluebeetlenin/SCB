@@ -747,5 +747,16 @@
  "Alert me about new messages": "M’avertir des nouveaux messages",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "L’alerte n’indique jamais qui a écrit ni ce qui a été écrit. Les discussions en sourdine restent silencieuses.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Ce navigateur ne le permet pas. Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil.",
- "Notifications are blocked for this site in your browser settings.": "Les notifications de ce site sont bloquées dans les réglages du navigateur."
+ "Notifications are blocked for this site in your browser settings.": "Les notifications de ce site sont bloquées dans les réglages du navigateur.",
+ "Currently": "En ce moment",
+ "Birthdays": "Anniversaires",
+ "Game updates": "Actus des jeux",
+ "Its news shows up here": "Ses actus s’affichent ici",
+ "No notes yet.": "Pas encore de notes.",
+ "Write a note": "Écrire une note",
+ "No birthdays to show yet.": "Aucun anniversaire à afficher pour l’instant.",
+ "Today": "Aujourd’hui",
+ "Tomorrow": "Demain",
+ "Your friends show up here once the friends list loads.": "Vos amis apparaîtront ici une fois la liste d’amis chargée.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Rien pour le moment. Les amis apparaissent quand ils écoutent de la musique sur Spotify ou jouent."
 }

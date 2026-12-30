@@ -747,5 +747,16 @@
  "Alert me about new messages": "Nijulishe kuhusu ujumbe mpya",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "Arifa haionyeshi kamwe aliyeandika wala alichoandika. Gumzo zilizonyamazishwa hubaki kimya.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Kivinjari hiki hakiwezi kufanya hivyo. Kwenye iPhone, kwanza ongeza programu kwenye Skrini ya Mwanzo.",
- "Notifications are blocked for this site in your browser settings.": "Arifa za tovuti hii zimezuiwa katika mipangilio ya kivinjari."
+ "Notifications are blocked for this site in your browser settings.": "Arifa za tovuti hii zimezuiwa katika mipangilio ya kivinjari.",
+ "Currently": "Sasa hivi",
+ "Birthdays": "Siku za kuzaliwa",
+ "Game updates": "Masasisho ya michezo",
+ "Its news shows up here": "Habari zake zitaonekana hapa",
+ "No notes yet.": "Bado hakuna madokezo.",
+ "Write a note": "Andika dokezo",
+ "No birthdays to show yet.": "Bado hakuna siku za kuzaliwa za kuonyesha.",
+ "Today": "Leo",
+ "Tomorrow": "Kesho",
+ "Your friends show up here once the friends list loads.": "Marafiki wako wataonekana hapa orodha ya marafiki ikipakia.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Hakuna kitu kwa sasa. Marafiki huonekana wanaposikiliza muziki kwenye Spotify au kucheza mchezo."
 }

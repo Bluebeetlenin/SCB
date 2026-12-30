@@ -63,6 +63,13 @@ const r=await p.evaluate(async()=>{
   showUpdates(); await wait();
   setFollowed([{id:'rbx-5',name:'<i>Hit</i> (Roblox)'}]); await wait();
   out.rich=[feed.querySelector('.game-card-facts').textContent,feed.querySelectorAll('.game-shot').length,feed.querySelectorAll('article').length,feed.querySelectorAll('.game-update').length,!!document.querySelector('#game-top i'),followedGames()[0].id].join(' ');
+  localStorage.removeItem('scb_game_icons');
+  const icons=[];
+  window._gameAsk=async path=>{ if(path.startsWith('/gameicons')){ icons.push(path); return {icons:{'chess-com':'https://img.test/c.png','minecraft':'javascript:1'}}; } return {items:[]}; };
+  setFollowed([{id:'chess-com',name:'Chess.com'},{id:'minecraft',name:'Minecraft'},{id:570,name:'Dota'}]); await wait();
+  const logo=n=>[...document.querySelectorAll('#game-followed .game-chip')].find(c=>c.textContent.includes(n)).querySelector('.game-logo');
+  const src=n=>(logo(n).querySelector('img')||{}).src||logo(n).dataset.initials;
+  out.logos=[src('Chess.com'),src('Minecraft'),/apps\/570\/header/.test(gameLogo({id:570,name:'Dota'}).innerHTML),icons.length,icons[0]].join(' ');
   window._gameAsk=async()=>{ throw new Error('down'); };
   setFollowed([{id:570,name:'Dota'}]); await wait();
   out.down=feed.textContent;
@@ -83,6 +90,7 @@ ok(r.profile==='Favourite games<b>Dota</b> false','the profile shows the list: '
 ok(r.kept===1,'saving the account keeps the lists: '+r.kept);
 ok(r.removed==='0 true','removing is saved, and an empty record stays: '+r.removed);
 ok(r.rich==='2K playing 1 1 2 false rbx-5','a Top 30 game gets one post with its update and its description: '+r.rich);
+ok(r.logos==='https://img.test/c.png M true 1 /gameicons?ids=chess-com,minecraft','each game has its picture, or its initials, asked for once: '+r.logos);
 ok(/not available/.test(r.down),'a failure is shown');
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);

@@ -747,5 +747,16 @@
  "Alert me about new messages": "Сообщать о новых сообщениях",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "В уведомлении не видно, кто и что написал. Чаты без звука остаются тихими.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "Этот браузер так не умеет. На iPhone сначала добавьте приложение на экран «Домой».",
- "Notifications are blocked for this site in your browser settings.": "Уведомления для этого сайта заблокированы в настройках браузера."
+ "Notifications are blocked for this site in your browser settings.": "Уведомления для этого сайта заблокированы в настройках браузера.",
+ "Currently": "Сейчас",
+ "Birthdays": "Дни рождения",
+ "Game updates": "Новости игр",
+ "Its news shows up here": "Её новости появятся здесь",
+ "No notes yet.": "Заметок пока нет.",
+ "Write a note": "Написать заметку",
+ "No birthdays to show yet.": "Пока нет дней рождения.",
+ "Today": "Сегодня",
+ "Tomorrow": "Завтра",
+ "Your friends show up here once the friends list loads.": "Друзья появятся здесь, когда загрузится список друзей.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "Пока ничего. Друзья появляются, когда слушают музыку в Spotify или играют."
 }

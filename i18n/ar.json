@@ -747,5 +747,16 @@
  "Alert me about new messages": "نبّهني بالرسائل الجديدة",
  "The alert never shows who wrote or what they wrote. Muted chats stay quiet.": "لا يُظهر التنبيه من كتب ولا ما كتبه. المحادثات المكتومة تبقى صامتة.",
  "This browser can't do that. On an iPhone, add the app to your Home Screen first.": "هذا المتصفح لا يدعم ذلك. على iPhone، أضف التطبيق إلى الشاشة الرئيسية أولًا.",
- "Notifications are blocked for this site in your browser settings.": "الإشعارات محظورة لهذا الموقع في إعدادات المتصفح."
+ "Notifications are blocked for this site in your browser settings.": "الإشعارات محظورة لهذا الموقع في إعدادات المتصفح.",
+ "Currently": "حاليًا",
+ "Birthdays": "أعياد الميلاد",
+ "Game updates": "تحديثات الألعاب",
+ "Its news shows up here": "تظهر أخبارها هنا",
+ "No notes yet.": "لا توجد ملاحظات بعد.",
+ "Write a note": "اكتب ملاحظة",
+ "No birthdays to show yet.": "لا توجد أعياد ميلاد لعرضها بعد.",
+ "Today": "اليوم",
+ "Tomorrow": "غدًا",
+ "Your friends show up here once the friends list loads.": "سيظهر أصدقاؤك هنا بعد تحميل قائمة الأصدقاء.",
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "لا شيء الآن. يظهر الأصدقاء عندما يستمعون إلى الموسيقى على Spotify أو يلعبون لعبة."
 }

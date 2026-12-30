@@ -747,3 +747,14 @@
 746|Thông báo không bao giờ hiện ai viết hay viết gì. Cuộc trò chuyện đã tắt tiếng vẫn im lặng.
 747|Trình duyệt này không làm được. Trên iPhone, hãy thêm ứng dụng vào Màn hình chính trước.
 748|Thông báo của trang này đang bị chặn trong cài đặt trình duyệt.
+749|Hiện tại
+750|Sinh nhật
+751|Cập nhật trò chơi
+752|Tin tức của trò đó sẽ hiện ở đây
+753|Chưa có ghi chú.
+754|Viết ghi chú
+755|Chưa có sinh nhật nào để hiển thị.
+756|Hôm nay
+757|Ngày mai
+758|Bạn bè sẽ hiện ở đây khi danh sách bạn bè tải xong.
+759|Chưa có gì. Bạn bè hiện ra khi họ nghe nhạc trên Spotify hoặc chơi trò chơi.

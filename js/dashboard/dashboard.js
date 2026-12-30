@@ -340,18 +340,22 @@ const DASH_ROW_PX=150;
 // also the order the "add widget" tray lists them in.
 const DASHBOARD_WIDGETS={
   // message activity — most people check this first, every time
-  unread:{icon:'',label:'Unread Messages',defaultW:1,defaultH:2,hero:true},
-  recent:{icon:'',label:'Recent Activity',defaultW:2,defaultH:2},
-  pinned:{icon:'',label:'Pinned Messages',defaultW:1,defaultH:2},
+  unread:{icon:'chat',label:'Unread Messages',defaultW:1,defaultH:2,hero:true},
+  recent:{icon:'clock',label:'Recent Activity',defaultW:2,defaultH:2},
+  pinned:{icon:'pin',label:'Pinned Messages',defaultW:1,defaultH:2},
   // people
-  online:{icon:'',label:'Contacts',defaultW:1,defaultH:2},
-  groups:{icon:'',label:'Groups',defaultW:1,defaultH:2},
+  online:{icon:'user',label:'Contacts',defaultW:1,defaultH:2},
+  groups:{icon:'users',label:'Groups',defaultW:1,defaultH:2},
   // calls & voice
-  voice:{icon:'',label:'Voice Channels',defaultW:2,defaultH:1},
-  missedcalls:{icon:'',label:'Missed Calls',defaultW:1,defaultH:2},
-  cloudyvoice:{icon:'',label:'Cloudy Assistant',defaultW:2,defaultH:1},
+  voice:{icon:'stream',label:'Voice Channels',defaultW:2,defaultH:1},
+  missedcalls:{icon:'phone-off',label:'Missed Calls',defaultW:1,defaultH:2},
+  cloudyvoice:{icon:'smile',label:'Cloudy Assistant',defaultW:2,defaultH:1},
+  currently:{icon:'bolt',label:'Currently',defaultW:2,defaultH:2},
+  birthdays:{icon:'star',label:'Birthdays',defaultW:1,defaultH:2},
+  gamenews:{icon:'game',label:'Game updates',defaultW:2,defaultH:2},
+  note:{icon:'edit',label:'Note to self',defaultW:1,defaultH:2},
   // decorative/utility — last, not hero-styled
-  clock:{icon:'',label:'Clock & Weather',defaultW:1,defaultH:2}
+  clock:{icon:'globe',label:'Clock & Weather',defaultW:1,defaultH:2}
 };
 function cellsOverlap(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
 function findFreeSpot(layout,w,h){
@@ -496,6 +500,7 @@ function renderDashboard(){
     card.style.gridColumn=(w.x+1)+' / span '+w.w;
     card.style.gridRow=(w.y+1)+' / span '+w.h;
     card.innerHTML='<div class="dash-widget-title">'+def.label+'</div><div class="dash-widget-body" id="dash-body-'+w.id+'"><div class="dash-widget-empty">Loading…</div></div>';
+    if(def.icon) card.firstChild.dataset.ico=def.icon;
     grid.appendChild(card);
     renderDashboardWidget(w.id);
   });
@@ -513,6 +518,10 @@ function renderDashboardWidget(id){
   if(id==='unread') return renderUnreadWidget(body);
   if(id==='missedcalls') return renderMissedCallsWidget(body);
   if(id==='cloudyvoice') return renderCloudyVoiceWidget(body);
+  if(id==='currently') return renderCurrentlyWidget(body);
+  if(id==='birthdays') return renderBirthdaysWidget(body);
+  if(id==='gamenews') return renderGameNewsWidget(body);
+  if(id==='note') return renderNoteWidget(body);
 }
 // Empty states are text only.
 function _dashEmpty(label){

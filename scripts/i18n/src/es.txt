@@ -747,3 +747,14 @@
 746|El aviso nunca muestra quién escribió ni qué escribió. Los chats silenciados siguen en silencio.
 747|Este navegador no puede hacerlo. En un iPhone, añade primero la app a la pantalla de inicio.
 748|Las notificaciones de este sitio están bloqueadas en los ajustes del navegador.
+749|Ahora
+750|Cumpleaños
+751|Novedades de juegos
+752|Sus noticias aparecen aquí
+753|Aún no hay notas.
+754|Escribir una nota
+755|Aún no hay cumpleaños que mostrar.
+756|Hoy
+757|Mañana
+758|Tus amigos aparecerán aquí cuando cargue la lista de amigos.
+759|Nada por ahora. Los amigos aparecen cuando escuchan música en Spotify o juegan.

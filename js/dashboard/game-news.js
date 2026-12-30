@@ -85,9 +85,65 @@ async function _gameNewsFor(games){
 function togglePin(id){
   setFollowed(followedGames().map(g=>g.id===id?{...g,pin:!g.pin}:g));
 }
-function _gameChip(name,buttons,on,open){
+// Each game's picture in a small rounded box. Its initials show until one arrives,
+// and stay when the game has none. Steam's address follows from the number; the server
+// knows the rest.
+const GAME_ICONS_KEY='scb_game_icons';
+let _gameIcons=null, _gameIconQueue=null;
+const _gameIconAsked=new Set();
+function _gameIconCache(){
+  if(!_gameIcons){ try{ _gameIcons=JSON.parse(localStorage.getItem(GAME_ICONS_KEY))||{}; }catch(e){ _gameIcons={}; } }
+  return _gameIcons;
+}
+function _gamePaint(box,url){
+  if(!_https(url)) return;
+  const img=_gameEl('img','');
+  img.alt=''; img.loading='lazy'; img.onerror=()=>img.remove(); img.src=url;
+  box.textContent=''; box.appendChild(img);
+}
+async function _gameIconFetch(){
+  const queue=_gameIconQueue, ids=[...queue.keys()];
+  _gameIconQueue=null;
+  for(let i=0;i<ids.length;i+=30){
+    const part=ids.slice(i,i+30);
+    try{
+      const got=(await _gameAsk('/gameicons?ids='+part.join(','))).icons||{};
+      const cache=_gameIconCache();
+      part.forEach(id=>{
+        if(!got[id]) return;
+        if(cache[id]!==got[id]) queue.get(id).forEach(box=>_gamePaint(box,got[id]));
+        cache[id]=got[id];
+      });
+      // Only the newest few hundred are worth keeping.
+      _gameIcons=Object.fromEntries(Object.entries(cache).slice(-300));
+      saveLocal(GAME_ICONS_KEY,JSON.stringify(_gameIcons));
+    }catch(e){
+      part.forEach(id=>_gameIconAsked.delete(id));
+      console.warn('game icons',e.message);
+    }
+  }
+}
+function gameLogo(game){
+  const box=_gameEl('span','game-logo');
+  box.setAttribute('aria-hidden','true');
+  box.dataset.initials=game.name.replace(/\(.*\)/,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  if(Number.isInteger(game.id)){ _gamePaint(box,'https://cdn.akamai.steamstatic.com/steam/apps/'+game.id+'/header.jpg'); return box; }
+  const known=_gameIconCache()[game.id];
+  if(known) _gamePaint(box,known);
+  // Ask once a visit, so a changed picture is picked up the next time.
+  const waiting=_gameIconQueue&&_gameIconQueue.get(game.id);
+  if(waiting) waiting.push(box);
+  else if(!_gameIconAsked.has(game.id)){
+    _gameIconAsked.add(game.id);
+    if(!_gameIconQueue){ _gameIconQueue=new Map(); setTimeout(_gameIconFetch,0); }
+    _gameIconQueue.set(game.id,[box]);
+  }
+  return box;
+}
+function _gameChip(game,buttons,on,open){
+  const name=game.name;
   const chip=_gameEl('span','game-chip'+(on?' pinned':'')), label=_gameEl(open?'button':'span','game-chip-name',name);
-  label.translate=false; chip.appendChild(label);
+  label.translate=false; chip.append(gameLogo(game),label);
   if(open){ label.type='button'; label.title='Show only this game'; label.onclick=open; }
   buttons.forEach(([what,ico,text,run])=>{
     const b=_gameEl('button','game-chip-btn',text);
@@ -109,7 +165,7 @@ function renderFollowed(){
     box.appendChild(all);
   }
   games.forEach(g=>{
-    const chip=_gameChip(g.name,[
+    const chip=_gameChip(g,[
       ['Unfollow','','✕',()=>setFollowed(followedGames().filter(x=>x.id!==g.id))],
     ],g.pin,()=>only(g.id));
     if(_gameOnly===g.id) chip.classList.add('on');
@@ -128,6 +184,7 @@ async function searchGames(q,box=document.getElementById('game-results'),pick=fo
       const card=_gameEl('div','game-result');
       const b=_gameEl('button','game-result-name',g.name);
       b.type='button'; b.translate=false; b.onclick=()=>pick(g);
+      b.prepend(gameLogo(g));
       card.appendChild(b);
       // Picking a game for a profile list has nothing to pin.
       if(pick===followGame){
@@ -194,7 +251,7 @@ function _gameUpdate(item,name,shown){
   return part;
 }
 // One post for one game: what it is, then its updates, newest first.
-function gamePost(items,name){
+function gamePost(items,name,id){
   const card=_gameEl('article','update-card');
   const about=items.find(i=>i.about), updates=items.filter(i=>!i.about).sort((a,b)=>b.time-a.time);
   // IGDB's details sit under the news and only lead a post that has none.
@@ -209,6 +266,7 @@ function gamePost(items,name){
     card.appendChild(art);
   } else card.appendChild(_gameTile(name));
   const game=_gameEl('h3','update-card-channel',name); game.translate=false; card.appendChild(game);
+  game.prepend(gameLogo({id:id===undefined?lead.app:id,name}));
   const facts=(about&&!about.info&&about.facts)||(updates[0]&&updates[0].facts)||(about&&about.facts);
   if(facts) card.appendChild(_gameEl('div','game-card-facts',facts));
   updates.forEach(i=>card.appendChild(_gameUpdate(i,name,shown)));
@@ -241,7 +299,7 @@ async function loadGameNews(){
       .sort((a,b)=>!!b.g.pin-!!a.g.pin||Math.max(...b.items.map(i=>i.time))-Math.max(...a.items.map(i=>i.time)));
     if(!posts.length) feed.appendChild(_gameEl('div','section-empty',_gameOnly===null?'No news for your games yet.':'No news for this game yet.'));
     posts.forEach(({g,items})=>{
-      const card=gamePost(items,names.get(g.id));
+      const card=gamePost(items,names.get(g.id),g.id);
       const heading=card.querySelector('.update-card-channel');
       if(g.pin){ card.classList.add('pinned'); heading.dataset.ico='pin'; }
       // Pinning happens here only, on the post being read.
@@ -308,7 +366,7 @@ function renderMyGames(){
     add.type='button'; add.setAttribute('aria-label','Add to '+title); add.onclick=()=>addToGameList(key,title);
     head.appendChild(add); row.appendChild(head);
     const list=gameList(me.games,key);
-    list.forEach(g=>chips.appendChild(_gameChip(g.name,[['Remove','','✕',()=>setGameList(key,gameList(me.games,key).filter(x=>x.id!==g.id))]])));
+    list.forEach(g=>chips.appendChild(_gameChip(g,[['Remove','','✕',()=>setGameList(key,gameList(me.games,key).filter(x=>x.id!==g.id))]])));
     if(!list.length) chips.appendChild(_gameEl('span','game-list-empty','No games yet.'));
     row.appendChild(chips); box.appendChild(row);
   });
@@ -320,7 +378,11 @@ function renderProfileGames(number){
     const list=gameList(u&&u.games,key);
     if(!list.length) return;
     box.appendChild(_gameEl('div','game-list-title',title));
-    const names=_gameEl('div','game-list-names',list.map(g=>g.name).join(', '));
+    const names=_gameEl('div','game-list-names');
+    list.forEach(g=>{
+      const item=_gameEl('span','game-list-name'), label=_gameEl('span','',g.name);
+      item.append(gameLogo(g),label); names.appendChild(item);
+    });
     names.translate=false; box.appendChild(names);
   });
 }

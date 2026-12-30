@@ -243,3 +243,8 @@ The owner added `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` as Worker secrets (IGD
 - Limits: 8 people per message (the Worker's request budget), one alert per person per 30 seconds, mentions-only chats send none. Tests: `worker/test/push.test.mjs`, `push.test.js`.
 - `/api/appstore.js` (the function's source) now redirects to the app.
 - Same day, `push-2`: account deletion (own, admin, self-destruct) and sign-out remove the server's alert record; the service worker always shows a notice for a push (iOS drops sites that don't), closing it at once if the app is open; a subscription the browser dropped is made again.
+
+## Dec 30 2026: game logos
+- `gameLogo(game)` in `js/dashboard/game-news.js` draws a rounded picture beside every game name (followed games, search results, news posts, My games, profiles). Steam pictures come from the game's number; the rest from Worker `GET /gameicons` (App Store icon, Roblox icon, or the game's saved picture). Initials show when there is none. Needs Worker `2026-12-30-gameicons`. Tests: `game-news.test.js`, `worker/test/game-news.test.mjs`.
+- Same day: home widgets Currently, Birthdays, Game updates and Note to self (`js/dashboard/more-widgets.js`, loaded after `friends.js`; test `more-widgets.test.js`). Currently shows friends only: Spotify (`users/<n>/musicNowPlaying`, 5 minutes), linked Syntax games, then their "Playing now" list while online. Every widget heading now has a line icon.
+- Same day: Admin Panel help (`js/admin/help.js`, a collapsed line above the tabs): what the tab is for, what your permissions let you do, tap-to-explain words, and your tabs. Update `ADMIN_HELP` when a tab changes. Test: `admin-help.test.js`. No What's New line: admin only.
