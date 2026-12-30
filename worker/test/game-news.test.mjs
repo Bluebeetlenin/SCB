@@ -94,6 +94,7 @@ globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url);
   if (u.hostname === 'id.twitch.tv') return new Response(JSON.stringify({ access_token: 'igdb-tok', expires_in: 5000000 }));
   if (u.hostname === 'api.igdb.com') { body = init.body; return new Response(JSON.stringify([
+    { name: 'Wordle', summary: 'Five letters', url: 'https://www.igdb.com/games/wordle' },
     { name: 'Valorant', total_rating_count: 1, summary: 'A copy', url: 'https://www.igdb.com/games/copy' },
     { name: 'Valorant', total_rating_count: 90, total_rating: 80.4, summary: 'A <b>shooter</b>', url: 'https://www.igdb.com/games/valorant', first_release_date: 1591056000,
       genres: [{ name: 'Shooter' }], platforms: [{ abbreviation: 'PC' }], cover: { image_id: 'co1' }, screenshots: [{ image_id: 'sc1' }, { image_id: '../x' }] }])); }
@@ -105,6 +106,8 @@ const info = (saved['game_news/_info'] || {}).valorant || {};
 ok(body.includes('"Valorant"') && !body.includes('"Xbox"') && !body.includes('(Roblox)'), 'IGDB is asked for games only, by name');
 ok(info.text === 'A shooter' && info.url.endsWith('/valorant') && info.released === 1591056000000 && info.facts === 'IGDB 80/100 · Shooter · PC', 'the most rated match is kept: ' + JSON.stringify(info));
 ok(info.image.endsWith('/t_screenshot_big/sc1.jpg') && info.images.join().endsWith('/t_cover_big/co1.jpg') && info.images.length === 1, 'pictures are built from checked ids');
+const all = saved['game_news/_info'] || {};
+ok(body.includes('"Wordle"') && Object.values(all).some(i => i.text === 'Five letters'), 'a game IGDB spells differently is found by its IGDB name');
 r = await get('/gamenews?apps=valorant');
 ok(r.d.items.some(i => i.info && i.app === 'valorant') && r.d.items.some(i => !i.info), 'the details come with the news');
 globalThis.fetch = before;

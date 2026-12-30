@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-30-gamenews-11';
+const WORKER_VERSION = '2026-12-30-gamenews-12';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -850,7 +850,7 @@ const GAME_SOURCES = [
   { id: 'coin-master', name: 'Coin Master', apple: 406889139 },
   { id: 'clash-royale', name: 'Clash Royale', apple: 1053012308 },
   { id: 'clash-of-clans', name: 'Clash of Clans', apple: 529479190 },
-  { id: 'pokemon-go', name: 'Pokémon GO', apple: 1094591345 },
+  { id: 'pokemon-go', name: 'Pokémon GO', apple: 1094591345, igdb: 'Pokémon Go' },
   { id: 'genshin-impact', name: 'Genshin Impact', apple: 1517783697 },
   { id: 'free-fire', name: 'Free Fire', apple: 1300146617 },
   { id: 'honor-of-kings', name: 'Honor of Kings', apple: 1619254071 },
@@ -914,18 +914,18 @@ const GAME_SOURCES = [
   { id: 'welcome-to-bloxburg', name: 'Welcome to Bloxburg (Roblox)', roblox: 88070565 },
   { id: 'fish-it', name: 'Fish It (Roblox)', roblox: 6701277882 },
   { id: 'roblox-app', name: 'Roblox', apple: 431946152 },
-  { id: 'gossip-harbor', name: 'Gossip Harbor', apple: 1623318294 },
-  { id: 'monopoly-go', name: 'MONOPOLY GO!', apple: 1621328561 },
+  { id: 'gossip-harbor', name: 'Gossip Harbor', apple: 1623318294, igdb: 'Gossip Harbor: Merge Game' },
+  { id: 'monopoly-go', name: 'MONOPOLY GO!', apple: 1621328561, igdb: 'Monopoly Go!' },
   { id: 'royal-match', name: 'Royal Match', apple: 1482155847 },
   { id: 'kingshot', name: 'Kingshot', apple: 6739554056 },
   { id: 'whiteout-survival', name: 'Whiteout Survival', apple: 6443575749 },
   { id: 'royal-kingdom', name: 'Royal Kingdom', apple: 1606549505 },
   { id: 'township', name: 'Township', apple: 638689075 },
-  { id: 'last-war-survival', name: 'Last War: Survival', apple: 6448786147 },
+  { id: 'last-war-survival', name: 'Last War: Survival', apple: 6448786147, igdb: 'Last War' },
   { id: 'gardenscapes', name: 'Gardenscapes', apple: 1105855019 },
   { id: 'toon-blast', name: 'Toon Blast', apple: 1176027022 },
   { id: 'match-factory', name: 'Match Factory!', apple: 6449094229 },
-  { id: 'nyt-games-wordle', name: 'NYT Games: Wordle', apple: 307569751 },
+  { id: 'nyt-games-wordle', name: 'NYT Games: Wordle', apple: 307569751, igdb: 'Wordle' },
   { id: 'chess-com', name: 'Chess.com', apple: 329218549 },
   { id: 'fishdom', name: 'Fishdom', apple: 664575829 },
   { id: 'homescapes', name: 'Homescapes', apple: 1195621598 },
@@ -933,11 +933,11 @@ const GAME_SOURCES = [
   { id: 'call-of-duty-mobile', name: 'Call of Duty: Mobile', apple: 1287282214 },
   { id: 'pubg-mobile', name: 'PUBG Mobile', apple: 1330123889 },
   { id: 'dragon-ball-legends', name: 'Dragon Ball Legends', apple: 1358222641 },
-  { id: 'dragon-ball-z-dokkan-battle', name: 'Dragon Ball Z Dokkan Battle', apple: 951627425 },
+  { id: 'dragon-ball-z-dokkan-battle', name: 'Dragon Ball Z Dokkan Battle', apple: 951627425, igdb: 'Dragon Ball Z: Dokkan Battle' },
   { id: 'toy-blast', name: 'Toy Blast', apple: 890378044 },
-  { id: 'pokemon-tcg-pocket', name: 'Pokémon TCG Pocket', apple: 6479970832 },
+  { id: 'pokemon-tcg-pocket', name: 'Pokémon TCG Pocket', apple: 6479970832, igdb: 'Pokémon Trading Card Game Pocket' },
   { id: 'efootball', name: 'eFootball', apple: 1117270703 },
-  { id: 'ea-sports-fc-mobile', name: 'EA SPORTS FC Mobile', apple: 1094930513 },
+  { id: 'ea-sports-fc-mobile', name: 'EA SPORTS FC Mobile', apple: 1094930513, igdb: 'FC Mobile' },
   { id: 'minecraft', name: 'Minecraft', apple: 479516143 },
   { id: 'triple-match-3d', name: 'Triple Match 3D', apple: 1607122287 },
   { id: 'block-blast', name: 'Block Blast', apple: 1617391485 },
@@ -1086,7 +1086,7 @@ async function sourceItems(g, now) {
 }
 // Descriptions, pictures and release dates come from IGDB (free for non-commercial use,
 // signed in through Twitch). One request a turn asks for every game by its exact name;
-// a name IGDB spells differently simply gets no details.
+// a name IGDB spells differently gets no details unless its `igdb` field gives that spelling.
 const IGDB_SKIP = ['playstation', 'xbox', 'roblox']; // services, not games
 let _igdbToken = { value: '', until: 0 };
 async function igdbToken(env) {
@@ -1104,12 +1104,12 @@ async function igdbInfo(env) {
   const r = await fetch('https://api.igdb.com/v4/games', { method: 'POST', signal: AbortSignal.timeout(10000),
     headers: { 'Client-ID': env.IGDB_CLIENT_ID, Authorization: 'Bearer ' + await igdbToken(env), Accept: 'application/json' },
     body: 'fields name,summary,url,first_release_date,total_rating,total_rating_count,genres.name,platforms.abbreviation,cover.image_id,screenshots.image_id; '
-      + 'where name = (' + games.map(g => JSON.stringify(g.name)).join(',') + '); limit 500;' });
+      + 'where name = (' + games.map(g => JSON.stringify(g.igdb || g.name)).join(',') + '); limit 500;' });
   if (!r.ok) throw new Error('IGDB ' + r.status);
   const found = await r.json(), info = {};
   for (const game of games) {
     // Several entries can share a name: the most rated one is the one people mean.
-    const d = found.filter(x => x.name === game.name).sort((a, b) => (b.total_rating_count || 0) - (a.total_rating_count || 0))[0];
+    const d = found.filter(x => x.name === (game.igdb || game.name)).sort((a, b) => (b.total_rating_count || 0) - (a.total_rating_count || 0))[0];
     if (!d || !d.summary) continue;
     const pictures = (d.screenshots || []).map(x => igdbPicture(x, 't_screenshot_big')).concat(igdbPicture(d.cover, 't_cover_big')).filter(Boolean);
     info[game.id] = { about: true, info: true, title: d.name.slice(0, 160), url: httpsUrl(d.url), time: 0,
