@@ -42,6 +42,7 @@ globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url); const res = b => new Response(typeof b === 'string' ? b : JSON.stringify(b));
   if (u.hostname.endsWith('firebasedatabase.app')) {
     const k = u.pathname.replace(/^\/|\.json$/g, '');
+    if (init.method === 'PATCH' && k.endsWith('/_info')) { saved[k] = { ...saved[k], ...JSON.parse(init.body) }; return res(null); }
     if (init.method === 'PATCH') { for (const [id, v] of Object.entries(JSON.parse(init.body))) saved[k + '/' + id] = v; return res(null); }
     if (init.method === 'PUT') { saved[k] = JSON.parse(init.body); return res(null); }
     return res(saved[k] || null);
@@ -100,6 +101,20 @@ ok(r.s === 200 && /mzstatic/.test(r.d.icons['chess-com']) && /1261357853/.test(r
 ok(r.d.icons['rbx-5'].endsWith('/5.png') && r.d.icons['adopt-me'].endsWith('/383310974.png'), 'Roblox games get their own picture');
 ok(r.d.icons.hytale.startsWith('https://hytale.com/') && Object.keys(r.d.icons).length === 5, 'a game with no picture, or a bad name, is left out');
 globalThis.fetch = beforeIcons;
+// ---- long articles: no HTML left in the text, and an unchanged article is not cleaned again
+{
+  const usual = globalThis.fetch, long = 'https://img.test/x.jpg?' + 'w=1 '.repeat(900);
+  let article = '<p>First&nbsp;line</p><img class="a" src="https://img.test/big.jpg" srcset="' + long + '"><svg viewBox="0 0 1 1"><path d="' + 'M8 1 '.repeat(90) + '"/></svg><p>Second line</p>';
+  globalThis.fetch = async (url, init) => /blog\.playstation/.test(String(url)) ? new Response('<rss><item><title>Long</title><link>https://blog.test/long</link><description>Short</description><content:encoded><![CDATA[' + article + ']]></content:encoded></item></rss>') : usual(url, init);
+  const turn = async () => { await worker.scheduled({ scheduledTime: 3 * 60 * 1000 }, env); return saved['game_news/playstation'].items[0]; };
+  let item = await turn();
+  ok(item.text === 'First line\nSecond line' && item.image === 'https://img.test/big.jpg', 'long image tags and drawings leave nothing in the text: ' + JSON.stringify(item.text.slice(0, 80)));
+  item.text = 'kept from before'; item = await turn();
+  ok(item.text === 'kept from before' && item.image === 'https://img.test/big.jpg' && item.title === 'Long', 'an unchanged article is reused');
+  article += '<p>Edited</p>'; item = await turn();
+  ok(item.text.endsWith('Edited'), 'an edited article is cleaned again');
+  globalThis.fetch = usual;
+}
 // ---- IGDB: asked only when its keys are set, one request for every game
 let body = '';
 const before = globalThis.fetch;
@@ -114,7 +129,10 @@ globalThis.fetch = async (url, init = {}) => {
   return before(url, init);
 };
 const keyed = { ...env, IGDB_CLIENT_ID: 'id', IGDB_CLIENT_SECRET: 'sec' };
-for (let run = 0; run < 29; run++) if (!saved['game_news/_info']) await worker.scheduled({ scheduledTime: run * 60 * 1000 }, keyed);
+let bodies = '';
+for (let run = 0; run < 40; run++) { body = ''; await worker.scheduled({ scheduledTime: run * 60 * 1000 }, keyed); bodies += body; }
+body = bodies;
+ok((bodies.match(/fields name,summary/g) || []).length >= 2, 'the details are asked for in two halves');
 const info = (saved['game_news/_info'] || {}).valorant || {};
 ok(body.includes('"Valorant"') && !body.includes('"Xbox"') && !body.includes('(Roblox)'), 'IGDB is asked for games only, by name');
 ok(info.text === 'A shooter' && info.url.endsWith('/valorant') && info.released === 1591056000000 && info.facts === 'IGDB 80/100 · Shooter · PC', 'the most rated match is kept: ' + JSON.stringify(info));

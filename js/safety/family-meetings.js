@@ -322,7 +322,8 @@ function deriveAccountTier(birthdate){
 }
 function myTier(){
   if(!me) return '';
-  return me.accountTier || deriveAccountTier(me.birthdate) || '';
+  // The saved group goes out of date on a birthday, so the birth date comes first.
+  return deriveAccountTier(me.birthdate) || me.accountTier || '';
 }
 // -- Large-text / simplified mode (opt-in, default OFF) ----------------------
 function applyLargeTextMode(on){
@@ -528,8 +529,8 @@ async function submitLinkParent(){
     const parent=users.find(u=>u&&u.number===pnum);
     if(!parent){ err.textContent=scbErr('SCB-FAM-21','No account found with that number.'); return; }
     const age=calcAge(parent.birthdate);
-    const adultTier=parent.accountTier==='adult'||parent.accountTier==='elderly';
-    if(!adultTier&&(age===null||age<18)){ err.textContent=scbErr('SCB-FAM-22','That account isn\'t verified as 18 or older.'); return; }
+    // No birth date here is common (it is private): the server then checks the age.
+    if(age!==null&&age<18){ err.textContent=scbErr('SCB-FAM-22','That account isn\'t verified as 18 or older.'); return; }
     // The password check proves the parent is present and consenting. Newer
     // accounts have no hash on their record, so the server checks those.
     let ok;
@@ -547,7 +548,11 @@ async function submitLinkParent(){
     const mine=users.find(u=>u&&u.number===me.number);
     if(!mine){ err.textContent=scbErr('SCB-FAM-24','Your account record wasn\'t found.'); return; }
     // The server saves the link and keeps the PIN where the app cannot read it.
-    const saved=await _parentWorker('parent/link',{parentNumber:pnum,pin});
+    const {proof}=await _prepareProof(pnum,{password:ppwd});
+    const saved=await _parentWorker('parent/link',{parentNumber:pnum,pin,password:proof&&proof.password});
+    if(saved.data&&saved.data.notAdult){ err.textContent=scbErr('SCB-FAM-22','That account isn\'t verified as 18 or older.'); return; }
+    if(saved.data&&saved.data.wrongPassword){ err.textContent=scbErr('SCB-FAM-23','That password is incorrect.'); return; }
+    if(saved.status===429){ err.textContent=scbErr('SCB-FAM-23','Too many failed attempts. Try again in 5 minutes.'); return; }
     if(!saved.ok) throw new Error(saved.error||'failed');
     usersCache=[];
     me.linkedParent=pnum;

@@ -146,7 +146,7 @@ inline('Every data-act has a handler, and every dialog that is opened exists', (
 });
 
 // 5. CSP, the existing validator, and every test file
-const changed = !onlyChanged ? [] : require('child_process').execSync('git diff --name-only origin/scb/main; git ls-files --others --exclude-standard', { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+const changed = !onlyChanged ? [] : ['git diff --name-only origin/scb/main', 'git ls-files --others --exclude-standard'].flatMap(c => require('child_process').execSync(c, { cwd: root, encoding: 'utf8' }).split('\n')).filter(Boolean);
 const needles = changed.filter(f => /^(js|css|worker|scripts)\//.test(f) && fs.existsSync(path.join(root, f))).flatMap(f => [path.basename(f), ...(f.startsWith('js/') ? [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^(?:async )?function (\w{6,})/gm)].map(m => m[1]) : [])]);
 // Always run with --changed: the guards, the security tests and one sweep of each main area.
 const CORE = /^(guards|exposure|secret-scan|security-scan|security-regress|content-guard|reaction-xss|public-pii-guard|smoke|walkthrough|ui-crawl|features|features-logic|integration|devices|convo-index|modal-stack|rules|rules-attack)\.test\./;
