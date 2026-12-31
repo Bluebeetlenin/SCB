@@ -36,6 +36,14 @@ const act = {
     if (/arrives/.test(way)) ok(r.msg && (what === 'leave' || r.shown), what + ': and the message is kept', r);
     if (errs.length) ok(false, 'no page errors ' + errs.join(' | ')); await p.context().close();
   };
+  const late = async live => { // someone who came in after the last full refresh, or before the group's first key was read back
+    const { p } = await openApp(b, { seed: { ['conversations/' + K]: group(live ? [1111, 2222] : [1111, 2222, 3333]) } });
+    const r = await p.evaluate(async live => { const K = 'grp_one', W = ms => new Promise(r => setTimeout(r, ms)), S = () => __fake.get('conversations/' + K); window.confirm = () => true;
+      stopConvoRealtime(); await getConvos(); syncContactsFromConvos(); await openChat(contacts.find(c => c.key === K)); await W(900);
+      if (live) { startConvoRealtime(); await W(300); await fbdb.ref('conversations/' + K).update({ participants: [1111, 2222, 3333], members: [1111, 2222, 3333], 'memberSet/3333': true, 'wrappedKeys/3333': { ct: 'x', iv: 'y', by: 2222 } }); await W(500); }
+      const had = !!(S().wrappedKeys || {})[3333]; memberCtxTarget = 3333; await memberCtxAction('remove'); await W(400); const s = S(); return { had, members: s.members.join(), set: Object.keys(s.memberSet).join(), left: !!s.wrappedKeys[3333] }; }, live).catch(e => ({ e: e.message.slice(0, 300) }));
+    ok(r.had && r.members === '1111,2222' && r.set === '1111,2222' && !r.left, live ? 'someone who has just joined can be removed' : 'someone removed right after the first key was made has no copy left', r); await p.context().close(); };
+  await Promise.all([late(true), late(false)]);
   const todo = Object.keys(act).flatMap(a => Object.keys(ways).map(w => [a, w])), lane = async () => { for (let t; (t = todo.shift());) await run(...t).catch(e => ok(false, t.join(', ') + ' ran: ' + e.message.slice(0, 300))); };
   await Promise.all([lane(), lane()]); await b.close(); console.log(failed ? failed + ' FAILED' : 'all passed'); process.exit(failed ? 1 : 0);
 })();

@@ -102,6 +102,8 @@ function _scbApplyConvoSnapshot(d){
   });
   _mtAttach(chats);
   convosCache=chats;
+  // What a save compares with. An older copy would hide changes, such as removing someone who has just joined.
+  _convosCacheSnapshot=JSON.parse(JSON.stringify(chats));
 }
 // CONVOS_BIN is the whole app's conversation tree, not just this user's —
 // a `.on('value')` listener on it fires for EVERY write anywhere (someone
