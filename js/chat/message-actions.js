@@ -226,34 +226,28 @@ async function forwardToTarget(c){
   }
   closeModal('forward-modal');
   try{
-    const conv=await getOrMakeConvo(key,c.type==='group'?c.members:[me.number,c.number]);
-    const destAesKey=await getConvoAesKey(conv);
-    if(!destAesKey&&isSelfKey(key)) throw new Error('This device can\'t encrypt your note.');
+    let conv=await getOrMakeConvo(key,c.type==='group'?c.members:[me.number,c.number]);
+    const out=[];
     for(const fm of forwardMsgs){
       const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:me.number,time:Date.now(),seen:[],forwarded:true};
       if(msgHasGif(fm)){
         const gifUrl=msgGifUrl(fm);
-        const wrapped=destAesKey?await aesEnc(destAesKey,gifUrl):null;
-        if(wrapped){ msg.cgif=wrapped; _decCache[msg.id]={gif:gifUrl}; }
-        else msg.gif=gifUrl;
-      }else if(fm.poll){
-        const clean='📊 '+(dec(fm.poll.question)||'Poll');
-        const wrapped=destAesKey?await aesEnc(destAesKey,clean):null;
-        if(wrapped){ msg.ctext=wrapped; _decCache[msg.id]={text:clean}; }
-        else msg.text=enc(clean);
+        msg.cgif=await sealForChat(conv,gifUrl);
+        _decCache[msg.id]={gif:gifUrl};
       }else{
-        const clean=msgText(fm);
-        const wrapped=destAesKey?await aesEnc(destAesKey,clean):null;
-        if(wrapped){ msg.ctext=wrapped; _decCache[msg.id]={text:clean}; }
-        else msg.text=enc(clean);
+        const clean=fm.poll?'📊 '+(dec(fm.poll.question)||'Poll'):msgText(fm);
+        msg.ctext=await sealForChat(conv,clean);
+        _decCache[msg.id]={text:clean};
       }
-      conv.messages.push(msg);
+      out.push(msg);
     }
+    conv=currentChat(conv);
+    conv.messages.push(...out);
     trimChat(conv);
     await saveConvos();
     showToast('Forwarded',dec(c.name)?((forwardMsgs.length>1?forwardMsgs.length+' messages sent to ':'Sent to ')+dec(c.name)):'Message forwarded');
     if(activeConvo&&activeConvo.key===key){renderMessages(conv.messages);lastMsgHash=JSON.stringify(conv.messages);}
-  }catch(e){showToast('Forward failed',scbErr('SCB-MSG-07','That message couldn\'t be forwarded. The server rejected the write.',(e.message||'')));}
+  }catch(e){if(!toldNoKey(e)) showToast('Forward failed',scbErr('SCB-MSG-07','That message couldn\'t be forwarded. The server rejected the write.',(e.message||'')));}
   forwardMsgs=[];
   exitMsgSelectMode();
 }
@@ -360,23 +354,17 @@ async function saveEditMsg(){
   const input=document.getElementById('msg-input');
   const newText=input.value.trim();
   if(!newText||!editingMsgId||!activeConvo||!convosCache) return;
-  const c=convosCache.find(x=>x&&x.key===activeConvo.key);
+  let c=convosCache.find(x=>x&&x.key===activeConvo.key);
   if(!c) return;
-  const m=c.messages.find(x=>x.id===editingMsgId);
+  const id=editingMsgId, clean=filterBadWords(newText);
+  let sealed;
+  try{ sealed=await sealForChat(c,clean); }
+  catch(e){ if(!toldNoKey(e)) throw e; return; } // the edit stays open with what was typed
+  c=currentChat(c);
+  const m=c.messages.find(x=>x&&x.id===id);
   if(!m){cancelEdit();return;}
-  const clean=filterBadWords(newText);
-  // Mirror sendMsg()'s encryption branch, not just the plain enc() path: a
-  // message that was sent with ctext (the normal case in any E2E-encrypted
-  // conversation) needs to be RE-encrypted with the convo's AES key, not
-  // switched over to the separate fixed-key enc() scheme — otherwise m.text
-  // is set but msgText() keeps serving the pre-edit text from _decCache
-  // (checked before falling back to dec(m.text), and decryptConvoMessages()
-  // skips any message that already has a _decCache entry), so the edit
-  // silently never shows up for anyone, including the editor after reload.
-  const aesKey=await getConvoAesKey(c);
-  const wrapped=aesKey?await aesEnc(aesKey,clean):null;
-  if(wrapped){ m.ctext=wrapped; delete m.text; _decCache[m.id]={text:clean}; }
-  else{ m.text=enc(clean); delete m.ctext; delete _decCache[m.id]; }
+  // The held copy is what gets shown, so it changes together with the stored one.
+  m.ctext=sealed; delete m.text; _decCache[m.id]={..._decCache[m.id],text:clean,textFailed:false};
   m.edited=true;
   try{
     await saveConvos();

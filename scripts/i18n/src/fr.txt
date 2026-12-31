@@ -389,11 +389,11 @@
 388|Envoyez des pièces jointes jusqu'à 50 Mo. Les tout nouveaux comptes peuvent envoyer des fichiers après leur premier jour.
 389|Les messages des nouvelles personnes attendent votre approbation. Bloquez qui vous voulez et, en tant que parent, gérez le compte d'un enfant.
 390|Clair ou sombre, vos propres couleurs et arrière-plans de discussion, et un écran d'accueil que vous organisez.
-391|Les SMS et les GIF sont chiffrés sur votre appareil lorsque la discussion dispose de clés de chiffrement.
+391|Les messages, GIF, fichiers et sondages sont chiffrés sur votre appareil avant leur envoi.
 392|Votre mot de passe est stocké uniquement sous forme de valeur brouillée, jamais tel que vous l'avez saisi.
 393|Connectez-vous avec une clé d'accès, ajoutez des codes à deux facteurs et verrouillez vos discussions avec un PIN.
 394|Pas de publicité, et vos données ne sont pas vendues.
-395|Les fichiers de plus de 10 Mo, et tout ce qui se trouve dans une discussion sans clés de chiffrement, ne sont pas chiffrés de bout en bout.
+395|Les coups joués, les votes, les réactions et les listes de membres des groupes ne sont pas chiffrés de bout en bout, tout comme certains anciens messages.
 396|Les profils, les noms et les échanges entre personnes ne sont pas masqués au service.
 397|SoCloudyBro est une petite application dont la sécurité est encore en cours d'amélioration. N'envoyez rien de très sensible.
 398|Saisissez votre nom, votre e-mail, votre date de naissance et un mot de passe.

@@ -389,11 +389,11 @@ Photos, files and voice notes
 Send attachments up to 50 MB. Brand new accounts can send files after their first day.
 Messages from new people wait for your approval. Block anyone, and manage a child's account as a parent.
 Light or dark, your own colours and chat backgrounds, and a home screen you arrange.
-Text messages and GIFs are encrypted on your device when the chat has encryption keys set up.
+Messages, GIFs, files and polls are encrypted on your device before they are sent.
 Your password is stored only as a scrambled value, never as you typed it.
 Sign in with a passkey, add two-factor codes, and lock chats with a PIN.
 No ads, and your data is not sold.
-Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.
+Game moves, votes, reactions and group member lists are not end-to-end encrypted, and neither are some older messages.
 Profiles, names and who talks to whom are not hidden from the service.
 SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.
 Enter your name, email, birth date and a password.

@@ -796,7 +796,7 @@ async function getDmAesKey(otherNumber){
   if(!jwkStr) return null;
   const theirPub=await _importPubKey(jwkStr);
   const key=await _deriveAesFromPub(theirPub);
-  if(key) _dmAesCache[otherNumber]=key;
+  if(key){ _dmAesCache[otherNumber]=key; _retryFailedDecryptions(); }
   return key;
 }
 
@@ -886,6 +886,7 @@ async function getGroupAesKey(c){
     if(!key) return null;
     _groupKeyFor.set(key,w.ct||'');
     _groupAesCache[c.key]=key;
+    _retryFailedDecryptions();
     return key;
   }catch{ return null; }
 }
@@ -901,21 +902,21 @@ async function getGroupPastKeys(c){
   return keys;
 }
 
+// This group's key, locked for one member. Null when either key is missing.
+async function _groupKeyCopyFor(c,num){
+  const groupKey=await getGroupAesKey(c), aes=groupKey?await getDmAesKey(num):null;
+  const copy=aes?await aesEnc(aes,_b64(await _exportRawAesKey(groupKey))):null;
+  if(copy) copy.by=me.number;
+  return copy;
+}
 // Rewrap the existing group key for a newly-added member (requires we already hold the group key)
 async function addMemberToGroupKey(c,newMemberNum){
   // Returns true only if the new member's copy of the group key was actually
   // wrapped and stored — callers must not admit someone as a member on a
   // false return, or they're permanently stuck unable to decrypt anything.
   if(!c||!me) return false;
-  const groupKey=await getGroupAesKey(c);
-  if(!groupKey) return false;
-  const raw=await _exportRawAesKey(groupKey);
-  const rawB64=_b64(raw);
-  const aes=await getDmAesKey(newMemberNum);
-  if(!aes) return false;
-  const payload=await aesEnc(aes,rawB64);
+  const payload=await _groupKeyCopyFor(c,newMemberNum);
   if(!payload) return false;
-  payload.by=me.number;
   c.wrappedKeys=c.wrappedKeys||{};
   c.wrappedKeys[newMemberNum]=payload;
   // Stamp when this member actually joined — the single chokepoint every
@@ -979,6 +980,125 @@ async function getConvoAesKey(c){
   const other=_parts.find(n=>n!==me.number);
   if(other==null) return null;
   return getDmAesKey(other);
+}
+
+// -- NOTHING IS SENT WITHOUT A KEY ----------------------------------------------
+// Everything a person sends goes through sealForChat(). With no key it throws an error marked
+// `noKey` that says why, and the sender keeps what was typed. Never fall back to enc(): that key
+// is in the public code. enc()/dec() remain for names and for reading old messages.
+function noKeyError(text){ const e=new Error(text); e.noKey=true; return e; }
+// Says why something was held back. False when the error is about something else.
+function toldNoKey(e){
+  if(!e||!e.noKey) return false;
+  showToast('Not sent',scbErr('SCB-MSG-28',e.message));
+  return true;
+}
+async function sealForChat(c,value){
+  const sealed=await aesEnc(await needChatKey(c),value);
+  if(!sealed) throw noKeyError('This device couldn\'t encrypt that. Reload the page and try again.');
+  return sealed;
+}
+// The record in memory can be replaced while a key is being fetched; add messages to the current one.
+function currentChat(c){ return (convosCache||[]).find(x=>x&&x.key===c.key)||c; }
+function _isGroupChat(c){ return !!c&&(c.type==='group'||String(c.key||'').startsWith('grp_')); }
+function _groupPeople(c){ return ((c.members&&c.members.length?c.members:c.participants)||[]).map(Number); }
+function _sameKey(a,b){ try{ const x=JSON.parse(a),y=JSON.parse(b); return x.x===y.x&&x.y===y.y; }catch{ return false; } }
+// Someone may have signed in for the first time since the account list was last read.
+async function _refreshPubKey(num){
+  let pub;
+  try{ pub=(await _withFirebaseTimeout(fbdb.ref(USERS_BIN+'/'+num+'/pubkey').once('value'),'Key check',8000)).val(); }
+  catch(e){ console.warn('key check failed',e.message); throw noKeyError('The encryption key for this chat couldn\'t be loaded. Check your connection and try again.'); }
+  const u=lookupUser(num);
+  if(u&&typeof pub==='string'&&pub) u.pubkey=pub;
+}
+async function needChatKey(c){
+  let key=await getConvoAesKey(c);
+  if(key) return key;
+  if(!(await ensureE2EKeypair())) throw noKeyError('Your encryption key couldn\'t be loaded on this device. Check your connection, or sign out and in again.');
+  if(_isGroupChat(c)) return _needGroupKey(c);
+  if(isSelfKey(c.key)) throw noKeyError('This device can\'t encrypt your note.');
+  const other=Object.values(c.participants||{}).find(n=>n!=null&&Number(n)!==me.number);
+  if(other!=null){
+    await _refreshPubKey(other);
+    key=await getConvoAesKey(c);
+    if(key) return key;
+  }
+  const u=other!=null&&lookupUser(other);
+  throw noKeyError(((u&&dec(u.name))||'This person')+' needs to sign in once before you can message them.');
+}
+const GROUP_KEY_WAIT=24*60*60*1000;
+async function _needGroupKey(c){
+  const nums=_groupPeople(c), copies=c.wrappedKeys||{}, mine=copies[me.number];
+  if(!nums.includes(me.number)) throw noKeyError('You\'re not a member of this group.');
+  if(!Object.keys(copies).length) return _startGroupKey(c,nums);
+  // Whoever locked our copy may have a newer key than the one we know.
+  if(mine&&mine.by&&mine.by!==me.number){
+    await _refreshPubKey(mine.by);
+    const key=await getGroupAesKey(c);
+    if(key) return key;
+  }
+  // A copy made for our published key is no use to a device holding another one.
+  const saved=_userPubKeyStr(me.number);
+  if(saved&&!_sameKey(saved,_myPubJwk)) throw noKeyError('This device has an old encryption key. Sign out and in again.');
+  const asked=(c.keyWanted||{})[me.number];
+  if(!asked){
+    c.keyWanted={...c.keyWanted,[me.number]:Date.now()};
+    _convosDirty=true; saveConvos().catch(e=>console.warn('asking for the group key failed',e));
+  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)&&await rotateGroupKey(c,nums)){
+    // Nobody could help for a day: an admin starts a new key. Older messages keep their old one.
+    delete c.keyWanted;
+    _convosDirty=true; await saveConvos();
+    const key=await getGroupAesKey(c);
+    if(key) return key;
+  }
+  throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
+}
+// A group from before group keys gets its first one. Two people can do this at the same moment,
+// so the server keeps only the first and both use that.
+async function _startGroupKey(c,nums){
+  const bundle=await makeGroupKeyBundle(nums);
+  if(!bundle.wrapped[me.number]) throw noKeyError('This device couldn\'t create a key for this group. Reload the page and try again.');
+  let saved;
+  try{
+    const r=await _withFirebaseTimeout(fbdb.ref(CONVOS_BIN+'/'+c.key+'/wrappedKeys').transaction(now=>now?undefined:bundle.wrapped),'Group key');
+    saved=r.snapshot.val();
+  }catch(e){ console.warn('group key not saved',e.message); }
+  if(!saved) throw noKeyError('The encryption key for this chat couldn\'t be saved. Check your connection and try again.');
+  c.wrappedKeys=saved; currentChat(c).wrappedKeys=saved;
+  delete _groupAesCache[c.key];
+  const key=await getGroupAesKey(c);
+  if(!key) throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
+  return key;
+}
+// Another member has just passed us the key of the open group: show what couldn't be read before.
+async function openArrivedKey(c){
+  if(!_isGroupChat(c)||_groupAesCache[c.key]||!(c.wrappedKeys||{})[me.number]) return;
+  if(await getGroupAesKey(c)&&activeConvo&&activeConvo.key===c.key){ lastMsgHash=''; renderMessages(currentChat(c).messages); }
+}
+// Runs when a group is opened: gets this device a key if it has none, then passes the key to
+// members who have no copy or asked for a new one.
+async function shareGroupKey(key){
+  let c=(convosCache||[]).find(x=>x&&x.key===key);
+  if(!c||!_isGroupChat(c)||!isConvoMemberOf(c,true)) return;
+  if(!(await getConvoAesKey(c))){
+    try{ await needChatKey(c); }catch(e){ if(!e.noKey) throw e; return; }
+    c=currentChat(c);
+  }
+  const lacks=n=>n!==me.number&&(!(c.wrappedKeys||{})[n]||(c.keyWanted||{})[n]);
+  const made={};
+  for(const n of _groupPeople(c).filter(lacks)){ const copy=await _groupKeyCopyFor(c,n); if(copy) made[n]=copy; }
+  if(!Object.keys(made).length) return;
+  // The key may have been replaced meanwhile, for example because someone was removed.
+  const now=currentChat(c), same=await getGroupAesKey(c)===await getGroupAesKey(now);
+  if(!same) return;
+  const here=_groupPeople(now);
+  for(const n of Object.keys(made)){
+    if(!here.includes(Number(n))) continue;
+    now.wrappedKeys={...now.wrappedKeys,[n]:made[n]};
+    if(now.keyWanted) delete now.keyWanted[n];
+  }
+  _convosDirty=true;
+  await saveConvos();
 }
 
 // -- decrypted-message cache & accessor helpers (with legacy fallback) ------

@@ -20,6 +20,12 @@ exports.openApp = async function (browser, { viewport = { width: 1280, height: 8
     'conversations/dm_1111_4444': { key: 'dm_1111_4444', type: 'dm', participants: [1111, 4444], memberSet: { 1111: true, 4444: true }, messages: { r1: { sender: 4444, from: 4444, text: 'pizza spam from a stranger', time: now - 10000, id: 'r1' } } },
     ...extra };
   await p.evaluate(async ({ seed, who }) => {
+    // Everyone else has signed in before, so they have an encryption key. Seed `pubkey: null` for someone who hasn't.
+    for (const [path, u] of Object.entries(seed)) {
+      if (!/^users\/\d+$/.test(path) || !u || u.number === who) continue;
+      if (u.pubkey === undefined) u.pubkey = JSON.stringify(await crypto.subtle.exportKey('jwk', (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey'])).publicKey));
+      else if (u.pubkey === null) delete u.pubkey;
+    }
     __fake.seed(seed);
     await firebase.auth().signInWithCustomToken('x.' + btoa(JSON.stringify({ uid: 'u' + who, claims: { number: String(who) } })) + '.y');
     window.me = { number: who, name: seed['users/' + who].name, emailVerified: true };

@@ -370,8 +370,13 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.06';
+const CHANGELOG_VERSION='2027.01.07';
 const CHANGELOG=[
+  {version:'2027.01.07',items:[
+    {icon:'lock',error:'If a chat had no encryption key yet, messages went out with weaker protection and nothing told you',fix:'They now wait until there is a key, and SoCloudyBro says why'},
+    {icon:'file',error:'Files over 10 MB were sent without encryption',fix:'Files up to 50 MB are now encrypted'},
+    {icon:'chat',error:'A file went to the wrong chat if you switched chats while it uploaded',fix:'It now goes to the chat you picked it in'}
+  ]},
   {version:'2027.01.06',items:[
     {icon:'phone',error:'The front page took about five seconds to show on a slow phone',fix:'It now shows in about one'},
     {icon:'file',error:'Every visit checked each file for changes again',fix:'Your browser now keeps them, so coming back is quicker'},

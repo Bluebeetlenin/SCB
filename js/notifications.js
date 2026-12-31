@@ -435,6 +435,7 @@ function startPoll(){
             lastMsgHash=newHash;
           }
           renderMessages(c.messages);
+          openArrivedKey(c);
           maybeRunBizBot(c);
           if(!showTypingIndicator(c)&&activeConvo.type!=='group') updateOnlineStatus(activeConvo.number);
           renderCrossChannelTyping(c);

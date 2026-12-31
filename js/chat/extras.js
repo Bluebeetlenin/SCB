@@ -523,6 +523,7 @@ async function sendMsg(gifUrl) {
     }
   }
   const _originalText = rawText; // for undo-send toast
+  const sendingTo = activeConvo.key;
   input.value = ''; autoResize(input);
   if(typeof _saveDraft==='function') _saveDraft(); // clear saved draft immediately on send
   document.getElementById('gif-picker')?.classList.remove('visible');
@@ -570,25 +571,19 @@ async function sendMsg(gifUrl) {
     // The quoted text and name are encrypted like other stored text; they used to be saved in plain text.
     const quoted = replyingTo ? { name: replyingTo.name || '', snippet: replyingTo.snippet || '' } : null;
     if (quoted) msg.replyTo = { id: replyingTo.id, from: replyingTo.from };
-    const aesKey = await getConvoAesKey(c);
-    if (!aesKey && isSelfKey(key)) { input.value = _originalText; showToast('Not saved', 'This device can\'t encrypt your note.'); return; }
-    // The quote is part of the message, so it gets the chat's own key. The app-wide
-    // key is only the fallback for a chat that has none yet.
-    const cq = quoted && aesKey ? await aesEnc(aesKey, JSON.stringify(quoted)) : null;
-    if (cq) msg.replyTo.cq = cq;
-    else if (quoted) { msg.replyTo.name = enc(quoted.name); msg.replyTo.snippet = enc(quoted.snippet); }
+    // The quote is part of the message, so it gets the chat's own key too.
+    if (quoted) msg.replyTo.cq = await sealForChat(c, JSON.stringify(quoted));
     if (gifUrl) {
-      const wrapped = aesKey ? await aesEnc(aesKey, gifUrl) : null;
-      if (wrapped) { msg.cgif = wrapped; _decCache[msg.id] = { gif: gifUrl }; }
-      else { msg.gif = gifUrl; }
+      msg.cgif = await sealForChat(c, gifUrl);
+      _decCache[msg.id] = { gif: gifUrl };
     } else {
       const clean = filterBadWords(rawText);
-      const wrapped = aesKey ? await aesEnc(aesKey, clean) : null;
-      if (wrapped) { msg.ctext = wrapped; _decCache[msg.id] = { text: clean }; }
-      else { msg.text = enc(clean); }
+      msg.ctext = await sealForChat(c, clean);
+      _decCache[msg.id] = { text: clean };
       const mentions = parseMentions(rawText);
       if (mentions.length) msg.mentions = mentions;
     }
+    c = currentChat(c);
     c.messages.push(msg); _convosDirty=true;
     // Server-scoped message count, for the "message_count" badge criteria
     // (see _checkAutoBadges) — only tracked for servers, since badges are
@@ -635,6 +630,11 @@ async function sendMsg(gifUrl) {
       }
     }
   } catch (e) {
+    if (toldNoKey(e)) {
+      // Held, not lost: the text goes back in the box unless something newer is there.
+      if (!input.value && activeConvo && activeConvo.key === sendingTo) { input.value = _originalText; autoResize(input); if (typeof _saveDraft === 'function') _saveDraft(); }
+      return;
+    }
     const { healed, note } = await selfHeal('SCB-MSG-18', e, { context: 'sendMsg' });
     if (!healed) showToast('Send failed', scbErr('SCB-MSG-18', note));
   }
@@ -712,7 +712,7 @@ async function sendThreadReply() {
   if (!input) return;
   const rawText = input.value.trim();
   if (!rawText) return;
-  const c = convosCache && convosCache.find(x => x && x.key === activeThread.convoKey);
+  let c = convosCache && convosCache.find(x => x && x.key === activeThread.convoKey);
   if (!c) return;
   const parent = (c.messages || []).find(m => m && m.id === activeThread.parentId);
   if (!parent) { closeThreadPanel(); return; }
@@ -721,11 +721,10 @@ async function sendThreadReply() {
     const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), from: me.number, time: Date.now(), seen: [], threadOf: activeThread.parentId };
     if (me.shadowMuted) msg.shadowMuted = true;
     if (activeConvo.type === 'group') msg.channelId = parent.channelId || activeChannelId || 'general';
-    const aesKey = await getConvoAesKey(c);
     const clean = filterBadWords(rawText);
-    const wrapped = aesKey ? await aesEnc(aesKey, clean) : null;
-    if (wrapped) { msg.ctext = wrapped; _decCache[msg.id] = { text: clean }; }
-    else { msg.text = enc(clean); }
+    msg.ctext = await sealForChat(c, clean);
+    _decCache[msg.id] = { text: clean };
+    c = currentChat(c);
     const mentions = parseMentions(rawText);
     if (mentions.length) msg.mentions = mentions;
     c.messages.push(msg); _convosDirty = true;
@@ -734,6 +733,7 @@ async function sendThreadReply() {
     lastMsgHash = ''; renderMessages(c.messages); // refreshes the parent's reply-count pill too
     await saveConvos();
   } catch (e) {
+    if (toldNoKey(e)) { if (!input.value) input.value = rawText; return; }
     showToast('Send failed', 'Your thread reply couldn\'t be sent.');
   }
 }
@@ -1217,7 +1217,7 @@ async function submitPoll(){
   if(!q){err.textContent=scbErr('SCB-GRP-26','Enter a question.');return;}
   if(opts.length<2){err.textContent=scbErr('SCB-GRP-27','Add at least 2 options.');return;}
   if(!convosCache) await getConvos();
-  const c=convosCache.find(x=>x&&x.key===pendingPollConvoKey);
+  let c=convosCache.find(x=>x&&x.key===pendingPollConvoKey);
   if(!c){closeModal('poll-modal');return;}
   if(!isConvoMemberOf(c, c.type==='group'||String(c.key||'').startsWith('grp_'))){
     err.textContent=scbErr('SCB-GRP-28','You\'re not a member of that conversation.');
@@ -1228,16 +1228,17 @@ async function submitPoll(){
   if(!_isGrp && blockIfRestricted('noDm','Direct messages are turned off for your account.')){ return; }
   const msg={id:'msg_'+Date.now().toString(36),from:me.number,time:Date.now(),seen:[]};
   if (Array.isArray(c.pendingApproval) && c.pendingApproval.includes(me.number)) msg.quarantined = true;
-  const aesKey=await getConvoAesKey(c);
-  if(aesKey){
-    const cq=await aesEnc(aesKey,q);
-    const options=[];
-    for(const o of opts){ options.push({ctext:await aesEnc(aesKey,o),votes:[]}); }
+  try{
+    const cq=await sealForChat(c,q), options=[];
+    for(const o of opts){ options.push({ctext:await sealForChat(c,o),votes:[]}); }
     msg.cpoll={cq,options,creator:me.number};
-    _decCache[msg.id]={poll:{question:q,options:opts.map(o=>({text:o,votes:[]})),creator:me.number}};
-  }else{
-    msg.poll={type:'poll',id:'poll_'+Date.now().toString(36),question:enc(q),options:opts.map(o=>({text:enc(o),votes:[]})),creator:me.number};
+  }catch(e){
+    if(!e.noKey) throw e;
+    err.textContent=scbErr('SCB-MSG-28',e.message); // the form stays open with what was typed
+    return;
   }
+  _decCache[msg.id]={poll:{question:q,options:opts.map(o=>({text:o,votes:[]})),creator:me.number}};
+  c=currentChat(c);
   c.messages.push(msg);
   await saveConvos();
   closeModal('poll-modal');

@@ -281,3 +281,14 @@ Measured on a simulated slow phone (4x slower processor, 1.6 Mbps, 150 ms delay,
 
 ## Dec 31 2026: home screen drawn over an open chat
 `launch()` waits on several network calls while the chat list already works, then showed home without checking. A chat or the settings opened in that time ended up sharing the space with it. `launch()` now leaves an open panel alone, and `showMainEmpty()` closes the others first. `msgPreview()` gives lists one line per message, so a game no longer shows as a blank. Test `one-panel.test.js`.
+
+## Dec 31 2026: nothing is sent without an encryption key
+Every sender used to fall back to `enc()` when a chat had no key, without saying so. Automatic replies, meeting invites from the call widget and reminders always did. They all use `sealForChat()` now, and a message with no key stays in the box with the reason (`SCB-MSG-28`).
+- A contact without a key: their record is read again before giving up, so it works as soon as they have signed in once.
+- A group without a key gets one when a member opens it. A transaction keeps the first one if two people do this together.
+- A group whose key this device lacks: the device adds itself to `keyWanted`, and the next member who opens the group and has the key passes it on (`shareGroupKey`). If nobody has after a day, an admin's device starts a new key and the old one moves to `pastKeys`.
+- Files over 10 MB are encrypted in pieces of up to 10 MB (`parts` in the file details). Each piece is tied to its position. They download only when someone presses Open, and above 32 MB the virus scanner can't take them, which the bubble says. Files up to 10 MB keep their old shape.
+- An upload now goes to the chat it was started in. It used to go to whichever chat was open when it finished.
+- Still readable by the service: game boards, votes, reactions, member lists and system lines. Older messages sent the weak way stay as they are.
+- A tab still running the older version can't open the pieces, and posts a new reminder without its text, until it reloads.
+Tests: `always-encrypt.test.js`, `sealed-files.test.js`, `rules-group-key.test.js`. `openApp` gives everyone in the fake database a key; seed `pubkey: null` for someone who has never signed in.

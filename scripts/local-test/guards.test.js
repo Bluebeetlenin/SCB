@@ -4,6 +4,7 @@
 //   3. a new outside call has a time limit
 //   4. a new saved flag can be removed again (no one gets stuck)
 //   5. a new live database listener is switched off somewhere
+//   6. nothing a person sends uses enc(), whose key is in this public code (sealForChat does it)
 // 2-5 are ratchets: what exists today is recorded in guards-baseline.json and only new
 // cases fail. After checking a new one: node scripts/local-test/guards.test.js --update
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -36,6 +37,14 @@ say(more('timers'), 'no new repeating timer', 'new setInterval, check how often 
 say(more('callsWithoutTimeLimit'), 'no new call without a time limit', 'new fetch without a signal (AbortSignal.timeout)');
 say(more('listenersNeverOff'), 'no new listener left on', 'new listener in a file that never calls .off()');
 say(now.flagsNeverRemoved.filter(k => !was.flagsNeverRemoved.includes(k)), 'no new flag that cannot be undone', 'saved but never removed');
+
+// Names on accounts still use enc(); everything else has to go through sealForChat().
+const weak = [];
+(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith('.js')) fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
+  if (/^\s*\/\//.test(l) || /[\\/](admin|core)[\\/]/.test(f)) return;
+  if (/(^|[^\w$.])enc\(/.test(l.replace(/\/\/.*$/, '').replace(/\bname: ?enc\(/g, ''))) weak.push(path.relative(root, f) + ':' + (i + 1));
+}); } })(path.join(root, 'js'));
+say(weak, 'nothing is sent with the public key', 'enc() outside a name, use sealForChat(chat, value)');
 
 // What's New. Admin screens and version stamps are not things people notice.
 let base = '';

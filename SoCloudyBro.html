@@ -1014,13 +1014,13 @@ window.addEventListener('error',function _splashErrorGuard(e){
     <h2>Privacy, in plain terms</h2>
     <div class="lp-facts">
       <div><h3>What's protected</h3><ul class="good">
-        <li>Text messages and GIFs are encrypted on your device when the chat has encryption keys set up.</li>
+        <li>Messages, GIFs, files and polls are encrypted on your device before they are sent.</li>
         <li>Your password is stored only as a scrambled value, never as you typed it.</li>
         <li>Sign in with a passkey, add two-factor codes, and lock chats with a PIN.</li>
         <li>No ads, and your data is not sold.</li>
       </ul></div>
       <div><h3>Worth knowing</h3><ul>
-        <li>Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.</li>
+        <li>Game moves, votes, reactions and group member lists are not end-to-end encrypted, and neither are some older messages.</li>
         <li>Profiles, names and who talks to whom are not hidden from the service.</li>
         <li>SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.</li>
       </ul></div>
@@ -2749,31 +2749,31 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js" integrity="sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1" crossorigin="anonymous"></script>
 <!-- The LiveKit call library is loaded when a call starts: loadLiveKitSdk() in js/safety/family-meetings.js. -->
 <script src="/js/core/config.js?v=3aefa2816b"></script>
-<script src="/js/core/errors.js?v=b660737e5a"></script>
+<script src="/js/core/errors.js?v=d4cf864a5c"></script>
 <script src="/js/core/diagnostics.js?v=66092cbd5c"></script>
-<script src="/js/core/encryption.js?v=9eb0aa8432"></script>
+<script src="/js/core/encryption.js?v=2111bf2dec"></script>
 <script src="/js/core/data.js?v=14bb132a34"></script>
 <script src="/js/auth/login.js?v=5dcb95c8e4"></script>
 <link rel="prefetch" as="script" href="/js/auth/avatar-art.js?v=21ae338783" id="scb-avatar-art">
 <script src="/js/auth/account.js?v=0fd1b0f03f"></script>
-<script src="/js/chat/conversations.js?v=05152b9494"></script>
+<script src="/js/chat/conversations.js?v=df6143ad37"></script>
 <script src="/js/calls/voice.js?v=83c983adbe"></script>
-<script src="/js/chat/message-actions.js?v=3ae57b8d68"></script>
-<script src="/js/dashboard/dashboard.js?v=d83e154eca"></script>
+<script src="/js/chat/message-actions.js?v=12b0196774"></script>
+<script src="/js/dashboard/dashboard.js?v=800a0fce24"></script>
 <script src="/js/dashboard/game-news.js?v=28d9d84c24"></script>
-<script src="/js/notifications.js?v=5204033eab"></script>
+<script src="/js/notifications.js?v=563315cc04"></script>
 <script src="/js/social/profiles-groups.js?v=af9e4394cb"></script>
-<script src="/js/chat/extras.js?v=e4885c6f07"></script>
+<script src="/js/chat/extras.js?v=6917e31a97"></script>
 <script src="/js/games.js?v=d50879d4b4"></script>
 <script src="/js/admin/panel.js?v=4d4fe2eabc"></script>
 <script src="/js/admin/tools.js?v=9cb4cd298e"></script>
 <script src="/js/admin/testing.js?v=8d2d3106a2"></script>
-<script src="/js/assistant.js?v=f3f822b83f"></script>
-<script src="/js/safety/moderation.js?v=3ed808e505"></script>
+<script src="/js/assistant.js?v=52c02a3eaa"></script>
+<script src="/js/safety/moderation.js?v=b892bcbffc"></script>
 <script src="/js/safety/family-meetings.js?v=1c08d9f629"></script>
-<script src="/js/ui/enhancements.js?v=91eeca5c60"></script>
+<script src="/js/ui/enhancements.js?v=10834c7817"></script>
 <script src="/js/auth/sign-in.js?v=7ce957b12b"></script>
-<script src="/js/ui/widgets.js?v=a36d42c029"></script>
+<script src="/js/ui/widgets.js?v=7aa08aaa75"></script>
 
 
 <!-- ADMIN PANEL (only for admin #2015) -->
@@ -2993,7 +2993,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=31319a3fc9"></script>
+<script src="/js/privacy.js?v=a2beeeadd7"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">
@@ -3079,14 +3079,14 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/consent.js?v=d2774283c8"></script>
 <script src="/js/chat/search.js?v=622b36e8bb"></script>
 <script src="/js/chat/note-to-self.js?v=7f7abd8316"></script>
-<script src="/js/chat/events.js?v=9ae111157f"></script>
+<script src="/js/chat/events.js?v=894825c8f6"></script>
 <script src="/js/calls/call-links.js?v=589467db6b"></script>
 <script src="/js/safety/requests.js?v=81e0434ed4"></script>
 <script src="/js/ui/buttons.js?v=fec476ddf1"></script>
 <script src="/js/ui/push.js?v=0a0e2018b7"></script>
 <script src="/js/admin/help.js?v=a661b2d34c"></script>
 <script src="/js/admin/devkey.js?v=ee95e42f2a"></script>
-<script src="/js/calls/live-rooms.js?v=49be0ea675"></script>
+<script src="/js/calls/live-rooms.js?v=f2aea26590"></script>
 <script src="/js/social/friends.js?v=9ccbc42166"></script>
 <script src="/js/dashboard/more-widgets.js?v=550d6502e0"></script>
 <script src="/js/chat/fun-emoji.js?v=2700f0b763"></script>

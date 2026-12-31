@@ -372,6 +372,7 @@ async function cloudySendMessage(name,text){
     input.value=text;
     autoResize(input);
     await sendMsg();
+    if(input.value===text) return; // still in the box: refused, and the reason has been shown
     showToast('Cloudy ✅','Sent your message to '+target.name+'.');
   }catch(e){ showToast('Cloudy: send failed',scbErr('SCB-ASST-11','Cloudy couldn\'t send your message.',e.message)); }
 }
@@ -401,6 +402,7 @@ async function cloudySendGroupMessage(name,text){
     input.value=text;
     autoResize(input);
     await sendMsg();
+    if(input.value===text) return;
     showToast('Cloudy ✅','Sent your message to the group '+target.name+'.');
   }catch(e){ showToast('Cloudy: send failed',scbErr('SCB-ASST-16','Cloudy couldn\'t send your message to that group.',e.message)); }
 }
@@ -583,13 +585,17 @@ async function cloudySetReminder(whenStr,text){
   const parsed=parseReminderTime(whenStr);
   if(!parsed){ showToast('Cloudy 🤔',scbErr('SCB-ASST-27','I couldn\'t understand that time. Try "in 10 minutes", "tomorrow at 3pm", or "every friday at 8pm".')); cloudySpeak('I could not understand that time.'); return; }
   if(!convosCache) await getConvos();
-  const c=convosCache.find(x=>x&&x.key===activeConvo.key);
-  if(!c){ showToast('Cloudy',scbErr('SCB-ASST-26','Open a chat first.')); return; }
+  const found=convosCache.find(x=>x&&x.key===activeConvo.key), channelId=activeConvo.type==='group'?(activeChannelId||'general'):null;
+  if(!found){ showToast('Cloudy',scbErr('SCB-ASST-26','Open a chat first.')); return; }
+  let ctext;
+  try{ ctext=await sealForChat(found,text); }
+  catch(e){ if(!toldNoKey(e)) throw e; return; }
+  const c=currentChat(found);
   if(!c.reminders) c.reminders=[];
   c.reminders.push({
     id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),
-    text, next:parsed.next, recurDay:parsed.recurDay, recurHour:parsed.recurHour, recurMin:parsed.recurMin,
-    channelId:activeConvo.type==='group'?(activeChannelId||'general'):null,
+    ctext, next:parsed.next, recurDay:parsed.recurDay, recurHour:parsed.recurHour, recurMin:parsed.recurMin,
+    channelId,
     createdBy:me.number
   });
   try{
@@ -602,24 +608,40 @@ async function cloudySetReminder(whenStr,text){
 // client independently polls and there's no server-side lock, it's
 // possible (rare, low-stakes) for a reminder to post twice if two people's
 // clients both catch it in the same window.
+let _checkingReminders=false;
 async function checkReminders(){
-  if(!convosCache||!me) return;
+  if(!convosCache||!me||_checkingReminders) return;
+  _checkingReminders=true;
+  try{ await _postDueReminders(); }
+  catch(e){ console.warn('reminder check failed',e); }
+  finally{ _checkingReminders=false; }
+}
+async function _postDueReminders(){
   const now=Date.now();
   let changed=false;
-  for(const c of convosCache){
+  for(let c of convosCache.slice()){
     if(!c) continue; // defensive: a stray null/undefined entry must never break the whole reminder sweep
     if(!c.reminders||!c.reminders.length) continue;
     const participants=c.participants||c.members||[];
     if(participants.length&&!participants.includes(me.number)) continue;
-    for(const r of c.reminders){
-      if(!r.next||r.next>now) continue;
-      const msg={id:'rem_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),from:me.number,time:Date.now(),seen:[],system:true,text:enc('⏰ Reminder: '+r.text)};
+    for(const due of c.reminders.filter(r=>r&&r.next&&r.next<=now)){
+      // Without the key this device leaves it for one that has it. Older reminders kept plain text.
+      const text=due.ctext?await _chatOpener(c,await getConvoAesKey(c))(due.ctext):due.text;
+      if(text==null) continue;
+      const line='⏰ Reminder: '+text;
+      let ctext;
+      try{ ctext=await sealForChat(c,line); }catch(e){ if(!e.noKey) throw e; continue; }
+      c=currentChat(c);
+      const r=(c.reminders||[]).find(x=>x&&x.id===due.id);
+      if(!r||r.next!==due.next) continue; // someone else posted it meanwhile
+      const msg={id:'rem_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),from:me.number,time:Date.now(),seen:[],system:true,ctext};
+      _decCache[msg.id]={text:line};
       if(c.channels) msg.channelId=r.channelId||'general';
       c.messages.push(msg);
       changed=true;
       r.next = (r.recurDay!=null) ? nextWeekdayAt(r.recurDay,r.recurHour,r.recurMin) : null;
-      showToast('⏰ Reminder',r.text);
-      if(document.hidden) sendNotif('⏰ Reminder',r.text);
+      showToast('⏰ Reminder',text);
+      if(document.hidden) sendNotif('⏰ Reminder',text);
     }
   }
   if(changed){ try{ await saveConvos(); if(activeConvo){ const c=convosCache.find(x=>x&&x.key===activeConvo.key); if(c){ lastMsgHash=''; renderMessages(c.messages); } } }catch(e){} }
@@ -640,7 +662,7 @@ function cloudyReadMessages(){
   if(!msgs.length){ showToast('Cloudy',scbErr('SCB-ASST-32','There are no messages here yet.')); cloudySpeak('There are no messages here yet.'); return; }
   const last=msgs[msgs.length-1];
   const who=last.from===me.number?'You':(activeConvo.name||'They');
-  const text=last.gif?'a GIF':dec(last.text||'');
+  const text=msgHasGif(last)?'a GIF':msgText(last);
   const phrase=who+' said: '+text;
   showToast('Cloudy 🔊',phrase);
   cloudySpeak(phrase);

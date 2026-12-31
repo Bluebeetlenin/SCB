@@ -389,11 +389,11 @@
 388|Gửi tệp đính kèm tối đa 50 MB. Tài khoản mới tạo có thể gửi tệp sau ngày đầu tiên.
 389|Tin nhắn từ người mới sẽ chờ bạn phê duyệt. Chặn bất kỳ ai, và với tư cách phụ huynh, quản lý tài khoản của trẻ.
 390|Sáng hoặc tối, màu sắc và hình nền trò chuyện của riêng bạn, và màn hình chính do bạn sắp xếp.
-391|Tin nhắn văn bản và GIF được mã hóa trên thiết bị của bạn khi cuộc trò chuyện đã thiết lập khóa mã hóa.
+391|Tin nhắn, GIF, tệp và cuộc thăm dò được mã hóa trên thiết bị của bạn trước khi gửi.
 392|Mật khẩu của bạn chỉ được lưu dưới dạng giá trị đã xáo trộn, không bao giờ ở dạng bạn đã nhập.
 393|Đăng nhập bằng passkey, thêm mã hai yếu tố và khóa cuộc trò chuyện bằng mã PIN.
 394|Không quảng cáo, và dữ liệu của bạn không bị bán.
-395|Tệp trên 10 MB, và mọi thứ trong cuộc trò chuyện không có khóa mã hóa, không được mã hóa đầu cuối.
+395|Nước đi trong trò chơi, phiếu bầu, biểu cảm và danh sách thành viên nhóm không được mã hóa đầu cuối, và một số tin nhắn cũ cũng vậy.
 396|Hồ sơ, tên và việc ai nhắn với ai không bị ẩn với dịch vụ.
 397|SoCloudyBro là một ứng dụng nhỏ mà tính bảo mật vẫn đang được cải thiện. Đừng gửi những thông tin quá nhạy cảm.
 398|Nhập tên, email, ngày sinh và mật khẩu của bạn.
