@@ -42,6 +42,7 @@ function toggleMsgExpand(toggleEl){
 // badges and always happens. The shared `seen` list is what shows a read receipt
 // to the other person, so it respects the Read Receipts setting.
 function _markShown(m){
+  if(document.hidden) return; // nobody is looking; coming back to the tab redraws the chat
   _markLocallySeen(m.id);
   if(!getPrivacyPref('readReceipts',true)||(m.seen&&m.seen.includes(me.number))) return;
   if(!m.seen) m.seen=[];
@@ -417,7 +418,7 @@ function renderMessages(msgs) {
       },{passive:true});
     })(row,m,isMe);
     // Self-destruct: recipient sees it once, then it's deleted
-    if (!_isReq && !isMe && m.selfDestruct && (!m.seen || !m.seen.includes(me.number))) {
+    if (!document.hidden && !_isReq && !isMe && m.selfDestruct && (!m.seen || !m.seen.includes(me.number))) {
       if (!m.seen) m.seen = [];
       m.seen.push(me.number);
       const sourceConvoKey = activeConvo && activeConvo.key;

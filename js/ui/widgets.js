@@ -233,25 +233,55 @@ catch(e){ console.error('feature DOM injection failed', e); }
   });
 })();
 
-/* ── Browser tab title unread badge ── */
+/* ── Unread count on the browser tab ── */
+// The title gets "(3)", the tab icon a red dot with the number, and so does the
+// taskbar or home screen icon where the site is installed as an app.
 (function(){
   const _origTitle=document.title||'SoCloudyBro';
-  function updateTabTitle(){
-    if(!window.convosCache||!window.me) return;
-    let total=0;
-    // Your own chats only: the cache also holds conversations you aren't in.
-    knownContacts().forEach(c=>{ total+=unreadMessagesIn(convoByKey(c.key)).length; });
-    document.title=total>0?'('+total+') '+_origTitle:_origTitle;
+  let shown=0, plainIcon='';
+  function mentionsMe(m){
+    if(!m.mentions) return false;
+    return m.mentions.includes(me.number)||(!getPrivacyPref('suppressEveryone',false)&&/@(everyone|all)\b/i.test(msgText(m)||''));
   }
-  const _savedConvos=window.saveConvos;
-  if(typeof _savedConvos==='function'){
-    window.saveConvos=async function(){
-      const r=await _savedConvos.apply(this,arguments);
-      try{updateTabTitle();}catch(e){}
-      return r;
-    };
+  // The same chats that may alert you: not muted, blocked or archived.
+  function unreadTotal(){
+    return knownContacts().reduce((total,c)=>{
+      const level=mutedChats[c.key];
+      if(level==='muted'||level===true||archivedContacts[c.key]) return total;
+      if(c.type!=='group'&&isBlockedEitherWay(c.number)) return total;
+      if(!document.hidden&&activeConvo&&activeConvo.key===c.key) return total;
+      const unread=unreadMessagesIn(convoByKey(c.key));
+      return total+(level==='mentions'?unread.filter(mentionsMe):unread).length;
+    },0);
   }
-  setInterval(updateTabTitle,8000);
+  async function drawIcon(count){
+    const link=document.querySelector('link[rel="icon"]');
+    if(!link) return;
+    if(!count){ link.href='/favicon.svg'; return; }
+    if(!plainIcon){
+      const r=await fetch('/favicon.svg',{signal:AbortSignal.timeout(10000)});
+      if(!r.ok) throw new Error('favicon '+r.status);
+      plainIcon=await r.text();
+    }
+    if(count!==shown) return; // a newer count came in meanwhile
+    const label=count>9?'9+':String(count);
+    const dot='<circle cx="68" cy="68" r="32" fill="#e01b24"/><text x="68" y="'+(count>9?83:86)+'" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="'+(count>9?42:52)+'" fill="#fff">'+label+'</text>';
+    link.href='data:image/svg+xml,'+encodeURIComponent(plainIcon.replace(/<\/svg>\s*$/,dot+'</svg>'));
+  }
+  window.updateUnreadBadge=function(){
+    if(!convosCache||!me) return;
+    const total=unreadTotal();
+    if(total===shown) return;
+    shown=total;
+    document.title=total?'('+total+') '+_origTitle:_origTitle;
+    drawIcon(total).catch(e=>console.warn('tab icon failed',e));
+    if(navigator.setAppBadge) navigator.setAppBadge(total).catch(()=>{}); // refused unless installed
+  };
+  // Every arrival and every "read" ends in one of these two.
+  const refresh=()=>{ try{ updateUnreadBadge(); }catch(e){ console.warn('unread badge failed',e); } };
+  const render=renderSidebar, save=saveConvos;
+  renderSidebar=function(){ render.apply(this,arguments); refresh(); };
+  saveConvos=async function(){ const r=await save.apply(this,arguments); refresh(); return r; };
 })();
 
 /* =============================================================================
