@@ -875,7 +875,7 @@ async function _removeMemberFromConv(conv, num) {
           nextAdmin = sorted[0];
         }
         conv.admins = [nextAdmin];
-        const promotedUser = (usersCache || []).find(u => u && u.number === nextAdmin);
+        const promotedUser = lookupUser(nextAdmin);
         const promotedName = promotedUser ? (dec(promotedUser.name) || promotedUser.name) : ('#' + nextAdmin);
         _addSystemMessage(conv, promotedName + ' is now an admin (the group had none left)');
       }
@@ -1243,7 +1243,7 @@ function equippedBadgeHtml(num){
 async function openGrantBadgeModal(number){
   if(!requirePermission('badges_grant')) return;
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x.number===number);
     if(!u){ showToast('Not found',''); return; }
     const existing=Array.isArray(u.globalBadges)?u.globalBadges:[];
@@ -1276,7 +1276,7 @@ async function grantGlobalBadge(number){
   const name=(nameEl.value||'').trim().slice(0,40);
   if(!name){ showToast('Name required',''); return; }
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x.number===number);
     if(!u){ showToast('Not found',''); return; }
     if(!Array.isArray(u.globalBadges)) u.globalBadges=[];
@@ -1290,7 +1290,7 @@ async function grantGlobalBadge(number){
 async function revokeGlobalBadge(number,index){
   if(!requirePermission('badges_grant')) return;
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x.number===number);
     if(!u||!Array.isArray(u.globalBadges)) return;
     const removed=u.globalBadges.splice(index,1)[0];

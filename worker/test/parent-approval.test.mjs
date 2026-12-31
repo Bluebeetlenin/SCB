@@ -178,4 +178,11 @@ ok(st.slice(0, 60).every(s => s === 200) && st[60] === 429, 'limited to 60 reque
   r = await unlink({ expired: true }); ok(r.status === 200 && !db.users[1].linkedParent, 'unlink: turning 18 ends the link');
 }
 
+{ // the accounts a parent looks after
+  reset({ 1: kid(1), 2: kid(2, { linkedParent: 1 }), 3: kid(3, { childOf: '1' }), 4: kid(4, { linkedParent: 11 }), 5: kid(5), 6: kid(6, { childOf: 1, deleted: true }) });
+  r = await call('/parent/children', { idToken: token() }); ok(r.status === 200 && r.body.children.sort().join() === '2,3', 'children: linked teens and child profiles, nobody else ' + JSON.stringify(r.body));
+  ok(Object.keys(r.body).join() === 'children' && r.body.children.every(Number.isInteger), 'children: numbers only');
+  r = await call('/parent/children', { idToken: token({ number: '5' }) }); ok(r.status === 200 && !r.body.children.length, 'children: someone with none gets an empty list');
+  r = await call('/parent/children', {}); ok(r.status === 401, 'children: no token: 401');
+}
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

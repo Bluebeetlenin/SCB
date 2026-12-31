@@ -339,11 +339,13 @@ async function googleAuthenticate(identity){
       if(first==='need2fa'){ _loginGoogleSub=claims.sub; _askLogin2fa(number); return; }
     }
     // null: the server knows no account for this Google identity. undefined: it couldn't say.
-    const users=number===null?[]:await getUsers();
+    const users=number===null?[]:await getUsers(...(number?[number]:[]));
     // Matched on `sub` — Google's stable subject id — and never on email alone:
     // a Google account's email address can be changed by its owner, and two
     // different people can end up holding the same address over time.
     const user=users.find(u=>u&&u.googleSub&&u.googleSub===claims.sub);
+    // Unknown is not "no account": never offer a second one because the server didn't answer.
+    if(!user&&number!==null&&peopleByNeed()) throw new Error('the server did not answer');
     if(user){
       if(user.banned){ setErr('SCB-LINK-03','This account has been suspended.'); return; }
       if(user.deleted){ setErr('SCB-LINK-04','This account has been deleted.'); return; }
@@ -520,7 +522,12 @@ async function linkGoogleToCurrentAccount(identity){
   if(!me) return;
   try{
     const users=await getUsers();
-    const clash=users.find(u=>u&&u.googleSub&&u.googleSub===claims.sub&&u.number!==me.number);
+    let clash=users.find(u=>u&&u.googleSub&&u.googleSub===claims.sub&&u.number!==me.number);
+    if(!clash&&peopleByNeed()){
+      const taken=await _googleAccountNumber(_loginGoogleCredential);
+      if(taken===undefined) throw new Error('the server did not answer');
+      if(taken==='many'||(taken&&Number(taken)!==Number(me.number))) clash={number:taken==='many'?'?':taken};
+    }
     if(clash){
       showToast('Already linked',scbErr('SCB-LINK-06','That Google account is connected to SoCloudyBro #'+clash.number+'. Disconnect it there first.'));
       return;

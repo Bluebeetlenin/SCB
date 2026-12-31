@@ -252,19 +252,6 @@ function startDmFromBizView(){
   openChat(c);
 }
 
-// -- ACCOUNT DELETE ------------------------------------------------------------
-async function confirmDeleteAccount(){
-  if(!await scbFreshSignIn()) return;
-  if(!confirm('Are you sure you want to delete your account? This cannot be undone.')) return;
-  try{
-    const users=await getUsers();
-    const filtered=users.filter(u=>u.number!==me.number);
-    await saveUsers(filtered);
-  }catch{}
-  localStorage.clear();
-  location.reload();
-}
-
 // -- SETTINGS / UPDATES --------------------------------------------------------
 function showSettings(){hideAll();document.getElementById('settings-panel').classList.add('visible');updateSettingsPanel();updateSettingsBgSelection();_initPrivacyToggles();renderSecurityScore();renderSecurityPasskeysList();renderTrustedDevicesList();try{const t=localStorage.getItem('cc_settings_tab')||'profile';switchSettingsTab(t);}catch(e){}}
 function switchSettingsTab(tab){

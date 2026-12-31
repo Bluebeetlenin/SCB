@@ -112,7 +112,8 @@ window.LivekitClient = { Room: FakeRoom, RoomEvent: { TrackSubscribed:'ts', Trac
     ok(st && st.mode === 'livekit', 'a late disconnect from the OLD room does not tear down the new meeting');
     await p.evaluate(() => leaveMeeting()); await ctx.close(); }
   { const { p, ctx } = await open();
-    await p.evaluate(() => { joinMeeting('dbl'); joinMeeting('dbl'); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { joinMeeting('dbl'); joinMeeting('dbl'); });
+    await p.waitForFunction(() => __lk.rooms.length > 0, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(700); // a busy computer starts the camera late
     ok((await p.evaluate(() => __lk.rooms.length)) === 1, 'a double click starts only one session');
     await p.evaluate(() => leaveMeeting()); await ctx.close(); }
 

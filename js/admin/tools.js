@@ -133,7 +133,7 @@ async function openUserRecordModal(number){
   openModal('admin-user-record-modal');
   try{
     const [users,reportsSnap,flagsSnap]=await Promise.all([
-      getUsers(),
+      getAllUsers(),
       fbdb.ref('reports').get().catch(()=>null),
       fbdb.ref('spam_flags').get().catch(()=>null)
     ]);
@@ -200,7 +200,7 @@ async function saveAdminUserNote(){
   const ta=document.getElementById('admin-record-notes');
   const note=(ta?ta.value:'').slice(0,4000);
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===_adminRecordTargetNumber);
     if(u){ u.adminNotes=note; await saveUsers(users); }
     showToast('Saved','Admin note updated.');
@@ -211,7 +211,7 @@ async function renderAdminUsersTab(){
   const body=document.getElementById('admin-dashboard-body');
   body.innerHTML='<div style="padding:10px;color:var(--muted)">Loading users…</div>';
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     if(!users.length){ body.innerHTML='<div style="padding:10px;color:var(--muted)">No users yet.</div>'; return; }
     body.innerHTML='<div style="font-size:11px;color:var(--muted);padding:0 2px 10px;letter-spacing:.03em">'+users.length+' user(s)</div>'
       + users.map(u=>{
@@ -296,7 +296,7 @@ async function adminDeleteUser(number,name){
   // (see the comment on requireAdmin() above).
   if(me.number!==ADMIN_NUMBER){
     try{
-      const users=await getUsers();
+      const users=await getAllUsers();
       const target=users.find(x=>x&&Number(x.number)===Number(number));
       if(target&&target.adminAccess&&Array.isArray(target.adminAccess.permissions)&&target.adminAccess.permissions.length){
         showToast('Protected','Only the owner (#'+ADMIN_NUMBER+') can delete an admin account.');
@@ -335,7 +335,7 @@ async function adminDeleteUser(number,name){
     // list, writing only each affected user's own prefs/contacts path
     // (same "touch only what changed" approach as the rest of this app).
     try{
-      const allUsers=await getUsers();
+      const allUsers=await getAllUsers();
       for(const u of allUsers){
         if(!u||Number(u.number)===Number(number)) continue;
         // Only the owner may write the owner's own contacts; a refusal would stop the rest.
@@ -965,7 +965,7 @@ async function adminMoveParentEmails() {
   if(!isFeatureEnabled('private_parent_email',false)){ showToast('Turn the flag on first','Switch on private_parent_email in the feature flags, then run this.'); return; }
   let found=[];
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     found=users.filter(u=>u&&u.number!=null&&u.parentEmail).map(u=>({number:u.number,email:u.parentEmail}));
   }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-27','Could not read the accounts to look for parent emails.',(e&&e.message)||'')); return; }
   if(!found.length){ showToast('Nothing to move','No account still has a parent email on its shared record.'); return; }
@@ -991,7 +991,7 @@ async function adminMoveDeviceHistory() {
   if(!isFeatureEnabled('private_devices',false)){ showToast('Turn the flag on first','Switch on private_devices in the feature flags, then run this.'); return; }
   let found=[];
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     found=users.filter(u=>u&&u.number!=null&&OWN_DEVICE_FIELDS.some(f=>u[f]!==undefined&&u[f]!==null));
   }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-28','Could not read the accounts to look for device lists.',(e&&e.message)||'')); return; }
   if(!found.length){ showToast('Nothing to move','No account still has a device list on its shared record.'); return; }
@@ -1019,7 +1019,7 @@ async function adminMovePasskeys() {
   if(!isFeatureEnabled('private_passkeys',false)){ showToast('Turn the flag on first','Switch on private_passkeys in the feature flags, then run this.'); return; }
   let found=[];
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     found=users.filter(u=>u&&u.number!=null&&u.passkeys!==undefined&&u.passkeys!==null);
   }catch(e){ showToast('Scan failed',scbErr('SCB-ADMIN-29','Could not read the accounts to look for passkeys.',(e&&e.message)||'')); return; }
   if(!found.length){ showToast('Nothing to move','No account still has passkeys on its shared record.'); return; }
@@ -1042,7 +1042,7 @@ async function adminRemoveFaceData() {
   if(!requireAdmin()) return;
   let found=[];
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     found=users.filter(u=>u&&u.number!=null&&(u.faceDescriptor!=null||u.faceMfaEnabled!==undefined)).map(u=>u.number);
   }catch(e){ showToast('Face data scan failed',scbErr('SCB-ADMIN-26','Could not read the accounts to look for old face data.',(e&&e.message)||'')); return; }
   if(!found.length){ showToast('No face data found','No account has old face data on its record.'); return; }
