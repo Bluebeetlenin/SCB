@@ -15,29 +15,29 @@ const SCB_MOVING_DATES = {
 // fall in. from/to are MM-DD and may wrap over New Year.
 const SCB_OCCASIONS = [
   { id:'newyear',   name:'Happy New Year',        from:'12-30', to:'01-02', logo:['#6aa8e8','#c478b4'], art:'newyear' },
-  { id:'christmas', name:'Merry Christmas',       from:'12-18', to:'12-26', logo:['#1f7a45','#1f7a45'], art:'christmas' },
+  { id:'christmas', name:'Merry Christmas',       from:'12-18', to:'12-26', logo:['#ff3b4a','#c20a22'], art:'christmas' },
   { id:'bahrain',   name:'Happy Bahrain National Day', from:'12-16', to:'12-17', logo:['#ce1126','#e8485a'], fill:'bahrain' },
-  { id:'diwali',    name:'Happy Diwali',          moving:'diwali',  days:2, logo:['#e07b12','#e07b12'], art:'diwali' },
-  { id:'halloween', name:'Happy Halloween',       from:'10-25', to:'10-31', logo:['#f26a0f','#f26a0f'], art:'halloween' },
-  { id:'thanks',    name:'Happy Thanksgiving',    thanksgiving:true,        logo:['#b35c14','#b35c14'], art:'thanks' },
-  { id:'stpatrick', name:'Happy St Patrick\'s Day', from:'03-17', to:'03-17', logo:['#178a4c','#178a4c'], art:'stpatrick' },
-  { id:'valentine', name:'Happy Valentine\'s Day', from:'02-14', to:'02-14', logo:['#d81b63','#d81b63'], art:'valentine' },
+  { id:'diwali',    name:'Happy Diwali',          moving:'diwali',  days:2, logo:['#e0309e','#8a1590'], art:'diwali' },
+  { id:'halloween', name:'Happy Halloween',       from:'10-25', to:'10-31', logo:['#9d4dff','#5b16c4'], art:'halloween' },
+  { id:'thanks',    name:'Happy Thanksgiving',    thanksgiving:true,        logo:['#ffb52b','#ee7a00'], art:'thanks' },
+  { id:'stpatrick', name:'Happy St Patrick\'s Day', from:'03-17', to:'03-17', logo:['#0f9f52','#046132'], art:'stpatrick' },
+  { id:'valentine', name:'Happy Valentine\'s Day', from:'02-14', to:'02-14', logo:['#ff77ae','#f5136f'], art:'valentine' },
   { id:'safreedom', name:'Happy Freedom Day, South Africa', from:'04-27', to:'04-27', logo:['#007a4d','#002395'], fill:'safreedom' },
   { id:'usa',       name:'Happy Independence Day, USA', from:'07-04', to:'07-04', logo:['#b22234','#3c3b6e'], fill:'usa' },
   { id:'france',    name:'Happy Bastille Day',    from:'07-14', to:'07-14', logo:['#0055a4','#ef4135'], fill:'france' },
   { id:'india',     name:'Happy Independence Day, India', from:'08-15', to:'08-15', logo:['#ff9933','#138808'], fill:'india' },
-  { id:'eidfitr',   name:'Eid Mubarak',           moving:'eidfitr', days:3, logo:['#0f8a6a','#0f8a6a'], art:'eid' },
-  { id:'eidadha',   name:'Eid Mubarak',           moving:'eidadha', days:3, logo:['#0f8a6a','#0f8a6a'], art:'eid' },
-  { id:'lunarny',   name:'Happy Lunar New Year',  moving:'lunarny', days:3, logo:['#cc1f26','#cc1f26'], art:'lunarny' }
+  { id:'eidfitr',   name:'Eid Mubarak',           moving:'eidfitr', days:3, logo:['#12dca6','#007f5f'], art:'eid' },
+  { id:'eidadha',   name:'Eid Mubarak',           moving:'eidadha', days:3, logo:['#12dca6','#007f5f'], art:'eid' },
+  { id:'lunarny',   name:'Happy Lunar New Year',  moving:'lunarny', days:3, logo:['#ffcf1f','#f59300'], art:'lunarny' }
 ];
 
 // Holiday art: the same Twemoji drawings the app already uses, one per day, all in
 // the same corner of the S (the logo's own coordinates: x 208-496, y 235-507).
 const _occR=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
 const _occDot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
-const _occEmoji=code=>'<image href="/emoji/'+code+'.svg" x="428" y="160" width="116" height="116"/>';
+const _occEmoji=(code,x=448,y=222,size=136,turn=14)=>'<g transform="translate('+x+' '+y+') rotate('+turn+')"><image href="/emoji/'+code+'.svg" x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'"/></g>';
 const SCB_OCC_ART = {
-  newyear:_occEmoji('1f389'), christmas:_occEmoji('1f384'), halloween:_occEmoji('1f383'), thanks:_occEmoji('1f341'), stpatrick:_occEmoji('2618'), valentine:_occEmoji('2764'), diwali:_occEmoji('1fa94'), eid:_occEmoji('1f319'), lunarny:_occEmoji('1f3ee')
+  newyear:_occEmoji('1f389'), christmas:_occEmoji('1f384',446,212,146,12), halloween:_occEmoji('1f383'), thanks:_occEmoji('1f341',452,226,132,24), stpatrick:_occEmoji('2618'), valentine:_occEmoji('2764'), diwali:_occEmoji('1fa94',430,206,140,0), eid:_occEmoji('1f319',472,206,124,0), lunarny:_occEmoji('1f3ee',456,226,140,14)
 };
 
 // National days: the flag's colours on the strokes of the S.
@@ -53,9 +53,14 @@ const SCB_OCC_FILLS = {
 };
 
 const SCB_LOGO_COLOURS = ['#6aa8e8','#6b62e0','#c478b4'];
+const _occMix=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.substr(i,2),16)+parseInt(b.substr(i,2),16))/2).toString(16).padStart(2,'0')).join('');
 // Everyday colours run corner to corner; a holiday is one flat colour.
-function _occColour(svg, colours){
-  svg.querySelector('linearGradient').querySelectorAll('stop').forEach((s,i)=>s.setAttribute('stop-color',colours[i]));
+function _occColour(svg, colours, upright){
+  const grad=svg.querySelector('linearGradient');
+  grad.setAttribute('x2', upright ? '208' : '496');
+  grad.querySelectorAll('stop').forEach((s,i)=>s.setAttribute('stop-color',colours[i]));
+  const shine=svg.querySelectorAll(':scope > path')[1];
+  if(shine){ if(upright) shine.setAttribute('opacity','.18'); else shine.removeAttribute('opacity'); }
 }
 function _occGroup(cls, inner){
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -108,17 +113,17 @@ function _occClear(){
   const root=document.documentElement;
   [...root.classList].filter(c=>c==='occ'||c.indexOf('occ-')===0).forEach(c=>root.classList.remove(c));
   document.querySelectorAll('.occ-flag,.occ-art').forEach(n=>n.remove());
-  document.querySelectorAll('svg.scb-mark').forEach(m=>{ _occColour(m,SCB_LOGO_COLOURS); m.removeAttribute('overflow'); });
+  document.querySelectorAll('svg.scb-mark').forEach(m=>{ _occColour(m,SCB_LOGO_COLOURS,false); m.removeAttribute('overflow'); });
 }
 function scbApplyOccasion(date){
   _occClear();
   const o=scbOccasionsOn() ? scbOccasionFor(date||new Date()) : null;
   if(!o) return null;
   document.documentElement.classList.add('occ','occ-'+o.id);
-  const colours=[o.logo[0], o.logo[0], o.logo[0]];
+  const colours=[o.logo[0], _occMix(o.logo[0],o.logo[1]), o.logo[1]];
   document.querySelectorAll('svg.scb-mark').forEach((m,i)=>{
     // New Year keeps the everyday colours; the firework is its holiday.
-    if(o.id!=='newyear') _occColour(m,colours);
+    if(o.id!=='newyear') _occColour(m,colours,true);
     _occDress(m,o,i);
   });
   return o;
