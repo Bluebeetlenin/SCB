@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "你的密码仅以加扰后的值存储，绝不会存储你输入的原文。",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "使用通行密钥登录，添加两步验证码，并用 PIN 锁定聊天。",
  "No ads, and your data is not sold.": "没有广告，也不会出售你的数据。",
- "Photos, files and voice notes are not end-to-end encrypted.": "照片、文件和语音消息没有端到端加密。",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "超过 10 MB 的文件，以及没有加密密钥的聊天中的所有内容，都没有端到端加密。",
  "Profiles, names and who talks to whom are not hidden from the service.": "个人资料、名称以及谁与谁聊天，对服务本身并非隐藏。",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro 是一款小型应用，其安全性仍在改进中。请不要发送高度敏感的内容。",
  "Enter your name, email, birth date and a password.": "输入你的姓名、邮箱、出生日期和密码。",

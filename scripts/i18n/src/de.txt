@@ -393,7 +393,7 @@
 392|Dein Passwort wird nur als verschlüsselter Wert gespeichert, nie so, wie du es eingegeben hast.
 393|Melde dich mit einem Passkey an, füge Zwei-Faktor-Codes hinzu und sperre Chats mit einer PIN.
 394|Keine Werbung, und deine Daten werden nicht verkauft.
-395|Fotos, Dateien und Sprachnachrichten sind nicht Ende-zu-Ende-verschlüsselt.
+395|Dateien über 10 MB und alles in einem Chat ohne Verschlüsselungsschlüssel sind nicht Ende-zu-Ende-verschlüsselt.
 396|Profile, Namen und wer mit wem spricht sind für den Dienst nicht verborgen.
 397|SoCloudyBro ist eine kleine App, deren Sicherheit noch verbessert wird. Sende nichts besonders Sensibles.
 398|Gib deinen Namen, deine E-Mail, dein Geburtsdatum und ein Passwort ein.

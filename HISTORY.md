@@ -265,3 +265,6 @@ Windows: the rules tests need a newer `java` than Oracle's launcher, which leave
 
 ## Dec 31 2026: unread count on the tab icon
 `updateUnreadBadge()` in `js/ui/widgets.js` draws a red dot with the count on the tab icon, keeps the count in the title, and sets the app icon's badge where the site is installed. `renderSidebar()` and `saveConvos` call it; the 8-second timer is gone. Muted, blocked and archived chats do not count, mentions-only chats count mentions, and the chat you are looking at does not count. Messages are no longer marked as seen, and self-destruct messages no longer start their 3 seconds, while the tab is hidden. Test: `unread-badge.test.js`.
+
+## Dec 31 2026: 500 messages a chat, installable app
+The limit of 100 messages a chat was repeated in nine places; it is now `trimChat()` and `CHAT_KEEP` (500) in `js/core/data.js`. `manifest.webmanifest` and `images/icons/` (drawn from `favicon.svg`) make the site installable. The landing page said files are never end-to-end encrypted; they are, up to 10 MB, when the chat has a key. Test: `install-history.test.js`.

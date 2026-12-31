@@ -593,7 +593,7 @@ async function sendMsg(gifUrl) {
     // Server-scoped message count, for the "message_count" badge criteria
     // (see _checkAutoBadges) — only tracked for servers, since badges are
     // server-only. A running per-member counter rather than counting
-    // c.messages itself: that array is capped at 100 and trimmed from the
+    // c.messages itself: that array is capped (trimChat) and trimmed from the
     // front a few lines below, so it could never reflect a lifetime total.
     if(c.isServer){
       if(!c.memberMsgCount) c.memberMsgCount={};
@@ -606,7 +606,7 @@ async function sendMsg(gifUrl) {
       if (c.typingByChannel[chKey]) delete c.typingByChannel[chKey][me.number];
       lastTypingBroadcast = 0;
     }
-    if (c.messages.length > 100) c.messages.splice(0, c.messages.length - 100);
+    trimChat(c);
     if (!netOnline) {
       // Offline: render immediately as "pending" and queue for auto-send on reconnect
       msg.pending = true;
@@ -729,7 +729,7 @@ async function sendThreadReply() {
     const mentions = parseMentions(rawText);
     if (mentions.length) msg.mentions = mentions;
     c.messages.push(msg); _convosDirty = true;
-    if (c.messages.length > 100) c.messages.splice(0, c.messages.length - 100);
+    trimChat(c);
     renderThreadPanel();
     lastMsgHash = ''; renderMessages(c.messages); // refreshes the parent's reply-count pill too
     await saveConvos();

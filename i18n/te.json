@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "మీ పాస్‌వర్డ్ కలగలిపిన విలువగా మాత్రమే నిల్వ అవుతుంది, మీరు టైప్ చేసిన రూపంలో కాదు.",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "పాస్‌కీతో సైన్ ఇన్ చేయండి, రెండు-కారకాల కోడ్‌లు జోడించండి, పిన్‌తో చాట్‌లను లాక్ చేయండి.",
  "No ads, and your data is not sold.": "ప్రకటనలు లేవు, మీ డేటా అమ్మబడదు.",
- "Photos, files and voice notes are not end-to-end encrypted.": "ఫోటోలు, ఫైళ్లు మరియు వాయిస్ నోట్స్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ కావు.",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "10 MB కంటే పెద్ద ఫైళ్లు, ఎన్‌క్రిప్షన్ కీలు లేని చాట్‌లోని ప్రతిదీ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ కావు.",
  "Profiles, names and who talks to whom are not hidden from the service.": "ప్రొఫైల్‌లు, పేర్లు మరియు ఎవరు ఎవరితో మాట్లాడుతున్నారనేది సేవ నుండి దాచబడదు.",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro ఒక చిన్న యాప్, దీని భద్రత ఇంకా మెరుగుపడుతోంది. అత్యంత సున్నితమైనదేదీ పంపకండి.",
  "Enter your name, email, birth date and a password.": "మీ పేరు, ఇమెయిల్, పుట్టిన తేదీ మరియు పాస్‌వర్డ్ నమోదు చేయండి.",

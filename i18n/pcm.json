@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "Dem dey keep your password as scrambled value only, no be how you type am.",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "Sign in with passkey, add two-factor codes, and lock chats with PIN.",
  "No ads, and your data is not sold.": "No ads, and dem no dey sell your data.",
- "Photos, files and voice notes are not end-to-end encrypted.": "Photos, files and voice notes no get end-to-end encryption.",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "Files wey pass 10 MB, and everything for chat wey no get encryption keys, no get end-to-end encryption.",
  "Profiles, names and who talks to whom are not hidden from the service.": "Profiles, names and who dey talk to who no hidden from the service.",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro na small app wey dem still dey improve im security. No send anything wey sensitive well well.",
  "Enter your name, email, birth date and a password.": "Enter your name, email, birth date and password.",

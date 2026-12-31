@@ -178,7 +178,7 @@ async function maybeRunBizBot(conv){
     try{
       const botMsg = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,5), from: me.number, time: Date.now(), seen: [], text: enc(reply) };
       conv.messages.push(botMsg);
-      if(conv.messages.length>100) conv.messages.splice(0, conv.messages.length-100);
+      trimChat(conv);
       await saveConvos().catch(()=>{});
       renderSidebar();
     }finally{ _botBusy = false; }

@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "تُحفظ كلمة مرورك على هيئة قيمة مشوّشة فقط، وليس كما كتبتها أبدًا.",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "سجّل الدخول بمفتاح مرور، وأضف رموز التحقق بخطوتين، وأقفل المحادثات برمز PIN.",
  "No ads, and your data is not sold.": "لا إعلانات، ولا تُباع بياناتك.",
- "Photos, files and voice notes are not end-to-end encrypted.": "الصور والملفات والرسائل الصوتية ليست مشفّرة من طرف إلى طرف.",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "الملفات التي يزيد حجمها عن 10 ميغابايت، وكل ما يُرسل في محادثة بلا مفاتيح تشفير، ليست مشفّرة من طرف إلى طرف.",
  "Profiles, names and who talks to whom are not hidden from the service.": "الملفات الشخصية والأسماء ومن يتحدث إلى من ليست مخفية عن الخدمة.",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro تطبيق صغير لا يزال أمانه قيد التحسين. لا ترسل أي شيء شديد الحساسية.",
  "Enter your name, email, birth date and a password.": "أدخل اسمك وبريدك الإلكتروني وتاريخ ميلادك وكلمة مرور.",
