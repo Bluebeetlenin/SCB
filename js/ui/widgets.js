@@ -596,7 +596,7 @@ async function _cwPostMessage(c, text){
     id: Date.now().toString(36)+Math.random().toString(36).slice(2,5),
     from: me.number, time: Date.now(), seen: [], text: enc(text)
   });
-  if(conv.messages.length > 500) conv.messages.splice(0, conv.messages.length-500);
+  trimChat(conv);
   await saveConvos();
   if(activeConvo && activeConvo.key === key){
     renderMessages(conv.messages);

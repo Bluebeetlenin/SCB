@@ -54,7 +54,7 @@ async function _postLiveMessage(contact, kind, code, id){
     if(Array.isArray(c.pendingApproval) && c.pendingApproval.includes(me.number)) msg.quarantined=true;
   }
   c.messages.push(msg); _convosDirty=true;
-  if(c.messages.length>100) c.messages.splice(0,c.messages.length-100);
+  trimChat(c);
   lastMsgHash='';
   if(activeConvo && activeConvo.key===contact.key) renderMessages(c.messages);
   await saveConvos();

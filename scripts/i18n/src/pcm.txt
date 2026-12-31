@@ -393,7 +393,7 @@
 392|Dem dey keep your password as scrambled value only, no be how you type am.
 393|Sign in with passkey, add two-factor codes, and lock chats with PIN.
 394|No ads, and dem no dey sell your data.
-395|Photos, files and voice notes no get end-to-end encryption.
+395|Files wey pass 10 MB, and everything for chat wey no get encryption keys, no get end-to-end encryption.
 396|Profiles, names and who dey talk to who no hidden from the service.
 397|SoCloudyBro na small app wey dem still dey improve im security. No send anything wey sensitive well well.
 398|Enter your name, email, birth date and password.

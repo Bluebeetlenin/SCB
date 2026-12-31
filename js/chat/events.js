@@ -71,7 +71,7 @@ async function submitEvent(){
     if(wrapped) msg.cevt=wrapped; else msg.evt=enc(JSON.stringify(data));
     _decCache[msg.id]={event:data,text:'📅 Event: '+data.title};
     c.messages.push(msg); _convosDirty=true; added={c,msg};
-    if(c.messages.length>100) c.messages.splice(0,c.messages.length-100);
+    trimChat(c);
     await saveConvos();
     closeModal('event-modal');
     lastMsgHash=''; renderMessages(c.messages);

@@ -393,7 +393,7 @@
 392|Kata sandi Anda disimpan hanya sebagai nilai yang diacak, bukan seperti yang Anda ketik.
 393|Masuk dengan passkey, tambahkan kode dua faktor, dan kunci obrolan dengan PIN.
 394|Tanpa iklan, dan data Anda tidak dijual.
-395|Foto, file, dan pesan suara tidak dienkripsi end-to-end.
+395|File di atas 10 MB, dan semua isi obrolan tanpa kunci enkripsi, tidak dienkripsi end-to-end.
 396|Profil, nama, dan siapa berbicara dengan siapa tidak disembunyikan dari layanan.
 397|SoCloudyBro adalah aplikasi kecil yang keamanannya masih terus ditingkatkan. Jangan kirim hal yang sangat sensitif.
 398|Masukkan nama, email, tanggal lahir, dan kata sandi Anda.

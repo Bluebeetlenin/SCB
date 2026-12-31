@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "आपका पासवर्ड केवल गड्डमड्ड किए गए मान के रूप में संग्रहीत होता है, उस रूप में कभी नहीं जैसा आपने लिखा था।",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "पासकी से साइन इन करें, दो-चरणीय कोड जोड़ें, और PIN से चैट लॉक करें।",
  "No ads, and your data is not sold.": "कोई विज्ञापन नहीं, और आपका डेटा बेचा नहीं जाता।",
- "Photos, files and voice notes are not end-to-end encrypted.": "फ़ोटो, फ़ाइलें और वॉइस नोट एंड-टू-एंड एन्क्रिप्टेड नहीं हैं।",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "10 MB से बड़ी फ़ाइलें, और बिना एन्क्रिप्शन कुंजी वाली चैट की हर चीज़, एंड-टू-एंड एन्क्रिप्टेड नहीं हैं।",
  "Profiles, names and who talks to whom are not hidden from the service.": "प्रोफ़ाइल, नाम और कौन किससे बात करता है, यह सेवा से छिपा नहीं है।",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro एक छोटा ऐप है जिसकी सुरक्षा अभी सुधारी जा रही है। बहुत संवेदनशील कुछ भी न भेजें।",
  "Enter your name, email, birth date and a password.": "अपना नाम, ईमेल, जन्म तिथि और पासवर्ड दर्ज करें।",

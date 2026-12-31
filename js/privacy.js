@@ -834,7 +834,7 @@ async function _sendSelfDestruct(text){
   const wrapped=aesKey?await aesEnc(aesKey,clean):null;
   if(wrapped){ msg.ctext=wrapped; if(typeof _decCache!=='undefined') _decCache[msg.id]={text:clean}; } else { msg.text=enc(clean); }
   c.messages.push(msg);
-  if(c.messages.length>100) c.messages.splice(0,c.messages.length-100);
+  trimChat(c);
   await saveConvos();
   lastMsgHash=''; renderMessages(c.messages);
 }

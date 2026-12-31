@@ -393,7 +393,7 @@
 392|Mật khẩu của bạn chỉ được lưu dưới dạng giá trị đã xáo trộn, không bao giờ ở dạng bạn đã nhập.
 393|Đăng nhập bằng passkey, thêm mã hai yếu tố và khóa cuộc trò chuyện bằng mã PIN.
 394|Không quảng cáo, và dữ liệu của bạn không bị bán.
-395|Ảnh, tệp và tin nhắn thoại không được mã hóa đầu cuối.
+395|Tệp trên 10 MB, và mọi thứ trong cuộc trò chuyện không có khóa mã hóa, không được mã hóa đầu cuối.
 396|Hồ sơ, tên và việc ai nhắn với ai không bị ẩn với dịch vụ.
 397|SoCloudyBro là một ứng dụng nhỏ mà tính bảo mật vẫn đang được cải thiện. Đừng gửi những thông tin quá nhạy cảm.
 398|Nhập tên, email, ngày sinh và mật khẩu của bạn.

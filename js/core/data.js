@@ -1116,6 +1116,9 @@ function isOnline(ls){return ls&&(Date.now()-ls)<40000;}
 function lookupUser(num){const n=Number(num);return usersCache.find(u=>Number(u.number)===n);}
 
 // -- CONVOS --------------------------------------------------------------------
+// A chat is saved as one record, so it keeps its newest messages only.
+const CHAT_KEEP=500;
+function trimChat(c){ if(c.messages.length>CHAT_KEEP) c.messages.splice(0,c.messages.length-CHAT_KEEP); }
 function dmKey(a,b){return 'dm_'+[Number(a),Number(b)].sort((x,y)=>x-y).join('_');}
 // -- RECORD CLEANING -----------------------------------------------------------
 // Another client can write almost anything into a chat or account record, so the

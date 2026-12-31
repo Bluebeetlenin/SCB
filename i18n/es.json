@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "Tu contraseña se guarda solo como un valor codificado, nunca tal como la escribiste.",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "Inicia sesión con una clave de acceso, añade códigos de dos pasos y bloquea chats con un PIN.",
  "No ads, and your data is not sold.": "Sin anuncios, y tus datos no se venden.",
- "Photos, files and voice notes are not end-to-end encrypted.": "Las fotos, los archivos y las notas de voz no tienen cifrado de extremo a extremo.",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "Los archivos de más de 10 MB, y todo lo que hay en un chat sin claves de cifrado, no tienen cifrado de extremo a extremo.",
  "Profiles, names and who talks to whom are not hidden from the service.": "Los perfiles, los nombres y quién habla con quién no están ocultos para el servicio.",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro es una aplicación pequeña cuya seguridad todavía se está mejorando. No envíes nada muy sensible.",
  "Enter your name, email, birth date and a password.": "Introduce tu nombre, correo electrónico, fecha de nacimiento y una contraseña.",

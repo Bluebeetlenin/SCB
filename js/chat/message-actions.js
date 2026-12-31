@@ -249,7 +249,7 @@ async function forwardToTarget(c){
       }
       conv.messages.push(msg);
     }
-    if(conv.messages.length>500) conv.messages.splice(0,conv.messages.length-500);
+    trimChat(conv);
     await saveConvos();
     showToast('Forwarded',dec(c.name)?((forwardMsgs.length>1?forwardMsgs.length+' messages sent to ':'Sent to ')+dec(c.name)):'Message forwarded');
     if(activeConvo&&activeConvo.key===key){renderMessages(conv.messages);lastMsgHash=JSON.stringify(conv.messages);}
