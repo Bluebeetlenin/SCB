@@ -39,7 +39,7 @@
 <script src="/js/syntax-account.js?v=d8e071e4ea"></script>
 <link rel="stylesheet" href="/css/utilities.css?v=ca7533c5bb">
 <link rel="stylesheet" href="/css/base.css?v=9f8f9105ee">
-<link rel="stylesheet" href="/css/chat.css?v=33f0b60278">
+<link rel="stylesheet" href="/css/chat.css?v=bb11ad6a0c">
 <link rel="stylesheet" href="/css/controls.css?v=c380d2b6a7">
 <link rel="stylesheet" href="/css/devices.css?v=874c0df3a2">
 <link rel="stylesheet" href="/css/theme.css?v=25f5bb85d7">
@@ -2735,7 +2735,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/games.js?v=d50879d4b4"></script>
 <script src="/js/admin/panel.js?v=4d4fe2eabc"></script>
 <script src="/js/admin/tools.js?v=9cb4cd298e"></script>
-<script src="/js/admin/testing.js?v=c7bb89d483"></script>
+<script src="/js/admin/testing.js?v=8d2d3106a2"></script>
 <script src="/js/assistant.js?v=f3f822b83f"></script>
 <script src="/js/safety/moderation.js?v=3ed808e505"></script>
 <script src="/js/safety/family-meetings.js?v=816cc5c500"></script>
@@ -2868,7 +2868,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="overlay" id="admin-dashboard-modal">
   <div class="modal scb-u-248">
     <div class="modal-header scb-u-249"><h2>Admin Dashboard</h2><p>Overview · Moderation · Feedback · Engineering</p></div>
-    <details class="admin-help" id="admin-help" translate="no"><summary data-ico="info">Help: what is this tab for?</summary><div id="admin-help-body"></div></details>
     <div class="admin-dash-layout">
       <div class="admin-dash-sidebar">
         <div class="admin-dash-search-wrap">
@@ -2894,7 +2893,10 @@ window.addEventListener('error',function _splashErrorGuard(e){
         </div>
         <div class="admin-dash-nav-empty" id="admin-dash-nav-empty" style="display:none">No matching sections</div>
       </div>
-      <div class="admin-dash-content" id="admin-dashboard-body"></div>
+      <div class="admin-dash-content" id="admin-dash-content">
+        <details class="admin-help" id="admin-help" translate="no" open><summary data-ico="info">How this tab works</summary><div id="admin-help-body"></div></details>
+        <div id="admin-dashboard-body"></div>
+      </div>
     </div>
     <div class="modal-footer"><button type="button" class="btn btn-ghost" id="admin-devkey-btn" data-ico="key">Developer key</button><button class="btn btn-ghost" onclick="closeModal('admin-dashboard-modal')">Close</button></div>
   </div>
@@ -3050,7 +3052,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/safety/requests.js?v=767a50f62c"></script>
 <script src="/js/ui/buttons.js?v=fec476ddf1"></script>
 <script src="/js/ui/push.js?v=0a0e2018b7"></script>
-<script src="/js/admin/help.js?v=2639d2301a"></script>
+<script src="/js/admin/help.js?v=d38166447b"></script>
 <script src="/js/admin/devkey.js?v=ee95e42f2a"></script>
 <script src="/js/calls/live-rooms.js?v=a3bd7b7bae"></script>
 <script src="/js/social/friends.js?v=9ccbc42166"></script>

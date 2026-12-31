@@ -19,6 +19,12 @@ const r=await p.evaluate(async()=>{
   me.adminAccess={v:2,permissions:['users_view']};
   switchAdminTab('users');
   out.viewer=body.textContent.includes('Open Record')&&!body.textContent.includes('Ban only');
+  const box=document.getElementById('admin-help');
+  out.inside=box.parentElement.id==='admin-dash-content'&&box.nextElementSibling.id==='admin-dashboard-body';
+  out.open=box.open;
+  box.querySelector('summary').click();
+  await new Promise(r=>setTimeout(r,50));
+  out.remembered=localStorage.getItem('scb_admin_help')==='closed';
   return out;
 });
 ok(!r.missing.length,'every tab has help, and every word is explained: '+r.missing.join());
@@ -27,6 +33,8 @@ ok(/Pass, twice for Fail/.test(r.testing),'the Testing tab says how to mark a st
 ok(r.moved,'a tab button moves there and the help follows');
 ok(r.refused,'no help for a tab you cannot open');
 ok(r.viewer,'someone who can only view is not told how to ban');
+ok(r.inside&&r.open,'the help sits at the top of the tab, already open');
+ok(r.remembered,'folding it away is remembered');
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);
 })();

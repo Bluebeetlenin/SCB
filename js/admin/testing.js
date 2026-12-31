@@ -36,7 +36,7 @@ const SCB_TEST_CHECKLIST = [
     'After removing a member, the others can still read earlier group messages',
     'Follow Valorant or Candy Crush: About this game shows a description, pictures and a release date',
     'Home: Currently shows a friend’s Spotify track; Birthdays, Game updates and Note to self open the right screen',
-    'Admin Panel: open Help on a few tabs, tap a word, and check a Tester sees only their own tabs',
+    'Admin Panel: each tab starts with How this tab works. Tap a word, fold it away, and check it stays folded',
     'Add a favourite game in Settings: its picture sits in a rounded box beside the name, there, on your profile and in Game Updates',
     'Settings, Notifications: switch on closed-app alerts on a phone, close the app, have someone message you: one alert with no name or text',
     'Message request stays hidden until accepted',
