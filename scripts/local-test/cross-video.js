@@ -3,11 +3,12 @@
 // "Tap to play" button, and the button must start it. Run in the Cross-browser workflow; also: ENGINES=webkit,firefox.
 // Not a *.test.js: full-check only has Chromium. Usage: node scripts/local-test/cross-video.js
 const { chromium, firefox, webkit } = require('playwright'); const { openApp } = require('./app-helper');
-const want = (process.env.ENGINES || 'chromium,webkit,firefox').split(','); let bad = 0;
+const want = (process.env.ENGINES || 'chromium,webkit,firefox').split(','); let bad = 0, missing = 0;
 const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + d)); if (!ok) bad++; };
 (async () => {
   for (const eng of [chromium, webkit, firefox].filter(e => want.includes(e.name()))) {
-    const name = eng.name(); const b = await eng.launch();
+    const name = eng.name(); let b;
+    try { b = await eng.launch(); } catch (e) { console.log('NOT VERIFIED ' + name + ': ' + e.message.split('\n')[0]); missing++; continue; }
     for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
       const label = name + ' ' + vp.width;
       try {
@@ -32,5 +33,5 @@ const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : 
     }
     await b.close();
   }
-  console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
+  console.log(bad ? bad + ' FAILED' : missing ? 'passed where it ran; ' + missing + ' engine(s) not verified' : 'all passed'); process.exit(bad ? 1 : missing ? 3 : 0);
 })();

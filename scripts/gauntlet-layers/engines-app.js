@@ -14,6 +14,8 @@ const playwright = require('playwright'); const L = require('./lib');
     L.ok(!errs.length, name + ': no script errors', errs[0]);
     await b.close();
   }
+  // One engine passing says nothing about the other: with no failures, a missing one is "not verified".
   if (!ran) process.exit(3);
+  if (ran < 2) process.on('exit', code => { if (!code) process.exitCode = 3; });
   L.done();
 })().catch(L.crash);
