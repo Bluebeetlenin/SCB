@@ -836,3 +836,4 @@
 835|Outils du propriétaire
 836|Outils dangereux réservés au propriétaire.
 837|Lis l’avertissement de chaque outil avant d’appuyer dessus.
+838|Vous ne pouvez supprimer que vos propres messages.

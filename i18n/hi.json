@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Copy report दबाएँ और मालिक को भेजें। टिक सिर्फ़ इसी डिवाइस पर सहेजे जाते हैं।",
  "Owner Tools": "मालिक के औज़ार",
  "Dangerous tools kept for the owner.": "मालिक के लिए रखे गए खतरनाक औज़ार।",
- "Read the warning on each tool before you press it.": "हर औज़ार दबाने से पहले उसकी चेतावनी पढ़ें।"
+ "Read the warning on each tool before you press it.": "हर औज़ार दबाने से पहले उसकी चेतावनी पढ़ें।",
+ "You can only delete your own messages.": "आप केवल अपने संदेश हटा सकते हैं।"
 }

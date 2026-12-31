@@ -292,3 +292,15 @@ Every sender used to fall back to `enc()` when a chat had no key, without saying
 - Still readable by the service: game boards, votes, reactions, member lists and system lines. Older messages sent the weak way stay as they are.
 - A tab still running the older version can't open the pieces, and posts a new reminder without its text, until it reloads.
 Tests: `always-encrypt.test.js`, `sealed-files.test.js`, `rules-group-key.test.js`. `openApp` gives everyone in the fake database a key; seed `pubkey: null` for someone who has never signed in.
+
+## Dec 31 2026: each message stored separately (built, off)
+A chat used to be saved as one record with its messages inside, so it had to be trimmed and got slower as it grew. With the flag `msg_tree` on, messages live at `chat_messages/<chat>/<id>` and nothing is trimmed. With it off, the app saves as before.
+- Loading: the newest 50 per chat, or per channel on a server, then 50 more on scrolling up. Search, export and pins fetch older ones when they need them.
+- Saving: only new, changed and deleted messages are sent. If a change is refused, the others still go through and the refused one is put back on screen.
+- Read marks, reactions and votes are stored per person and turned back into the usual lists on load, so the screens did not change.
+- `migrate messages dry|copy|strip|restore [chat]` in Admin > Testing moves the old messages (Worker route `/migrate/messages`). `copy` can be repeated and removes nothing. `restore` copies newer messages back. `strip` removes the old copies and marks each chat with `msgTree`, which then uses the new place even with the flag off.
+- A tab on the old version does not show messages sent the new way until it reloads. What it sends is picked up by the next `copy`.
+- Drawing 1,000 messages took 1.9 seconds, mostly from building a date formatter for every row. The formatters are now kept, which brings it to about 1 second, with the flag off too.
+- The admin cleanup counted a chat as empty if it had no member list and no messages inside. It now leaves moved chats alone.
+- The admin digest counts read an old format and were wrong. They now use `mtAdminChats`.
+Tests: `message-store.test.js` (`SCB_TEST_ENGINE=firefox` or `webkit` for the other browsers), `worker/test/migrate-messages.test.mjs`.

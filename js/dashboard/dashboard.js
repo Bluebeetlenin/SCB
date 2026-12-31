@@ -566,7 +566,7 @@ function renderPinnedWidget(body){
     const map=c.pinnedByChannel||(c.pinned?{general:c.pinned}:{});
     Object.entries(map).forEach(([chId,msgId])=>{
       if(!msgId) return;
-      const msg=(c.messages||[]).find(m=>m.id===msgId);
+      const msg=pinnedMessage(c,msgId,()=>{ if(body.isConnected) renderPinnedWidget(body); });
       if(!msg) return;
       const contact=knownContacts().find(x=>x.key===c.key);
       if(!contact) return;

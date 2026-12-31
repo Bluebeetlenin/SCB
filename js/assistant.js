@@ -699,16 +699,20 @@ function scbSave(key, value){
 // they all counted off that same shared field. This set is local-only,
 // never synced, and always updated regardless of that privacy setting.
 const LOCALLY_SEEN_CAP=3000;
-function _isLocallySeen(msgId){
-  return scbLoad('cc_locally_seen',[]).includes(msgId);
-}
+// Kept in memory: a long chat asks about every message each time it is drawn.
+let _localSeen=null, _localSeenSave=null;
+function _localSeenSet(){ return _localSeen||(_localSeen=new Set(_scbList(scbLoad('cc_locally_seen',[])))); }
+// Another tab saved its own marks: read them again, and keep any not saved here yet.
+window.addEventListener('storage',e=>{ if(e.key==='cc_locally_seen'||e.key===null){ const mine=_localSeenSave&&_localSeen; _localSeen=null; if(mine) mine.forEach(id=>_localSeenSet().add(id)); } });
+function _isLocallySeen(msgId){ return _localSeenSet().has(msgId); }
 function _markLocallySeen(msgId){
-  if(!msgId) return;
-  const seen=scbLoad('cc_locally_seen',[]);
-  if(seen.includes(msgId)) return;
-  seen.push(msgId);
-  if(seen.length>LOCALLY_SEEN_CAP) seen.splice(0,seen.length-LOCALLY_SEEN_CAP);
-  scbSave('cc_locally_seen',seen);
+  if(!msgId||_isLocallySeen(msgId)) return;
+  _localSeenSet().add(msgId);
+  if(!_localSeenSave) _localSeenSave=setTimeout(_saveLocallySeen,0);
+}
+function _saveLocallySeen(){
+  _localSeenSave=null;
+  scbSave('cc_locally_seen',[..._localSeenSet()].slice(-LOCALLY_SEEN_CAP));
 }
 
 /* =============================================================================

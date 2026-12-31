@@ -836,3 +836,4 @@
 835|Ferramentas do proprietário
 836|Ferramentas perigosas reservadas ao proprietário.
 837|Leia o aviso de cada ferramenta antes de tocar nela.
+838|Você só pode apagar suas próprias mensagens.

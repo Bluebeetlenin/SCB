@@ -26,7 +26,7 @@ exports.openApp = async function (browser, { viewport = { width: 1280, height: 8
       if (u.pubkey === undefined) u.pubkey = JSON.stringify(await crypto.subtle.exportKey('jwk', (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey'])).publicKey));
       else if (u.pubkey === null) delete u.pubkey;
     }
-    __fake.seed(seed);
+    __fake.seed(seed); await loadFeatureFlags(); // read once at start-up, before this data was here
     await firebase.auth().signInWithCustomToken('x.' + btoa(JSON.stringify({ uid: 'u' + who, claims: { number: String(who) } })) + '.y');
     window.me = { number: who, name: seed['users/' + who].name, emailVerified: true };
     try { saveStorage(); } catch (e) {} try { closeModal('setup-modal'); } catch (e) {}

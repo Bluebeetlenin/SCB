@@ -36,6 +36,7 @@ function convoByKey(key){ return convosCache ? convosCache.find(x=>x&&x.key===ke
 // Replying to someone counts as accepting them. Call events don't count: they
 // are written when you decline a call too.
 function hasSentTo(key){
+  if(mtWroteHere(key)) return true;
   const convo=convoByKey(key);
   return !!(me && convo && (convo.messages||[]).some(m=>m&&m.from===me.number&&m.type!=='call'&&m.type!=='system'));
 }

@@ -10,7 +10,7 @@
   "js/dashboard/game-news.js": 1,
   "js/notifications.js": 3,
   "js/safety/lockdown.js": 1,
-  "js/ui/widgets.js": 2
+  "js/ui/widgets.js": 1
  },
  "callsWithoutTimeLimit": {
   "js/admin/panel.js": 2,
@@ -21,7 +21,6 @@
   "js/auth/sign-in.js": 1,
   "js/chat/conversations.js": 1,
   "js/chat/message-actions.js": 3,
-  "js/core/data.js": 1,
   "js/core/diagnostics.js": 2,
   "js/core/encryption.js": 2,
   "js/dashboard/dashboard.js": 2,
@@ -60,6 +59,7 @@
   "cc_last_self_destruct_sweep",
   "cc_locked",
   "cc_missed_calls",
+  "cc_msg_tree",
   "cc_muted",
   "cc_nicknames",
   "cc_noise_suppress",

@@ -123,7 +123,13 @@ function renderMessages(msgs) {
   // messages animate and loaded GIFs are moved across instead of reloading.
   const _sameChat = !!activeConvo && wrap.dataset.drawn === activeConvo.key + '|' + (activeChannelId || '');
   const _oldIds = new Set(), _oldGifs = new Map(), _oldTop = wrap.scrollTop;
+  let _anchor = null; // the first message in view, to put back where it was
   if (_sameChat) {
+    if (!atBottom) {
+      const edge = wrap.getBoundingClientRect().top;
+      const row = [...wrap.querySelectorAll('[data-msg-id]')].find(r => r.getBoundingClientRect().bottom > edge);
+      if (row) _anchor = { id: row.getAttribute('data-msg-id'), y: row.getBoundingClientRect().top };
+    }
     wrap.querySelectorAll('[data-msg-id]').forEach(r => _oldIds.add(r.getAttribute('data-msg-id')));
     wrap.querySelectorAll('.gif-bubble img').forEach(i => { if (i.complete && i.naturalWidth) _oldGifs.set(i.closest('[data-msg-id]')?.getAttribute('data-msg-id') + '|' + i.dataset.gifSrc, i); });
   }
@@ -131,6 +137,7 @@ function renderMessages(msgs) {
   wrap.innerHTML = '';
   if (!msgs || !msgs.length) {
     wrap.innerHTML = '<div id="chat-empty"><div class="icon">\uD83D\uDCAC</div><div class="empty-title">No messages yet</div><div class="empty-sub">Send the first message and say hello!</div></div>';
+    mtAfterRender(wrap);
     return;
   }
   let lastDate = '';
@@ -154,7 +161,7 @@ function renderMessages(msgs) {
     // and events don't stay unread forever.
     if (!_isReq && !isMe && m.type !== 'system' && !m.selfDestruct) _markShown(m);
     const d = new Date(m.time);
-    const dateStr = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    const dateStr = _fmtWith(_fmtWeekday, d);
     if (dateStr !== lastDate) {
       lastDate = dateStr;
       const div = document.createElement('div'); div.className = 'date-divider'; div.innerHTML = '<span class="date-divider-label">' + dateStr + '</span>'; wrap.appendChild(div);
@@ -195,7 +202,7 @@ function renderMessages(msgs) {
     if (m.type === 'ping') {
       const isMePing = m.from === me.number;
       const other = isMePing ? (activeConvo && activeConvo.name) : (lookupUser(m.from)||{}).name;
-      const timeStr3 = new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const timeStr3 = _fmtWith(_fmtClock, m.time);
       const row = document.createElement('div'); row.className = 'call-event-row';
       const pill = document.createElement('div'); pill.className = 'call-event-pill ping-event-pill';
       pill.innerHTML = '<span>🔔</span><span>' + esc(isMePing ? 'You pinged '+(dec(other)||'them') : (dec(other)||'Someone')+' pinged you') + '</span><span style="color:inherit;opacity:.7"> · ' + esc(timeStr3) + '</span>';
@@ -206,7 +213,7 @@ function renderMessages(msgs) {
     // Call event message (WhatsApp-style)
     if (m.type === 'call') {
       const durStr = fmtCallDuration(m.duration||0);
-      const timeStr2 = new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const timeStr2 = _fmtWith(_fmtClock, m.time);
       const iStarted = m.initiator==null || String(m.initiator)===String(me.number);
       let icon, labelHtml, isBad=false;
       if(m.callType==='declined'){
@@ -275,7 +282,7 @@ function renderMessages(msgs) {
     if (typeof _meText === 'string' && _meText.startsWith('/me ') && _meText.length > 4) {
       const actor = isMe ? 'You' : (dec((lookupUser(m.from)||{}).name || '') || ('#' + m.from));
       const action = _meText.slice(4).trim();
-      const timeStrMe = new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const timeStrMe = _fmtWith(_fmtClock, m.time);
       const row = document.createElement('div'); row.className = 'call-event-row';
       const pill = document.createElement('div'); pill.className = 'call-event-pill'; pill.style.fontStyle = 'italic';
       pill.innerHTML = '<span>✱</span><span>' + esc(actor + ' ' + action) + '</span><span style="color:inherit;opacity:.7"> · ' + esc(timeStrMe) + '</span>';
@@ -314,7 +321,7 @@ function renderMessages(msgs) {
       const rq = document.createElement('div'); rq.className = 'msg-reply-quote';
       const q = msgQuote(m);
       rq.innerHTML = '<b>' + esc(q.name) + '</b>: ' + esc(q.snippet);
-      rq.onclick = (ev) => { ev.stopPropagation(); scrollToMessage(m.replyTo.id); };
+      rq.onclick = (ev) => { ev.stopPropagation(); mtShow({...m.replyTo,channelId:m.channelId}).then(()=>scrollToMessage(m.replyTo.id)); };
       body.appendChild(rq);
     }
     if (m.selfDestruct && isMe) {
@@ -431,9 +438,11 @@ function renderMessages(msgs) {
     }
     }catch(e){ console.error('Failed to render message',m.id,e); const errDiv=document.createElement('div'); errDiv.style.cssText='font-size:11px;color:var(--danger);padding:4px 12px'; errDiv.textContent=scbErr('SCB-MSG-15','⚠️ One message in this chat couldn\'t be displayed.',(e.message||'')); wrap.appendChild(errDiv); }
   });
+  let _pastOld = false; // older messages added on top don't animate
   wrap.querySelectorAll('[data-msg-id]').forEach(row => {
     const id = row.getAttribute('data-msg-id');
-    if (_sameChat && !_oldIds.has(id)) row.classList.add('msg-new');
+    if (_oldIds.has(id)) _pastOld = true;
+    else if (_sameChat && (_pastOld || !_oldIds.size)) row.classList.add('msg-new');
     const img = row.querySelector('.gif-bubble img'), old = img && _oldGifs.get(id + '|' + img.dataset.gifSrc);
     if (old) img.replaceWith(old);
     // Messages from one person within three minutes read as one group.
@@ -443,8 +452,14 @@ function renderMessages(msgs) {
     }
   });
   if (atBottom) wrap.scrollTop = wrap.scrollHeight;
-  else if (_sameChat) wrap.scrollTop = _oldTop;
+  else if (_sameChat) {
+    // The chat scrolls smoothly by default; putting it back must not be seen.
+    wrap.scrollTo({ top: _oldTop, behavior: 'instant' });
+    const row = _anchor && wrap.querySelector('[data-msg-id="' + CSS.escape(_anchor.id) + '"]');
+    if (row) wrap.scrollTo({ top: wrap.scrollTop + row.getBoundingClientRect().top - _anchor.y, behavior: 'instant' });
+  }
   if (activeConvo && convosCache) renderPinnedBanner(convosCache.find(x=>x&&x.key === activeConvo.key));
+  mtAfterRender(wrap);
   if (typeof _updateJumpToBottomBtn === 'function') _updateJumpToBottomBtn();
   // Keep an open thread panel live — it's driven by the same convosCache
   // this function already re-renders from on every realtime update.

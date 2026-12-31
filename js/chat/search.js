@@ -31,8 +31,8 @@ function searchableConvos(){
   });
   return found;
 }
-function searchableMessages(convo){
-  let list=(convo.messages||[]).filter(Boolean);
+function searchableMessages(convo,all){
+  let list=(all||convo.messages||[]).filter(Boolean);
   list=_applyDisappearingFilter(list,convo.disappearAfter||0);
   return list.filter(m=>m.type!=='system'&&m.type!=='call'&&m.type!=='ping'
     &&!m.selfDestruct
@@ -52,18 +52,25 @@ function searchableText(m){
 
 async function runMessageSearch(q,seq){
   const needle=q.toLowerCase();
-  const results=[];
-  for(const {contact,convo,isGroup} of searchableConvos()){
-    try{ await decryptConvoMessages(convo); }
-    catch(e){ console.warn('search: could not decrypt a chat',e); }
-    if(seq!==_searchSeq) return; // the query changed while decrypting
-    searchableMessages(convo).forEach(m=>{
-      const text=searchableText(m);
-      if(text.toLowerCase().includes(needle)) results.push({contact,convo,isGroup,m,text});
-    });
-  }
-  results.sort((a,b)=>b.m.time-a.m.time);
-  renderSearchResults(results,q);
+  let results=[];
+  const look=async(older)=>{
+    const found=[];
+    for(const {contact,convo,isGroup} of searchableConvos()){
+      let list=convo.messages;
+      try{ if(older) list=await mtAllMessages(convo); await decryptConvoMessages(older?{...convo,messages:list}:convo); }
+      catch(e){ console.warn('search: could not read a chat',e); }
+      if(seq!==_searchSeq) return false; // the query changed meanwhile
+      searchableMessages(convo,list).forEach(m=>{
+        const text=searchableText(m);
+        if(text.toLowerCase().includes(needle)) found.push({contact,convo,isGroup,m,text});
+      });
+    }
+    results=found.sort((a,b)=>b.m.time-a.m.time);
+    renderSearchResults(results,q);
+    return true;
+  };
+  // What is loaded shows at once; older messages are fetched and added.
+  if(await look(false)&&searchableConvos().some(x=>mtUses(x.convo))) await look(true);
 }
 
 // Builds the snippet from text nodes, so message content is never read as HTML.
@@ -128,6 +135,7 @@ async function openSearchResult(r){
   if(r.isGroup&&r.m.channelId&&r.m.channelId!==activeChannelId&&typeof switchChannel==='function'){
     switchChannel(r.m.channelId);
   }
+  await mtShow(r.m);
   // A thread reply lives under its parent message.
   scrollToMessage(r.m.threadOf||r.m.id);
 }

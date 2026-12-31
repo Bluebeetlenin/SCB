@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Copy report నొక్కి యజమానికి పంపండి. టిక్‌లు ఈ పరికరంలోనే నిల్వ అవుతాయి.",
  "Owner Tools": "యజమాని సాధనాలు",
  "Dangerous tools kept for the owner.": "యజమాని కోసం ఉంచిన ప్రమాదకర సాధనాలు.",
- "Read the warning on each tool before you press it.": "ఏ సాధనమైనా నొక్కే ముందు దాని హెచ్చరిక చదవండి."
+ "Read the warning on each tool before you press it.": "ఏ సాధనమైనా నొక్కే ముందు దాని హెచ్చరిక చదవండి.",
+ "You can only delete your own messages.": "మీరు మీ సొంత సందేశాలను మాత్రమే తొలగించగలరు."
 }

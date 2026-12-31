@@ -298,7 +298,9 @@ function msgSelectForward(){
   openForwardModal(msgs); // exitMsgSelectMode() runs once the forward completes, see forwardToTarget()
 }
 async function msgSelectDelete(){
-  const {c,msgs}=_getSelectedConvoAndMessages();
+  const {c,msgs:chosen}=_getSelectedConvoAndMessages();
+  const msgs=chosen.filter(canDeleteMsg);
+  if(c&&chosen.length&&!msgs.length) showToast('Delete failed','You can only delete your own messages.');
   if(!c||!msgs.length) return;
   if(!confirm('Delete '+msgs.length+' message'+(msgs.length===1?'':'s')+'? This can\'t be undone.')) return;
   const idsToDelete=new Set(msgs.map(m=>m.id));
@@ -370,8 +372,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.07';
+const CHANGELOG_VERSION='2027.01.08';
 const CHANGELOG=[
+  {version:'2027.01.08',items:[
+    {icon:'chat',error:'Long chats were slow to open',fix:'They now open in about half the time'}
+  ]},
   {version:'2027.01.07',items:[
     {icon:'lock',error:'If a chat had no encryption key yet, messages went out with weaker protection and nothing told you',fix:'They now wait until there is a key, and SoCloudyBro says why'},
     {icon:'file',error:'Files over 10 MB were sent without encryption',fix:'Files up to 50 MB are now encrypted'},

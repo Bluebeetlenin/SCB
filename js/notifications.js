@@ -480,11 +480,14 @@ function startHB(){if(hbTimer)clearInterval(hbTimer);hbTimer=setInterval(heartbe
 
 // -- UTILS ---------------------------------------------------------------------
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// Making a formatter is slow and a chat needs one per message, so keep them.
+const _fmtClock=new Intl.DateTimeFormat([],{hour:'2-digit',minute:'2-digit'}), _fmtDay=new Intl.DateTimeFormat([],{month:'short',day:'numeric'}), _fmtWeekday=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
+function _fmtWith(f,ts){ const d=new Date(ts); return isNaN(d)?'':f.format(d); } // format() throws on a bad date
 function fmtTime(ts){
   if(!ts) return '';
   const d=new Date(ts),now=new Date();
-  if(d.toDateString()===now.toDateString()) return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  return d.toLocaleDateString([],{month:'short',day:'numeric'});
+  if(d.toDateString()===now.toDateString()) return _fmtWith(_fmtClock,d);
+  return _fmtWith(_fmtDay,d);
 }
 var _modalZBase=600,_modalZStack=[];
 function openModal(id){
