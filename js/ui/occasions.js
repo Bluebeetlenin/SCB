@@ -20,15 +20,15 @@ const SCB_OCCASIONS = [
   { id:'diwali',    name:'Happy Diwali',          moving:'diwali',  days:2, logo:['#e0309e','#8a1590'], art:'diwali' },
   { id:'halloween', name:'Happy Halloween',       from:'10-25', to:'10-31', logo:['#9d4dff','#5b16c4'], art:'halloween' },
   { id:'thanks',    name:'Happy Thanksgiving',    thanksgiving:true,        logo:['#ffb52b','#ee7a00'], art:'thanks' },
-  { id:'stpatrick', name:'Happy St Patrick\'s Day', from:'03-17', to:'03-17', logo:['#0f9f52','#046132'], art:'stpatrick' },
+  { id:'stpatrick', name:'Happy St Patrick\'s Day', from:'03-17', to:'03-17', logo:['#10a85a','#05663a'], art:'stpatrick' },
   { id:'valentine', name:'Happy Valentine\'s Day', from:'02-14', to:'02-14', logo:['#ff77ae','#f5136f'], art:'valentine' },
   { id:'safreedom', name:'Happy Freedom Day, South Africa', from:'04-27', to:'04-27', logo:['#007a4d','#002395'], fill:'safreedom' },
-  { id:'usa',       name:'Happy Independence Day, USA', from:'07-04', to:'07-04', logo:['#b22234','#3c3b6e'], fill:'usa' },
+  { id:'usa',       name:'Happy Independence Day, USA', from:'07-04', to:'07-04', logo:['#3f7bff','#14309c'], art:'usa' },
   { id:'france',    name:'Happy Bastille Day',    from:'07-14', to:'07-14', logo:['#0055a4','#ef4135'], fill:'france' },
-  { id:'india',     name:'Happy Independence Day, India', from:'08-15', to:'08-15', logo:['#ff9933','#138808'], fill:'india' },
+  { id:'india',     name:'Happy Independence Day, India', from:'08-15', to:'08-15', logo:['#1fb24a','#0a6b28'], art:'india' },
   { id:'eidfitr',   name:'Eid Mubarak',           moving:'eidfitr', days:3, logo:['#12dca6','#007f5f'], art:'eid' },
   { id:'eidadha',   name:'Eid Mubarak',           moving:'eidadha', days:3, logo:['#12dca6','#007f5f'], art:'eid' },
-  { id:'lunarny',   name:'Happy Lunar New Year',  moving:'lunarny', days:3, logo:['#ffcf1f','#f59300'], art:'lunarny' }
+  { id:'lunarny',   name:'Happy Lunar New Year',  moving:'lunarny', days:3, logo:['#ff4533','#c4001a'], art:'lunarny' }
 ];
 
 // Holiday art: the same Twemoji drawings the app already uses, one per day, all in
@@ -37,16 +37,13 @@ const _occR=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"
 const _occDot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
 const _occEmoji=(code,x=448,y=222,size=136,turn=14)=>'<g transform="translate('+x+' '+y+') rotate('+turn+')"><image href="/emoji/'+code+'.svg" x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'"/></g>';
 const SCB_OCC_ART = {
-  newyear:_occEmoji('1f389'), christmas:_occEmoji('1f384',446,212,146,12), halloween:_occEmoji('1f383'), thanks:_occEmoji('1f341',452,226,132,24), stpatrick:_occEmoji('2618'), valentine:_occEmoji('2764'), diwali:_occEmoji('1fa94',430,206,140,0), eid:_occEmoji('1f319',472,206,124,0), lunarny:_occEmoji('1f3ee',456,226,140,14)
+  newyear:_occEmoji('1f389'), christmas:_occEmoji('1f384',446,212,146,12), halloween:_occEmoji('1f383'), thanks:_occEmoji('1f341',452,226,132,24), stpatrick:_occEmoji('1f308',440,214,164,18), valentine:_occEmoji('2764'), diwali:_occEmoji('1fa94',430,206,140,0), eid:_occEmoji('1f319',472,206,124,0), lunarny:_occEmoji('1f432',452,224,146,14),
+  usa:_occEmoji('1f1fa-1f1f8',450,220,140,12), india:_occEmoji('1f1ee-1f1f3',450,220,140,12)
 };
 
 // National days: the flag's colours on the strokes of the S.
 const SCB_OCC_FILLS = {
-  usa:_occR(208,235,290,96,'#2f3f82')+_occR(208,331,290,80,'#e9ebf1')+_occR(208,411,290,97,'#c8263c')
-    +'<path d="M238 262l7 18 19 1-15 12 5 19-16-11-16 11 5-19-15-12 19-1z" fill="#fff"/>',
   france:_occR(208,235,96,273,'#1f56c0')+_occR(304,235,96,273,'#e9ebf1')+_occR(400,235,98,273,'#e8394a'),
-  india:_occR(208,235,290,96,'#ff9933')+_occR(208,331,290,80,'#e9ebf1')+_occR(208,411,290,97,'#138808')
-    +'<circle cx="352" cy="371" r="24" fill="none" stroke="#000080" stroke-width="7"/>'+_occDot(352,371,7,'#000080'),
   safreedom:_occR(208,235,290,96,'#de3831')+_occR(208,331,290,80,'#007a4d')+_occR(208,411,290,97,'#002395')
     +'<path d="M208 312L282 371L208 430z" fill="#111" stroke="#ffb612" stroke-width="14"/>',
   bahrain:_occR(208,235,290,273,'#ce1126')+'<path d="M208 235H300L345 269L300 303L345 338L300 372L345 406L300 440L345 474L300 508H208Z" fill="#e9ebf1"/>'
