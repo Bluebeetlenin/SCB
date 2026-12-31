@@ -760,3 +760,79 @@
 759|Nothing now. Friends go show when dem dey play music for Spotify or play game.
 760|One pikin account dey wait make you approve am.
 761|Confirm my email
+762|How dis tab dey work
+763|Wetin you fit do here
+764|Words wey dem use here (tap one)
+765|Your oda tabs
+766|Ban
+767|E go sign di person out and block am from di app till person remove am.
+768|Silent mute
+769|Dia message no go deliver for di time wey dem set. Dem no go tell am.
+770|Verified
+771|Di blue tick: di owner don confirm who get dis account.
+772|Badge
+773|Small mark for profile. E no give extra power.
+774|Developer key
+775|10-digit code wey each admin create one time. App go ask for am before anytin wey go delete, edit or wey you no fit undo. Keep am well: e dey show only once. No ever share am.
+776|Person dey tell us say sometin no correct, sometimes with message as proof.
+777|Spam flag
+778|Warning say one account be like e dey send rubbish.
+779|SLA
+780|Service level: how long report and spam flag dey wait before person attend to am.
+781|Resolve
+782|Mark am say you don handle am. Do wetin need first, den resolve.
+783|Permission
+784|One tin wey dem allow you do. Role like Tester or Moderator na set of dem. Na only owner dey change am.
+785|Diagnostics
+786|Automatic check of how di app body be.
+787|Deploy
+788|To publish new version of di app. Everybody go get am.
+789|Lockdown
+790|Emergency stop for di whole app. Na only owner dey use am.
+791|Summary of how busy di app be: accounts, activity and open reports.
+792|Start here. If open report pass zero, go Reports.
+793|Every account. Find person and do sometin for dia account.
+794|Open Record make you see dia profile, reports, flags and notes before you decide anytin.
+795|Silent mute person wey dey flood oda people. E go comot by itself.
+796|Ban only for serious or repeated wahala. Unban go cancel am.
+797|Use Badges to give or collect badge.
+798|Groups and servers.
+799|Check group wey person don report.
+800|Delete group only if e break di rules. You no fit undo am.
+801|Reports
+802|Wetin people don report. Handle di oldest open ones first.
+803|Read di reason and di message wey dey follow am.
+804|Press View user to see dia history.
+805|Act if e need, den press Mark resolved.
+806|Spam
+807|Account wey dem flag say e dey send rubbish.
+808|Check whether na rubbish true true. Busy friendly person no be spammer.
+809|Press Dismiss if na false alarm.
+810|Ban account wey clear say na spam.
+811|How quick dem dey handle report and spam flag.
+812|Find di ones wey don wait tey, handle dem first.
+813|Export di moderation log when owner ask.
+814|Feedback
+815|Ratings, ideas and bug reports wey come from di app.
+816|Read bug reports and try make di problem happen again.
+817|Reply, den mark am resolved.
+818|Send di weekly summary to di admins.
+819|Code
+820|E dey change di app for everybody wey dey use am.
+821|No publish anytin unless owner don tell you.
+822|Errors
+823|Problem wey di app record by itself.
+824|Write di error code (e start with SCB-) and wetin you dey do, send both to di owner.
+825|No clear di log before owner don see am.
+826|E dey check say di parts of di app dey work.
+827|Run am when sometin be like e spoil.
+828|Send di lines wey fail to di owner.
+829|Testing
+830|List of tins to try for di app, make you find problem before people find am.
+831|Pick area wey dem give you and do each step for di app.
+832|Tap row once for Pass, twice for Fail, three times to clear.
+833|For Fail, write wetin you do, wetin you expect and wetin happen.
+834|Press Copy report and send am to owner. Tick dey save for dis device only.
+835|Owner Tools
+836|Dangerous tools wey be for owner only.
+837|Read di warning for each tool before you press am.

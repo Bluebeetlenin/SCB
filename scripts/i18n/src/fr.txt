@@ -760,3 +760,79 @@
 759|Rien pour le moment. Les amis apparaissent quand ils écoutent de la musique sur Spotify ou jouent.
 760|Un compte enfant attend ton approbation.
 761|Confirmer mon e-mail
+762|Comment fonctionne cet onglet
+763|Ce que tu peux faire ici
+764|Mots utilisés ici (touche-en un)
+765|Tes autres onglets
+766|Bannissement
+767|Déconnecte la personne et lui bloque l’accès à l’application jusqu’à ce que quelqu’un lève le blocage.
+768|Mise en sourdine discrète
+769|Ses messages ne sont pas remis, sans avertissement, pendant une durée définie. La personne n’est pas prévenue.
+770|Vérifié
+771|La coche bleue : le propriétaire a confirmé l’identité de ce compte.
+772|Badge
+773|Une petite marque sur un profil. Elle ne donne aucun pouvoir en plus.
+774|Clé développeur
+775|Un code à 10 chiffres que chaque administrateur crée une seule fois. Il est demandé avant tout ce qui supprime, modifie ou ne peut pas être annulé. Garde-le en lieu sûr : il n’est affiché qu’une fois. Ne le partage jamais.
+776|Une personne nous signale un problème, parfois avec des messages joints comme preuve.
+777|Alerte spam
+778|Un avertissement indiquant qu’un compte semble envoyer des messages indésirables.
+779|SLA
+780|Niveau de service : combien de temps les signalements et les alertes spam attendent avant d’être traités.
+781|Résoudre
+782|Marque-le comme traité. Fais d’abord le nécessaire, puis clos-le.
+783|Autorisation
+784|Une chose que tu as le droit de faire. Un rôle comme testeur ou modérateur en regroupe plusieurs. Seul le propriétaire les change.
+785|Diagnostic
+786|Un contrôle automatique de l’état de l’application.
+787|Déployer
+788|Publier une nouvelle version de l’application. Tout le monde la reçoit.
+789|Verrouillage
+790|Un arrêt d’urgence de toute l’application. Seul le propriétaire l’utilise.
+791|Un résumé de l’activité de l’application : comptes, activité et signalements ouverts.
+792|Commence ici. S’il y a des signalements ouverts, va dans Signalements.
+793|Tous les comptes. Trouve une personne et agis sur son compte.
+794|Ouvre Record pour voir son profil, ses signalements, ses alertes et les notes avant de décider quoi que ce soit.
+795|Mets discrètement en sourdine quelqu’un qui inonde les autres. La mesure se lève toute seule.
+796|Ne bannis que pour un préjudice grave ou répété. Unban annule le bannissement.
+797|Utilise Badges pour donner ou retirer un badge.
+798|Groupes et serveurs.
+799|Vérifie un groupe qui a été signalé.
+800|Ne supprime un groupe que s’il enfreint les règles. C’est irréversible.
+801|Signalements
+802|Ce que les gens ont signalé. Traite d’abord les plus anciens encore ouverts.
+803|Lis le motif et les messages joints.
+804|Appuie sur View user pour voir son historique.
+805|Agis si nécessaire, puis appuie sur Mark resolved.
+806|Spam
+807|Comptes signalés pour envoi de messages indésirables.
+808|Vérifie qu’il s’agit vraiment de spam. Une personne active et sympathique n’est pas un spammeur.
+809|Appuie sur Dismiss en cas de fausse alerte.
+810|Bannis un compte qui envoie clairement du spam.
+811|La rapidité de traitement des signalements et des alertes spam.
+812|Cherche les éléments qui attendent depuis longtemps et traite-les en premier.
+813|Exporte le journal de modération quand le propriétaire le demande.
+814|Avis
+815|Notes, idées et rapports de bugs envoyés depuis l’application.
+816|Lis les rapports de bugs et essaie de reproduire le problème.
+817|Réponds, puis marque-le comme résolu.
+818|Envoie le résumé hebdomadaire aux administrateurs.
+819|Code
+820|Modifie l’application pour toutes les personnes qui l’utilisent.
+821|Ne publie rien sauf si le propriétaire te l’a demandé.
+822|Erreurs
+823|Les problèmes que l’application a enregistrés d’elle-même.
+824|Note le code d’erreur (il commence par SCB-) et ce que tu faisais, puis envoie les deux au propriétaire.
+825|N’efface pas le journal avant que le propriétaire l’ait vu.
+826|Vérifie que les différentes parties de l’application fonctionnent.
+827|Lance-le quand quelque chose semble cassé.
+828|Envoie les lignes en échec au propriétaire.
+829|Tests
+830|La liste des choses à essayer dans l’application, pour trouver les problèmes avant les utilisateurs.
+831|Choisis une zone qu’on t’a confiée et fais chaque étape dans l’application.
+832|Touche une ligne une fois pour Pass, deux fois pour Fail, trois fois pour effacer.
+833|Pour un Fail, note ce que tu as fait, ce que tu attendais et ce qui s’est passé.
+834|Appuie sur Copy report et envoie-le au propriétaire. Les coches sont enregistrées sur cet appareil uniquement.
+835|Outils du propriétaire
+836|Outils dangereux réservés au propriétaire.
+837|Lis l’avertissement de chaque outil avant d’appuyer dessus.

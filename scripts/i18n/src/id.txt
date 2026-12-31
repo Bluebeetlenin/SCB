@@ -760,3 +760,79 @@
 759|Belum ada apa-apa. Teman muncul saat mereka memutar musik di Spotify atau bermain game.
 760|Sebuah akun anak menunggu persetujuanmu.
 761|Konfirmasi email saya
+762|Cara kerja tab ini
+763|Yang bisa kamu lakukan di sini
+764|Istilah yang dipakai di sini (ketuk salah satu)
+765|Tab kamu yang lain
+766|Blokir
+767|Mengeluarkan orang itu dan memblokirnya dari aplikasi sampai ada yang mencabutnya.
+768|Bisukan diam-diam
+769|Pesannya tidak terkirim tanpa pemberitahuan selama waktu tertentu. Ia tidak diberi tahu.
+770|Terverifikasi
+771|Centang biru: pemilik sudah memastikan siapa pemilik akun ini.
+772|Lencana
+773|Tanda kecil di profil. Tidak memberi kuasa tambahan.
+774|Kunci pengembang
+775|Kode 10 digit yang dibuat tiap admin satu kali. Kode ini diminta sebelum apa pun yang menghapus, mengubah, atau tidak bisa dibatalkan. Simpan baik-baik: hanya ditampilkan sekali. Jangan pernah dibagikan.
+776|Seseorang memberi tahu kita ada yang salah, kadang dengan pesan sebagai bukti.
+777|Tanda spam
+778|Peringatan bahwa sebuah akun tampaknya mengirim sampah.
+779|SLA
+780|Tingkat layanan: berapa lama laporan dan tanda spam menunggu sebelum ditangani.
+781|Selesaikan
+782|Tandai sudah ditangani. Lakukan dulu yang perlu, lalu selesaikan.
+783|Izin
+784|Satu hal yang boleh kamu lakukan. Peran seperti Penguji atau Moderator adalah kumpulan izin. Hanya pemilik yang mengubahnya.
+785|Diagnostik
+786|Pemeriksaan otomatis kesehatan aplikasi.
+787|Rilis
+788|Menerbitkan versi baru aplikasi. Semua orang menerimanya.
+789|Penguncian
+790|Penghentian darurat seluruh aplikasi. Hanya pemilik yang memakainya.
+791|Ringkasan seberapa sibuk aplikasi: akun, aktivitas, dan laporan terbuka.
+792|Mulai di sini. Jika ada laporan terbuka, buka Laporan.
+793|Semua akun. Cari orangnya dan tindak akunnya.
+794|Buka Record untuk melihat profil, laporan, tanda, dan catatan sebelum memutuskan apa pun.
+795|Bisukan diam-diam orang yang membanjiri orang lain. Bisu akan berakhir sendiri.
+796|Blokir hanya untuk gangguan berat atau berulang. Unban membatalkannya.
+797|Gunakan Badges untuk memberi atau mengambil lencana.
+798|Grup dan server.
+799|Periksa grup yang dilaporkan seseorang.
+800|Hapus grup hanya jika melanggar aturan. Tidak bisa dibatalkan.
+801|Laporan
+802|Apa yang dilaporkan orang. Tangani dulu yang terbuka paling lama.
+803|Baca alasan dan pesan yang dilampirkan.
+804|Tekan View user untuk melihat riwayatnya.
+805|Bertindak jika perlu, lalu tekan Mark resolved.
+806|Spam
+807|Akun yang ditandai karena mengirim sampah.
+808|Periksa apakah itu benar sampah. Orang yang ramai dan ramah bukan pengirim spam.
+809|Tekan Dismiss jika alarm palsu.
+810|Blokir akun yang jelas-jelas spam.
+811|Seberapa cepat laporan dan tanda spam ditangani.
+812|Cari yang sudah lama menunggu, dan tangani itu dulu.
+813|Ekspor catatan moderasi saat pemilik memintanya.
+814|Masukan
+815|Penilaian, ide, dan laporan bug yang dikirim dari aplikasi.
+816|Baca laporan bug dan coba munculkan lagi masalahnya.
+817|Balas, lalu tandai selesai.
+818|Kirim ringkasan mingguan ke para admin.
+819|Kode
+820|Mengubah aplikasi untuk semua penggunanya.
+821|Jangan terbitkan apa pun kecuali diminta pemilik.
+822|Galat
+823|Masalah yang dicatat sendiri oleh aplikasi.
+824|Catat kode galat (diawali SCB-) dan apa yang sedang kamu lakukan, lalu kirim keduanya ke pemilik.
+825|Jangan kosongkan catatan sebelum pemilik melihatnya.
+826|Memeriksa bahwa bagian-bagian aplikasi berfungsi.
+827|Jalankan saat ada yang tampak rusak.
+828|Kirim baris yang gagal ke pemilik.
+829|Pengujian
+830|Daftar hal untuk dicoba di aplikasi, agar masalah ditemukan sebelum orang lain menemukannya.
+831|Pilih bagian yang diberikan kepadamu dan lakukan tiap langkah di aplikasi.
+832|Ketuk baris sekali untuk Pass, dua kali untuk Fail, tiga kali untuk menghapus.
+833|Untuk Fail, tulis apa yang kamu lakukan, apa yang kamu harapkan, dan apa yang terjadi.
+834|Tekan Copy report dan kirim ke pemilik. Centang hanya disimpan di perangkat ini.
+835|Alat pemilik
+836|Alat berbahaya khusus pemilik.
+837|Baca peringatan di tiap alat sebelum menekannya.

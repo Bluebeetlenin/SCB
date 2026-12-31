@@ -760,3 +760,79 @@
 759|Hakuna kitu kwa sasa. Marafiki huonekana wanaposikiliza muziki kwenye Spotify au kucheza mchezo.
 760|Akaunti ya mtoto inasubiri idhini yako.
 761|Thibitisha barua pepe yangu
+762|Jinsi kichupo hiki kinavyofanya kazi
+763|Unachoweza kufanya hapa
+764|Maneno yaliyotumika hapa (gusa moja)
+765|Vichupo vyako vingine
+766|Marufuku
+767|Humtoa mtu kwenye akaunti na kumzuia kutumia programu hadi mtu aiondoe.
+768|Kunyamazisha kimya
+769|Ujumbe wake haufikishwi kimyakimya kwa muda uliowekwa. Haambiwi.
+770|Imethibitishwa
+771|Alama ya bluu: mmiliki amethibitisha akaunti hii ni ya nani.
+772|Beji
+773|Alama ndogo kwenye wasifu. Haitoi mamlaka ya ziada.
+774|Ufunguo wa msanidi
+775|Msimbo wa tarakimu 10 ambao kila msimamizi huunda mara moja. Unaombwa kabla ya jambo lolote linalofuta, kuhariri au lisiloweza kutenduliwa. Utunze: unaonyeshwa mara moja tu. Usimpe mtu yeyote.
+776|Mtu anatuambia kuna tatizo, wakati mwingine akiambatisha ujumbe kama ushahidi.
+777|Alama ya barua taka
+778|Onyo kwamba akaunti inaonekana kutuma takataka.
+779|SLA
+780|Kiwango cha huduma: ripoti na alama za barua taka husubiri muda gani kabla ya kushughulikiwa.
+781|Tatua
+782|Weka alama kuwa imeshughulikiwa. Fanya kinachohitajika kwanza, kisha tatua.
+783|Ruhusa
+784|Jambo moja unaloruhusiwa kufanya. Wajibu kama Mjaribu au Msimamizi ni mkusanyiko wa ruhusa. Mmiliki pekee ndiye anayezibadilisha.
+785|Uchunguzi
+786|Ukaguzi wa kiotomatiki wa hali ya programu.
+787|Kuchapisha
+788|Kutoa toleo jipya la programu. Kila mtu analipata.
+789|Kufunga kwa dharura
+790|Kusimamisha programu nzima kwa dharura. Mmiliki pekee huitumia.
+791|Muhtasari wa shughuli za programu: akaunti, matumizi na ripoti zilizo wazi.
+792|Anzia hapa. Kama kuna ripoti zilizo wazi, nenda kwenye Ripoti.
+793|Akaunti zote. Tafuta mtu na uchukue hatua kwenye akaunti yake.
+794|Fungua Record uone wasifu, ripoti, alama na maelezo yake kabla ya kuamua lolote.
+795|Mnyamazishe kimya anayewafurika wengine ujumbe. Huondoka wenyewe.
+796|Piga marufuku tu kwa madhara makubwa au yanayojirudia. Unban hutengua.
+797|Tumia Badges kutoa au kuondoa beji.
+798|Vikundi na seva.
+799|Kagua kikundi ambacho mtu ameripoti.
+800|Futa kikundi tu kikivunja sheria. Haiwezi kutenduliwa.
+801|Ripoti
+802|Watu walichoripoti. Shughulikia zilizo wazi za zamani kwanza.
+803|Soma sababu na ujumbe ulioambatishwa.
+804|Bonyeza View user kuona historia yake.
+805|Chukua hatua ikihitajika, kisha bonyeza Mark resolved.
+806|Barua taka
+807|Akaunti zilizowekwa alama kwa kutuma takataka.
+808|Hakikisha kweli ni takataka. Mtu mchangamfu mwenye shughuli nyingi si mtuma taka.
+809|Bonyeza Dismiss ikiwa ni kengele ya uongo.
+810|Piga marufuku akaunti iliyo wazi ya barua taka.
+811|Kasi ya kushughulikia ripoti na alama za barua taka.
+812|Tafuta vilivyosubiri muda mrefu, uvishughulikie kwanza.
+813|Hamisha kumbukumbu ya usimamizi mmiliki akiomba.
+814|Maoni
+815|Ukadiriaji, mawazo na ripoti za hitilafu zilizotumwa kutoka kwenye programu.
+816|Soma ripoti za hitilafu na ujaribu kulifanya tatizo litokee tena.
+817|Jibu, kisha weka alama kuwa limetatuliwa.
+818|Tuma muhtasari wa wiki kwa wasimamizi.
+819|Msimbo
+820|Hubadilisha programu kwa kila anayeitumia.
+821|Usichapishe chochote isipokuwa mmiliki amekuomba.
+822|Hitilafu
+823|Matatizo ambayo programu imeyarekodi yenyewe.
+824|Andika msimbo wa hitilafu (unaanza na SCB-) na ulichokuwa ukifanya, kisha umtumie mmiliki vyote.
+825|Usifute kumbukumbu kabla mmiliki hajaiona.
+826|Hukagua kwamba sehemu za programu zinafanya kazi.
+827|Uendeshe kitu kikionekana kuharibika.
+828|Mtumie mmiliki mistari iliyoshindwa.
+829|Majaribio
+830|Orodha ya mambo ya kujaribu kwenye programu, ili kupata matatizo kabla ya watu.
+831|Chagua eneo ulilopewa na ufanye kila hatua kwenye programu.
+832|Gusa safu mara moja kwa Pass, mara mbili kwa Fail, mara tatu kufuta.
+833|Kwa Fail, andika ulichofanya, ulichotarajia na kilichotokea.
+834|Bonyeza Copy report umtumie mmiliki. Alama huhifadhiwa kwenye kifaa hiki tu.
+835|Zana za mmiliki
+836|Zana hatari zilizotengwa kwa mmiliki.
+837|Soma onyo la kila zana kabla ya kuibonyeza.

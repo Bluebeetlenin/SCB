@@ -760,3 +760,79 @@
 759|Babu komai yanzu. Abokai suna bayyana idan suna sauraron waƙa a Spotify ko suna wasa.
 760|Wani asusun yaro yana jiran amincewarka.
 761|Tabbatar da imel ɗina
+762|Yadda wannan shafin yake aiki
+763|Abin da za ka iya yi a nan
+764|Kalmomin da aka yi amfani da su (taɓa ɗaya)
+765|Sauran shafukanka
+766|Haramtawa
+767|Yana fitar da mutum kuma ya hana shi manhajar har sai wani ya ɗage.
+768|Rufe baki a ɓoye
+769|Saƙonninsa ba sa isa na wani lokaci, ba tare da an sanar ba. Ba a gaya masa.
+770|An tabbatar
+771|Alamar shuɗi: mai manhaja ya tabbatar da mai wannan asusun.
+772|Lamba
+773|Ƙaramar alama a bayanin mutum. Ba ta ba da ƙarin iko.
+774|Makullin mai haɓakawa
+775|Lambobi 10 da kowane admin yake ƙirƙira sau ɗaya. Ana tambayarsu kafin duk abin da ke gogewa, gyarawa ko wanda ba a iya maidowa. Ka adana su: sau ɗaya kawai ake nuna su. Kada ka taɓa raba su.
+776|Mutum yana sanar da mu akwai matsala, wani lokaci da saƙonni a matsayin shaida.
+777|Alamar saƙon banza
+778|Gargaɗi cewa wani asusu kamar yana aika saƙon banza.
+779|SLA
+780|Matakin hidima: tsawon lokacin da rahotanni da alamun saƙon banza ke jira kafin a kula da su.
+781|Warware
+782|Yi alamar an kula da shi. Ka fara yin abin da ake bukata, sannan ka warware.
+783|Izini
+784|Abu guda da aka yarda ka yi. Matsayi kamar Mai gwaji ko Mai kula tarin izini ne. Mai manhaja ne kaɗai yake sauya su.
+785|Binciken lafiya
+786|Duba lafiyar manhaja ta atomatik.
+787|Wallafa
+788|Fitar da sabon sigar manhaja. Kowa yana samunta.
+789|Rufewar gaggawa
+790|Tsayar da manhajar gaba ɗaya cikin gaggawa. Mai manhaja kaɗai yake amfani da ita.
+791|Takaitaccen yadda manhaja ke aiki: asusu, ayyuka da rahotannin da ba a rufe ba.
+792|Fara daga nan. Idan akwai rahotanni a buɗe, je Rahotanni.
+793|Duk asusu. Nemo mutum ka ɗauki mataki a kan asusunsa.
+794|Buɗe Record ka ga bayanansa, rahotanni, alamomi da bayanan kula kafin ka yanke hukunci.
+795|Rufe bakin wanda ke cika wasu da saƙo a ɓoye. Yana ɗagewa da kansa.
+796|Haramta kawai idan cutarwa ta yi tsanani ko ta maimaitu. Unban yana soke shi.
+797|Yi amfani da Badges don ba da lamba ko karɓewa.
+798|Rukunai da sabobi.
+799|Duba rukunin da wani ya kai ƙara.
+800|Goge rukuni kawai idan ya karya dokoki. Ba a iya maidowa.
+801|Rahotanni
+802|Abin da mutane suka kai rahoto. Fara da mafi tsufa da ke buɗe.
+803|Karanta dalili da saƙonnin da aka haɗa.
+804|Danna View user don ganin tarihinsa.
+805|Ɗauki mataki idan ya dace, sannan ka danna Mark resolved.
+806|Saƙon banza
+807|Asusun da aka yi wa alama saboda aika saƙon banza.
+808|Tabbatar da gaske banza ne. Mutum mai fara'a da yawan hira ba mai aika banza ba ne.
+809|Danna Dismiss idan ƙararrawar ƙarya ce.
+810|Haramta asusun da a fili yake aika banza.
+811|Saurin da ake kula da rahotanni da alamun saƙon banza.
+812|Nemi abubuwan da suka daɗe suna jira, ka fara da su.
+813|Fitar da kundin kulawa idan mai manhaja ya nema.
+814|Ra'ayoyi
+815|Kimantawa, shawarwari da rahoton kurakurai da aka aiko daga manhaja.
+816|Karanta rahoton kurakurai ka gwada maimaita matsalar.
+817|Ka ba da amsa, sannan ka yi alamar an warware.
+818|Aika takaitaccen mako ga admins.
+819|Lambar shiri
+820|Yana sauya manhaja ga duk mai amfani da ita.
+821|Kada ka wallafa komai sai mai manhaja ya ce ka yi.
+822|Kurakurai
+823|Matsalolin da manhaja ta rubuta da kanta.
+824|Rubuta lambar kuskure (tana farawa da SCB-) da abin da kake yi, ka aika duka biyu ga mai manhaja.
+825|Kada ka share kundin kafin mai manhaja ya gani.
+826|Yana duba cewa sassan manhaja suna aiki.
+827|Gudanar da shi idan wani abu ya lalace.
+828|Aika layukan da suka gaza ga mai manhaja.
+829|Gwaji
+830|Jerin abubuwan da za a gwada a manhaja, don gano matsala kafin mutane.
+831|Zaɓi ɓangaren da aka ba ka ka yi kowane mataki a manhaja.
+832|Taɓa layi sau ɗaya don Pass, sau biyu don Fail, sau uku don sharewa.
+833|Idan Fail ne, rubuta abin da ka yi, abin da ka zata da abin da ya faru.
+834|Danna Copy report ka aika ga mai manhaja. Ana ajiye alamun a wannan na'urar kawai.
+835|Kayan aikin mai manhaja
+836|Kayan aiki masu haɗari na mai manhaja kaɗai.
+837|Karanta gargaɗin kowane kayan aiki kafin ka danna.

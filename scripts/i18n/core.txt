@@ -760,3 +760,79 @@ Your friends show up here once the friends list loads.
 Nothing right now. Friends show up when they play music on Spotify or a game.
 A child account is waiting for your approval.
 Confirm my email
+How this tab works
+What you can do here
+Words used here (tap one)
+Your other tabs
+Ban
+Signs the person out and blocks them from the app until someone lifts it.
+Shadow-mute
+Their messages are silently not delivered, for a set time. They are not told.
+Verified
+The blue tick: the owner has confirmed who this account is.
+Badge
+A small mark on a profile. It gives no extra powers.
+Developer key
+A 10-digit code each admin creates once. It is asked for before anything that deletes, edits or cannot be undone. Keep it safe: it is shown only once. Never share it.
+A person telling us something is wrong, sometimes with messages attached as evidence.
+Spam flag
+A warning that an account looks like it is sending junk.
+SLA
+Service level: how long reports and spam flags wait before someone deals with them.
+Resolve
+Mark it as dealt with. Do what is needed first, then resolve.
+Permission
+One thing you are allowed to do. A role such as Tester or Moderator is a set of them. Only the owner changes them.
+Diagnostics
+An automatic health check of the app.
+Deploy
+Publishing a new version of the app. Everyone gets it.
+Lockdown
+An emergency stop for the whole app. Only the owner uses it.
+A summary of how busy the app is: accounts, activity and open reports.
+Start here. If open reports are above zero, go to Reports.
+Every account. Find a person and act on their account.
+Open Record to see their profile, reports, flags and notes before you decide anything.
+Shadow-mute someone who is flooding others. It lifts by itself.
+Ban only for serious or repeated harm. Unban undoes it.
+Use Badges to give or take away a badge.
+Groups and servers.
+Check a group that someone has reported.
+Delete a group only if it breaks the rules. It cannot be undone.
+Reports
+What people have reported. Deal with the oldest open ones first.
+Read the reason and the attached messages.
+Press View user to see their history.
+Act if needed, then press Mark resolved.
+Spam
+Accounts flagged for sending junk.
+Check whether it really is junk. A busy friendly person is not a spammer.
+Press Dismiss for a false alarm.
+Ban a clear spam account.
+How quickly reports and spam flags are being handled.
+Look for items that have waited a long time, and deal with those first.
+Export the moderation log when the owner asks.
+Feedback
+Ratings, ideas and bug reports sent from the app.
+Read bug reports and try to make the problem happen again.
+Reply, then mark it resolved.
+Send the weekly summary to the admins.
+Code
+Changes the app for every person using it.
+Do not publish anything unless the owner has asked you to.
+Errors
+Problems the app has recorded by itself.
+Note the error code (it starts with SCB-) and what you were doing, and send both to the owner.
+Do not clear the log before the owner has seen it.
+Checks that the parts of the app are working.
+Run it when something seems broken.
+Send the failed lines to the owner.
+Testing
+The checklist of things to try in the app, to find problems before people do.
+Pick an area you were given and do each step in the app.
+Tap a row once for Pass, twice for Fail, three times to clear.
+For a Fail, write down what you did, what you expected and what happened.
+Press Copy report and send it to the owner. Ticks are saved on this device only.
+Owner Tools
+Dangerous tools kept for the owner.
+Read the warning on each tool before you press it.

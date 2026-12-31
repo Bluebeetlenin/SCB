@@ -760,3 +760,79 @@
 759|Nada por ahora. Los amigos aparecen cuando escuchan música en Spotify o juegan.
 760|Una cuenta infantil está esperando tu aprobación.
 761|Confirmar mi correo
+762|Cómo funciona esta pestaña
+763|Lo que puedes hacer aquí
+764|Palabras usadas aquí (toca una)
+765|Tus otras pestañas
+766|Expulsión
+767|Cierra la sesión de la persona y le bloquea la app hasta que alguien lo levante.
+768|Silencio discreto
+769|Sus mensajes no se entregan, sin avisar, durante un tiempo fijado. No se le informa.
+770|Verificado
+771|La marca azul: el propietario ha confirmado quién es esta cuenta.
+772|Insignia
+773|Una pequeña marca en un perfil. No da poderes adicionales.
+774|Clave de desarrollador
+775|Un código de 10 dígitos que cada administrador crea una vez. Se pide antes de cualquier cosa que borre, edite o no se pueda deshacer. Guárdalo bien: solo se muestra una vez. No lo compartas nunca.
+776|Una persona nos avisa de que algo va mal, a veces con mensajes adjuntos como prueba.
+777|Aviso de spam
+778|Una advertencia de que una cuenta parece estar enviando basura.
+779|SLA
+780|Nivel de servicio: cuánto esperan las denuncias y los avisos de spam antes de que alguien los atienda.
+781|Resolver
+782|Márcalo como atendido. Haz primero lo necesario y luego resuélvelo.
+783|Permiso
+784|Una cosa que puedes hacer. Un rol como Probador o Moderador es un conjunto de ellos. Solo el propietario los cambia.
+785|Diagnóstico
+786|Una revisión automática del estado de la app.
+787|Publicar
+788|Publicar una nueva versión de la app. La recibe todo el mundo.
+789|Bloqueo total
+790|Una parada de emergencia de toda la app. Solo la usa el propietario.
+791|Un resumen de la actividad de la app: cuentas, actividad y denuncias abiertas.
+792|Empieza aquí. Si hay denuncias abiertas, ve a Denuncias.
+793|Todas las cuentas. Busca a una persona y actúa sobre su cuenta.
+794|Abre Record para ver su perfil, denuncias, avisos y notas antes de decidir nada.
+795|Silencia discretamente a quien esté saturando a los demás. Se levanta solo.
+796|Expulsa solo por daños graves o repetidos. Unban lo deshace.
+797|Usa Badges para dar o quitar una insignia.
+798|Grupos y servidores.
+799|Revisa un grupo que alguien haya denunciado.
+800|Borra un grupo solo si incumple las normas. No se puede deshacer.
+801|Denuncias
+802|Lo que la gente ha denunciado. Atiende primero las abiertas más antiguas.
+803|Lee el motivo y los mensajes adjuntos.
+804|Pulsa View user para ver su historial.
+805|Actúa si hace falta y luego pulsa Mark resolved.
+806|Spam
+807|Cuentas marcadas por enviar basura.
+808|Comprueba si de verdad es basura. Una persona activa y amable no es un spammer.
+809|Pulsa Dismiss si es una falsa alarma.
+810|Expulsa una cuenta claramente de spam.
+811|La rapidez con la que se atienden las denuncias y los avisos de spam.
+812|Busca los elementos que llevan mucho esperando y atiéndelos primero.
+813|Exporta el registro de moderación cuando lo pida el propietario.
+814|Opiniones
+815|Valoraciones, ideas e informes de errores enviados desde la app.
+816|Lee los informes de errores e intenta que el problema se repita.
+817|Responde y luego márcalo como resuelto.
+818|Envía el resumen semanal a los administradores.
+819|Código
+820|Cambia la app para todas las personas que la usan.
+821|No publiques nada a menos que el propietario te lo haya pedido.
+822|Errores
+823|Problemas que la app ha registrado por sí sola.
+824|Anota el código de error (empieza por SCB-) y lo que estabas haciendo, y envía ambos al propietario.
+825|No borres el registro antes de que el propietario lo haya visto.
+826|Comprueba que las partes de la app funcionan.
+827|Ejecútalo cuando algo parezca roto.
+828|Envía las líneas con fallos al propietario.
+829|Pruebas
+830|La lista de cosas que probar en la app, para encontrar problemas antes que la gente.
+831|Elige una zona que te hayan asignado y haz cada paso en la app.
+832|Toca una fila una vez para Pass, dos para Fail y tres para borrar.
+833|Para un Fail, escribe qué hiciste, qué esperabas y qué pasó.
+834|Pulsa Copy report y envíalo al propietario. Las marcas se guardan solo en este dispositivo.
+835|Herramientas del propietario
+836|Herramientas peligrosas reservadas al propietario.
+837|Lee la advertencia de cada herramienta antes de pulsarla.
