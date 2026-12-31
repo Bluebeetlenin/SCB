@@ -527,7 +527,7 @@ Good evening {0}
 {0} unread
 {0} online
 All caught up
-No online
+Nobody online
 Business Account
 Business Mode
 Turn your profile into a business page with product/website showcase

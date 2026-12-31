@@ -558,15 +558,26 @@
 }
 
 /* ── Dashboard Welcome Banner ── */
-#welcome-banner{display:flex;width:100%;flex-shrink:0;margin-bottom:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card)}
-#welcome-banner-content{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;width:100%;padding:18px 22px}
-.welcome-copy{min-width:0}
-#welcome-greeting{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:var(--text)}
-#welcome-sub{margin-top:4px;font-size:13px;line-height:1.45;color:var(--text2)}
-#welcome-chips{display:flex;flex-wrap:wrap;gap:8px}
-.welcome-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm,8px)}
-.welcome-chip.amber{border-color:color-mix(in srgb,#f59e0b 55%,transparent)}
-.welcome-chip.green{border-color:color-mix(in srgb,#2ecc71 55%,transparent)}
+#welcome-banner{position:relative;overflow:hidden;isolation:isolate;display:flex;width:100%;flex-shrink:0;margin-bottom:4px;color:#fff;background:linear-gradient(115deg,#0b1026,#312e81 55%,#6d28d9);border:0;border-radius:20px}
+#welcome-banner[data-part="morning"]{background:linear-gradient(115deg,#b4235a,#c2410c 45%,#d97706)}
+#welcome-banner[data-part="afternoon"]{background:linear-gradient(115deg,#1d4ed8,#0369a1 55%,#0e7490)}
+#welcome-banner[data-part="night"]::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(2px 2px at 46% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 58%,#fff,transparent),radial-gradient(2px 2px at 69% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 76% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 93% 16%,#fff,transparent),radial-gradient(1px 1px at 38% 74%,#fff,transparent);opacity:.8}
+#welcome-banner-content{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;min-height:158px;justify-content:center;padding:22px 26px}
+#welcome-art{position:absolute;top:22px;right:44px;width:72px;height:72px;filter:drop-shadow(0 0 22px rgba(255,236,170,.75))}
+.welcome-clouds{position:absolute;right:0;bottom:-14px;width:min(420px,70%);height:auto;z-index:0;pointer-events:none}
+.welcome-cloud-far{animation:welcome-drift 14s ease-in-out infinite alternate}
+.welcome-cloud-near{animation:welcome-drift 9s ease-in-out infinite alternate-reverse}
+@keyframes welcome-drift{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+@media (prefers-reduced-motion:reduce){.welcome-cloud-far,.welcome-cloud-near{animation:none}}
+.welcome-copy{position:relative;min-width:0;max-width:calc(100% - 96px);text-shadow:0 1px 8px rgba(0,0,0,.25)}
+#welcome-date{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;opacity:.85;margin-bottom:4px}
+#welcome-greeting{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#fff}
+#welcome-sub{margin-top:5px;font-size:14px;line-height:1.45;color:#fff;opacity:.9}
+#welcome-chips{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.welcome-chip{display:inline-flex;align-items:center;min-height:38px;padding:8px 16px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;color:#1e1b4b;background:#fff;border:1px solid #fff;border-radius:var(--r-sm,8px);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.welcome-chip:disabled{color:#fff;background:rgba(15,16,40,.28);border-color:rgba(255,255,255,.35);box-shadow:none;cursor:default;opacity:1}
+.welcome-chip:not(:disabled):hover{transform:translateY(-1px)}
+@media (max-width:600px){#welcome-date{font-size:11px}#welcome-greeting{font-size:22px}#welcome-art{width:44px;height:44px;top:16px;right:16px}#welcome-banner-content{padding:18px;min-height:0}.welcome-copy{max-width:100%}#welcome-greeting{padding-right:36px}.welcome-clouds{width:56%;opacity:.7}}
 
 /* ── Dashboard Grid ──────────────────────────────────────────────────────── */
 #dashboard-grid {

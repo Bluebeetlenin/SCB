@@ -370,8 +370,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2026.12.30';
+const CHANGELOG_VERSION='2026.12.31';
 const CHANGELOG=[
+  {version:'2026.12.31',items:[
+    {icon:'sliders',error:'The home greeting was plain, and you could not tap anything on it',fix:'It now shows the date, changes with the time of day, and opens a chat when you tap a chip'}
+  ]},
   {version:'2026.12.30',items:[
     {icon:'sliders',error:'The home screen missed things you care about',fix:'New widgets for friends’ activity, birthdays, game updates and notes'},
     {icon:'sliders',error:'The logo and the New Year look felt plain and heavy',fix:'A new logo, with its own look for each holiday'},

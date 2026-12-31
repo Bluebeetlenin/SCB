@@ -203,7 +203,10 @@ body.device-tablet .msg-body{max-width:74%}
   #chat-header, #settings-header { padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important; }
 
   /* Welcome banner phone sizing */
-  #welcome-greeting { font-size: 18px; }
+  #welcome-greeting { font-size: 22px; }
+  #welcome-art { width:48px; height:48px; top:18px; right:20px }
+  #welcome-banner-content { padding:18px }
+  .welcome-copy { max-width:calc(100% - 56px) }
   /* Dashboard grid — two columns */
   #dashboard-grid { grid-template-columns: 1fr 1fr !important; grid-auto-rows: 150px !important; }
   .dash-widget { grid-column: auto !important; grid-row: auto !important; }
