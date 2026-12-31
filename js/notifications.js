@@ -489,6 +489,8 @@ var _modalZBase=600,_modalZStack=[];
 function openModal(id){
   const el=document.getElementById(id);if(!el)return;
   hideHeaderMenu();hideCtxMenu();
+  // Google's sign-in script is only fetched when someone gets as far as the sign-in form.
+  if(id==='setup-modal'&&typeof initGoogleSignIn==='function'){ try{ initGoogleSignIn(); }catch(e){ console.error('Google sign-in init failed',e); } }
   // Re-opening a modal that is already open moves it to the top of the stack
   // instead of leaving a duplicate entry; keep the original opener so focus
   // returns to the real trigger on close.

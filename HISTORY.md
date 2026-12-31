@@ -268,3 +268,16 @@ Windows: the rules tests need a newer `java` than Oracle's launcher, which leave
 
 ## Dec 31 2026: 500 messages a chat, installable app
 The limit of 100 messages a chat was repeated in nine places; it is now `trimChat()` and `CHAT_KEEP` (500) in `js/core/data.js`. `manifest.webmanifest` and `images/icons/` (drawn from `favicon.svg`) make the site installable. The landing page said files are never end-to-end encrypted; they are, up to 10 MB, when the chat has a key. Test: `install-history.test.js`.
+
+## Dec 31 2026: faster start
+Measured on a simulated slow phone (4x slower processor, 1.6 Mbps, 150 ms delay, HTTP/2, minified files): the landing page used to show after about 5.1 seconds and now shows after about 1.1. Layout shift was usually about 0.18 and is now 0 in 11 of 12 runs (one had 0.07, cause not found). Signed-in start is about the same.
+- The loading screen used to cover the landing page until every script had run and Firebase had answered. A `<head>` script now adds the class `guest` for visitors and `js/landing.js` finishes the job. A button pressed too early waits for `scbLandingReady()`, which `init()` calls.
+- Signed-in people get the class `booting`, which hides the unstyled page behind the loading screen.
+- Google sign-in loads when the sign-in form opens. Firebase Storage loads when someone picks their own chat background. The drawn profile pictures load when the picker opens, and are fetched ahead of time when the browser is idle.
+- The blocked `apis.google.com` script came from Firebase sign-in, which asks for Google's pop-up helper on phones and in Safari and waits for it. SCB has no pop-up sign-in, so `js/core/config.js` answers "not available". No new host was added to the security policy.
+- `Inter Arial` and `Inter Roboto` in `css/landing.css` are local fonts scaled to Inter's width, so text keeps its place when the web font arrives.
+- `vercel.json` lets browsers keep versioned js and css for a week, and images for a day.
+- Firebase and the encryption library still load for visitors, after the page is showing: the lockdown and site-update checks need them.
+
+## Dec 31 2026: home screen drawn over an open chat
+`launch()` waits on several network calls while the chat list already works, then showed home without checking. A chat or the settings opened in that time ended up sharing the space with it. `launch()` now leaves an open panel alone, and `showMainEmpty()` closes the others first. `msgPreview()` gives lists one line per message, so a game no longer shows as a blank. Test `one-panel.test.js`.

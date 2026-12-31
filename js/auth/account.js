@@ -99,8 +99,6 @@ const PRESET_AVATARS=[
   {type:'gradient',bg:'linear-gradient(135deg,#e91e63,#ff9800)'},
   {type:'gradient',bg:'linear-gradient(135deg,#009688,#4caf50)'},
   {type:'gradient',bg:'linear-gradient(135deg,#ff5722,#ff9800)'},
-  // Drawn profile pictures (js/auth/avatar-art.js)
-  ...Object.keys(SCB_AVATAR_ART).map(id=>({type:'art',id})),
 ];
 const avatarArtUrl=id=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SCB_AVATAR_ART[id]);
 function paintPresetAvatar(div,p){
@@ -111,17 +109,29 @@ function paintPresetAvatar(div,p){
   div.style.background='center/cover url("'+avatarArtUrl(p.id)+'")';
   div.setAttribute('role','button');div.setAttribute('aria-label',p.id.replace('_',' '));
 }
+// The colours show at once. The drawn pictures (js/auth/avatar-art.js) follow when their file is in: it is large,
+// so the page only fetches it ahead of time when the browser is idle (rel="prefetch" in the HTML).
+function fillAvatarPresets(presets){
+  presets.innerHTML='';
+  const add=(p,i)=>{
+    const div=document.createElement('div');div.className='preset-av';
+    paintPresetAvatar(div,p);
+    div.onclick=()=>selectPresetAvatar(p,i);
+    presets.appendChild(div);
+  };
+  PRESET_AVATARS.forEach(add);
+  const fill=presets._fill=(presets._fill||0)+1;   // opened again before the file arrived: only the last one adds them
+  const ready=typeof SCB_AVATAR_ART!=='undefined' ? Promise.resolve() : loadScriptOnce(document.getElementById('scb-avatar-art').getAttribute('href'));
+  return ready.then(()=>{
+    if(fill!==presets._fill) return;
+    Object.keys(SCB_AVATAR_ART).forEach((id,k)=>add({type:'art',id},PRESET_AVATARS.length+k));
+  }).catch(e=>console.warn('SCB: the drawn profile pictures could not be loaded',e.message));
+}
 function openGroupAvatarEdit(){
   avatarTarget = 'group-edit';
   document.getElementById('avatar-modal-title').textContent = 'Change Group Icon';
   const presets = document.getElementById('avatar-presets');
-  presets.innerHTML = '';
-  PRESET_AVATARS.forEach((p, i) => {
-    const div = document.createElement('div'); div.className = 'preset-av';
-    paintPresetAvatar(div, p);
-    div.onclick = () => selectPresetAvatar(p, i);
-    presets.appendChild(div);
-  });
+  fillAvatarPresets(presets);
   openModal('avatar-modal');
 }
 function openAvatarEditor(forSetup=false,forGroup=false){
@@ -131,13 +141,7 @@ function openAvatarEditor(forSetup=false,forGroup=false){
   document.getElementById('avatar-modal-title').textContent = forGroup ? 'Choose Group Icon' : 'Choose Avatar';
   
   const presets=document.getElementById('avatar-presets');
-  presets.innerHTML='';
-  PRESET_AVATARS.forEach((p,i)=>{
-    const div=document.createElement('div');div.className='preset-av';
-    paintPresetAvatar(div,p);
-    div.onclick=()=>selectPresetAvatar(p,i);
-    presets.appendChild(div);
-  });
+  fillAvatarPresets(presets);
   openModal('avatar-modal');
 }
 function avatarToDataUrl(p,name='?'){

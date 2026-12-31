@@ -20,6 +20,20 @@ function saveLocal(key,value){
     return false;
   }
 }
+// Loads a script the first time something needs it. A failed load can be tried again.
+const _lazyScripts={};
+function loadScriptOnce(src,integrity){
+  if(!_lazyScripts[src]) _lazyScripts[src]=new Promise((resolve,reject)=>{
+    const tag=document.createElement('script');
+    const fail=()=>{ clearTimeout(limit); delete _lazyScripts[src]; tag.remove(); reject(new Error('could not load '+src)); };
+    const limit=setTimeout(fail,15000);
+    if(integrity){ tag.integrity=integrity; tag.crossOrigin='anonymous'; }
+    tag.onload=()=>{ clearTimeout(limit); resolve(); };
+    tag.onerror=fail;
+    tag.src=src; document.head.appendChild(tag);
+  });
+  return _lazyScripts[src];
+}
 // Guard: if Firebase SDK scripts failed to load (SRI mismatch, ad-blocker,
 // network error), `firebase` is undefined and calling it directly crashes
 // the entire script block — init() is never reached and the splash freezes.
@@ -38,6 +52,9 @@ if(typeof firebase==='undefined'){
 // good, so the SDK tried the blocked fallback FIRST on every load: the realtime
 // connection never came up and every database read waited ~10s for the REST fallback.
 try{ if(!localStorage.getItem('scb_ws_reset_v2')){ localStorage.removeItem('firebase:previous_websocket_failure'); localStorage.setItem('scb_ws_reset_v2','1'); } }catch(e){}
+// On phones and in Safari, Firebase sign-in first fetches Google's pop-up helper (apis.google.com) and waits for it.
+// SCB never signs in through a pop-up and the CSP blocks that script, so answer "not available" here: no request, no wait.
+if(!window.gapi) window.gapi={load:(name,o)=>{ if(o&&o.ontimeout) o.ontimeout(); }};
 try{ firebase.initializeApp(firebaseConfig); }catch(e){ console.warn('SCB: firebase.initializeApp failed:',e.message); }
 let fbdb; try{ fbdb = firebase.database(); }catch(e){ console.warn('SCB: firebase.database() failed:',e.message); fbdb=firebase.database ? firebase.database() : null; }
 // -- UNIVERSAL FIREBASE TIMEOUT GUARD -----------------------------------------
@@ -92,8 +109,6 @@ let fbdb; try{ fbdb = firebase.database(); }catch(e){ console.warn('SCB: firebas
     guard(refProto,'remove',10000);
   }catch(e){ console.warn('SCB: Firebase timeout guard could not be installed (non-fatal):',e.message); }
 })();
-let fbstorage = null;
-try{ fbstorage = firebase.storage(); }catch(e){ console.warn('SCB: Firebase Storage unavailable:', e.message); }
 const MAX_UPLOAD_BYTES = 50*1024*1024; // 50MB cap on file/voice attachments
 // Cloudinary unsigned upload — create a free account at cloudinary.com, then:
 //   1. Copy your Cloud Name from the dashboard and paste it below

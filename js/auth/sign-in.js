@@ -65,13 +65,15 @@ function decodeGoogleIdToken(jwt){
 // The GIS script is loaded async/defer, so it may not be there when this runs.
 // Poll briefly rather than racing it, and give up cleanly so the UI can say so
 // instead of waiting forever.
-// Google's script is fetched here, after the page has loaded, so it doesn't slow the first paint.
+// Google's script is fetched here, once a screen with a Google button opens, so nobody else downloads it.
 let _googleGsiAsked=false;
 function loadGoogleIdentity(){
   if(_googleGsiAsked||googleGsiLoaded()) return;
   _googleGsiAsked=true;
-  const add=()=>{ const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; document.head.appendChild(s); };
-  if(document.readyState==='complete') add(); else window.addEventListener('load',add,{once:true});
+  const s=document.createElement('script');
+  s.src='https://accounts.google.com/gsi/client'; s.async=true;
+  s.onerror=()=>{ _googleGsiAsked=false; s.remove(); };   // let the next try ask again
+  document.head.appendChild(s);
 }
 function whenGoogleIdentityReady(cb){
   loadGoogleIdentity();
@@ -128,7 +130,11 @@ function renderGoogleButton(containerId, opts){
 // Paints the two login-screen blocks: real Google buttons when it's configured
 // and loaded, otherwise a visibly-disabled button plus a note that says exactly
 // why. Never leaves a button that looks live but does nothing.
+let _googleButtonsAsked=false;
+// Called each time the sign-in form opens; one successful pass is enough.
 function initGoogleSignIn(){
+  if(_googleButtonsAsked) return;
+  _googleButtonsAsked=true;
   const views=[
     {holder:'google-btn-signup', fallback:'google-fallback-signup', note:'google-note-signup'},
     {holder:'google-btn-login',  fallback:'google-fallback-login',  note:'google-note-login'}
@@ -158,6 +164,7 @@ function initGoogleSignIn(){
   }
   whenGoogleIdentityReady(ready=>{
     if(!ready){
+      _googleButtonsAsked=false;
       showNote('Google sign-in couldn\'t load (it may be blocked on this network). Use the form above instead.');
       return;
     }
