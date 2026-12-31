@@ -837,5 +837,6 @@
  "Owner Tools": "Công cụ của chủ sở hữu",
  "Dangerous tools kept for the owner.": "Công cụ nguy hiểm dành riêng cho chủ sở hữu.",
  "Read the warning on each tool before you press it.": "Đọc cảnh báo của từng công cụ trước khi nhấn.",
- "You can only delete your own messages.": "Bạn chỉ có thể xóa tin nhắn của chính mình."
+ "You can only delete your own messages.": "Bạn chỉ có thể xóa tin nhắn của chính mình.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Không thể chuyển tiếp trò chơi, tin nhắn xem một lần và tin nhắn mà thiết bị này không đọc được."
 }

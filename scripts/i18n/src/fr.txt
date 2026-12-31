@@ -837,3 +837,4 @@
 836|Outils dangereux réservés au propriétaire.
 837|Lis l’avertissement de chaque outil avant d’appuyer dessus.
 838|Vous ne pouvez supprimer que vos propres messages.
+839|Les jeux, les messages à vue unique et les messages que cet appareil ne peut pas lire ne peuvent pas être transférés.

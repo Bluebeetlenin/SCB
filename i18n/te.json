@@ -837,5 +837,6 @@
  "Owner Tools": "యజమాని సాధనాలు",
  "Dangerous tools kept for the owner.": "యజమాని కోసం ఉంచిన ప్రమాదకర సాధనాలు.",
  "Read the warning on each tool before you press it.": "ఏ సాధనమైనా నొక్కే ముందు దాని హెచ్చరిక చదవండి.",
- "You can only delete your own messages.": "మీరు మీ సొంత సందేశాలను మాత్రమే తొలగించగలరు."
+ "You can only delete your own messages.": "మీరు మీ సొంత సందేశాలను మాత్రమే తొలగించగలరు.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "గేమ్‌లు, ఒకసారి చూసే సందేశాలు మరియు ఈ పరికరం చదవలేని సందేశాలను ఫార్వర్డ్ చేయలేరు."
 }

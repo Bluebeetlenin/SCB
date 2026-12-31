@@ -837,3 +837,4 @@
 836|Herramientas peligrosas reservadas al propietario.
 837|Lee la advertencia de cada herramienta antes de pulsarla.
 838|Solo puedes eliminar tus propios mensajes.
+839|No se pueden reenviar juegos, mensajes de una sola visualización ni mensajes que este dispositivo no puede leer.

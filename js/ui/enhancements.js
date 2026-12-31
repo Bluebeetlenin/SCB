@@ -372,8 +372,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.08';
+const CHANGELOG_VERSION='2027.01.09';
 const CHANGELOG=[
+  {version:'2027.01.09',items:[
+    {icon:'file',error:'Forwarding a file, poll or event sent an empty message',fix:'It now arrives as it should, and SoCloudyBro tells you if something can\'t be forwarded'}
+  ]},
   {version:'2027.01.08',items:[
     {icon:'chat',error:'Long chats were slow to open',fix:'They now open in about half the time'}
   ]},

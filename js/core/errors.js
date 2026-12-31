@@ -272,6 +272,7 @@ const SCB_ERROR_CODES = {
   'SCB-MSG-25': {area:'Messaging', meaning:'Outbox flush: a queued message\'s content was gone (never persisted before an app restart)'},
   'SCB-MSG-26': {area:'Messaging', meaning:'Deleting a message/thread failed: the server rejected the write'},
   'SCB-MSG-28': {area:'Messaging', meaning:'Held back: there is no encryption key for this chat on this device yet (the message says whose is missing)'},
+  'SCB-MSG-29': {area:'Messaging', meaning:'Forward refused: nothing in the selection can be passed on'},
   'SCB-MSG-27': {area:'Messaging', meaning:'A scheduled message could not be delivered (target chat gone, or the send itself failed)'},
   'SCB-RECOV-01': {area:'Account recovery / security questions', meaning:'Security questions: both slots use the same question'},
   'SCB-RECOV-02': {area:'Account recovery / security questions', meaning:'Security questions: one or both answers left blank'},

@@ -837,5 +837,6 @@
  "Owner Tools": "Zana za mmiliki",
  "Dangerous tools kept for the owner.": "Zana hatari zilizotengwa kwa mmiliki.",
  "Read the warning on each tool before you press it.": "Soma onyo la kila zana kabla ya kuibonyeza.",
- "You can only delete your own messages.": "Unaweza kufuta ujumbe wako mwenyewe tu."
+ "You can only delete your own messages.": "Unaweza kufuta ujumbe wako mwenyewe tu.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Michezo, ujumbe wa kutazama mara moja na ujumbe ambao kifaa hiki hakiwezi kusoma haviwezi kusambazwa."
 }

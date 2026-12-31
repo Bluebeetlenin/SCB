@@ -837,3 +837,4 @@
 836|Công cụ nguy hiểm dành riêng cho chủ sở hữu.
 837|Đọc cảnh báo của từng công cụ trước khi nhấn.
 838|Bạn chỉ có thể xóa tin nhắn của chính mình.
+839|Không thể chuyển tiếp trò chơi, tin nhắn xem một lần và tin nhắn mà thiết bị này không đọc được.

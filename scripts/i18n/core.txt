@@ -837,3 +837,4 @@ Owner Tools
 Dangerous tools kept for the owner.
 Read the warning on each tool before you press it.
 You can only delete your own messages.
+Games, view-once messages and messages this device can't read can't be forwarded.

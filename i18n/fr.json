@@ -837,5 +837,6 @@
  "Owner Tools": "Outils du propriétaire",
  "Dangerous tools kept for the owner.": "Outils dangereux réservés au propriétaire.",
  "Read the warning on each tool before you press it.": "Lis l’avertissement de chaque outil avant d’appuyer dessus.",
- "You can only delete your own messages.": "Vous ne pouvez supprimer que vos propres messages."
+ "You can only delete your own messages.": "Vous ne pouvez supprimer que vos propres messages.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Les jeux, les messages à vue unique et les messages que cet appareil ne peut pas lire ne peuvent pas être transférés."
 }

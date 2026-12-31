@@ -837,5 +837,6 @@
  "Owner Tools": "所有者工具",
  "Dangerous tools kept for the owner.": "仅供所有者使用的危险工具。",
  "Read the warning on each tool before you press it.": "按下任何工具前先阅读其警告。",
- "You can only delete your own messages.": "你只能删除自己的消息。"
+ "You can only delete your own messages.": "你只能删除自己的消息。",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "游戏、阅后即焚消息以及此设备无法读取的消息不能转发。"
 }

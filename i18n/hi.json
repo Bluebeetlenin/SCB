@@ -837,5 +837,6 @@
  "Owner Tools": "मालिक के औज़ार",
  "Dangerous tools kept for the owner.": "मालिक के लिए रखे गए खतरनाक औज़ार।",
  "Read the warning on each tool before you press it.": "हर औज़ार दबाने से पहले उसकी चेतावनी पढ़ें।",
- "You can only delete your own messages.": "आप केवल अपने संदेश हटा सकते हैं।"
+ "You can only delete your own messages.": "आप केवल अपने संदेश हटा सकते हैं।",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "गेम, एक बार देखे जाने वाले संदेश और वे संदेश जिन्हें यह डिवाइस नहीं पढ़ सकता, फ़ॉरवर्ड नहीं किए जा सकते।"
 }
