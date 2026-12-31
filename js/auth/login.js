@@ -1057,13 +1057,12 @@ async function submitLogin() {
     let pwdToStore = user.pwd || '';
     if(pwdToStore.indexOf('v3$')!==0){
       pwdToStore = await hashPasswordV3(pwd);
-      // Move an older hash on the account record to the current format. Only
+      // Move an older hash to the current format, in the owner-only record. Only
       // after the server accepted the password: the write needs that session.
       if(serverVerified && user.pwd){
         try{
-          await fbdb.ref(USERS_BIN+'/'+user.number+'/pwd').set(pwdToStore);
-          user.pwd = pwdToStore;
           await fbdb.ref(USERS_PRIVATE+'/'+user.number+'/pwd').set(pwdToStore);
+          user.pwd = pwdToStore;
         }catch(e){ console.warn('Password hash upgrade failed (non-fatal):',e.message); }
       }
     }
