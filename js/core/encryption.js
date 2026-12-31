@@ -488,6 +488,7 @@ const _decCache={};      // msgId -> {text, gif, poll}
 // instead of needing a full page reload to ever re-check.
 function _retryFailedDecryptions(){
   Object.keys(_decCache).forEach(id=>{ if(_decCache[id]&&_decCache[id].textFailed) delete _decCache[id]; });
+  _mtRetryMarks();
 }
 const _dmAesCache={};    // otherNumber -> CryptoKey
 const _groupAesCache={}; // convoKey -> CryptoKey
@@ -1128,6 +1129,7 @@ async function _openQuote(m,open,entry){
 }
 async function decryptConvoMessages(c){
   if(!c||!c.messages) return;
+  mtOpenMarks(c).catch(e=>console.warn('marks failed to open',e&&e.message));
   const key=await getConvoAesKey(c);
   const open=_chatOpener(c,key);
   for(const m of c.messages){
@@ -1213,6 +1215,8 @@ function msgPollData(m){
   if(c&&c.poll){
     // Ensure cached poll options are an array (Firebase may have returned an object)
     if(c.poll.options && !Array.isArray(c.poll.options)) c.poll.options=Object.values(c.poll.options);
+    // Only the texts are remembered: votes come from the message, which changes as people vote.
+    if(c.poll.options&&m.cpoll){ const now=Object.values(m.cpoll.options||{}); c.poll.options.forEach((o,i)=>{ if(o&&now[i]) o.votes=now[i].votes||[]; }); }
     if(c.poll.options) c.poll.options.forEach(o=>{ if(o&&!Array.isArray(o.votes)) o.votes=Object.values(o.votes||{}); });
     return c.poll;
   }

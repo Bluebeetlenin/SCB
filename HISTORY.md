@@ -307,3 +307,15 @@ Tests: `message-store.test.js` (`SCB_TEST_ENGINE=firefox` or `webkit` for the ot
 
 ## Jan 1 2027: forwarding copies the whole message
 `forwardToTarget()` copied only text and GIFs, so files, encrypted polls and events went out as empty text, and a message this device couldn't read was sent as its placeholder. `_forwardCopy()` now seals the content again for the new chat. A poll starts with no votes and belongs to the person who forwarded it. Games, view-once messages and unreadable ones are refused (`SCB-MSG-29`); in a bulk forward the others still go. Forwarding also follows the same account limits, blocks, approval hold and zero retention setting as typing. Test `forward.test.js`.
+
+## Jan 1 2027: reactions, votes, event replies and games encrypted (built, off)
+Flag `seal_extras`. Everything happens in `js/core/messages.js` between the store and the plain list the screens use.
+- Each person's marks are one encrypted value, filled up to a fixed length so the size says nothing. The message id and the person's number are inside; a value found anywhere else is ignored.
+- A game has a version number. The database accepts only the next one, so a move made on an old board is applied to the newer board and sent again.
+- Old readable marks still work. Opening a chat encrypts your own older ones; nobody can do that for someone else, so an inactive person's stay readable.
+- With the flag off again, marks that are already encrypted stay so.
+- Without a key, a reaction or vote is taken back and the person is told. A line such as "Sam joined" is left out, so the join itself still works.
+- Opening 3,000 marks takes about 40 ms.
+- Still visible to the service: who is in a chat, who wrote or reacted and when, and who has read what.
+Found on the way: other people's votes on an encrypted poll didn't show until you voted (the counts were remembered from the first look), and two moves at the same moment could lose one, because a board was merged like a list of names.
+Test: `sealed-marks.test.js`.

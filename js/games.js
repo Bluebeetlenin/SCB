@@ -65,6 +65,7 @@ async function pickGame(type){
     msg.channelId=activeChannelId||'general';
     if (Array.isArray(c.pendingApproval) && c.pendingApproval.includes(me.number)) msg.quarantined = true;
   }
+  if(mtSeals()) try{ await needChatKey(c); c=currentChat(c); }catch(e){ if(toldNoKey(e)) return; throw e; }
   c.messages.push(msg);
   await saveConvos();
   lastMsgHash=''; renderMessages(c.messages);
@@ -104,7 +105,7 @@ function fixGame(g){
 }
 async function saveGame(){
   lastMsgHash='';
-  await saveConvos();
+  try{ await saveConvos(); }catch(e){ if(!toldNoKey(e)) throw e; }
   const c=convosCache.find(x=>x&&x.key===activeConvo.key);
   if(c) renderMessages(c.messages);
 }
