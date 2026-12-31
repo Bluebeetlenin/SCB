@@ -558,13 +558,19 @@
 }
 
 /* ── Dashboard Welcome Banner ── */
-#welcome-banner{display:flex;width:100%;flex-shrink:0;margin-bottom:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card)}
-#welcome-banner-content{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;width:100%;padding:18px 22px}
-.welcome-copy{min-width:0}
-#welcome-greeting{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:var(--text)}
-#welcome-sub{margin-top:4px;font-size:13px;line-height:1.45;color:var(--text2)}
+#welcome-banner{--tint:var(--accent);display:flex;width:100%;flex-shrink:0;margin-bottom:4px;background:linear-gradient(110deg,color-mix(in srgb,var(--tint) 22%,var(--surface)),var(--surface) 62%);border:1px solid var(--border);border-radius:var(--r-card)}
+#welcome-banner[data-part="morning"]{--tint:#f59e0b}
+#welcome-banner[data-part="afternoon"]{--tint:#38a3e0}
+#welcome-banner-content{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;width:100%;padding:18px 22px}
+#welcome-art{flex:none;width:34px;height:34px;box-sizing:content-box;padding:11px;border-radius:50%;background:color-mix(in srgb,var(--tint) 20%,var(--surface2))}
+.welcome-copy{min-width:0;flex:1 1 200px}
+#welcome-date{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
+#welcome-greeting{font-size:24px;font-weight:700;letter-spacing:-.015em;line-height:1.25;color:var(--text)}
+#welcome-sub{margin-top:3px;font-size:13px;line-height:1.45;color:var(--text2)}
 #welcome-chips{display:flex;flex-wrap:wrap;gap:8px}
-.welcome-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm,8px)}
+.welcome-chip{display:inline-flex;align-items:center;min-height:36px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm,8px);cursor:pointer}
+.welcome-chip:disabled{cursor:default;opacity:1}
+.welcome-chip:not(:disabled):hover{filter:brightness(1.12)}
 .welcome-chip.amber{border-color:color-mix(in srgb,#f59e0b 55%,transparent)}
 .welcome-chip.green{border-color:color-mix(in srgb,#2ecc71 55%,transparent)}
 

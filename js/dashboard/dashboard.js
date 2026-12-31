@@ -468,25 +468,43 @@ window.addEventListener('focus',()=>{
   }
 });
 function renderWelcomeBanner(){
-  // Greeting
-  const hour=new Date().getHours();
+  // Greeting, with a picture and tint for the time of day
+  const now=new Date(), hour=now.getHours();
   const greet=hour<5?'Up late':hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const part=hour<5?['night','1f319']:hour<12?['morning','2600']:hour<17?['afternoon','1f324']:['night','1f319'];
   const firstName=me?(dec(me.name)||(''+me.number)).split(/[\s_]/)[0]:'';
   const greetEl=document.getElementById('welcome-greeting');
-  if(greetEl) greetEl.textContent=greet+(firstName?' '+firstName:'')+' ☁️';
+  if(greetEl) greetEl.textContent=greet+(firstName?' '+firstName:'');
+  const banner=document.getElementById('welcome-banner');
+  if(banner) banner.dataset.part=part[0];
+  const art=document.getElementById('welcome-art');
+  if(art) art.src='/emoji/'+part[1]+'.svg';
+  const dateEl=document.getElementById('welcome-date');
+  if(dateEl) dateEl.textContent=now.toLocaleDateString(document.documentElement.lang||undefined,{weekday:'long',day:'numeric',month:'long'});
 
-  // Unread chip
-  let unread=0;
+  // Unread chip: tap it to open the busiest unread chat
+  let unread=0, top=null, most=0;
   if(convosCache) knownContacts().forEach(c=>{
-    unread+=unreadMessagesIn(convosCache.find(x=>x&&x.key===c.key)).length;
+    const n=unreadMessagesIn(convosCache.find(x=>x&&x.key===c.key)).length;
+    unread+=n;
+    if(n>most){ most=n; top=c.key; }
   });
   const uchip=document.getElementById('wchip-unread');
-  if(uchip) uchip.textContent=unread>0?'✉️ '+unread+' unread':'✉️ All caught up';
+  if(uchip){
+    uchip.textContent=unread>0?unread+' unread':'All caught up';
+    uchip.dataset.ico=unread>0?'bell':'chat';
+    uchip.disabled=!top;
+    uchip.onclick=top?()=>dashOpenChat(top):null;
+  }
 
-  // Online chip
-  const online=knownContacts().filter(c=>c.type!=='group'&&!c.isSelf&&isOnline((lookupUser(c.number)||{}).lastSeen)).length;
+  // Online chip: tap it to message someone who is around
+  const online=knownContacts().filter(c=>c.type!=='group'&&!c.isSelf&&isOnline((lookupUser(c.number)||{}).lastSeen));
   const ochip=document.getElementById('wchip-online');
-  if(ochip) ochip.textContent='● '+(online||'No')+' online';
+  if(ochip){
+    ochip.textContent=online.length?'● '+online.length+' online':'● Nobody online';
+    ochip.disabled=!online.length;
+    ochip.onclick=online.length?()=>dashOpenChat(online[0].key):null;
+  }
 }
 function renderDashboard(){
   renderWelcomeBanner();
