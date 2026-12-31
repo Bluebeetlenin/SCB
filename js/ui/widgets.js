@@ -136,7 +136,7 @@ function _scbOnConvoRaw(raw){
       // Never overwrite local state while our own write is in flight or
       // while unsent messages are only held locally — those cases are the
       // outbox's job and the 25s poll already handles them.
-      if(_saveConvosPending) return;
+      if(_saveConvosPending||_convoHold) return;
       if(!netOnline || outboxCount()>0) return;
       const fp=_scbMyConvoFingerprint(raw, me&&me.number);
       if(fp===_scbLastMyConvoFingerprint) return; // nothing this user is part of actually changed
