@@ -393,7 +393,7 @@
 392|Nenosiri lako huhifadhiwa kama thamani iliyochanganywa tu, kamwe si kama ulivyoliandika.
 393|Ingia kwa passkey, ongeza misimbo ya hatua mbili, na funga gumzo kwa PIN.
 394|Hakuna matangazo, na data yako haiuzwi.
-395|Picha, faili na jumbe za sauti hazisimbwi mwanzo hadi mwisho.
+395|Faili zinazozidi MB 10, na kila kitu katika gumzo lisilo na funguo za usimbaji, hazisimbwi mwanzo hadi mwisho.
 396|Wasifu, majina na nani anazungumza na nani havifichwi kwa huduma.
 397|SoCloudyBro ni programu ndogo ambayo usalama wake bado unaboreshwa. Usitume chochote kilicho nyeti sana.
 398|Weka jina lako, barua pepe, tarehe ya kuzaliwa na nenosiri.

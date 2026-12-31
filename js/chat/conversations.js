@@ -1123,7 +1123,7 @@ async function sendFileMsg(fileMeta){
     if(wrapped){ msg.cfile=wrapped; _decCache[msg.id]={file:fileMeta}; }
     else{ msg.file=fileMeta; }
     c.messages.push(msg);
-    if(c.messages.length>100) c.messages.splice(0,c.messages.length-100);
+    trimChat(c);
     if(!netOnline){
       msg.pending=true; queueOutboxMsg(key,msg.id); updateOfflineBanner();
       lastMsgHash=''; renderMessages(c.messages);

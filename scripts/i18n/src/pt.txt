@@ -393,7 +393,7 @@
 392|Sua senha é guardada apenas como um valor embaralhado, nunca como você a digitou.
 393|Entre com uma chave de acesso, adicione códigos de duas etapas e bloqueie conversas com um PIN.
 394|Sem anúncios, e seus dados não são vendidos.
-395|Fotos, arquivos e mensagens de voz não têm criptografia de ponta a ponta.
+395|Arquivos com mais de 10 MB, e tudo em uma conversa sem chaves de criptografia, não têm criptografia de ponta a ponta.
 396|Perfis, nomes e quem conversa com quem não ficam ocultos do serviço.
 397|O SoCloudyBro é um app pequeno cuja segurança ainda está sendo aprimorada. Não envie nada muito sensível.
 398|Digite seu nome, e-mail, data de nascimento e uma senha.

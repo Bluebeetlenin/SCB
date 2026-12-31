@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "パスワードは入力したそのままではなく、変換した値としてのみ保存されます。",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "パスキーでログインし、2 段階認証コードを追加し、PIN でチャットをロックできます。",
  "No ads, and your data is not sold.": "広告はなく、データは販売されません。",
- "Photos, files and voice notes are not end-to-end encrypted.": "写真、ファイル、ボイスメモはエンドツーエンド暗号化されていません。",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "10 MBを超えるファイルと、暗号鍵のないチャットの内容は、エンドツーエンド暗号化されていません。",
  "Profiles, names and who talks to whom are not hidden from the service.": "プロフィール、名前、誰が誰と話しているかは、サービスに対して非公開ではありません。",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro は小さなアプリで、セキュリティは今も改善中です。機密性の高い内容は送らないでください。",
  "Enter your name, email, birth date and a password.": "名前、メールアドレス、生年月日、パスワードを入力してください。",

@@ -370,8 +370,12 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.04';
+const CHANGELOG_VERSION='2027.01.05';
 const CHANGELOG=[
+  {version:'2027.01.05',items:[
+    {icon:'chat',error:'A chat kept only its newest 100 messages',fix:'It now keeps the newest 500'},
+    {icon:'phone',error:'SoCloudyBro could not be installed like an app',fix:'Use Install in your browser menu, or Add to Home Screen on a phone'}
+  ]},
   {version:'2027.01.04',items:[
     {icon:'chat',error:'You could not see from the tab icon that messages were waiting',fix:'It now has a red dot with the number of unread messages'},
     {icon:'chat',error:'Messages were marked as seen, and self-destruct ones deleted, while the tab was in the background',fix:'Both now wait until you come back'}

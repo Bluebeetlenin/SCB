@@ -394,7 +394,7 @@
  "Your password is stored only as a scrambled value, never as you typed it.": "Nenosiri lako huhifadhiwa kama thamani iliyochanganywa tu, kamwe si kama ulivyoliandika.",
  "Sign in with a passkey, add two-factor codes, and lock chats with a PIN.": "Ingia kwa passkey, ongeza misimbo ya hatua mbili, na funga gumzo kwa PIN.",
  "No ads, and your data is not sold.": "Hakuna matangazo, na data yako haiuzwi.",
- "Photos, files and voice notes are not end-to-end encrypted.": "Picha, faili na jumbe za sauti hazisimbwi mwanzo hadi mwisho.",
+ "Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.": "Faili zinazozidi MB 10, na kila kitu katika gumzo lisilo na funguo za usimbaji, hazisimbwi mwanzo hadi mwisho.",
  "Profiles, names and who talks to whom are not hidden from the service.": "Wasifu, majina na nani anazungumza na nani havifichwi kwa huduma.",
  "SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.": "SoCloudyBro ni programu ndogo ambayo usalama wake bado unaboreshwa. Usitume chochote kilicho nyeti sana.",
  "Enter your name, email, birth date and a password.": "Weka jina lako, barua pepe, tarehe ya kuzaliwa na nenosiri.",

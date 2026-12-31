@@ -393,7 +393,7 @@ Text messages and GIFs are encrypted on your device when the chat has encryption
 Your password is stored only as a scrambled value, never as you typed it.
 Sign in with a passkey, add two-factor codes, and lock chats with a PIN.
 No ads, and your data is not sold.
-Photos, files and voice notes are not end-to-end encrypted.
+Files over 10 MB, and everything in a chat without encryption keys, are not end-to-end encrypted.
 Profiles, names and who talks to whom are not hidden from the service.
 SoCloudyBro is a small app whose security is still being improved. Don't send anything highly sensitive.
 Enter your name, email, birth date and a password.

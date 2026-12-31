@@ -393,7 +393,7 @@
 392|Votre mot de passe est stocké uniquement sous forme de valeur brouillée, jamais tel que vous l'avez saisi.
 393|Connectez-vous avec une clé d'accès, ajoutez des codes à deux facteurs et verrouillez vos discussions avec un PIN.
 394|Pas de publicité, et vos données ne sont pas vendues.
-395|Les photos, fichiers et messages vocaux ne sont pas chiffrés de bout en bout.
+395|Les fichiers de plus de 10 Mo, et tout ce qui se trouve dans une discussion sans clés de chiffrement, ne sont pas chiffrés de bout en bout.
 396|Les profils, les noms et les échanges entre personnes ne sont pas masqués au service.
 397|SoCloudyBro est une petite application dont la sécurité est encore en cours d'amélioration. N'envoyez rien de très sensible.
 398|Saisissez votre nom, votre e-mail, votre date de naissance et un mot de passe.
