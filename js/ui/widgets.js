@@ -10,6 +10,7 @@ openChat = async function(c){
   // current conversation alone instead of opening an untabbed one.
   if(!addTabFor(c)) return;
   const r = await _origOpenChatForRestrictions(c);
+  if(c && c.type==='group') shareGroupKey(c.key).catch(e=>console.warn('sharing the group key failed',e));
   updateFavoriteMenuItem();
   renderTabBar();
   renderSuggestionBar([]);
@@ -143,7 +144,7 @@ function _scbOnConvoRaw(raw){
       renderSidebar();
       if(activeConvo){
         const c=convosCache.find(x=>x&&x.key===activeConvo.key);
-        if(c) renderMessages(c.messages);
+        if(c){ renderMessages(c.messages); openArrivedKey(c); }
       }
     }catch(e){ console.warn('realtime convo refresh failed', e); }
   }, 80);
@@ -591,11 +592,14 @@ function _cwFillContacts(list, pick, dmOnly){
 async function _cwPostMessage(c, text){
   if(!me) throw new Error('Not signed in');
   const key = c.key || dmKey(me.number, c.number);
-  const conv = await getOrMakeConvo(key, c.type==='group' ? (c.members||c.participants||[]) : [me.number, c.number]);
-  conv.messages.push({
+  let conv = await getOrMakeConvo(key, c.type==='group' ? (c.members||c.participants||[]) : [me.number, c.number]);
+  const msg = {
     id: Date.now().toString(36)+Math.random().toString(36).slice(2,5),
-    from: me.number, time: Date.now(), seen: [], text: enc(text)
-  });
+    from: me.number, time: Date.now(), seen: [], ctext: await sealForChat(conv, text)
+  };
+  _decCache[msg.id] = { text };
+  conv = currentChat(conv);
+  conv.messages.push(msg);
   trimChat(conv);
   await saveConvos();
   if(activeConvo && activeConvo.key === key){
@@ -610,7 +614,7 @@ async function _cwInviteToMeeting(c){
   try{
     await _cwPostMessage(c, '🎥 Join my meeting on SoCloudyBro: ' + meetingLink(code));
     showToast('Invite sent', (dec(c.name)||'Contact') + ' got the code ' + code + '.');
-  }catch(e){ showToast('Invite failed', scbErr('SCB-GRP-30','That invite couldn\'t be sent. The server rejected the write.',(e.message||''))); }
+  }catch(e){ if(!toldNoKey(e)) showToast('Invite failed', scbErr('SCB-GRP-30','That invite couldn\'t be sent. The server rejected the write.',(e.message||''))); }
 }
 async function _cwAnnounceVoiceChannel(){
   closeModal('cw-invite-modal');
@@ -625,7 +629,7 @@ async function _cwAnnounceVoiceChannel(){
     await _cwPostMessage({key:conv.key, type:'group', members:(conv.members||conv.participants||[]), name:conv.name},
       '📣 I\'m in ' + (voiceChannelActive.label||'the voice channel') + '. Tap it in the channel bar to join me.');
     showToast('Posted','Everyone in the group can see it.');
-  }catch(e){ showToast('Couldn\'t post', scbErr('SCB-GRP-32','That couldn\'t be posted to the group. The server rejected the write.',(e.message||''))); }
+  }catch(e){ if(!toldNoKey(e)) showToast('Couldn\'t post', scbErr('SCB-GRP-32','That couldn\'t be posted to the group. The server rejected the write.',(e.message||''))); }
 }
 async function _cwUpgradeDmToMeeting(c){
   closeModal('cw-invite-modal');
@@ -639,7 +643,7 @@ async function _cwUpgradeDmToMeeting(c){
   else if(otherNum) targets.push({number:otherNum, name:_cwOtherName()});
   for(const t of targets){
     try{ await _cwPostMessage(t, msg); }
-    catch(e){ console.warn('[call-widget] meeting invite message failed', e); }
+    catch(e){ console.warn('[call-widget] meeting invite message failed', e); toldNoKey(e); }
   }
   // Only hang up once the invites are out, so nobody is dropped with no code.
   try{ leaveVoiceChannel(); }catch(e){}

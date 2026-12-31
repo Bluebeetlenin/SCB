@@ -389,11 +389,11 @@
 388|Envie anexos de até 50 MB. Contas recém-criadas podem enviar arquivos depois do primeiro dia.
 389|Mensagens de pessoas novas esperam a sua aprovação. Bloqueie quem quiser e, como responsável, gerencie a conta de uma criança.
 390|Claro ou escuro, suas próprias cores e planos de fundo de conversa, e uma tela inicial que você organiza.
-391|Mensagens de texto e GIFs são criptografados no seu dispositivo quando a conversa tem chaves de criptografia configuradas.
+391|Mensagens, GIFs, arquivos e enquetes são criptografados no seu dispositivo antes do envio.
 392|Sua senha é guardada apenas como um valor embaralhado, nunca como você a digitou.
 393|Entre com uma chave de acesso, adicione códigos de duas etapas e bloqueie conversas com um PIN.
 394|Sem anúncios, e seus dados não são vendidos.
-395|Arquivos com mais de 10 MB, e tudo em uma conversa sem chaves de criptografia, não têm criptografia de ponta a ponta.
+395|Jogadas, votos, reações e listas de membros de grupos não têm criptografia de ponta a ponta, e algumas mensagens antigas também não.
 396|Perfis, nomes e quem conversa com quem não ficam ocultos do serviço.
 397|O SoCloudyBro é um app pequeno cuja segurança ainda está sendo aprimorada. Não envie nada muito sensível.
 398|Digite seu nome, e-mail, data de nascimento e uma senha.

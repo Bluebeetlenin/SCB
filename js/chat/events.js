@@ -57,7 +57,7 @@ async function submitEvent(){
   let added=null;
   try{
     if(!convosCache) await getConvos();
-    const c=convoByKey(_eventConvoKey);
+    let c=convoByKey(_eventConvoKey);
     if(!c){ closeModal('event-modal'); return; }
     if(!isConvoMemberOf(c,true)){ error.textContent='You\'re not a member of that group.'; return; }
     if(blockIfRestricted('noGroups','Group chats are turned off for your account.')) return;
@@ -66,9 +66,8 @@ async function submitEvent(){
       channelId:activeChannelId||'general'};
     if(me.shadowMuted) msg.shadowMuted=true;
     if(Array.isArray(c.pendingApproval)&&c.pendingApproval.includes(me.number)) msg.quarantined=true;
-    const key=await getConvoAesKey(c);
-    const wrapped=key?await aesEnc(key,JSON.stringify(data)):null;
-    if(wrapped) msg.cevt=wrapped; else msg.evt=enc(JSON.stringify(data));
+    msg.cevt=await sealForChat(c,JSON.stringify(data));
+    c=currentChat(c);
     _decCache[msg.id]={event:data,text:'📅 Event: '+data.title};
     c.messages.push(msg); _convosDirty=true; added={c,msg};
     trimChat(c);
@@ -76,6 +75,7 @@ async function submitEvent(){
     closeModal('event-modal');
     lastMsgHash=''; renderMessages(c.messages);
   }catch(e){
+    if(e.noKey){ error.textContent=scbErr('SCB-MSG-28',e.message); return; }
     console.warn('event save failed',e);
     // Take it back out, or pressing Create again makes a second copy.
     if(added) added.c.messages=added.c.messages.filter(m=>m!==added.msg);

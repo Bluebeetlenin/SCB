@@ -826,13 +826,15 @@ async function _sendSelfDestruct(text){
   if (window.activeConvo.type!=='group' && blockIfRestricted('noDm','Direct messages are turned off for your account.')) return;
   if (window.activeConvo.type==='group' && blockIfRestricted('noGroups','Group chats are turned off for your account.')) return;
   const key=window.activeConvo.key;
-  const c=(window.convosCache||[]).find(x=>x&&x.key===key);
+  let c=(window.convosCache||[]).find(x=>x&&x.key===key);
   if(!c) return;
-  const aesKey=await getConvoAesKey(c);
   const clean=filterBadWords(text);
-  const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:window.me.number,time:Date.now(),seen:[],selfDestruct:true};
-  const wrapped=aesKey?await aesEnc(aesKey,clean):null;
-  if(wrapped){ msg.ctext=wrapped; if(typeof _decCache!=='undefined') _decCache[msg.id]={text:clean}; } else { msg.text=enc(clean); }
+  let sealed;
+  try{ sealed=await sealForChat(c,clean); }
+  catch(e){ if(!toldNoKey(e)) throw e; return; }
+  c=currentChat(c);
+  const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:window.me.number,time:Date.now(),seen:[],selfDestruct:true,ctext:sealed};
+  _decCache[msg.id]={text:clean};
   c.messages.push(msg);
   trimChat(c);
   await saveConvos();

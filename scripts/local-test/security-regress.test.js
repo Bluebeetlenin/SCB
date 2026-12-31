@@ -30,7 +30,7 @@ ok(unknown.replace(/\d+ attempts?/,'N attempts')===known.replace(/\d+ attempts?/
 
 console.log('reply quote is not stored in plain text');
 await p.evaluate(async()=>{ localStorage.removeItem('login_rl'); Object.keys(localStorage).filter(k=>/rate|attempt/i.test(k)).forEach(k=>localStorage.removeItem(k)); await firebase.auth().signInWithCustomToken('x.'+btoa(JSON.stringify({uid:'u1111',claims:{number:'1111'}}))+'.y'); window.me={number:1111,name:'Alice',emailVerified:true,birthdate:'1995-05-05'}; window.showToast=()=>{};
-  const n=Date.now(); __fake.seed({'users/2222':{number:2222,name:enc('Bob'),lastSeen:n},'conversations/dm_1111_2222':{key:'dm_1111_2222',type:'dm',participants:[1111,2222],memberSet:{1111:true,2222:true},messages:{m0:{sender:2222,from:2222,text:enc('my secret plan'),time:n-5000,id:'m0'},m1:{sender:1111,from:1111,text:enc('hi bob'),time:n-4000,id:'m1'}}}});
+  const n=Date.now(), pubkey=JSON.stringify(await crypto.subtle.exportKey('jwk',(await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey'])).publicKey)); __fake.seed({'users/2222':{number:2222,name:enc('Bob'),lastSeen:n,pubkey},'conversations/dm_1111_2222':{key:'dm_1111_2222',type:'dm',participants:[1111,2222],memberSet:{1111:true,2222:true},messages:{m0:{sender:2222,from:2222,text:enc('my secret plan'),time:n-5000,id:'m0'},m1:{sender:1111,from:1111,text:enc('hi bob'),time:n-4000,id:'m1'}}}});
   document.getElementById('landing-page').style.display='none'; document.getElementById('shell').style.display=''; try{launched=false}catch(e){} await launch(); });
 await p.waitForTimeout(2500);
 await p.evaluate(()=>{ document.getElementById('landing-page').style.display='none'; document.getElementById('shell').style.display=''; });
@@ -39,6 +39,7 @@ await p.waitForTimeout(1200);
 await p.evaluate(()=>{ const c=convosCache.find(x=>x.key==='dm_1111_2222'); startReply(c.messages[0]); });
 await p.fill('#msg-input','replying now'); await p.evaluate(()=>sendMsg()); await p.waitForTimeout(1000);
 const stored=await p.evaluate(()=>JSON.stringify(__fake.get('conversations/dm_1111_2222/messages')));
+ok(/"cq"/.test(stored),'the reply was stored with an encrypted quote');
 ok(!/my secret plan/.test(stored),'the quoted text is not in the database in plain text');
 ok(!/"name":"Bob"/.test(stored),'the quoted name is not in the database in plain text');
 ok(await p.evaluate(()=>[...document.querySelectorAll('.msg-reply-quote')].some(e=>/my secret plan/.test(e.textContent)&&/Bob/.test(e.textContent))),'the quote still shows the right name and text on screen');

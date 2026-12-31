@@ -157,8 +157,9 @@ async function maybeRunBizBot(conv){
   if(!last || last.from === me.number) return;
   if(_botRepliedIds.has(last.id)) return;
   // Try keyword match
-  const rawText = last.text ? (typeof dec==='function' ? dec(last.text) : last.text) : '';
-  const text = rawText.toLowerCase();
+  await decryptConvoMessages(conv);
+  if(_botBusy || _botRepliedIds.has(last.id)) return; // another run got here first
+  const text = msgText(last).toLowerCase();
   let reply = null;
   for(const r of rules){
     if(text.includes(r.keyword.toLowerCase())){ reply=r.reply; break; }
@@ -176,11 +177,14 @@ async function maybeRunBizBot(conv){
   _botBusy = true;
   setTimeout(async ()=>{
     try{
-      const botMsg = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,5), from: me.number, time: Date.now(), seen: [], text: enc(reply) };
+      const botMsg = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,5), from: me.number, time: Date.now(), seen: [], ctext: await sealForChat(conv, reply) };
+      _decCache[botMsg.id] = { text: reply };
+      conv = currentChat(conv);
       conv.messages.push(botMsg);
       trimChat(conv);
       await saveConvos().catch(()=>{});
       renderSidebar();
+    }catch(e){ if(!e.noKey) throw e; console.warn('auto-reply held back:', e.message);
     }finally{ _botBusy = false; }
   }, 900 + Math.random()*500);
 }

@@ -37,17 +37,21 @@ function renderLiveButtons(c){
   off('menu-group-item', !group || group.style.display==='none');
 }
 
-// Writes the card into the chat. The label is readable by anything that shows
-// messages; the room code is only in the encrypted field.
-async function _postLiveMessage(contact, kind, code, id){
+async function _liveChatRecord(contact){
   if(!convosCache) await getConvos();
   let c=convosCache.find(x=>x&&x.key===contact.key);
   if(!c){ c={key:contact.key, participants:contact.members||[me.number,contact.number], messages:[]}; convosCache.push(c); }
-  const key=await getConvoAesKey(c);
+  return c;
+}
+// Writes the card into the chat, with the label and the room code encrypted.
+async function _postLiveMessage(contact, kind, code, id){
+  let c=await _liveChatRecord(contact);
+  const label=LIVE_KINDS[kind].posted;
   const msg={ id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), from:me.number, time:Date.now(), seen:[],
-    text:enc(LIVE_KINDS[kind].posted), live:id ? {kind,id} : {kind} };
-  const sealed=key ? await aesEnc(key,code) : null;
-  if(sealed) msg.live.room=sealed; else msg.live.code=enc(code);
+    ctext:await sealForChat(c,label), live:id ? {kind,id} : {kind} };
+  msg.live.room=await sealForChat(c,code);
+  _decCache[msg.id]={text:label};
+  c=currentChat(c);
   if(me.shadowMuted) msg.shadowMuted=true;
   if(contact.type==='group'){
     msg.channelId=activeChannelId||'general';
@@ -77,6 +81,7 @@ async function startLive(kind){
   if(!livekitConfigured()){ showToast('Not available',scbErr('SCB-LIVE-01','Video calls and streams aren\'t available right now. Reload and try again.')); return; }
   _liveStarting=true;
   try{
+    await needChatKey(await _liveChatRecord(c));   // before the room opens: it couldn't be announced without one
     const code=LIVE_KINDS[kind].prefix+newMeetingId(), id=newMeetingId();
     const joined=await _enterLive(kind, code, c.key, true);
     if(!joined) return;                    // nothing is announced for a room that never opened
@@ -85,7 +90,7 @@ async function startLive(kind){
     await _postLiveMessage(c, kind, code, marked ? id : null);
     if(kind==='stream') showToast('You are live',canShareScreen() ? 'Tap Share screen to add your screen.' : 'This device can\'t share its screen. Flip the camera to show what\'s around you.');
   }catch(e){
-    showToast('Couldn\'t start',scbErr('SCB-LIVE-02','Your call couldn\'t be announced in the chat.',(e&&e.message)||'error'));
+    if(!toldNoKey(e)) showToast('Couldn\'t start',scbErr('SCB-LIVE-02','Your call couldn\'t be announced in the chat.',(e&&e.message)||'error'));
   }finally{ _liveStarting=false; }
 }
 async function joinLiveFromMessage(msg){

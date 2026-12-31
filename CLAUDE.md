@@ -63,7 +63,8 @@ Root cause of the Nov 2026 splash-screen force-dismiss bug (`onMsgInput`, `msgKe
 | `_tryUpgradeToCustomAuth(n, proof)` | auth ~7013 | Auth upgrade flow |
 | `registerOrUpdate(...)` | auth ~8407 | User registration/profile write |
 | `_bannerRow(id)` | ui ~8843 | Add banner to `#top-banner-stack` |
-| `enc(str)` / `dec(str)` | core/encryption ~7197/7216 | Message encryption |
+| `enc(str)` / `dec(str)` | core/encryption | Names and old messages only |
+| `sealForChat(c, value)` | core/encryption | Encrypts anything sent in a chat |
 | `hashPasswordV2(p, salt, iter)` | core ~10938 | PBKDF2-HMAC-SHA256, 210K iterations |
 | `applySiteUpdate()` | chat ~21044 | Apply Firebase-pushed HTML update |
 
@@ -150,7 +151,8 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Parents approve a child through the Worker with a code emailed to them; browsers never write another account's consent. Unused-account removal runs on the Worker (`/admin/self-destruct`).
 - Closed-app alerts: `js/ui/push.js`, `sw.js`, Worker `/push/*`, secret `VAPID_PRIVATE_JWK`. The push stays empty: never put names or text in it.
 - `script-src` names the exact CDN files. A new or upgraded script needs its path in `vercel.json`.
-- Uploads up to 10 MB are encrypted (`scbSealFile`) and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
+- Everything a person sends goes through `sealForChat(chat, value)` in `js/core/encryption.js`. With no key it throws an error marked `noKey`: call `toldNoKey(e)` and keep what was typed. Never send with `enc()`, whose key is public; it is for names and old data (`guards.test.js` checks). After awaiting a key, add to `currentChat(c)`, because the record in memory may have been replaced.
+- Uploads are encrypted (`scbSealFile`), in pieces above 10 MB, and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
 - Start-up: a script in `<head>` shows the landing page at once to visitors who aren't signed in; everyone else gets the loading screen. Only `utilities`, `base`, `overrides` and `landing` CSS hold up the first screen. Other sheets are `media="print" class="scb-late"`, switched on by `js/landing.js`. Load big or rarely used scripts with `loadScriptOnce`. Test: `fast-start.test.js`.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.
 - A new file in the repo root goes in `.vercelignore` unless the website serves it.

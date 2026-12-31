@@ -389,11 +389,11 @@
 388|Tuma viambatisho hadi MB 50. Akaunti mpya kabisa zinaweza kutuma faili baada ya siku yake ya kwanza.
 389|Ujumbe kutoka kwa watu wapya husubiri idhini yako. Mzuie yeyote, na usimamie akaunti ya mtoto kama mzazi.
 390|Mwanga au giza, rangi zako mwenyewe na mandharinyuma ya gumzo, na skrini ya mwanzo unayoipanga.
-391|Ujumbe wa maandishi na GIF husimbwa kwenye kifaa chako gumzo likiwa na funguo za usimbaji.
+391|Ujumbe, GIF, faili na kura za maoni husimbwa kwa njia fiche kwenye kifaa chako kabla ya kutumwa.
 392|Nenosiri lako huhifadhiwa kama thamani iliyochanganywa tu, kamwe si kama ulivyoliandika.
 393|Ingia kwa passkey, ongeza misimbo ya hatua mbili, na funga gumzo kwa PIN.
 394|Hakuna matangazo, na data yako haiuzwi.
-395|Faili zinazozidi MB 10, na kila kitu katika gumzo lisilo na funguo za usimbaji, hazisimbwi mwanzo hadi mwisho.
+395|Hatua za michezo, kura, maoni ya emoji na orodha za wanachama wa vikundi hazijasimbwa kutoka mwisho hadi mwisho, wala baadhi ya ujumbe wa zamani.
 396|Wasifu, majina na nani anazungumza na nani havifichwi kwa huduma.
 397|SoCloudyBro ni programu ndogo ambayo usalama wake bado unaboreshwa. Usitume chochote kilicho nyeti sana.
 398|Weka jina lako, barua pepe, tarehe ya kuzaliwa na nenosiri.

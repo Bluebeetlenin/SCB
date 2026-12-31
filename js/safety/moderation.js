@@ -1106,20 +1106,33 @@ async function scanFileForThreatsCached(target){
 
 // Every non-image/audio file bubble shows a scan notice once; result is cached in
 // localStorage so re-opening the chat never re-scans.
+const SCAN_MAX_BYTES = 32*1024*1024; // the scanner takes no more in one upload
 const _origRenderFileBubble = renderFileBubble;
 const _scbScanSeen = new Map();
 const _scbOpened = new Map(); // address of a locked file -> the opened copy
+// The pieces of a file over 10 MB. MAX_UPLOAD_BYTES never makes more than six.
+function bigFilePieces(f){
+  if(!f.parts) return null;
+  const list=Array.isArray(f.parts)?f.parts:[];
+  if(!list.length||list.length>8||!list.every(p=>p&&typeof p.url==='string'&&typeof p.iv==='string')) throw new Error('Bad file details');
+  return list;
+}
 async function scbOpenFile(f){
   if(!_scbOpened.has(f.url)){
     _scbOpened.set(f.url,(async()=>{
-      const res=await fetch(scbSafeLink(f.url),{signal:AbortSignal.timeout(60000)});
-      if(!res.ok) throw new Error('Status '+res.status);
       const key=await crypto.subtle.importKey('raw',_unb64(f.fk),'AES-GCM',false,['decrypt']);
-      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(_unb64(f.fiv))},key,await res.arrayBuffer());
+      const pieces=bigFilePieces(f)||[{url:f.url,iv:f.fiv}], data=[];
+      for(let i=0;i<pieces.length;i++){
+        const res=await fetch(scbSafeLink(pieces[i].url),{signal:AbortSignal.timeout(60000)});
+        if(!res.ok) throw new Error('Status '+res.status);
+        const lock={name:'AES-GCM',iv:new Uint8Array(_unb64(pieces[i].iv))};
+        if(f.parts) lock.additionalData=filePieceLabel(i,pieces.length);
+        data.push(await crypto.subtle.decrypt(lock,key,await res.arrayBuffer()));
+      }
       // Only pictures, sound and video keep their type; anything else is a plain download,
       // so an opened file can never run as a page of this site.
       const type=/^(image\/(png|jpe?g|gif|webp)|audio\/|video\/)/.test(f.type||'')?f.type:'application/octet-stream';
-      const blob=new Blob([data],{type});
+      const blob=new Blob(data,{type});
       return {blob,local:URL.createObjectURL(blob)};
     })());
     _scbOpened.get(f.url).catch(()=>_scbOpened.delete(f.url));
@@ -1129,9 +1142,18 @@ async function scbOpenFile(f){
 renderFileBubble = function(bubble, fileData){
   if(fileData&&fileData.fk&&!fileData.local){
     bubble.className='bubble file-bubble';
-    bubble.textContent='Opening file…';
-    scbOpenFile(fileData).then(o=>{ bubble.textContent=''; renderFileBubble(bubble,{...fileData,blob:o.blob,local:o.local}); })
-      .catch(()=>{ bubble.textContent='This file couldn\'t be opened.'; });
+    const open=()=>{
+      bubble.textContent='Opening file…';
+      scbOpenFile(fileData).then(o=>{ bubble.textContent=''; renderFileBubble(bubble,{...fileData,blob:o.blob,local:o.local}); })
+        .catch(()=>{ bubble.textContent='This file couldn\'t be opened.'; });
+    };
+    if(!fileData.parts||_scbOpened.has(fileData.url)){ open(); return; }
+    // A big file is fetched only when someone asks for it.
+    bubble.innerHTML='<span class="file-icon">📄</span><div class="file-info"><div class="file-name" translate="no" dir="auto">'+esc(fileData.name||'file')+'</div><div class="file-size">'+esc(fmtFileSize(fileData.size))+'</div></div>';
+    const button=document.createElement('button');
+    button.type='button'; button.className='btn btn-sm file-open'; button.textContent='Open';
+    button.onclick=e=>{ e.stopPropagation(); open(); };
+    bubble.appendChild(button);
     return;
   }
   _origRenderFileBubble(bubble, fileData);
@@ -1160,6 +1182,7 @@ renderFileBubble = function(bubble, fileData){
     };
     if(!VIRUS_SCAN_API_ENDPOINT){ done({status:'unconfigured'}); return; }
     const target=(fileData&&(fileData.blob||fileData.url))||null;
+    if(target&&target.size>SCAN_MAX_BYTES){ note.textContent='This file is too big to scan. Only open files from people you trust.'; bubble.appendChild(note); return; }
     if(!target){ note.textContent=scbErr('SCB-SCAN-02','⚠️ Nothing to scan. Only download files from people you trust.'); bubble.appendChild(note); return; }
     // Known from an earlier draw of this chat: apply at once, without a flash.
     if(_scbScanSeen.has(target)){ done(_scbScanSeen.get(target)); return; }

@@ -1032,17 +1032,44 @@ function hideUploadProgress(){
 }
 // Files are locked with their own key before upload. The key travels inside the
 // message's encrypted details, so only people who can read the message can open the file.
-// Cloudinary takes at most 10 MB of unreadable data, so larger files go up as they are.
+// Cloudinary takes at most 10 MB of unreadable data, so a larger file goes up in pieces. Each
+// piece is locked together with its place in the file, so pieces can't be swapped or left out.
 const SEAL_MAX_BYTES=10*1024*1024-16;
-async function scbSealFile(file){
-  if(file.size>SEAL_MAX_BYTES||!activeConvo) return null;
-  if(!convosCache) await getConvos();
-  const c=convosCache.find(x=>x&&x.key===activeConvo.key)||{key:activeConvo.key,participants:activeConvo.members||[me.number,activeConvo.number]};
-  if(!(await getConvoAesKey(c))) return null;
+function filePieceLabel(i,count){ return new TextEncoder().encode(i+'/'+count); }
+async function scbSealFile(file,upload){
   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await file.arrayBuffer());
-  return {blob:new Blob([data]),fk:_b64(await crypto.subtle.exportKey('raw',key)),fiv:_b64(iv)};
+  const fk=_b64(await crypto.subtle.exportKey('raw',key));
+  const count=Math.max(1,Math.ceil(file.size/SEAL_MAX_BYTES)), parts=[];
+  for(let i=0;i<count;i++){
+    const iv=crypto.getRandomValues(new Uint8Array(12)), lock={name:'AES-GCM',iv};
+    if(count>1) lock.additionalData=filePieceLabel(i,count);
+    const piece=file.slice(i*SEAL_MAX_BYTES,(i+1)*SEAL_MAX_BYTES);
+    const data=await crypto.subtle.encrypt(lock,key,await piece.arrayBuffer());
+    parts.push({url:await upload(new Blob([data]),i,count),iv:_b64(iv)});
+  }
+  return count>1?{url:parts[0].url,fk,parts}:{url:parts[0].url,fk,fiv:parts[0].iv};
+}
+// Uploads one locked piece and gives back its address.
+function _uploadPiece(blob,publicId,onProgress){
+  return new Promise((resolve,reject)=>{
+    const fd=new FormData();
+    // No file extension: the upload service refuses ones it doesn't know.
+    fd.append('file',blob,'blob');
+    fd.append('upload_preset',CLOUDINARY_PRESET);
+    fd.append('public_id',publicId);
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST','https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD+'/auto/upload',true);
+    xhr.timeout=10*60*1000;
+    xhr.upload.onprogress=ev=>{ if(ev.lengthComputable) onProgress(ev.loaded/ev.total); };
+    xhr.onload=()=>{
+      let res={}; try{ res=JSON.parse(xhr.responseText); }catch{}
+      if(xhr.status===200&&res.secure_url) resolve(res.secure_url);
+      else reject(new Error('Cloudinary rejected the upload: '+((res.error&&res.error.message)||'Status '+xhr.status)));
+    };
+    xhr.onerror=()=>reject(new Error('Check your connection.'));
+    xhr.ontimeout=()=>reject(new Error('It took too long. Check your connection.'));
+    xhr.send(fd);
+  });
 }
 async function uploadAndSendFile(file){
   if(!activeConvo){ showToast('No chat open',scbErr('SCB-FILE-01','No chat is open, so there is nothing to attach a file to.')); return; }
@@ -1056,86 +1083,65 @@ async function uploadAndSendFile(file){
     showToast('Upload not configured',scbErr('SCB-FILE-03','Set CLOUDINARY_CLOUD and CLOUDINARY_PRESET in the app config to enable file sharing.'));
     return;
   }
+  // The chat it was picked in, even if another one is opened while it uploads.
+  const chat=activeConvo, channelId=activeChannelId;
   showUploadProgress(0,file.name);
-  const fd=new FormData();
-  let sealed=null;
-  const chatKey=activeConvo.key;
-  try{ sealed=await scbSealFile(file); }
-  catch(e){ hideUploadProgress(); showToast('Upload failed',scbErr('SCB-FILE-05','This file couldn\'t be encrypted.',(e.message||''))); return; }
-  // No file extension on a locked file: the upload service refuses ones it doesn't know.
-  if(sealed) fd.append('file',sealed.blob,'blob'); else fd.append('file',file);
-  fd.append('upload_preset',CLOUDINARY_PRESET);
-  fd.append('public_id','scb/'+chatKey+'/'+Date.now()+'_'+(sealed?'f':sanitizeFileName(file.name)));
-  const xhr=new XMLHttpRequest();
-  xhr.open('POST','https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD+'/auto/upload',true);
-  xhr.upload.onprogress=function(ev){
-    if(ev.lengthComputable) showUploadProgress(Math.round(ev.loaded/ev.total*100),file.name);
-  };
-  xhr.onload=async function(){
-    hideUploadProgress();
-    if(xhr.status===200){
-      try{
-        const res=JSON.parse(xhr.responseText);
-        await sendFileMsg({name:file.name,url:res.secure_url,type:file.type||'application/octet-stream',size:file.size,...(sealed?{fk:sealed.fk,fiv:sealed.fiv}:{})});
-      }catch(e){
-        showToast('Upload failed',scbErr('SCB-FILE-06','File uploaded but couldn\'t be saved to the chat.',(e.message||'')));
-      }
-    } else {
-      let detail='';
-      try{ detail=JSON.parse(xhr.responseText).error&&JSON.parse(xhr.responseText).error.message; }catch{}
-      showToast('Upload failed',scbErr('SCB-FILE-05','Cloudinary rejected the upload.',(detail||'Status '+xhr.status)));
-    }
-  };
-  xhr.onerror=function(){
-    hideUploadProgress();
-    showToast('Upload failed',scbErr('SCB-FILE-05','Your file upload failed. Check your connection.'));
-  };
-  xhr.send(fd);
-}
-async function sendFileMsg(fileMeta){
-  if(!activeConvo||!me) return;
-  // Same navigation-time-only restriction gap as sendMsg() — enforce at the
-  // actual send, not just when the chat was opened.
-  if (activeConvo.type!=='group' && blockIfRestricted('noDm','Direct messages are turned off for your account.')) return;
-  if (activeConvo.type==='group' && blockIfRestricted('noGroups','Group chats are turned off for your account.')) return;
-  if (activeConvo.type!=='group' && isBlockedEitherWay(activeConvo.number)) { showToast('Cannot send', scbErr('SCB-MSG-21','This conversation is blocked.')); return; }
+  let sealed;
   try{
     if(!convosCache) await getConvos();
-    const key=activeConvo.key;
+    await needChatKey(convosCache.find(x=>x&&x.key===chat.key)||{key:chat.key,type:chat.type,participants:chat.members||[me.number,chat.number]});
+    const id='scb/'+chat.key+'/'+Date.now()+'_f';
+    sealed=await scbSealFile(file,(blob,i,count)=>_uploadPiece(blob,count>1?id+i:id,done=>showUploadProgress(Math.round((i+done)/count*100),file.name)));
+  }catch(e){
+    if(!toldNoKey(e)) showToast('Upload failed',scbErr('SCB-FILE-05','Your file couldn\'t be uploaded.',(e.message||'')));
+    return;
+  }finally{ hideUploadProgress(); }
+  await sendFileMsg({name:file.name,type:file.type||'application/octet-stream',size:file.size,...sealed},chat,channelId);
+}
+async function sendFileMsg(fileMeta,chat=activeConvo,channelId=activeChannelId){
+  if(!chat||!me) return;
+  // Same navigation-time-only restriction gap as sendMsg() — enforce at the
+  // actual send, not just when the chat was opened.
+  if (chat.type!=='group' && blockIfRestricted('noDm','Direct messages are turned off for your account.')) return;
+  if (chat.type==='group' && blockIfRestricted('noGroups','Group chats are turned off for your account.')) return;
+  if (chat.type!=='group' && isBlockedEitherWay(chat.number)) { showToast('Cannot send', scbErr('SCB-MSG-21','This conversation is blocked.')); return; }
+  const redraw=()=>{ if(activeConvo&&activeConvo.key===chat.key){ lastMsgHash=''; renderMessages(currentChat(chat).messages); } };
+  try{
+    if(!convosCache) await getConvos();
+    const key=chat.key;
     let c=convosCache.find(x=>x&&x.key===key);
-    if(!c){ c={key,participants:activeConvo.members||[me.number,activeConvo.number],messages:[]}; convosCache.push(c); }
-    if(!isConvoMemberOf(c, activeConvo.type==='group')){
+    if(!c){ c={key,participants:chat.members||[me.number,chat.number],messages:[]}; convosCache.push(c); }
+    if(!isConvoMemberOf(c, chat.type==='group')){
       console.error('Blocked file send into a conversation the signed-in account is not a member of',{convoKey:key,me:me.number});
       showToast('Could not send',scbErr('SCB-MSG-03','This chat is no longer open correctly. Please reopen it from your chat list.'));
       return;
     }
     const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:me.number,time:Date.now(),seen:[]};
     const _zr=_zrExpireAt(); if(_zr) msg.zrExpireAt=_zr; // Zero Retention Mode
-    if (activeConvo.type === 'group') {
-      msg.channelId = activeChannelId || 'general';
+    if (chat.type === 'group') {
+      msg.channelId = channelId || 'general';
       // Same quarantine stamp sendMsg() applies to text — without it, an
       // unapproved member could post files that bypass the hold entirely.
       if (Array.isArray(c.pendingApproval) && c.pendingApproval.includes(me.number)) msg.quarantined = true;
     }
-    const aesKey=await getConvoAesKey(c);
-    if(!aesKey&&isSelfKey(key)){ showToast('Not saved','This device can\'t encrypt your note.'); return; }
-    const wrapped=aesKey?await aesEnc(aesKey,JSON.stringify(fileMeta)):null;
-    if(wrapped){ msg.cfile=wrapped; _decCache[msg.id]={file:fileMeta}; }
-    else{ msg.file=fileMeta; }
+    msg.cfile=await sealForChat(c,JSON.stringify(fileMeta));
+    _decCache[msg.id]={file:fileMeta};
+    c=currentChat(c);
     c.messages.push(msg);
     trimChat(c);
     if(!netOnline){
       msg.pending=true; queueOutboxMsg(key,msg.id); updateOfflineBanner();
-      lastMsgHash=''; renderMessages(c.messages);
+      redraw();
     }else{
-      try{ await saveConvos(); lastMsgHash=''; renderMessages(c.messages); }
+      try{ await saveConvos(); redraw(); }
       catch(e){
         msg.pending=true; queueOutboxMsg(key,msg.id); updateOfflineBanner();
-        lastMsgHash=''; renderMessages(c.messages);
+        redraw();
         showToast('Message queued','Will send automatically once back online.');
       }
     }
   }catch(e){
+    if(toldNoKey(e)) return;
     const { healed, note } = await selfHeal('SCB-MSG-04', e, { context: 'sendFileMsg' });
     if (!healed) showToast('Send failed', scbErr('SCB-MSG-04', note));
   }

@@ -389,11 +389,11 @@
 388|Sende Anhänge bis 50 MB. Ganz neue Konten können nach ihrem ersten Tag Dateien senden.
 389|Nachrichten von neuen Personen warten auf deine Genehmigung. Blockiere, wen du willst, und verwalte als Elternteil das Konto eines Kindes.
 390|Hell oder dunkel, deine eigenen Farben und Chat-Hintergründe und ein Startbildschirm, den du selbst anordnest.
-391|Textnachrichten und GIFs werden auf deinem Gerät verschlüsselt, wenn für den Chat Verschlüsselungsschlüssel eingerichtet sind.
+391|Nachrichten, GIFs, Dateien und Umfragen werden auf deinem Gerät verschlüsselt, bevor sie gesendet werden.
 392|Dein Passwort wird nur als verschlüsselter Wert gespeichert, nie so, wie du es eingegeben hast.
 393|Melde dich mit einem Passkey an, füge Zwei-Faktor-Codes hinzu und sperre Chats mit einer PIN.
 394|Keine Werbung, und deine Daten werden nicht verkauft.
-395|Dateien über 10 MB und alles in einem Chat ohne Verschlüsselungsschlüssel sind nicht Ende-zu-Ende-verschlüsselt.
+395|Spielzüge, Abstimmungen, Reaktionen und Mitgliederlisten von Gruppen sind nicht Ende-zu-Ende-verschlüsselt, einige ältere Nachrichten auch nicht.
 396|Profile, Namen und wer mit wem spricht sind für den Dienst nicht verborgen.
 397|SoCloudyBro ist eine kleine App, deren Sicherheit noch verbessert wird. Sende nichts besonders Sensibles.
 398|Gib deinen Namen, deine E-Mail, dein Geburtsdatum und ein Passwort ein.
