@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-31-deploy-route-1';
+const WORKER_VERSION = '2026-12-30-gameicons-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -29,7 +29,7 @@ export default {
     const corsHeaders = {
       'Access-Control-Allow-Origin': isAllowedOrigin(reqOrigin) ? reqOrigin : ALLOWED_ORIGIN,
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Deploy-Key',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Claude-Key',
       'Vary': 'Origin',
     };
 
@@ -186,8 +186,8 @@ export default {
         return await handleDevKey(req, env, corsHeaders);
       }
 
-      if (path === '/deploy' && req.method === 'POST') {
-        return await handleDeploy(req, env, corsHeaders);
+      if (path === '/claude-deploy' && req.method === 'POST') {
+        return await handleClaudeDeploy(req, env, corsHeaders);
       }
 
       return new Response('Not Found', { status: 404, headers: corsHeaders });
@@ -1468,10 +1468,9 @@ async function safeEqual(a, b) {
   return d === 0;
 }
 
-async function handleDeploy(req, env, corsHeaders) {
-  const key = req.headers.get('X-Deploy-Key');
-  const expected = env.DEPLOY_KEY || env.Claude_RemoteAccessKey; // second name: the secret not yet renamed
-  if (!key || !expected || !(await safeEqual(key, expected))) {
+async function handleClaudeDeploy(req, env, corsHeaders) {
+  const key = req.headers.get('X-Claude-Key');
+  if (!key || !env.Claude_RemoteAccessKey || !(await safeEqual(key, env.Claude_RemoteAccessKey))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });

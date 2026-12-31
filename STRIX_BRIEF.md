@@ -21,7 +21,7 @@ Tenant boundary = a chat/group (`conversations/<id>`, `memberSet`). Another user
 
 ## Riskiest areas (test first)
 1. Database rules: can any signed-in session read other users' email/DOB, write or wipe chats, escalate to admin, squat unused account numbers?
-2. Worker routes: `/mint-token` (enumeration, brute force, lockout), `/security-incident`, `/lockdown/*` (must be owner-only), `/deploy`, `/giphy`, CORS.
+2. Worker routes: `/mint-token` (enumeration, brute force, lockout), `/security-incident`, `/lockdown/*` (must be owner-only), `/claude-deploy`, `/giphy`, CORS.
 3. File uploads and message content: script/HTML/SVG/EXE disguised as images, XSS in names, bios, messages (content guard blocks many; try to bypass).
 4. Admin panel access control and CSP bypass.
 5. Parental consent and age checks.

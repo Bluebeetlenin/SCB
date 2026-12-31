@@ -46,11 +46,11 @@ jobs:
 
       - name: Push HTML to Firebase via Worker
         env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY || secrets.Claude_RemoteAccessKey }}
+          CLAUDE_DEPLOY_KEY: ${{ secrets.Claude_RemoteAccessKey }}
           WORKER_URL: https://socloudybro-firebase-rules.steveemil7.workers.dev
         run: |
-          if [ -z "$DEPLOY_KEY" ]; then
-            echo "❌ DEPLOY_KEY secret is not set in GitHub repo secrets."
+          if [ -z "$CLAUDE_DEPLOY_KEY" ]; then
+            echo "❌ CLAUDE_DEPLOY_KEY secret is not set in GitHub repo secrets."
             echo "   Go to repo Settings → Secrets and variables → Actions → New repository secret"
             exit 1
           fi
@@ -66,8 +66,8 @@ jobs:
 
           version = int(os.environ["VERSION"])
           note    = os.environ["NOTE"]
-          key     = os.environ["DEPLOY_KEY"]
-          url     = os.environ["WORKER_URL"] + "/deploy"
+          key     = os.environ["CLAUDE_DEPLOY_KEY"]
+          url     = os.environ["WORKER_URL"] + "/claude-deploy"
 
           payload = json.dumps({"html": html, "version": version, "note": note})
           compressed = gzip.compress(payload.encode("utf-8"), compresslevel=1)
@@ -81,7 +81,7 @@ jobs:
               ["curl", "-sf", "-X", "POST", url,
                "-H", "Content-Type: application/json",
                "-H", "Content-Encoding: gzip",
-               "-H", f"X-Deploy-Key: {key}",
+               "-H", f"X-Claude-Key: {key}",
                "--data-binary", "@/tmp/deploy_payload.gz",
                "--max-time", "120"],
               capture_output=True, text=True
