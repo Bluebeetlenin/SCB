@@ -90,7 +90,10 @@ function renderAdminHelp(tab){
   const box=document.getElementById('admin-help');
   if(!box) return;
   try{ if(localStorage.getItem('scb_admin_help')==='closed') box.open=false; }catch(e){ /* private window: stays open */ }
-  box.addEventListener('toggle',()=>saveLocal('scb_admin_help',box.open?'open':'closed'));
+  box.addEventListener('toggle',()=>{
+    if(!box.open){ saveLocal('scb_admin_help','closed'); return; }
+    try{ localStorage.removeItem('scb_admin_help'); }catch(e){ /* nothing was saved */ }
+  });
 })();
 (function(){
   const before=switchAdminTab;
