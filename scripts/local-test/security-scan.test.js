@@ -5,7 +5,7 @@
 // Run: node scripts/local-test/security-scan.test.js
 const {chromium}=require('playwright'); const {openApp}=require('./app-helper');
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const LIVE='DATABASE_RULES_CANDIDATE_CALLS.json';
+const LIVE='DATABASE_RULES_LIVE_2026-12-31.json';
 const root=path.join(__dirname,'../..'); const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const known=(closed,m)=>console.log(closed?'  PASS '+m:'  WARN known gap, still open: '+m);
@@ -73,7 +73,7 @@ const JAR=path.join(os.homedir(),'.cache/firebase/emulators/firebase-database-em
 if(!fs.existsSync(JAR)) console.log('  WARN not checked: database emulator jar not found');
 else{
   const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
-  const jwt=(n,prov)=>b64({alg:'none',typ:'JWT'})+'.'+b64({iat:1,exp:9999999999,user_id:'u'+n,sub:'u'+n,uid:'u'+n,...(prov==='anonymous'?{}:{number:String(n)}),firebase:{sign_in_provider:prov||'custom',identities:{}}})+'.';
+  const jwt=(n,prov)=>b64({alg:'none',typ:'JWT'})+'.'+b64({iat:1,exp:9999999999,auth_time:Math.floor(Date.now()/1000),user_id:'u'+n,sub:'u'+n,uid:'u'+n,...(prov==='anonymous'?{}:{number:String(n)}),firebase:{sign_in_provider:prov||'custom',identities:{}}})+'.';
   const req=(m,u,body,auth)=>new Promise((res,rej)=>{const r=http.request({host:'127.0.0.1',port:PORT,path:u+'?ns='+NS+(auth&&auth!=='owner'?'&auth='+auth:''),method:m,headers:auth==='owner'?{Authorization:'Bearer owner'}:{}},x=>{x.resume();x.on('end',()=>res(x.statusCode<300));});r.on('error',rej);if(body!==undefined)r.write(JSON.stringify(body));r.end();});
   const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
   try{
@@ -84,6 +84,10 @@ else{
     await req('PUT','/conversations/theirs.json',{key:'theirs',memberSet:{2222:true},messages:{m1:{text:'s'}}},'owner');
     const A=jwt(1111), ANON=jwt(0,'anonymous');
     const refused=async(who,m,u,body,msg)=>ok(!await req(m,u,body,who),msg);
+    // What must work, so a refusal below means the rules and not a broken setup.
+    ok(await req('GET','/users/2222/name.json',undefined,A),'a member can read a name');
+    ok(await req('GET','/users_private/1111.json',undefined,A),'a member can read their own private record');
+    ok(await req('PUT','/users/1111/bio.json','hi',A),'a member can edit their own profile');
     for(const n of ['conversations','calls','voice','feedback','presence','syntax_meetings','reports','blacklist','users_private'])
       await refused(ANON,'GET','/'+n+'.json',undefined,'a visitor cannot read '+n);
     await refused(A,'GET','/users_private/2222.json',undefined,'nobody reads another person\'s private record');

@@ -2,6 +2,7 @@
 
 Dated notes moved out of CLAUDE.md. Search, do not read whole. Newer lines overrule older ones.
 
+- **Age group, parent password, game news (Dec 31 2026, Worker `2026-12-31-parent-link-2`, needs the owner's deploy after the app is live).** `myTier()` reads the birth date first; the saved `accountTier` is only a fallback, and saving a profile still never rewrites it. `/parent/link` checks the parent's password itself (counted as a sign-in try on that account) and that they are 18. Game news feeds: long image tags left HTML in the text and used most of the 10 ms of processor time; unchanged articles are now reused by `size`, and the IGDB details are fetched in two halves.
 - **Rules published (Dec 31 2026, by the owner's go-ahead).** The live set plus the parent link, sign-up and password locks; read back and compared, 244 rules. Password upgrades at sign-in now save to the private record only.
 - **Live rules read from Firebase (Dec 31 2026).** They are newer than any file here: 243 rules against 137 in `CALLS`. Older lines naming a repo file as the live set are out of date. The message save from #206 was tested against the live set on the emulator and passed.
 - **Parent link PIN on the server (Dec 31 2026, Worker `2026-12-31-parent-link-1`).** Linking and unlinking a parent go through `/parent/link` and `/parent/unlink`; the PIN is stored in `parent_pins` and checked there, five tries per five minutes. Links made earlier still open with their PIN. Test: `worker/test/parent-approval.test.mjs`.

@@ -33,7 +33,7 @@
       update:o=>{if(Object.keys(o||{}).some(k=>wDenied(path+'/'+k)))return rejectW();rec('update',path);for(const k of Object.keys(o||{}))setAt(path+'/'+k,o[k]);fire();return Promise.resolve();},
       remove:()=>{if(wDenied(path))return rejectW();rec('remove',path);setAt(path,null);fire();return Promise.resolve();},
       push:v=>{const id=pushId();const c=mkRef(path+'/'+id);if(v===undefined)return c;rec('push',path);setAt(path+'/'+id,v);fire();const p=Promise.resolve();c.then=p.then.bind(p);c.catch=p.catch.bind(p);return c;},
-      transaction:async f=>{rec('transaction',path);const nv=f(clone(getAt(path)));if(nv!==undefined){setAt(path,nv);fire();}return {committed:nv!==undefined,snapshot:snap(path,clone(getAt(path)))};},
+      transaction:async f=>{if(wDenied(path))return rejectW();rec('transaction',path);const nv=f(clone(getAt(path)));if(nv!==undefined){setAt(path,nv);fire();}return {committed:nv!==undefined,snapshot:snap(path,clone(getAt(path)))};},
       on:(ev,cb)=>{rec('listen',path);const l={path,cb,last:undefined};listeners.push(l);setTimeout(()=>{l.last=JSON.stringify(view());cb(snap(path,view()));},0);return cb;},
       off:(ev,cb)=>{for(let i=listeners.length-1;i>=0;i--)if(listeners[i].path===path&&(!cb||listeners[i].cb===cb))listeners.splice(i,1);},
       onDisconnect:()=>({set:()=>Promise.resolve(),remove:()=>Promise.resolve(),update:()=>Promise.resolve(),cancel:()=>Promise.resolve()}),

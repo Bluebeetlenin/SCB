@@ -141,10 +141,23 @@ ok(st.slice(0, 60).every(s => s === 200) && st[60] === 429, 'limited to 60 reque
 // ---- a parent link the account makes itself: the PIN stays on the server ----
 {
   const { createHash, pbkdf2Sync } = await import('node:crypto');
-  const teen = () => ({ 1: { number: 1, name: 'Teen', birthdate: '2012-01-01' }, 2: { number: 2, name: 'Grown' } });
+  const PASS = 'grown-up-pass', stored = 'salt$' + createHash('sha256').update('salt:' + PASS).digest('hex');
+  const teen = () => ({ 1: { number: 1, name: 'Teen', birthdate: '2012-01-01' }, 2: { number: 2, name: 'Grown', birthdate: '1985-01-01', pwd: stored } });
   const as1 = token({ number: '1' });
-  const link = (pin, parentNumber = 2) => call('/parent/link', { idToken: as1, parentNumber, pin }, '198.51.100.1');
+  const link = (pin, parentNumber = 2, password = PASS) => call('/parent/link', { idToken: as1, parentNumber, pin, password }, '198.51.100.1');
   const unlink = body => call('/parent/unlink', { idToken: as1, ...body }, '198.51.100.1');
+  reset(teen());
+  r = await call('/parent/link', { idToken: as1, parentNumber: 2, pin: '4821' }, '198.51.100.1'); ok(r.status === 403 && r.body.wrongPassword && !db.users[1].linkedParent && !db.parent_pins, 'link: refused without the parent\'s password');
+  r = await link('4821', 2, 'guess'); ok(r.status === 403 && r.body.wrongPassword && !db.users[1].linkedParent, 'link: refused with a wrong password');
+  reset(teen(), { 2: { birthdate: new Date(Date.now() - 17 * 365.25 * 864e5).toISOString().slice(0, 10) } });
+  r = await link('4821'); ok(r.status === 403 && r.body.notAdult && !db.users[1].linkedParent, 'link: an under-18 parent is refused, by the private birth date');
+  reset(teen()); delete db.users[2].birthdate; db.users[2].accountTier = 'minor';
+  r = await link('4821'); ok(r.status === 403 && r.body.notAdult, 'link: no birth date and no adult age group is refused');
+  db.users[2].accountTier = 'adult'; r = await link('4821'); ok(r.status === 200, 'link: no birth date but an adult age group is accepted');
+  reset(teen()); db.users[2].accountTier = 'minor'; r = await link('4821'); ok(r.status === 200, 'link: a parent who signed up as a teen and is now grown is accepted');
+  reset(teen()); db.users[2].banned = true; r = await link('4821'); ok(r.status === 404, 'link: a banned parent is refused');
+  reset(teen()); const guesses = []; for (let i = 0; i < 40 && guesses.at(-1) !== 429; i++) guesses.push((await link('4821', 2, 'guess' + i)).status);
+  r = await link('4821'); ok(guesses.at(-1) === 429 && r.status === 429 && !db.users[1].linkedParent, 'link: guessing the password is stopped, after ' + (guesses.length - 1) + ' tries');
   reset(teen());
   r = await link('12'); ok(r.status === 400 && !db.users[1].linkedParent, 'link: a short PIN is refused');
   r = await link('4821', 1); ok(r.status === 400, 'link: an account cannot be its own parent');

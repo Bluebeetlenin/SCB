@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-31-parent-link-1';
+const WORKER_VERSION = '2026-12-31-parent-link-2';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -207,6 +207,19 @@ export default {
   }
 };
 
+// Every try is counted before it is checked, so parallel guesses cannot slip past.
+// The per-connection count stops one place locking someone else out; the account
+// count is the ceiling for guesses spread over many addresses. Null means refused.
+async function takeSignInTry(env, accessToken, ip, who) {
+  const slots = [['mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS], ['mint_try_pair', who + '|' + ip, MINT_TRIES_PER_PAIR, 5 * 60 * 1000], ['mint_try_acct', who, MINT_TRIES_PER_ACCOUNT, HOUR_MS]];
+  for (const [bucket, id, max, ms] of slots) {
+    if (!await takeSlot(env, bucket, id, max, ms)) {
+      if (bucket !== 'mint_fail_ip') await noteLockout(env, accessToken, who);
+      return null;
+    }
+  }
+  return { handBack: async () => { for (const [bucket, id] of slots) await giveSlotBack(env, bucket, id); } };
+}
 async function handleMintToken(req, env, corsHeaders) {
   let body;
   try { body = await req.json(); } catch (e) {
@@ -232,18 +245,9 @@ async function handleMintToken(req, env, corsHeaders) {
     return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
   }
 
-  // Every try is counted before it is checked, so parallel guesses cannot slip past.
-  // The per-connection count stops one place locking someone else out; the account
-  // count is the ceiling for guesses spread over many addresses.
-  const ip = clientIp(req), who = String(number);
-  const slots = [['mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS], ['mint_try_pair', who + '|' + ip, MINT_TRIES_PER_PAIR, 5 * 60 * 1000], ['mint_try_acct', who, MINT_TRIES_PER_ACCOUNT, HOUR_MS]];
-  for (const [bucket, id, max, ms] of slots) {
-    if (!await takeSlot(env, bucket, id, max, ms)) {
-      if (bucket !== 'mint_fail_ip') await noteLockout(env, accessToken, who);
-      return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
-    }
-  }
-  const handBack = async () => { for (const [bucket, id] of slots) await giveSlotBack(env, bucket, id); };
+  const who = String(number), tries = await takeSignInTry(env, accessToken, clientIp(req), who);
+  if (!tries) return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
+  const { handBack } = tries;
 
   const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   const userRes = await fetch(userUrl);
@@ -601,6 +605,11 @@ async function parentPinHash(pin, salt) {
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
   return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+function isAdult(birthdate) {
+  const born = new Date(String(birthdate || '') + 'T00:00:00Z');
+  born.setUTCFullYear(born.getUTCFullYear() + 18);
+  return born.getTime() <= Date.now();
+}
 async function handleParentLink(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -609,8 +618,18 @@ async function handleParentLink(req, env, corsHeaders) {
   try {
     const me = await readJson(env, accessToken, `users/${child}`);
     const other = await readJson(env, accessToken, `users/${parent}`);
-    if (!me || !other || other.deleted) return jsonResp({ error: 'No account found' }, 404, corsHeaders);
+    if (!me || !other || other.deleted || other.banned) return jsonResp({ error: 'No account found' }, 404, corsHeaders);
     if (me.linkedParent) return jsonResp({ error: 'Already linked' }, 409, corsHeaders);
+    // The parent agrees by typing their password. Tries count as sign-in tries on that account.
+    if (typeof c.body.password !== 'string' || !c.body.password) return jsonResp({ error: 'The parent\'s password is needed', wrongPassword: true }, 403, corsHeaders);
+    const tries = await takeSignInTry(env, accessToken, clientIp(req), String(parent));
+    if (!tries) return jsonResp({ error: 'Too many tries' }, 429, corsHeaders);
+    await addPrivatePassword(other, parent, env, accessToken);
+    if (!await verifyMintProof(other, { password: c.body.password }, env)) return jsonResp({ error: 'That password is incorrect', wrongPassword: true }, 403, corsHeaders);
+    await tries.handBack();
+    const born = (await readJson(env, accessToken, `users_private/${parent}/birthdate`)) || other.birthdate;
+    // The saved age group counts only when no birth date is on file.
+    if (born ? !isAdult(born) : !['adult', 'elderly'].includes(other.accountTier)) return jsonResp({ error: 'Not 18 or older', notAdult: true }, 403, corsHeaders);
     const salt = crypto.randomUUID();
     await putJson(env, accessToken, `parent_pins/${child}`, { salt, hash: await parentPinHash(pin, salt) });
     await patchJson(env, accessToken, `users/${child}`, { linkedParent: parent, parentalPin: null });
@@ -627,9 +646,7 @@ async function handleParentUnlink(req, env, corsHeaders) {
     if (!me || !me.linkedParent) return jsonResp({ error: 'Not linked' }, 409, corsHeaders);
     if (c.body.expired === true) {
       const bd = (await readJson(env, accessToken, `users_private/${child}/birthdate`)) || me.birthdate;
-      const born = new Date(String(bd || '') + 'T00:00:00Z');
-      born.setUTCFullYear(born.getUTCFullYear() + 18);
-      if (!(born.getTime() <= Date.now())) return jsonResp({ error: 'Still under 18' }, 403, corsHeaders);
+      if (!isAdult(bd)) return jsonResp({ error: 'Still under 18' }, 403, corsHeaders);
     } else {
       if (!(await takeSlot(env, 'parent_pin', String(child), 5, 5 * 60 * 1000))) return jsonResp({ error: 'Too many tries' }, 429, corsHeaders);
       const kept = await readJson(env, accessToken, `parent_pins/${child}`);
@@ -1243,8 +1260,11 @@ function gameUnits(top = []) {
   return units;
 }
 // Returns the cleaned text: cleaning a long article is the timer's biggest cost.
-const longer = (a, b) => { const x = plainNews(a), y = plainNews(b); return y.length > x.length ? y : x; };
-async function sourceItems(g, now) {
+// Image tags in some feeds run to thousands of characters: plainNews is slow on them and leaves them in
+// the text. So everything but line breaks and lists goes first, drawings with their contents.
+const feedText = s => plainNews(s.slice(0, 60000).replace(/<svg\b[\s\S]{0,9000}?<\/svg>|<(?!\/?(?:p|h\d|br|ul|ol|li|div)\b)[^>]{0,9000}>|&nbsp;/gi, ' ').slice(0, GAME_TEXT * 2));
+const longer = (a, b) => { const y = feedText(b); if (a.length <= y.length) return y; const x = feedText(a); return y.length > x.length ? y : x; };
+async function sourceItems(g, now, kept) {
   if (g.riot) {
     const html = await sourceText(g.riot + '/en-us/news/tags/patch-notes/');
     const data = JSON.parse(html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)[1]);
@@ -1268,9 +1288,12 @@ async function sourceItems(g, now) {
   const xml = await sourceText(g.feed);
   return xml.split(/<item[\s>]/).slice(1, GAME_ITEMS + 1).map(part => {
     const tag = n => xmlText((part.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>')) || [])[1]).trim();
+    const title = tag('title'), url = tag('link'), size = part.length;
+    const same = Object.values(kept || {}).find(k => k && k.size === size && k.url === url && k.title === title.slice(0, 160));
+    if (same) return { ...same, plain: true }; // cleaned on an earlier turn and not edited since
     const pictures = [...new Set([...part.matchAll(/<media:(?:content|thumbnail)[^>]*?\surl="([^"]+)"|<img[^>]*?\ssrc="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/g)]
       .map(m => xmlText(m[1] || m[2])))];
-    return { title: tag('title'), url: tag('link'), time: Date.parse(tag('pubDate')), text: longer(xmlText(tag('description')), tag('content:encoded')), // some feeds escape their text twice
+    return { title, url, size, time: Date.parse(tag('pubDate')), plain: true, text: longer(xmlText(tag('description')), tag('content:encoded')), // some feeds escape their text twice
       image: pictures[0], images: pictures.slice(1) };
   });
 }
@@ -1311,8 +1334,9 @@ async function igdbCovers(env) {
   _igdbCovers = { until: Date.now() + 24 * HOUR_MS, icons };
   return icons;
 }
-async function igdbInfo(env) {
-  const games = GAME_SOURCES.filter(g => !g.roblox && !IGDB_SKIP.includes(g.id));
+// Half the games a turn: all of them at once went over the free plan's processor time.
+async function igdbInfo(env, half) {
+  const games = GAME_SOURCES.filter(g => !g.roblox && !IGDB_SKIP.includes(g.id)).filter((g, i) => i % 2 === half);
   const found = await igdbAsk(env, 'name,summary,url,first_release_date,total_rating,total_rating_count,genres.name,platforms.abbreviation,cover.image_id,screenshots.image_id', games), info = {};
   for (const game of games) {
     const d = igdbMatch(found, game);
@@ -1335,23 +1359,23 @@ async function refreshGameNews(env, now) {
     } catch (e) { console.warn('roblox top', e.message); } // last month's list stays
   }
   const units = gameUnits((top && top.games) || []);
-  if (env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) units.push([{ id: 'igdb' }]);
+  if (env.IGDB_CLIENT_ID && env.IGDB_CLIENT_SECRET) units.push([{ id: 'igdb', half: 0 }], [{ id: 'igdb', half: 1 }]);
   const unit = units[Math.floor(now / (60 * 1000)) % units.length], g = unit[0];
   try {
     if (g.id === 'igdb') {
-      const info = await igdbInfo(env);
+      const info = await igdbInfo(env, g.half);
       // An empty answer keeps what was saved before.
-      if (Object.keys(info).length) await putJson(env, accessToken, 'game_news/_info', info);
+      if (Object.keys(info).length) await patchJson(env, accessToken, 'game_news/_info', info);
       return;
     }
-    const found = g.apple ? await appleItems(unit) : g.roblox ? await robloxItems(unit) : [[g, await sourceItems(g, now)]];
+    const found = g.apple ? await appleItems(unit) : g.roblox ? await robloxItems(unit) : [[g, await sourceItems(g, now, g.feed ? ((await readJson(env, accessToken, `game_news/${g.id}`).catch(() => null)) || {}).items : [])]];
     const saved = {};
     for (const [game, list] of found) {
       const items = list.map((n, at) => ({ title: String(n.title || '').slice(0, 160), url: httpsUrl(n.url),
-        time: Number(n.time) || now, text: plainNews(n.text), image: httpsUrl(n.image || (at === 0 ? game.picture : '')),
+        time: Number(n.time) || now, text: n.plain ? n.text : plainNews(n.text), image: httpsUrl(n.image || (at === 0 ? game.picture : '')),
         ...(n.images ? { images: n.images.map(httpsUrl).filter(Boolean).slice(0, GAME_SHOTS) } : {}),
         ...(n.facts ? { facts: String(n.facts).slice(0, 160) } : {}),
-        ...(n.about ? { about: true } : {}),
+        ...(n.about ? { about: true } : {}), ...(n.size ? { size: n.size } : {}),
         ...(n.credit ? { credit: n.credit } : {}) })).filter(n => n.title && n.url);
       if (items.length) saved[game.id] = { at: now, items };
     }
@@ -1446,7 +1470,7 @@ function plainNews(s) {
     .replace(/\{STEAM_[A-Z_]+\}\S*/g, ' ').replace(/\[\*\]|<li[^>]{0,200}>/gi, '\n• ')
     .replace(/\[\/?(?:p|h\d|list|olist|br)[^\]]{0,40}\]|<\/?(?:p|h\d|br|ul|ol|div)\b[^>]{0,200}>/gi, '\n')
     .replace(/\[\/?[a-z*][^\]]{0,200}\]/gi, ' ').replace(/<[^>]{0,200}>/g, ' ').replace(/https?:\/\/\S+/g, ' ')
-    .replace(/[^\S\n]+/g, ' ').replace(/ ?\n[\n ]*/g, '\n').replace(/• *\n/g, '• ').trim().slice(0, GAME_TEXT);
+    .replace(/[^\S\n]{2,}|[^\S \n]/g, ' ').replace(/ ?\n[\n ]*/g, '\n').replace(/• *\n/g, '• ').trim().slice(0, GAME_TEXT);
 }
 async function handleGameNews(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
