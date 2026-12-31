@@ -45,7 +45,7 @@ BLACKLIST_V2 = "1"
 #   wrangler secret put EMAILJS_TEMPLATE_ID
 #   wrangler secret put EMAILJS_PUBLIC_KEY
 #   wrangler secret put EMAILJS_PRIVATE_KEY
-#   wrangler secret put CLAUDE_DEPLOY_KEY   ← random key for /claude-deploy endpoint
+#   wrangler secret put DEPLOY_KEY          ← random key for /deploy endpoint
 #
 # To deploy:
 #   cd worker && wrangler deploy
