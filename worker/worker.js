@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-31-parent-pending-1';
+const WORKER_VERSION = '2026-12-31-parent-link-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -80,6 +80,12 @@ export default {
       }
       if (path === '/parent/pending' && req.method === 'POST') {
         return await handleParentPending(req, env, corsHeaders);
+      }
+      if (path === '/parent/link' && req.method === 'POST') {
+        return await handleParentLink(req, env, corsHeaders);
+      }
+      if (path === '/parent/unlink' && req.method === 'POST') {
+        return await handleParentUnlink(req, env, corsHeaders);
       }
       if (path === '/parent/decide' && req.method === 'POST') {
         return await handleParentDecide(req, env, corsHeaders);
@@ -588,6 +594,55 @@ async function handleParentPending(req, env, corsHeaders) {
   // account's own claim, so it only earns a prompt to prove it, never a name.
   const claimed = cleanEmail((privs[c.claims.number] || {}).email);
   return jsonResp({ children: [], needProof: waitingFor(claimed).length > 0 }, 200, corsHeaders);
+}
+// A parental PIN is kept where only the server can read it, and only the server checks it.
+async function parentPinHash(pin, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), { name: 'PBKDF2' }, false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function handleParentLink(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const child = Number(c.claims.number), parent = Number(c.body.parentNumber), pin = String(c.body.pin || '');
+  if (!Number.isInteger(parent) || parent < 1 || parent === child || !/^\d{4,8}$/.test(pin)) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  try {
+    const me = await readJson(env, accessToken, `users/${child}`);
+    const other = await readJson(env, accessToken, `users/${parent}`);
+    if (!me || !other || other.deleted) return jsonResp({ error: 'No account found' }, 404, corsHeaders);
+    if (me.linkedParent) return jsonResp({ error: 'Already linked' }, 409, corsHeaders);
+    const salt = crypto.randomUUID();
+    await putJson(env, accessToken, `parent_pins/${child}`, { salt, hash: await parentPinHash(pin, salt) });
+    await patchJson(env, accessToken, `users/${child}`, { linkedParent: parent, parentalPin: null });
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
+}
+// Ends a link the account made itself: with the PIN, or once the account holder is 18.
+async function handleParentUnlink(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const child = Number(c.claims.number);
+  try {
+    const me = await readJson(env, accessToken, `users/${child}`);
+    if (!me || !me.linkedParent) return jsonResp({ error: 'Not linked' }, 409, corsHeaders);
+    if (c.body.expired === true) {
+      const bd = (await readJson(env, accessToken, `users_private/${child}/birthdate`)) || me.birthdate;
+      const born = new Date(String(bd || '') + 'T00:00:00Z');
+      born.setUTCFullYear(born.getUTCFullYear() + 18);
+      if (!(born.getTime() <= Date.now())) return jsonResp({ error: 'Still under 18' }, 403, corsHeaders);
+    } else {
+      if (!(await takeSlot(env, 'parent_pin', String(child), 5, 5 * 60 * 1000))) return jsonResp({ error: 'Too many tries' }, 429, corsHeaders);
+      const kept = await readJson(env, accessToken, `parent_pins/${child}`);
+      let right = false;
+      if (kept) right = await parentPinHash(String(c.body.pin || ''), kept.salt) === kept.hash;
+      // Links made before this route: the hash is still on the account record.
+      else if (me.parentalPin) right = await verifyPasswordHash(String(me.parentalPin).startsWith('v3$') ? String(c.body.derived || '') : String(c.body.pin || ''), me.parentalPin);
+      if (!right) return jsonResp({ error: 'That PIN is incorrect', wrongPin: true }, 403, corsHeaders);
+    }
+    await patchJson(env, accessToken, `users/${child}`, { linkedParent: null, parentalPin: null, restrictions: null });
+    await putJson(env, accessToken, `parent_pins/${child}`, null);
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
 }
 async function handleParentDecide(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
