@@ -7,7 +7,8 @@ sys.path.insert(0, "scripts")
 import csp_check as c
 real = c.VERCEL_JSON
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-    json.dump({"buildCommand": "for f in js/*.js; do echo '//built' >> $f; done"}, f)
+    # Python, so the same command runs under sh and under Windows cmd.
+    json.dump({"buildCommand": '''"%s" -c "import glob; [open(p,'a').write('//built') for p in glob.glob('js/*.js')]"''' % sys.executable}, f)
 before = open("js/consent.js", "rb").read()
 c.VERCEL_JSON = f.name
 built = c.built_stamps()

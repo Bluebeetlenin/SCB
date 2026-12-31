@@ -448,14 +448,32 @@ async function _parentWorker(route,body){
     return {ok:res.ok,status:res.status,data,error:data&&data.error};
   }catch(e){ return {ok:false,status:0,error:e&&e.message}; }
 }
+// The code that opened the list also signs the decisions made from it.
+let _parentProofKept=null;
+function _askParentToConfirm(){
+  const list=document.getElementById('parental-approval-list');
+  list.innerHTML='';
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0';
+  const text=document.createElement('div'); text.textContent='A child account is waiting for your approval.';
+  const btn=document.createElement('button'); btn.className='btn btn-sm'; btn.textContent='Confirm my email';
+  btn.onclick=async()=>{ _parentProofKept=await _parentProof(); if(_parentProofKept) await checkPendingChildApprovals(); };
+  row.appendChild(text); row.appendChild(btn); list.appendChild(row);
+  openModal('parental-approval-modal');
+}
 async function checkPendingChildApprovals(){
   if(!me||!me.email) return;
   try{
     let pending;
     if(isFeatureEnabled('private_parent_email',false)){
-      const r=await _parentWorker('parent/pending',{});
-      if(!r.ok){ console.warn('pending children check failed:',r.status,r.error); return; }
+      const r=await _parentWorker('parent/pending',{..._parentProofKept});
+      if(!r.ok){
+        console.warn('pending children check failed:',r.status,r.error);
+        if(_parentProofKept){ _parentProofKept=null; showToast('Couldn\'t confirm','Try again.'); }
+        return;
+      }
       pending=r.data.children||[];
+      if(!pending.length&&r.data.needProof){ _askParentToConfirm(); return; }
     }else{
       const users=await getUsers();
       pending=users.filter(u=>u.number!==me.number&&(u.parentEmail||'').toLowerCase()===me.email.toLowerCase()&&u.parentalConsentStatus==='pending');
@@ -496,11 +514,12 @@ async function _parentProof(){
   return {otpChallenge:sent.challenge,otpCode:code.replace(/\D/g,'')};
 }
 async function _decideChild(childNumber,decision){
-  const proof=await _parentProof();
+  const proof=_parentProofKept||await _parentProof();
   if(!proof) return;
   const approved=decision==='approved';
   const r=await _parentWorker('parent/decide',{childNumber,decision,...proof});
   if(!r.ok){
+    if(r.data&&r.data.needProof) _parentProofKept=null; // that code is used up: ask again next time
     showToast(approved?'Approval failed':'Failed',scbErr(approved?'SCB-FAM-03':'SCB-FAM-04',approved?'That account couldn\'t be approved.':'That account couldn\'t be denied.',(r.error||'')));
     return;
   }

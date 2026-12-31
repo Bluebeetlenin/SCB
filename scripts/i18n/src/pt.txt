@@ -758,3 +758,5 @@
 757|Amanhã
 758|Seus amigos aparecem aqui quando a lista de amigos carregar.
 759|Nada por agora. Os amigos aparecem quando ouvem música no Spotify ou jogam.
+760|Uma conta infantil está à espera da tua aprovação.
+761|Confirmar o meu e-mail

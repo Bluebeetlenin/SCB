@@ -100,7 +100,7 @@ const st=await p.evaluate(async()=>{
   const now=__fake.get(CONVOS_BIN+'/grp_77');
   return {error,refused,admins:now.admins,ids:Object.values(now.messages).map(m=>m.id).join('')};
 });
-ok(st.refused>0&&!st.error,'a refused stale save is redone, not lost: '+st.error);
+ok(!st.refused&&!st.error,'an out-of-date chat is merged before writing, so nothing stale is sent: '+st.error);
 ok(st.ids==='abc','the new message is added and the others stay: '+st.ids);
 ok(String(st.admins)==='2222,3333','the change someone else made is kept: '+st.admins);
 

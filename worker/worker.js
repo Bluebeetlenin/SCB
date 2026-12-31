@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-31-deploy-route-1';
+const WORKER_VERSION = '2026-12-31-parent-pending-1';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -570,14 +570,24 @@ async function handlePushNotify(req, env, corsHeaders) {
 async function handleParentPending(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
-  if (!c.email) return jsonResp({ children: [] }, 200, corsHeaders);
   let users, privs;
   try { users = usersFromRaw(await readJson(env, accessToken, 'users')); privs = (await readJson(env, accessToken, 'users_private')) || {}; }
   catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
-  const children = users
-    .filter(u => String(u.number) !== c.claims.number && u.parentalConsentStatus === 'pending' && parentEmailFor(u, privs[u.number]) === c.email)
+  const waitingFor = email => !email ? [] : users
+    .filter(u => String(u.number) !== c.claims.number && u.parentalConsentStatus === 'pending' && parentEmailFor(u, privs[u.number]) === email)
     .map(u => ({ number: u.number, name: u.name || '', accountTier: u.accountTier || '' }));
-  return jsonResp({ children }, 200, corsHeaders);
+  // A parent who has just proved a mailbox sees that mailbox's children.
+  if (c.body.googleCredential || c.body.otpChallenge) {
+    const proven = (await googleEmail(c.body.googleCredential)) || (await otpEmail(env, c.body));
+    if (!proven) return jsonResp({ error: 'Confirm your email with the code we send', needProof: true }, 403, corsHeaders);
+    return jsonResp({ children: waitingFor(proven) }, 200, corsHeaders);
+  }
+  const children = waitingFor(c.email);
+  if (children.length) return jsonResp({ children }, 200, corsHeaders);
+  // Most sign-in tokens carry no email now. The private record's address is the
+  // account's own claim, so it only earns a prompt to prove it, never a name.
+  const claimed = cleanEmail((privs[c.claims.number] || {}).email);
+  return jsonResp({ children: [], needProof: waitingFor(claimed).length > 0 }, 200, corsHeaders);
 }
 async function handleParentDecide(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);

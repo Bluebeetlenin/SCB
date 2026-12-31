@@ -758,5 +758,7 @@
  "Today": "今日",
  "Tomorrow": "明日",
  "Your friends show up here once the friends list loads.": "フレンドリストが読み込まれると、ここにフレンドが表示されます。",
- "Nothing right now. Friends show up when they play music on Spotify or a game.": "今は何もありません。フレンドがSpotifyで音楽を聴くか、ゲームをすると表示されます。"
+ "Nothing right now. Friends show up when they play music on Spotify or a game.": "今は何もありません。フレンドがSpotifyで音楽を聴くか、ゲームをすると表示されます。",
+ "A child account is waiting for your approval.": "お子様のアカウントが承認を待っています。",
+ "Confirm my email": "メールアドレスを確認する"
 }

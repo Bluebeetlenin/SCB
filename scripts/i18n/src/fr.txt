@@ -758,3 +758,5 @@
 757|Demain
 758|Vos amis apparaîtront ici une fois la liste d’amis chargée.
 759|Rien pour le moment. Les amis apparaissent quand ils écoutent de la musique sur Spotify ou jouent.
+760|Un compte enfant attend ton approbation.
+761|Confirmer mon e-mail
