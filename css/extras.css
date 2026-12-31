@@ -1,13 +1,7 @@
 /* Friends, holiday looks and animated emoji. Loaded before polish.css. */
 
 /* ── HOLIDAY PROP ON THE LOGO ── */
-.occ-prop{display:inline-block;line-height:0;pointer-events:none}
-.occ-prop svg{width:100%;height:100%;display:block}
-.occ-on-bar{width:17px;height:17px;margin-left:-15px;margin-top:-13px;margin-right:-2px;flex:none;position:relative;z-index:1}
 #scb-splash-logo{position:relative}
-#scb-splash-logo .occ-prop{position:absolute;width:45%;height:45%;top:-8%;right:-14%}
-.lp-brand .occ-prop{width:24px;height:24px}
-.lp-brand .occ-prop svg{width:24px;height:24px}
 :root.occ #landing-page{--lp-accent:var(--accent)}
 
 /* ── HOLIDAY COLOURS (generated; a theme the person picked still wins) ── */
@@ -146,3 +140,4 @@ scb-t{font-size:0}
 .settings-credit a{color:var(--muted);text-decoration:none}
 .settings-credit a:hover{text-decoration:underline}
 .lp-credit{font-size:11px}
+.occ-art image{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}

@@ -195,7 +195,7 @@ function _scbPopulateSoundSelects(){
 function sendNotif(title,body,convoKey){
   if(shouldSuppressNotifications()) return;
   if(!('Notification' in window)||Notification.permission!=='granted'||!document.hidden) return;
-  const icon='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text y="26" font-size="28">☁</text></svg>';
+  const icon='/favicon.svg';
   const options={body,icon,data:{convoKey:convoKey||null}};
   if(convoKey){ options.tag='scb-'+convoKey; options.renotify=true; }
   const direct=()=>{

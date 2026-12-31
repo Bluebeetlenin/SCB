@@ -26,7 +26,7 @@ const ADMIN_HELP={
       ['badges_grant','Use Badges to give or take away a badge.']],words:['ban','shadow','verify','badge','devkey']},
   groups:{name:'Groups',what:'Groups and servers.',
     does:[[null,'Check a group that someone has reported.'],['groups_delete','Delete a group only if it breaks the rules. It cannot be undone.']],words:['devkey']},
-  reports:{name:'Reports',what:'What people have reported. Oldest open reports come first in your day.',
+  reports:{name:'Reports',what:'What people have reported. Deal with the oldest open ones first.',
     does:[[null,'Read the reason and the attached messages.'],[null,'Press View user to see their history.'],
       ['reports_resolve','Act if needed, then press Mark resolved.']],words:['report','resolve','devkey']},
   spam:{name:'Spam',what:'Accounts flagged for sending junk.',
@@ -66,11 +66,12 @@ function renderAdminHelp(tab){
   body.append(_helpEl('p','',help.what));
   const steps=_helpEl('ul');
   help.does.filter(([perm])=>!perm||hasPermission(perm)).forEach(([,text])=>steps.append(_helpEl('li','',text)));
-  body.append(_helpEl('strong','','What you can do here'),steps,_helpEl('strong','','Words used here (tap one)'));
+  const words=_helpEl('div','admin-words');
+  body.append(_helpEl('strong','','What you can do here'),steps,_helpEl('strong','','Words used here (tap one)'),words);
   help.words.forEach(key=>{
     const word=_helpEl('details','admin-word');
     word.append(_helpEl('summary','',ADMIN_WORDS[key][0]),_helpEl('p','',ADMIN_WORDS[key][1]));
-    body.append(word);
+    words.append(word);
   });
   // Your job: only the tabs your role can open.
   const mine=_helpEl('div','admin-help-tabs');
@@ -79,8 +80,21 @@ function renderAdminHelp(tab){
     go.type='button'; go.title=ADMIN_HELP[t].what; go.onclick=()=>switchAdminTab(t);
     mine.append(go);
   });
-  body.append(_helpEl('strong','','Your tabs'),mine);
+  const yours=_helpEl('details','admin-word');
+  yours.append(_helpEl('summary','','Your other tabs'),mine);
+  body.append(yours);
+  document.getElementById('admin-dash-content').scrollTop=0;
 }
+// Open until someone folds it away; the choice is remembered and can be undone.
+(function(){
+  const box=document.getElementById('admin-help');
+  if(!box) return;
+  try{ if(localStorage.getItem('scb_admin_help')==='closed') box.open=false; }catch(e){ /* private window: stays open */ }
+  box.addEventListener('toggle',()=>{
+    if(!box.open){ saveLocal('scb_admin_help','closed'); return; }
+    try{ localStorage.removeItem('scb_admin_help'); }catch(e){ /* nothing was saved */ }
+  });
+})();
 (function(){
   const before=switchAdminTab;
   switchAdminTab=function(tab){
