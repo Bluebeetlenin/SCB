@@ -11,7 +11,7 @@ const lbl = i => (i.labels || []).map(l => l.name || l);
 const clean = s => String(s || '').replace(/[\r\n]+/g, ' ').replace(/[<>`]/g, '').slice(0, 120);
 
 // Pure: turn raw facts into findings { severity, who, text }.
-// who: 'claude' (safe for me to do), 'owner' (needs Steve), 'check' (needs a look).
+// who: 'auto' (safe to do automatically), 'owner' (needs Steve), 'check' (needs a look).
 function buildFindings(f, now) {
   f = f || {};
   const out = [];
@@ -21,10 +21,10 @@ function buildFindings(f, now) {
   for (const r of f.runs || []) {
     if (!r || seen.has(r.name)) continue;
     seen.add(r.name);
-    if (r.conclusion === 'failure' || r.conclusion === 'timed_out') add('high', 'claude', 'Workflow "' + clean(r.name) + '" failed on its latest run.');
+    if (r.conclusion === 'failure' || r.conclusion === 'timed_out') add('high', 'auto', 'Workflow "' + clean(r.name) + '" failed on its latest run.');
   }
   // Open pull requests whose checks are red.
-  for (const p of f.prs || []) if (p && p.failing) add('medium', 'claude', 'PR #' + p.number + ' has failing checks: ' + clean(p.title));
+  for (const p of f.prs || []) if (p && p.failing) add('medium', 'auto', 'PR #' + p.number + ' has failing checks: ' + clean(p.title));
   // Live site facts.
   const live = f.live || {};
   if (live.reachable === false) add('high', 'check', 'The live site did not answer.');
@@ -38,8 +38,8 @@ function buildFindings(f, now) {
     const l = lbl(i);
     if (l.includes('hold')) continue;
     if (l.includes('needs-owner-ok')) add('medium', 'owner', 'Issue #' + i.number + ' waits for the owner\'s "do it": ' + clean(i.title));
-    else if (l.includes('auto-ok')) add('low', 'claude', 'Issue #' + i.number + ' is low risk and ready to build: ' + clean(i.title));
-    else if (l.includes('design')) add('low', 'check', 'Issue #' + i.number + ' needs a v0 design first: ' + clean(i.title));
+    else if (l.includes('auto-ok')) add('low', 'auto', 'Issue #' + i.number + ' is low risk and ready to build: ' + clean(i.title));
+    else if (l.includes('design')) add('low', 'check', 'Issue #' + i.number + ' needs a design first: ' + clean(i.title));
     else add('low', 'check', 'Issue #' + i.number + ' has no risk label yet: ' + clean(i.title));
   }
   const stalled = findStalled(f.issues || [], now, 7);
@@ -51,7 +51,7 @@ function buildFindings(f, now) {
 function formatReport(findings, partial) {
   const head = ['Triage report (read-only)', ''];
   if (!findings.length) return head.concat(['Nothing needs attention.']).concat(partial.length ? ['', 'Not checked: ' + partial.join('; ')] : []).join('\n');
-  const who = { claude: 'Claude can do it', owner: 'Needs the owner', check: 'Needs a look' };
+  const who = { auto: 'Safe to do automatically', owner: 'Needs the owner', check: 'Needs a look' };
   const lines = head.concat([findings.length + ' item' + (findings.length === 1 ? '' : 's') + ', most urgent first:', '']);
   for (const x of findings) lines.push('- **' + x.severity + '** · ' + who[x.who] + ' · ' + x.text);
   lines.push('', 'Not checked here: user feedback and any live data (needs the owner\'s approval first)' + (partial.length ? '; also: ' + partial.join('; ') : '') + '.');

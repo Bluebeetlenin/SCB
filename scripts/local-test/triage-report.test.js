@@ -14,9 +14,9 @@ const I = (n, labels, extra = {}) => ({ number: n, title: 'T' + n, updated_at: f
   }, now);
   ok(f[0].severity === 'high' && /Deploy/.test(f[0].text), 'a red workflow comes first');
   ok(f.filter(x => /Deploy/.test(x.text)).length === 1, 'only the latest run per workflow counts');
-  ok(f.some(x => x.who === 'owner' && /#2/.test(x.text)) && f.some(x => x.who === 'claude' && /#1 /.test(x.text)), 'owner and claude items are split by label');
+  ok(f.some(x => x.who === 'owner' && /#2/.test(x.text)) && f.some(x => x.who === 'auto' && /#1 /.test(x.text)), 'owner and claude items are split by label');
   ok(!f.some(x => /#3 /.test(x.text)), 'issues on hold are skipped');
-  ok(f.some(x => /no risk label/.test(x.text)) && f.some(x => /needs a v0 design/.test(x.text)), 'unlabelled and design issues are called out');
+  ok(f.some(x => /no risk label/.test(x.text)) && f.some(x => /needs a design/.test(x.text)), 'unlabelled and design issues are called out');
   ok(f.some(x => /idle for 7/.test(x.text)), 'stalled issues are counted');
   ok(f.some(x => /ban matching v2/.test(x.text) && x.who === 'owner'), 'ban matching v2 on is flagged for the owner');
   ok(f.some(x => /PR #5/.test(x.text)), 'a pull request with failing checks is listed');

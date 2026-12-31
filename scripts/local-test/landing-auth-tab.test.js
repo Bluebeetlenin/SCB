@@ -1,4 +1,4 @@
-// Landing page buttons open the right tab, and Turnstile errors are handled (from v0 branch v0/turnstile-error-callback).
+// Landing page buttons open the right tab, and Turnstile errors are handled.
 // Run: node scripts/local-test/landing-auth-tab.test.js
 const { chromium } = require('playwright'); const s = require('./serve'); const fs = require('fs');
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };

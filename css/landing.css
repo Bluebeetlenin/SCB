@@ -177,7 +177,7 @@
   .lp-banner{height:150px}
 }
 
-/* Old SCB energy: bold Inter, accent buttons, friendly and quick to read. Overrides the v0 mono/light-weight type. */
+/* Old SCB energy: bold Inter, accent buttons, friendly and quick to read. Overrides the mono/light-weight type. */
 #landing-page{--lp-mono:'Inter',system-ui,sans-serif;--lp-accent:#5A52D5}
 [data-theme="light"] #landing-page{--lp-accent:#5A52D5}
 #landing-page .lp-brand{font-family:'Inter',system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.3px;text-transform:none}

@@ -1,5 +1,5 @@
 // Runs a manual GitHub workflow on GitHub's machines and prints its result, so the gauntlet can do checks the
-// Claude sandbox cannot (real LiveKit media, other browsers, emulators). No secret is read or printed.
+// cloud sandbox cannot (real LiveKit media, other browsers, emulators). No secret is read or printed.
 // Usage: node scripts/remote-check.js <workflow-file.yml> [--ref scb/main] [--timeout-min 12]
 // Exit 0 = the run succeeded, 1 = it failed or timed out. Prints PASS/FAIL/WARN lines from the job log.
 const { execFileSync } = require('child_process');

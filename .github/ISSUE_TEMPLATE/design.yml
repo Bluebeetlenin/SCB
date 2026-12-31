@@ -1,11 +1,10 @@
 name: SCB design request
-description: A screen or look-and-feel change for v0 first, then ported to plain HTML.
+description: A screen or look-and-feel change for the plain-HTML app.
 labels: ["design"]
 body:
   - type: markdown
     attributes:
       value: |
-        v0 designs the screen. Claude ports it into the plain-HTML app on a v0/* branch labelled hold, and the owner merges by hand.
         Never paste passwords, keys, user data or private messages here.
   - type: textarea
     id: screen
@@ -17,15 +16,15 @@ body:
   - type: textarea
     id: brief
     attributes:
-      label: Notes for v0
-      description: Mood, examples, anything to avoid. The colours and hard rules are in V0_DESIGN_BRIEF.md.
+      label: Design notes
+      description: Mood, examples, anything to avoid.
   - type: textarea
     id: done
     attributes:
       label: Done when
       value: |
-        - [ ] v0 design agreed
-        - [ ] Ported to plain HTML (no React, data-act handlers, CSP rules)
+        - [ ] Design agreed
+        - [ ] Built in plain HTML (no React, data-act handlers, CSP rules)
         - [ ] Checked at 390px and desktop, dark and light, and in de and ar
         - [ ] Tests added
     validations:
