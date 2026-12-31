@@ -1070,6 +1070,8 @@ async function _startGroupKey(c,nums){
   }catch(e){ console.warn('group key not saved',e.message); }
   if(!saved) throw noKeyError('The encryption key for this chat couldn\'t be saved. Check your connection and try again.');
   c.wrappedKeys=saved; currentChat(c).wrappedKeys=saved;
+  const base=(_convosCacheSnapshot||[]).find(x=>x&&x.key===c.key);
+  if(base) base.wrappedKeys=JSON.parse(JSON.stringify(saved)); // already on the server
   delete _groupAesCache[c.key];
   const key=await getGroupAesKey(c);
   if(!key) throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
