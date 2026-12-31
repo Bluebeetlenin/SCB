@@ -2,6 +2,7 @@
 
 Dated notes moved out of CLAUDE.md. Search, do not read whole. Newer lines overrule older ones.
 
+- **Live rules read from Firebase (Dec 31 2026).** They are newer than any file here: 243 rules against 137 in `CALLS`. Older lines naming a repo file as the live set are out of date. The message save from #206 was tested against the live set on the emulator and passed.
 - **Parent link PIN on the server (Dec 31 2026, Worker `2026-12-31-parent-link-1`).** Linking and unlinking a parent go through `/parent/link` and `/parent/unlink`; the PIN is stored in `parent_pins` and checked there, five tries per five minutes. Links made earlier still open with their PIN. Test: `worker/test/parent-approval.test.mjs`.
 - Every Firebase `.on(...)` has an error callback (fixed Nov 2026). Keep it that way. `scripts/full-check.js` enforces it.
 - All dynamic `onclick=` strings in `innerHTML` were removed (Nov 2026). JS-built UI uses `data-act` + the delegated click handler at the end of Block F (before `init();`), or `.onclick =` when `stopPropagation` is needed.
