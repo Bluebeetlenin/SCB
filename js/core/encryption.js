@@ -488,7 +488,7 @@ const _decCache={};      // msgId -> {text, gif, poll}
 // instead of needing a full page reload to ever re-check.
 function _retryFailedDecryptions(){
   Object.keys(_decCache).forEach(id=>{ if(_decCache[id]&&_decCache[id].textFailed) delete _decCache[id]; });
-  _mtRetryMarks();
+  _mtRetryMarks(); gdRetry();
 }
 const _dmAesCache={};    // otherNumber -> CryptoKey
 const _groupAesCache={}; // convoKey -> CryptoKey
@@ -989,9 +989,9 @@ async function getConvoAesKey(c){
 // is in the public code. enc()/dec() remain for names and for reading old messages.
 function noKeyError(text){ const e=new Error(text); e.noKey=true; return e; }
 // Says why something was held back. False when the error is about something else.
-function toldNoKey(e){
+function toldNoKey(e,title){
   if(!e||!e.noKey) return false;
-  showToast('Not sent',scbErr('SCB-MSG-28',e.message));
+  showToast(title||'Not sent',scbErr('SCB-MSG-28',e.message));
   return true;
 }
 async function sealForChat(c,value){

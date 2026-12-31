@@ -543,6 +543,11 @@ async function submitNewGroup(){
         _groupKeyFor.set(bundle.groupKey,(bundle.wrapped[me.number]||{}).ct||'');
       }
     }catch(e){}
+    if(gdSeals()&&!(c.wrappedKeys||{})[me.number]){
+      contacts=contacts.filter(x=>x!==g); saveStorage();
+      err.textContent=scbErr('SCB-MSG-28','Your encryption key couldn\'t be loaded on this device. Check your connection, or sign out and in again.');
+      return;
+    }
     convosCache.push(c);
     await saveConvos();
     _syncInviteIndex(c);

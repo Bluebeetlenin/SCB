@@ -271,7 +271,7 @@ async function renderAdminGroupsTab(){
     const groups=all.filter(c=>c.type==='group'||(c.key&&c.key.startsWith('grp_')));
     if(!groups.length){ body.innerHTML='<div style="padding:10px;color:var(--muted)">No groups yet.</div>'; return; }
     body.innerHTML=groups.map(g=>{
-      const name=esc(g.name||g.key);
+      const name=esc(gdLocked(g)?g.key:g.name||g.key);
       const memberCount=(g.members||g.participants||[]).length;
       return '<div class="sb-item" style="border-radius:var(--r-sm)">'
         +'<div class="avatar" style="width:36px;height:36px;background:linear-gradient(135deg,#ca5010,#6264a0);color:#fff">👥</div>'
@@ -1360,7 +1360,7 @@ async function adminBackfillMemberSets(){
       for(const c of Object.values(convoData)){
         if(!c||!c.key) continue;
         _convoRoster(c).forEach(n=>{ idx[n+'/'+c.key]=true; });
-        if(c.isServer&&c.inviteCode) codes[c.inviteCode]=_inviteEntry(c);
+        if(c.isServer&&c.inviteCode&&c.name) codes[c.inviteCode]=_inviteEntry(c);
       }
       try{
         if(Object.keys(idx).length) await fbdb.ref(USER_CONVOS_BIN).update(idx);

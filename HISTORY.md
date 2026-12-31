@@ -319,3 +319,14 @@ Flag `seal_extras`. Everything happens in `js/core/messages.js` between the stor
 - Still visible to the service: who is in a chat, who wrote or reacted and when, and who has read what.
 Found on the way: other people's votes on an encrypted poll didn't show until you voted (the counts were remembered from the first look), and two moves at the same moment could lose one, because a board was merged like a list of names.
 Test: `sealed-marks.test.js`.
+
+## Jan 1 2027: group details encrypted (built, off)
+Flag `seal_groups`, independent of the other two. Code in `js/core/group-details.js`; loading goes through `_normalizeConvo`, saving through `saveConvos`.
+- One encrypted value per field, so two admins changing different things don't overwrite each other. The chat and field are inside; a value found anywhere else is ignored.
+- Only an admin's device encrypts, because the database lets nobody else change these. Opening a group is enough. The readable copy goes in the same write, after the encrypted one has been opened as a check.
+- Ids, order, role holders, member and admin numbers stay readable: the database checks them.
+- Without the key a group is called "Encrypted group" and the key is asked for. A new name that can't be encrypted is refused and put back; other chats still save.
+- After a key change the next admin to open the group encrypts the details again. Until then the old key, kept for members, still opens them. Someone who joins in between sees "Encrypted group" for that time.
+- Saved contact lists keep "Group" instead of the name, and a group's meeting no longer stores its name. A server with an invite code keeps a readable name in `invite_codes`, so people see what they join.
+- With the flag off again, encrypted groups stay encrypted. Older versions of the app show no name for them, so wait until devices have updated.
+Test: `sealed-groups.test.js`.

@@ -10,7 +10,7 @@ openChat = async function(c){
   // current conversation alone instead of opening an untabbed one.
   if(!addTabFor(c)) return;
   const r = await _origOpenChatForRestrictions(c);
-  if(c && c.type==='group') shareGroupKey(c.key).catch(e=>console.warn('sharing the group key failed',e));
+  if(c && c.type==='group') shareGroupKey(c.key).then(()=>gdTidy(c.key)).catch(e=>console.warn('sharing the group key failed',e));
   updateFavoriteMenuItem();
   renderTabBar();
   renderSuggestionBar([]);
@@ -131,7 +131,7 @@ function _scbMyConvoFingerprint(raw, myNumber){
 // One handler for both watchers. `raw` is a {<key>:convo} map.
 function _scbOnConvoRaw(raw){
   if(_scbRtTimer) clearTimeout(_scbRtTimer);
-  _scbRtTimer=setTimeout(()=>{ // 80ms — instant enough to feel live without hammering the renderer
+  const mine=_scbRtTimer=setTimeout(async()=>{ // 80ms — instant enough to feel live without hammering the renderer
     try{
       // Never overwrite local state while our own write is in flight or
       // while unsent messages are only held locally — those cases are the
@@ -140,6 +140,11 @@ function _scbOnConvoRaw(raw){
       if(!netOnline || outboxCount()>0) return;
       const fp=_scbMyConvoFingerprint(raw, me&&me.number);
       if(fp===_scbLastMyConvoFingerprint) return; // nothing this user is part of actually changed
+      const chats=scbRawChats(raw);
+      if(gdCold(chats)){
+        await gdWarm(chats);
+        if(_scbRtTimer!==mine||_saveConvosPending||!me) return; // something newer came in
+      }
       _scbLastMyConvoFingerprint=fp;
       _scbApplyConvoSnapshot(raw);
       syncContactsFromConvos();
