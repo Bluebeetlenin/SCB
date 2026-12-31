@@ -307,3 +307,8 @@ Tests: `message-store.test.js` (`SCB_TEST_ENGINE=firefox` or `webkit` for the ot
 
 ## Jan 1 2027: forwarding copies the whole message
 `forwardToTarget()` copied only text and GIFs, so files, encrypted polls and events went out as empty text, and a message this device couldn't read was sent as its placeholder. `_forwardCopy()` now seals the content again for the new chat. A poll starts with no votes and belongs to the person who forwarded it. Games, view-once messages and unreadable ones are refused (`SCB-MSG-29`); in a bulk forward the others still go. Forwarding also follows the same account limits, blocks, approval hold and zero retention setting as typing. Test `forward.test.js`.
+
+## Jan 1 2027: sign-in and sign-up failures (daily inquiry)
+- A failed `/login-lookup`, or a code the server never judged, read as "incorrect" and counted toward the local lockout. `_emailLookupFailed` and `_codeNotChecked` keep the two apart.
+- A refused sign-up left `cc_me` holding the number, so a reload opened the app under it. `submitSetup` now saves only after `/signup/bootstrap` succeeds.
+- Test: `signin-outage.test.js`.

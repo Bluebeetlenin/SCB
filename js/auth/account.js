@@ -802,7 +802,6 @@ async function submitSetup(){
       me.parentEmail=parentEmail;
       me.parentalConsentStatus='pending';
     }
-    saveStorage();
     // Bootstrap the account record (number + createdAt) and its private pwd
     // hash through the Worker's own admin access, not a direct anonymous
     // write. The old direct write relied on a database rule exception with
@@ -825,9 +824,13 @@ async function submitSetup(){
         : bootstrap.taken
         ? scbErr('SCB-SIGNUP-12', `#${num} is taken. Try another.`)
         : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created. The server rejected the sign-up.');
+      // Nothing was made: a reload must not open the app under that number.
+      me=null; _loginRawPwd=null;
       return;
     }
     if(bootstrap.ok) me.createdAt = bootstrap.createdAt;
+    // Only now is the number this person's, so only now is it remembered on this device.
+    saveStorage();
     // Now upgrade to a custom auth token — the record exists, so the Worker can
     // verify the password (or Google credential) server-side. Every subsequent
     // write in registerOrUpdate() and launch() runs on the real custom session,
