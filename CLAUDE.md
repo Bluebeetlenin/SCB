@@ -39,7 +39,7 @@ Scripts are plain (non-module) files sharing one global scope. **Order matters**
 
 | Folder | Contents |
 |--------|----------|
-| `js/core/` | config, errors, diagnostics, encryption, data |
+| `js/core/` | config, errors, diagnostics, encryption, data, messages |
 | `js/auth/` | login, account, sign-in |
 | `js/chat/`, `js/calls/`, `js/social/` | conversations, messages, voice, profiles, groups |
 | `js/admin/`, `js/safety/`, `js/ui/`, `js/dashboard/` | admin, moderation, widgets, home |
@@ -152,6 +152,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Closed-app alerts: `js/ui/push.js`, `sw.js`, Worker `/push/*`, secret `VAPID_PRIVATE_JWK`. The push stays empty: never put names or text in it.
 - `script-src` names the exact CDN files. A new or upgraded script needs its path in `vercel.json`.
 - Everything a person sends goes through `sealForChat(chat, value)` in `js/core/encryption.js`. With no key it throws an error marked `noKey`: call `toldNoKey(e)` and keep what was typed. Never send with `enc()`, whose key is public; it is for names and old data (`guards.test.js` checks). After awaiting a key, add to `currentChat(c)`, because the record in memory may have been replaced.
+- Message store (`js/core/messages.js`, flag `msg_tree`, off until the owner turns it on): each message is its own record at `chat_messages/<chat>/<id>`. `c.messages` is still a plain list, but holds only what has been loaded, so never treat a missing message as deleted. For the whole chat use `mtAllMessages(c)`, for one message `mtOne`, for admin counts `mtAdminChats`. Test `message-store.test.js`.
 - Uploads are encrypted (`scbSealFile`), in pieces above 10 MB, and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
 - Start-up: a script in `<head>` shows the landing page at once to visitors who aren't signed in; everyone else gets the loading screen. Only `utilities`, `base`, `overrides` and `landing` CSS hold up the first screen. Other sheets are `media="print" class="scb-late"`, switched on by `js/landing.js`. Load big or rarely used scripts with `loadScriptOnce`. Test: `fast-start.test.js`.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.

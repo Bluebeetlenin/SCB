@@ -96,10 +96,12 @@ let _scbConvoWatchRef=null, _scbConvoWatchCb=null, _scbRtTimer=null;
 // snapshot straight from the listener rather than issuing a second fetch for
 // data we've already been handed. Keep the two in step if either changes.
 function _scbApplyConvoSnapshot(d){
-  convosCache=scbRawChats(d).filter(scbKeyOk);
-  convosCache.forEach(c=>{
+  const chats=scbRawChats(d).filter(scbKeyOk);
+  chats.forEach(c=>{
     try{ _normalizeConvo(c); }catch(e){ console.error('Failed to normalize conversation', c&&c.key, e); }
   });
+  _mtAttach(chats);
+  convosCache=chats;
 }
 // CONVOS_BIN is the whole app's conversation tree, not just this user's —
 // a `.on('value')` listener on it fires for EVERY write anywhere (someone
@@ -175,6 +177,7 @@ function _startIndexedRealtime(){
 }
 function startConvoRealtime(){
   if(_scbConvoWatchRef||_scbIdxListRef) return;
+  mtWatch(convosCache||[]);
   _scbLastMyConvoFingerprint=null; // force the first snapshot after (re)starting to always apply
   try{ if(_startIndexedRealtime()) return; }
   catch(e){ console.warn('indexed realtime unavailable, using the full watcher', e); stopConvoRealtime(); }
@@ -187,6 +190,7 @@ function startConvoRealtime(){
   }
 }
 function stopConvoRealtime(){
+  mtStopWatching();
   try{ if(_scbConvoWatchRef&&_scbConvoWatchCb) _scbConvoWatchRef.off('value',_scbConvoWatchCb); }catch(e){}
   _scbConvoWatchRef=null; _scbConvoWatchCb=null;
   try{ if(_scbIdxListRef&&_scbIdxListCb) _scbIdxListRef.off('value',_scbIdxListCb); }catch(e){}

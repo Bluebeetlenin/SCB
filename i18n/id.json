@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Tekan Copy report dan kirim ke pemilik. Centang hanya disimpan di perangkat ini.",
  "Owner Tools": "Alat pemilik",
  "Dangerous tools kept for the owner.": "Alat berbahaya khusus pemilik.",
- "Read the warning on each tool before you press it.": "Baca peringatan di tiap alat sebelum menekannya."
+ "Read the warning on each tool before you press it.": "Baca peringatan di tiap alat sebelum menekannya.",
+ "You can only delete your own messages.": "Anda hanya dapat menghapus pesan Anda sendiri."
 }

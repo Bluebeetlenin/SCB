@@ -836,3 +836,4 @@
 835|Inhaber-Werkzeuge
 836|Gefährliche Werkzeuge, die dem Inhaber vorbehalten sind.
 837|Lies die Warnung bei jedem Werkzeug, bevor du darauf drückst.
+838|Du kannst nur deine eigenen Nachrichten löschen.

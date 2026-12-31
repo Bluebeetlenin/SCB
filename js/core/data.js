@@ -131,6 +131,7 @@ let removedContacts = {}; // key → true, persisted so sync never re-adds them
 // localStorage.clear() + a full reload, but that's not the only path to a new
 // session: this closes the gap for that case too.
 function resetLocalSessionState(){
+  mtReset();
   _removeBannerRow('sched-missed-banner');
   contacts = [];
   activeConvo = null;
@@ -372,7 +373,7 @@ async function putBin(path,data){
 // one-way downgrade for the rest of the session.
 let _sdkConnBad=false, _sdkConnCheckedAt=0;
 const SDK_RECHECK_MS=2*60*1000;
-async function _fetchFirebaseRest(path){
+async function _fetchFirebaseRest(path,q){
   // Not every path is world-readable without auth — `users` is, but e.g.
   // `conversations` requires the same anonymous Firebase Auth session the
   // SDK already carries (the app signs in anonymously at launch; see
@@ -386,11 +387,16 @@ async function _fetchFirebaseRest(path){
     const user=firebase.auth&&firebase.auth().currentUser;
     if(user) authParam='?auth='+encodeURIComponent(await user.getIdToken());
   }catch(e){}
-  const res=await fetch(firebaseConfig.databaseURL+'/'+path+'.json'+authParam);
+  const part=(k,v)=>v===undefined?'':'&'+k+'='+encodeURIComponent(JSON.stringify(v));
+  const query=q?part('orderBy',q.by)+part('startAt',q.from)+part('endAt',q.to)+part('limitToLast',q.last):'';
+  const params=authParam?authParam+query:query.replace('&','?');
+  const res=await fetch(firebaseConfig.databaseURL+'/'+path.split('/').map(encodeURIComponent).join('/')+'.json'+params,{signal:AbortSignal.timeout(20000)});
   if(!res.ok) throw new Error('REST fallback got HTTP '+res.status);
   return res.json();
 }
-async function _fbReadWithFallback(path,label){
+// q reads part of a list: {by, from, to, last}, see _mtQuery().
+async function _fbReadWithFallback(path,label,q){
+  const ref=()=>q?_mtQuery(path,q):fbdb.ref(path);
   const dueForRecheck=(Date.now()-_sdkConnCheckedAt)>SDK_RECHECK_MS;
   if(!_sdkConnBad||dueForRecheck){
     try{
@@ -398,23 +404,23 @@ async function _fbReadWithFallback(path,label){
       // fast-succeeding fallback below worth getting to quickly rather than
       // making someone wait out a long timeout on a connection that's
       // actually just blocked, not slow.
-      const snap=await _withFirebaseTimeout(fbdb.ref(path).get(),label,8000);
+      const snap=await _withFirebaseTimeout(ref().get(),label,8000);
       _sdkConnBad=false;
       return snap.exists()?snap.val():null;
     }catch(e){
       // A refused chat or account read is an answer, not a broken connection.
-      if(/^(conversations|users)(\/|$)/.test(path)&&_isDenied(e)) throw e;
+      if(/^(conversations|chat_messages|users)(\/|$)/.test(path)&&_isDenied(e)) throw e;
       _sdkConnBad=true; _sdkConnCheckedAt=Date.now();
-      try{ return await _fetchFirebaseRest(path); }
+      try{ return await _fetchFirebaseRest(path,q); }
       catch{ throw e; } // REST failed too — surface the SDK's original error, it's the more informative one
     }
   }
   try{
-    return await _fetchFirebaseRest(path);
+    return await _fetchFirebaseRest(path,q);
   }catch(e){
     // REST failed too this time — give the SDK one more real shot before giving up
     try{
-      const snap=await _withFirebaseTimeout(fbdb.ref(path).get(),label,8000);
+      const snap=await _withFirebaseTimeout(ref().get(),label,8000);
       _sdkConnBad=false;
       return snap.exists()?snap.val():null;
     }catch(e2){ throw e2; }
@@ -1118,7 +1124,7 @@ function lookupUser(num){const n=Number(num);return usersCache.find(u=>Number(u.
 // -- CONVOS --------------------------------------------------------------------
 // A chat is saved as one record, so it keeps its newest messages only.
 const CHAT_KEEP=500;
-function trimChat(c){ if(c.messages.length>CHAT_KEEP) c.messages.splice(0,c.messages.length-CHAT_KEEP); }
+function trimChat(c){ if(!mtUses(c)&&c.messages.length>CHAT_KEEP) c.messages.splice(0,c.messages.length-CHAT_KEEP); }
 function dmKey(a,b){return 'dm_'+[Number(a),Number(b)].sort((x,y)=>x-y).join('_');}
 // -- RECORD CLEANING -----------------------------------------------------------
 // Another client can write almost anything into a chat or account record, so the
@@ -1419,6 +1425,7 @@ async function getConvos(){
   }
   // With the 'convo_index' flag on, load only this user's own chats. Anything
   // unexpected returns null and the whole-tree read below runs as before.
+  const decided=mtDecide();
   const viaIndex=await _loadOwnConvosViaIndex();
   let val=viaIndex, indexed=!!viaIndex;
   if(!val){
@@ -1433,13 +1440,15 @@ async function getConvos(){
   _convoIndexActive=indexed;
   if(!indexed) _backfillConvoIndexOnce(val);
   // Strip falsy slots (Firebase can introduce null gaps in arrays)
-  convosCache=scbRawChats(val).filter(scbKeyOk);
-  convosCache.forEach(c=>{
+  const chats=scbRawChats(val).filter(scbKeyOk);
+  chats.forEach(c=>{
     // Wrapped per-conversation: a bug or corrupted field in one conversation
     // (e.g. a group's malformed data) must never block loading/opening any
     // other conversation just because they're normalized in the same pass.
     try{ _normalizeConvo(c); }catch(e){ console.error('Failed to normalize conversation',c&&c.key,e); }
   });
+  await decided; await mtFill(chats);
+  convosCache=chats;
   // See getUsers()'s matching comment: callers mutate convosCache's objects
   // in place, so it can't double as saveConvos()'s "before" baseline — keep
   // a separate deep-cloned snapshot frozen at fetch time (post-normalize,
@@ -1496,6 +1505,8 @@ function _mergeConvo(before,mine,server){
   const was=before||{};
   const {messages:_w,...wasRest}=was, {messages:_m,...mineRest}=mine, {messages:_s,...serverRest}=server;
   const out=_merge3(wasRest,mineRest,serverRest);
+  // Stored one by one: any old copies on the chat record stay as they are.
+  if(mtUses(mine)){ if(server.messages!==undefined) out.messages=server.messages; return out; }
   const B=_messagesById(was), M=_messagesById(mine), S=_messagesById(server);
   const msgs=[];
   for(const [id,m] of S){
@@ -1511,6 +1522,7 @@ function _mergeConvo(before,mine,server){
 // What the merge brought back from other people goes into the open chat too,
 // and into the baseline, so the next save doesn't count it as ours.
 function _adoptOthers(sent,saved){
+  if(!sent||mtUses(sent)) return;
   const i=convosCache.findIndex(c=>c&&c.key===sent.key);
   if(i<0) return;
   const c=convosCache[i];
@@ -1611,7 +1623,7 @@ function saveConvos(){
         // since nothing here ever mutates it) sidesteps that entirely, the
         // same fix as saveUsers()/saveReports().
         const prevByKey=new Map((_convosCacheSnapshot||[]).filter(c=>c&&c.key).map(c=>[c.key,c]));
-        const convoUpdates={};
+        const convoUpdates={}, ownList=[]; // ownList: chats whose messages are stored one by one
         for(const c of toSave){
           if(!c||!c.key) continue;
           const before=prevByKey.get(c.key);
@@ -1619,8 +1631,19 @@ function saveConvos(){
           // leave out chats you aren't in. Membership before the change counts,
           // or leaving a group could never be saved.
           if(!_maySaveConvo(c,before)) continue;
+          if(mtUses(c)){
+            const {messages,...details}=c, {messages:_old,...beforeDetails}=before||{};
+            if(!before||JSON.stringify(beforeDetails)!==JSON.stringify(details)) convoUpdates[c.key]=details;
+            if(mtMine(c)||mtMine(before)) ownList.push({c,messages:messages||[],early:mtMine(before)});
+            continue;
+          }
           if(!before||JSON.stringify(before)!==JSON.stringify(c)) convoUpdates[c.key]=c;
         }
+        // Messages go first where you already are a member, so "Sam left" is saved
+        // before you are out. In a new chat the chat has to exist first.
+        let failed=null;
+        const saveLists=early=>Promise.all(ownList.filter(x=>!!x.early===early).map(x=>mtSaveChat(x.c,x.messages).catch(e=>{ failed=e; })));
+        await saveLists(true);
         // New chats are written as they are. Ones already on the server are
         // merged into its copy inside a transaction, so nothing sent by someone
         // else in the meantime is overwritten.
@@ -1637,7 +1660,6 @@ function saveConvos(){
           if(!/permission_denied/i.test(String((e&&(e.code||e.message))||''))) throw e;
           await _saveConvosOneByOne(fresh,prevByKey);
         }
-        let failed=null;
         await Promise.all(changed.map(async([key,mine])=>{
           try{
             const r=await fbdb.ref(CONVOS_BIN+'/'+key).transaction(server=>server===null?null:_mergeConvo(prevByKey.get(key),mine,server));
@@ -1647,12 +1669,13 @@ function saveConvos(){
             _adoptOthers(sent.find(c=>c&&c.key===key),saved);
           }catch(e){
             // An old chat may be writable but not readable here: write it as before.
-            if(/permission_denied/i.test(String((e&&(e.code||e.message))||''))){
+            if(!mtUses(mine)&&/permission_denied/i.test(String((e&&(e.code||e.message))||''))){
               try{ await fbdb.ref(CONVOS_BIN).update({[key]:mine}); return; }catch(e2){ failed=e2; }
             } else failed=e;
             delete convoUpdates[key];
           }
         }));
+        await saveLists(false);
         if(failed) throw failed;
         _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
         _convosCacheSnapshot=sent;
@@ -1660,6 +1683,7 @@ function saveConvos(){
         _saveConvosPending=null; _convosDirty=false;
         resolve(); }
       catch(e){ _saveConvosPending=null; reject(e); }
+      if(_mtDirty.size) _mtChanged(); // what arrived while this was being written
     },350);
   });
   return _saveConvosPending;
@@ -1836,7 +1860,7 @@ async function flushOutbox(){
       const idsForKey=ob[key]||[];
       const missingIds=[];
       idsForKey.forEach(id=>{
-        const m=c.messages.find(x=>x.id===id);
+        const m=mtRefused(id)?null:c.messages.find(x=>x.id===id);
         if(m) delete m.pending;
         else missingIds.push(id);
       });

@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Bonyeza Copy report umtumie mmiliki. Alama huhifadhiwa kwenye kifaa hiki tu.",
  "Owner Tools": "Zana za mmiliki",
  "Dangerous tools kept for the owner.": "Zana hatari zilizotengwa kwa mmiliki.",
- "Read the warning on each tool before you press it.": "Soma onyo la kila zana kabla ya kuibonyeza."
+ "Read the warning on each tool before you press it.": "Soma onyo la kila zana kabla ya kuibonyeza.",
+ "You can only delete your own messages.": "Unaweza kufuta ujumbe wako mwenyewe tu."
 }

@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "按 Copy report 并发给所有者。勾选只保存在本设备上。",
  "Owner Tools": "所有者工具",
  "Dangerous tools kept for the owner.": "仅供所有者使用的危险工具。",
- "Read the warning on each tool before you press it.": "按下任何工具前先阅读其警告。"
+ "Read the warning on each tool before you press it.": "按下任何工具前先阅读其警告。",
+ "You can only delete your own messages.": "你只能删除自己的消息。"
 }

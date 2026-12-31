@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-31-parent-link-2';
+const WORKER_VERSION = '2026-12-31-message-store';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -150,6 +150,9 @@ export default {
       }
       if (path === '/migrate/pwd' && req.method === 'POST') {
         return await handleMigratePwd(req, env, corsHeaders);
+      }
+      if (path === '/migrate/messages' && req.method === 'POST') {
+        return await handleMigrateMessages(req, env, corsHeaders);
       }
       if (path === '/admin/self-destruct' && req.method === 'POST') {
         return await handleSelfDestruct(req, env, corsHeaders);
@@ -2610,6 +2613,116 @@ async function handleMigratePwd(req, env, corsHeaders) {
     if (changed) { try { await patchRoot(env, accessToken, up); } catch (e) { failed = changed; changed = 0; } }
     await putJson(env, accessToken, 'migration/pwd', null);
     return jsonResp({ ok: failed === 0, mode, changed, failed }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
+}
+// Moves chat messages from the list on each chat to one record per message (chat_messages/<chat>/<id>).
+// A few chats per call, so each call stays inside the free plan's limits: the caller passes `next` back
+// as `after` until `done`. migration/messages/<chat> remembers which messages were already taken, so
+// copying again only adds new ones and never brings back one deleted since.
+const MSG_MOVE_CHATS = 5, MSG_MOVE_MESSAGES = 400;
+const safeKey = s => String(s).replace(/[%.#$\/\[\]\u0000-\u001f\u007f]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+const plainKey = s => String(s).replace(/%([0-9A-F]{2})/g, (all, h) => String.fromCharCode(parseInt(h, 16)));
+const asList = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+const asSet = v => { const o = {}; for (const n of asList(v)) if (n !== null && n !== undefined) o[n] = true; return o; };
+const setList = o => o && typeof o === 'object' ? Object.keys(o).filter(k => o[k]).map(k => /^\d{1,15}$/.test(k) && !/^0\d/.test(k) ? Number(k) : k) : [];
+const chatPath = k => encodeURIComponent(k);
+// The same shape the app writes (mtEncode in js/core/messages.js); the test compares the two.
+function storedMessage(m) {
+  const o = JSON.parse(JSON.stringify(m));
+  delete o.pending;
+  o.time = Number(o.time) || 1;
+  if (o.from === undefined || o.from === null) o.from = 0;
+  o.seen = asSet(o.seen);
+  const reactions = {};
+  for (const [emoji, who] of Object.entries(o.reactions || {})) reactions[safeKey(emoji)] = asSet(who);
+  o.reactions = reactions;
+  const poll = o.cpoll || o.poll, votes = {};
+  if (poll && typeof poll === 'object') asList(poll.options).forEach((opt, i) => { if (opt && typeof opt === 'object') { votes['o' + i] = asSet(opt.votes); delete opt.votes; } });
+  o.votes = votes;
+  o.o = (o.channelId || 'general') + '|' + o.time;
+  return o;
+}
+function listedMessage(id, stored) {
+  const m = JSON.parse(JSON.stringify(stored));
+  m.id = plainKey(id); m.seen = setList(m.seen);
+  if (m.reactions) m.reactions = Object.fromEntries(Object.entries(m.reactions).map(([e, who]) => [plainKey(e), setList(who)]));
+  const poll = m.cpoll || m.poll;
+  if (poll && typeof poll === 'object') { poll.options = asList(poll.options).filter(Boolean); poll.options.forEach((opt, i) => { opt.votes = setList((m.votes || {})['o' + i]); }); }
+  delete m.votes; delete m.o;
+  return m;
+}
+// Old messages by their new key. One without an id gets the same made-up id every time.
+function oldMessages(chat) {
+  const out = new Map();
+  asList(chat && chat.messages).forEach((m, i) => { if (m && typeof m === 'object') { const id = m.id !== undefined && m.id !== null && m.id !== '' ? String(m.id) : 'old_' + (Number(m.time) || 0) + '_' + i; out.set(safeKey(id), { ...m, id }); } });
+  return out;
+}
+async function shallowKeys(env, accessToken, path) {
+  const r = await fetch(`${dbBaseUrl(env)}/${path}.json?shallow=true&access_token=${accessToken}`);
+  if (!r.ok) throw new Error('read failed: ' + path);
+  return Object.keys((await r.json()) || {});
+}
+async function handleMigrateMessages(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  const mode = String(c.body.mode || ''), after = String(c.body.after || '');
+  if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
+  try {
+    if (mode !== 'dry' && !(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
+    const keys = (await shallowKeys(env, accessToken, 'conversations')).filter(k => k !== 'conversations').sort();
+    const todo = keys.filter(k => k > after);
+    const sum = { chats: 0, old: 0, moved: 0, toCopy: 0, changed: 0, failed: 0, notSafe: 0, noMembers: 0 };
+    let next = after, handled = 0;
+    for (const k of todo) {
+      if (sum.chats >= MSG_MOVE_CHATS || (handled && handled >= MSG_MOVE_MESSAGES)) break;
+      const chat = await readJson(env, accessToken, `conversations/${chatPath(k)}`);
+      next = k; sum.chats++;
+      if (!chat || typeof chat !== 'object') continue;
+      const old = oldMessages(chat);
+      const mark = (await readJson(env, accessToken, `migration/messages/${chatPath(k)}`)) || {};
+      const taken = mark.ids || {}, fresh = [...old.keys()].filter(id => !taken[id]);
+      handled += old.size; sum.old += old.size; sum.moved += Object.keys(taken).length;
+      if (mode === 'dry') { sum.toCopy += fresh.length; if (!chat.memberSet && !String(k).startsWith('dm_') && !asList(chat.participants).length && !asList(chat.members).length) sum.noMembers++; continue; }
+      const up = {}, base = `chat_messages/${k}/`;
+      try {
+        if (mode === 'copy') {
+          // After a restore the old list was in use again, so what it says goes.
+          const take = mark.restored ? [...old.keys()] : fresh;
+          for (const id of take) { up[base + id] = storedMessage(old.get(id)); up[`migration/messages/${k}/ids/${id}`] = true; }
+          if (mark.restored) {
+            const oldest = Math.min(...[...old.values()].map(m => Number(m.time) || 1));
+            const now = (await readJson(env, accessToken, `chat_messages/${chatPath(k)}`)) || {};
+            for (const [id, m] of Object.entries(now)) if (taken[id] && !old.has(id) && m && m.time >= oldest) { up[base + id] = null; sum.changed++; }
+            up[`migration/messages/${k}/restored`] = null;
+          }
+          if (!chat.memberSet) { const set = asSet(asList(chat.participants).length ? chat.participants : chat.members); if (Object.keys(set).length) up[`conversations/${k}/memberSet`] = set; }
+          up[`migration/messages/${k}/at`] = Date.now();
+          await patchRoot(env, accessToken, up);
+          const there = new Set(await shallowKeys(env, accessToken, `chat_messages/${chatPath(k)}`));
+          for (const id of take) { if (there.has(id)) sum.changed++; else sum.failed++; }
+        } else if (mode === 'strip') {
+          if (!chat.messages && chat.msgTree === true) continue;
+          if (old.size && (fresh.length || mark.restored || !mark.at)) { sum.notSafe++; continue; }
+          await patchRoot(env, accessToken, { [`conversations/${k}/messages`]: null, [`conversations/${k}/msgTree`]: true });
+          sum.changed += old.size;
+        } else {
+          const now = (await readJson(env, accessToken, `chat_messages/${chatPath(k)}`)) || {};
+          if (!mark.at && !Object.keys(now).length) continue; // never copied: its old list is still the only one
+          const list = Object.entries(now).filter(([, m]) => m && typeof m.time === 'number').map(([id, m]) => listedMessage(id, m)).sort((a, b) => a.time - b.time);
+          // Sent the old way since the last copy: only on the old list, so they stay.
+          for (const id of fresh) list.push(old.get(id));
+          list.sort((a, b) => (a.time || 0) - (b.time || 0));
+          up[`conversations/${k}/messages`] = list; up[`conversations/${k}/msgTree`] = null;
+          up[`migration/messages/${k}/at`] = Date.now();
+          up[`migration/messages/${k}/restored`] = true;
+          for (const m of list) up[`migration/messages/${k}/ids/${safeKey(m.id)}`] = true;
+          await patchRoot(env, accessToken, up);
+          sum.changed += list.length;
+        }
+      } catch (e) { sum.failed++; }
+    }
+    return jsonResp({ ok: sum.failed === 0, mode, ...sum, total: keys.length, next, done: !todo.length || next === todo[todo.length - 1] }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not complete' }, 502, corsHeaders); }
 }
 // A big backup outlasts the five-minute window, so the first page hands out a 30-minute pass

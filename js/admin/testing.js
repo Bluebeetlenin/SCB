@@ -264,9 +264,10 @@ const SCB_TEST_CMDS = {
   experimental:{ what:'experimental on | off', run:async(a)=>{ if(a!=='on'&&a!=='off') return 'Use: experimental on   or   experimental off'; setExperimentalMode(a==='on'); return 'Experimental mode '+a+'.'; } },
   health:{ what:'Live health: page, update banner, Worker', run:async()=>(await _fetchHealth()).map(r=>(r.pass?(r.warn?'WARN ':'PASS '):'FAIL ')+r.name+' — '+r.detail).join('\n') },
   break:{ what:'break offline|slow|workerDown|dbDenied on|off', run:async(a)=>{ const [n,v]=String(a||'').split(' '); if(!(n in SCB_BREAK)||(v!=='on'&&v!=='off')) return 'Use: break offline on   (offline, slow, workerDown, dbDenied)'; setBreak(n,v==='on'); return n+' '+v; } },
-  migrate:{ what:'migrate dry | copy | strip | restore (owner only): email and birth date move; migrate pwd ... for password hashes', run:async(a)=>{
+  migrate:{ what:'migrate dry | copy | strip | restore (owner only): email and birth date move; migrate pwd ... for password hashes; migrate messages ... for the message store', run:async(a)=>{
     if(!me||me.number!==ADMIN_NUMBER) return 'Owner only.';
     const mode=String(a||'').trim();
+    if(/^messages(\s|$)/.test(mode)) return _migrateMessages(mode.replace(/^messages\s*/,''));
     if(/^pwd(\s|$)/.test(mode)){
       // Password hashes off the shared user list (PASSWORD_HASH_PLAN.md). Counts only, never a hash.
       const pm=mode.replace(/^pwd\s*/,'');
@@ -721,4 +722,28 @@ function _renderHealthAndBreak(wrap){
 }
 
 // Every migration that changes data goes through here, so devkey.js can ask for the key.
-async function scbMigrateWrite(route,mode){ return _parentWorker(route,{mode}); }
+// Moves chat messages to one record each, a few chats per request. Counts only, never a message.
+async function _migrateMessages(text){
+  const [mode,from='']=String(text).trim().split(/\s+/);
+  const ask={copy:'Copy every chat message to the new store now? Nothing is removed, and messages already copied are skipped.',strip:'Remove the old copies of all messages now? Save an encrypted export first. "migrate messages restore" can put them back.',restore:'Put the messages in the new store back on the chats? Turn the msg_tree flag off afterwards.'};
+  if(mode!=='dry'&&!ask[mode]) return 'Use: migrate messages dry (count only), migrate messages copy, migrate messages strip (removes the old copies), migrate messages restore (puts them back)';
+  if(typeof _parentWorker!=='function') return 'Not available on this page.';
+  if(ask[mode]&&!window.confirm(ask[mode])) return 'Cancelled. Nothing was changed.';
+  const sum={}; let after=from, total='?', stop='';
+  for(let i=0;i<500;i++){
+    const r=mode==='dry'?await _parentWorker('migrate/messages',{mode,after}):await scbMigrateWrite('migrate/messages',mode,{after});
+    if(!r) return 'Cancelled. Nothing was changed.';
+    if(!r.ok||!r.data){ stop=(r.error||('error '+r.status))+'\nStopped part way. To carry on: migrate messages '+mode+(after?' '+after:''); break; }
+    Object.entries(r.data).forEach(([k,v])=>{ if(typeof v==='number'&&k!=='total') sum[k]=(sum[k]||0)+v; });
+    total=r.data.total;
+    if(r.data.done) break;
+    after=r.data.next;
+  }
+  const n=k=>sum[k]||0;
+  const lines=['Chats: '+n('chats')+' of '+total,'Messages on the old lists: '+n('old')];
+  if(mode==='dry') lines.push('Already copied: '+n('moved'),'Still to copy: '+n('toCopy'),'Groups with no members listed: '+n('noMembers'));
+  else lines.push('Changed: '+n('changed'),'Failed: '+n('failed'));
+  if(mode==='strip'&&n('notSafe')) lines.push('Left alone, not fully copied yet: '+n('notSafe')+'. Run: migrate messages copy');
+  return (stop?stop+'\n\nSo far:\n':mode+' '+(n('failed')?'finished with problems, run it again':'done')+'.\n')+lines.join('\n');
+}
+async function scbMigrateWrite(route,mode,more){ return _parentWorker(route,{mode,...more}); }

@@ -66,11 +66,15 @@ async function renderAdminAuditLog(){
 // reads the cache, never a fresh network call, so gating a feature behind a
 // flag costs nothing on the hot path. Owner Tools can flip a flag live —
 // every open tab picks it up on its next natural Firebase poll, no redeploy.
-let _featureFlagsCache={};
-async function loadFeatureFlags(){
+let _featureFlagsCache={}, _featureFlagsLoaded=false, _featureFlagsRead=null;
+function loadFeatureFlags(){
+  // Shared, so a second caller waits for the first read instead of starting another.
+  return _featureFlagsRead||(_featureFlagsRead=_readFeatureFlags().finally(()=>{ _featureFlagsRead=null; }));
+}
+async function _readFeatureFlags(){
   try{
-    const snap=await fbdb.ref('admin_site/feature_flags').get();
-    _featureFlagsCache=snap.val()||{};
+    const snap=await _withFirebaseTimeout(fbdb.ref('admin_site/feature_flags').get(),'Loading settings',6000);
+    _featureFlagsCache=snap.val()||{}; _featureFlagsLoaded=true;
   }catch(e){ console.warn('loadFeatureFlags failed:',e.message); }
 }
 function isFeatureEnabled(key,defaultValue){
@@ -263,7 +267,7 @@ async function renderAdminGroupsTab(){
   try{
     if(!convosCache) await getConvos();
     // With the chat index on, the cache holds only the admin's own chats.
-    const all=isFeatureEnabled('convo_index',false)?scbRawChats(await getBin(CONVOS_BIN)).filter(scbKeyOk).map(c=>{ _normalizeConvo(c); return c; }):(convosCache||[]);
+    const all=isFeatureEnabled('convo_index',false)?await mtAdminChats():(convosCache||[]);
     const groups=all.filter(c=>c.type==='group'||(c.key&&c.key.startsWith('grp_')));
     if(!groups.length){ body.innerHTML='<div style="padding:10px;color:var(--muted)">No groups yet.</div>'; return; }
     body.innerHTML=groups.map(g=>{
@@ -456,6 +460,8 @@ async function adminDeleteGroup(key){
     convosCache=convosCache.filter(c=>c&&c.key!==key);
     // Delete the specific conversation key — using Firebase remove() so only
     // that one record is touched, not the entire conversations path.
+    // Its messages first: whether you may delete them is decided by the chat.
+    if(_mtMode) await fbdb.ref(CHAT_MSGS_BIN+'/'+key).remove();
     await fbdb.ref(CONVOS_BIN+'/'+key).remove();
     _logAdminAction('delete_group',key).catch(()=>{});
     showToast('Group deleted','');
@@ -1073,7 +1079,7 @@ async function adminCleanFirebase() {
     for (const [convoId, convo] of Object.entries(convoData)) {
       if (!convo) continue;
       const hasMembers = Array.isArray(convo.members) && convo.members.length > 0;
-      const hasMessages = convo.messages && Object.keys(convo.messages).length > 0;
+      const hasMessages = mtUses(convo) || (convo.messages && Object.keys(convo.messages).length > 0); // the store keeps them elsewhere
       if (!hasMembers && !hasMessages) {
         convoPatches[`conversations/${convoId}`] = null;
         results.emptyConvosRemoved++;
@@ -1086,7 +1092,7 @@ async function adminCleanFirebase() {
           results.duplicateMembersFixed++;
         }
       }
-      if (!convo.messages) continue;
+      if (!convo.messages || mtUses(convo)) continue;
       const members = new Set(convo.members || []);
       for (const [msgId, msg] of Object.entries(convo.messages)) {
         if (!msg) continue;
@@ -1216,13 +1222,13 @@ async function adminDiagnoseFirebase() {
     for (const [convoId, convo] of Object.entries(convoData)) {
       if (!convo) continue;
       const hasMembers = Array.isArray(convo.members) && convo.members.length > 0;
-      const hasMessages = convo.messages && Object.keys(convo.messages).length > 0;
+      const hasMessages = mtUses(convo) || (convo.messages && Object.keys(convo.messages).length > 0); // the store keeps them elsewhere
       if (!hasMembers && !hasMessages) { results.emptyConvos++; continue; }
       if (Array.isArray(convo.members)) {
         const uniqueMembers = new Set(convo.members.map(m => String(m)));
         if (uniqueMembers.size !== convo.members.length) results.duplicateMembers++;
       }
-      if (!convo.messages) continue;
+      if (!convo.messages || mtUses(convo)) continue;
       const members = new Set(convo.members || []);
       for (const [msgId, msg] of Object.entries(convo.messages)) {
         if (!msg) continue;

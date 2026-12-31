@@ -836,3 +836,4 @@
 835|Zana za mmiliki
 836|Zana hatari zilizotengwa kwa mmiliki.
 837|Soma onyo la kila zana kabla ya kuibonyeza.
+838|Unaweza kufuta ujumbe wako mwenyewe tu.

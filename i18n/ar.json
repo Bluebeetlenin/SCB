@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "اضغط Copy report وأرسله إلى المالك. تُحفظ العلامات على هذا الجهاز فقط.",
  "Owner Tools": "أدوات المالك",
  "Dangerous tools kept for the owner.": "أدوات خطرة مخصصة للمالك.",
- "Read the warning on each tool before you press it.": "اقرأ التحذير على كل أداة قبل الضغط عليها."
+ "Read the warning on each tool before you press it.": "اقرأ التحذير على كل أداة قبل الضغط عليها.",
+ "You can only delete your own messages.": "يمكنك حذف رسائلك فقط."
 }

@@ -640,7 +640,7 @@ async function adminNuclearReset(){
     const usersToSave=myRecord?[myRecord]:[];
 
     // Delete each top-level path individually so partial failures are visible
-    const paths=['conversations','reports','calls','voice','races','syntax_meetings','feedback','updates'];
+    const paths=['conversations','chat_messages','reports','calls','voice','races','syntax_meetings','feedback','updates'];
     await Promise.all(paths.map(p=>fbdb.ref(p).remove().catch(e=>console.warn('Could not remove '+p,e))));
 
     // Save only the admin's own user record back (wipes all other accounts)
@@ -1307,8 +1307,7 @@ async function sendAdminWeeklyDigest(btn){
   if(!requirePermission('digest_send')) return;
   if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
   try{
-    const [users,convData,reports]=await Promise.all([getUsers(),getBin(CONVOS_BIN).catch(()=>({})),getReports().catch(()=>[])]);
-    const convos=(convData&&convData.conversations||[]).filter(Boolean);
+    const [users,convos,reports]=await Promise.all([getUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
     const now=Date.now(), weekMs=7*86400000;
     const activeWeek=users.filter(u=>u.lastSeen&&(now-u.lastSeen)<weekMs).length;
     const newWeek=users.filter(u=>u.createdAt&&(now-u.createdAt)<weekMs).length;
@@ -1369,8 +1368,7 @@ async function maybeAutoSendWeeklyDigest(){
 }
 async function sendAdminWeeklyDigestSilent(){
   if(!requireAdmin(true)) return;
-  const [users,convData,reports]=await Promise.all([getUsers(),getBin(CONVOS_BIN).catch(()=>({})),getReports().catch(()=>[])]);
-  const convos=(convData&&convData.conversations||[]).filter(Boolean);
+  const [users,convos,reports]=await Promise.all([getUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
   const now=Date.now(), weekMs=7*86400000;
   const activeWeek=users.filter(u=>u.lastSeen&&(now-u.lastSeen)<weekMs).length;
   const newWeek=users.filter(u=>u.createdAt&&(now-u.createdAt)<weekMs).length;
@@ -1469,8 +1467,7 @@ async function renderAdminOverviewTab(){
   const body=document.getElementById('admin-dashboard-body');
   body.innerHTML='<div style="padding:10px;color:var(--muted)">Loading stats…</div>';
   try{
-    const [users,convData,reports]=await Promise.all([getUsers(),getBin(CONVOS_BIN).catch(()=>({})),getReports().catch(()=>[])]);
-    const convos=(convData&&convData.conversations||[]).filter(Boolean);
+    const [users,convos,reports]=await Promise.all([getUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
     const now=Date.now();
     const dayMs=86400000;
 

@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Toque em Copy report e envie ao proprietário. As marcações ficam salvas só neste aparelho.",
  "Owner Tools": "Ferramentas do proprietário",
  "Dangerous tools kept for the owner.": "Ferramentas perigosas reservadas ao proprietário.",
- "Read the warning on each tool before you press it.": "Leia o aviso de cada ferramenta antes de tocar nela."
+ "Read the warning on each tool before you press it.": "Leia o aviso de cada ferramenta antes de tocar nela.",
+ "You can only delete your own messages.": "Você só pode apagar suas próprias mensagens."
 }

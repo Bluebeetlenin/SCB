@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Нажмите Copy report и отправьте владельцу. Отметки сохраняются только на этом устройстве.",
  "Owner Tools": "Инструменты владельца",
  "Dangerous tools kept for the owner.": "Опасные инструменты только для владельца.",
- "Read the warning on each tool before you press it.": "Прочитайте предупреждение у каждого инструмента, прежде чем нажимать."
+ "Read the warning on each tool before you press it.": "Прочитайте предупреждение у каждого инструмента, прежде чем нажимать.",
+ "You can only delete your own messages.": "Вы можете удалять только свои сообщения."
 }

@@ -6,6 +6,8 @@ function showCtxMenu(e,m){
   const editBtn=document.getElementById('ctx-edit-btn');
   const editable=m.from===me.number&&!msgHasGif(m)&&!msgFileData(m)&&!msgHasPoll(m)&&!m.evt&&!m.cevt&&!m.game;
   if(editBtn) editBtn.style.display=editable?'flex':'none';
+  const delBtn=document.querySelector('#ctx-menu [data-ctx-delete]');
+  if(delBtn) delBtn.style.display=canDeleteMsg(m)?'':'none';
   const pinBtn=document.getElementById('ctx-pin-btn');
   if(pinBtn){
     const c=convosCache&&activeConvo?convosCache.find(x=>x&&x.key===activeConvo.key):null;
@@ -25,6 +27,11 @@ function showCtxMenu(e,m){
   menu.style.left=Math.max(4,Math.min(e.clientX,window.innerWidth-mw-4))+'px';
   menu.style.top=Math.max(4,Math.min(e.clientY,window.innerHeight-mh-4))+'px';
   document.addEventListener('click',hideCtxMenu,{once:true});
+}
+// Where messages are stored one by one, yours are yours to delete, and a group's admins can delete any.
+function canDeleteMsg(m){
+  const c=convosCache&&activeConvo?convosCache.find(x=>x&&x.key===activeConvo.key):null;
+  return !c||!mtUses(c)||Number(m.from)===Number(me.number)||isGroupAdmin();
 }
 function hideCtxMenu(){document.getElementById('ctx-menu').style.display='none';}
 let replyingTo=null;
@@ -59,7 +66,7 @@ function ctxAction(action){
   else if(action==='delete'){
     if(!convosCache) return;
     const c=convosCache.find(x=>x&&x.key===activeConvo.key);
-    if(c){c.messages=c.messages.filter(m=>m.id!==ctxMsg.id);saveConvos().then(()=>renderMessages(c.messages)).catch(()=>{});}
+    if(c){c.messages=c.messages.filter(m=>m.id!==ctxMsg.id);saveConvos().then(()=>renderMessages(c.messages)).catch(e=>{ if(!mtUses(c)) return; lastMsgHash=''; renderMessages(currentChat(c).messages); showToast('Delete failed',scbErr('SCB-MSG-26','That message couldn\'t be deleted. The server rejected the write.',(e&&e.message)||'')); });}
   }
   else if(action==='select'){
     enterMsgSelectMode(ctxMsg.id);
@@ -119,6 +126,10 @@ async function togglePinMessage(msg){
   renderPinnedBanner(c);
   showToast(c.pinnedByChannel[key]?'Message pinned':'Message unpinned','');
 }
+// A pinned message can be older than what is loaded. undefined means it is on its way.
+function pinnedMessage(c,id,done){
+  return c.messages.find(x=>x.id===id)||(mtUses(c)?mtOne(c,id,done):null);
+}
 function renderPinnedBanner(c){
   const banner=document.getElementById('pinned-banner');
   if(!banner) return;
@@ -127,7 +138,8 @@ function renderPinnedBanner(c){
   const key=pinKeyFor(c);
   const pinnedId=c.pinnedByChannel[key];
   if(!pinnedId){ banner.style.display='none'; banner.innerHTML=''; return; }
-  const msg=c.messages.find(x=>x.id===pinnedId);
+  const msg=pinnedMessage(c,pinnedId,()=>{ if(activeConvo&&activeConvo.key===c.key) renderPinnedBanner(convosCache.find(x=>x&&x.key===c.key)); });
+  if(msg===undefined){ banner.style.display='none'; banner.innerHTML=''; return; } // still loading
   if(!msg){ banner.style.display='none'; banner.innerHTML=''; c.pinnedByChannel[key]=null; return; }
   const u=msg.from===me.number?me:(lookupUser(msg.from)||{});
   const preview=msgHasGif(msg)?'📎 GIF':msgHasPoll(msg)?('📊 '+((msgPollData(msg)||{}).question||'Poll')):(msgText(msg));
@@ -164,13 +176,14 @@ function scrollToLpSection(id){
   const top=target.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop-navH-16;
   scroller.scrollTo({top:Math.max(0,top),behavior:'smooth'});
 }
-function scrollToPinned(){
+async function scrollToPinned(){
   if(!activeConvo||!convosCache) return;
   const c=convosCache.find(x=>x&&x.key===activeConvo.key);
   if(!c) return;
   migratePinnedIfNeeded(c);
   const pinnedId=c.pinnedByChannel[pinKeyFor(c)];
   if(!pinnedId) return;
+  await mtShow(pinnedMessage(c,pinnedId));
   const wrap=document.getElementById('messages-wrap');
   const target=wrap.querySelector(`[data-msg-id="${pinnedId}"]`);
   if(target){
@@ -278,14 +291,24 @@ function msgSearchInput(q){
   clearTimeout(msgSearchDebounce);
   msgSearchDebounce=setTimeout(()=>runMsgSearch(q.trim()),200);
 }
-function runMsgSearch(q){
+let _msgSearchFound=new Map();
+async function runMsgSearch(q){
   clearMsgSearchHighlights();
   msgSearchResults=[];msgSearchIdx=-1;
   if(!q||!activeConvo||!convosCache){updateMsgSearchCount();return;}
   const c=convosCache.find(x=>x&&x.key===activeConvo.key);
   if(!c||!c.messages) {updateMsgSearchCount();return;}
   const ql=q.toLowerCase();
-  c.messages.forEach(m=>{
+  let list=c.messages;
+  if(mtHasOlder(c,activeChannelId)){
+    try{ list=await mtAllMessages(c); await decryptConvoMessages({...c,messages:list}); }
+    catch(e){ console.warn('older messages not searched',e&&e.message); }
+    const box=document.getElementById('msg-search-input');
+    if(!activeConvo||activeConvo.key!==c.key||(box&&box.value.trim()!==q.trim())) return; // moved on meanwhile
+    list=list.filter(m=>activeConvo.type!=='group'||(m.channelId||'general')===(activeChannelId||'general'));
+  }
+  _msgSearchFound=new Map(list.map(m=>[m.id,m])); msgSearchResults=[];
+  list.forEach(m=>{
     if(!m.gif&&!m.poll){
       const txt=(msgText(m)).toLowerCase();
       if(txt.includes(ql)) msgSearchResults.push(m.id);
@@ -309,10 +332,11 @@ function msgSearchNav(dir){
   jumpToMsgSearchResult();
   updateMsgSearchCount();
 }
-function jumpToMsgSearchResult(){
+async function jumpToMsgSearchResult(){
   if(msgSearchIdx<0||msgSearchIdx>=msgSearchResults.length) return;
   document.querySelectorAll('.msg-search-current').forEach(el=>el.classList.remove('msg-search-current'));
   const id=msgSearchResults[msgSearchIdx];
+  await mtShow(_msgSearchFound.get(id));
   const wrap=document.getElementById('messages-wrap');
   const bubble=wrap.querySelector(`[data-msg-id="${id}"] .bubble`);
   if(bubble){
@@ -498,8 +522,9 @@ async function exportAllData(){
     for(const c of contacts){
       const conv=convosCache.find(x=>x&&x.key===c.key);
       if(!conv||!conv.messages||!conv.messages.length) continue;
-      try{ await decryptConvoMessages(conv); }catch(e){}
-      const messages=conv.messages.map(m=>{
+      const all=await mtAllMessages(conv);
+      try{ await decryptConvoMessages({...conv,messages:all}); }catch(e){}
+      const messages=all.map(m=>{
         const u=m.from===me.number?me:(lookupUser(m.from)||{});
         let content;
         if(msgHasGif(m)) content='[GIF: '+(msgGifUrl(m)||'')+']';

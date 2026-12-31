@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Copy report दाबून मालकाला पाठवा. खुणा फक्त या उपकरणावर साठतात.",
  "Owner Tools": "मालकाची साधने",
  "Dangerous tools kept for the owner.": "मालकासाठी राखीव धोकादायक साधने.",
- "Read the warning on each tool before you press it.": "कोणतेही साधन दाबण्यापूर्वी त्याचा इशारा वाचा."
+ "Read the warning on each tool before you press it.": "कोणतेही साधन दाबण्यापूर्वी त्याचा इशारा वाचा.",
+ "You can only delete your own messages.": "तुम्ही फक्त तुमचे स्वतःचे संदेश हटवू शकता."
 }

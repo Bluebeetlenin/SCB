@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Copy report を押して所有者に送ります。チェックはこの端末にのみ保存されます。",
  "Owner Tools": "所有者ツール",
  "Dangerous tools kept for the owner.": "所有者専用の危険なツール。",
- "Read the warning on each tool before you press it.": "各ツールは警告を読んでから押してください。"
+ "Read the warning on each tool before you press it.": "各ツールは警告を読んでから押してください。",
+ "You can only delete your own messages.": "削除できるのは自分のメッセージだけです。"
 }

@@ -836,3 +836,4 @@
 835|Alat pemilik
 836|Alat berbahaya khusus pemilik.
 837|Baca peringatan di tiap alat sebelum menekannya.
+838|Anda hanya dapat menghapus pesan Anda sendiri.

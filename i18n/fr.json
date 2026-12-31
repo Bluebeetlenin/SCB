@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Appuie sur Copy report et envoie-le au propriétaire. Les coches sont enregistrées sur cet appareil uniquement.",
  "Owner Tools": "Outils du propriétaire",
  "Dangerous tools kept for the owner.": "Outils dangereux réservés au propriétaire.",
- "Read the warning on each tool before you press it.": "Lis l’avertissement de chaque outil avant d’appuyer dessus."
+ "Read the warning on each tool before you press it.": "Lis l’avertissement de chaque outil avant d’appuyer dessus.",
+ "You can only delete your own messages.": "Vous ne pouvez supprimer que vos propres messages."
 }

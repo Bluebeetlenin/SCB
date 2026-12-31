@@ -780,7 +780,9 @@ async function exportAllDataEncrypted(){
     for(const c of _cc){
       const conv=(window.convosCache||[]).find(x=>x&&x.key===c.key);
       if(!conv||!conv.messages||!conv.messages.length) continue;
-      const messages=conv.messages.map(m=>{
+      const all=await mtAllMessages(conv);
+      try{ await decryptConvoMessages({...conv,messages:all}); }catch(e){}
+      const messages=all.map(m=>{
         const u=m.from===_me.number?_me:(_uc.find(x=>x&&x.number===m.from)||{});
         let content;
         if(msgHasGif(m)) content='[GIF]';

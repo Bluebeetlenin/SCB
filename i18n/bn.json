@@ -836,5 +836,6 @@
  "Press Copy report and send it to the owner. Ticks are saved on this device only.": "Copy report চেপে মালিককে পাঠান। টিক শুধু এই ডিভাইসে থাকে।",
  "Owner Tools": "মালিকের সরঞ্জাম",
  "Dangerous tools kept for the owner.": "মালিকের জন্য রাখা ঝুঁকিপূর্ণ সরঞ্জাম।",
- "Read the warning on each tool before you press it.": "কোনো সরঞ্জাম চাপার আগে তার সতর্কতা পড়ুন।"
+ "Read the warning on each tool before you press it.": "কোনো সরঞ্জাম চাপার আগে তার সতর্কতা পড়ুন।",
+ "You can only delete your own messages.": "আপনি শুধু নিজের বার্তা মুছতে পারেন।"
 }
