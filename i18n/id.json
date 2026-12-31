@@ -837,5 +837,6 @@
  "Owner Tools": "Alat pemilik",
  "Dangerous tools kept for the owner.": "Alat berbahaya khusus pemilik.",
  "Read the warning on each tool before you press it.": "Baca peringatan di tiap alat sebelum menekannya.",
- "You can only delete your own messages.": "Anda hanya dapat menghapus pesan Anda sendiri."
+ "You can only delete your own messages.": "Anda hanya dapat menghapus pesan Anda sendiri.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan."
 }

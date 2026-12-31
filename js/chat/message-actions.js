@@ -228,41 +228,62 @@ function openForwardModal(m){
   }
   openModal('forward-modal');
 }
+// A copy of m for chat conv with its content sealed again, or null when it can't be passed on:
+// games, view-once messages, and anything this device can't read.
+async function _forwardCopy(m,conv,time){
+  if(m.game||m.selfDestruct||m.type==='system') return null;
+  const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:me.number,time,seen:[],forwarded:true};
+  const gif=msgHasGif(m)&&msgGifUrl(m), file=msgFileData(m), poll=msgHasPoll(m)&&msgPollData(m), event=msgEventData(m);
+  if(gif){
+    msg.cgif=await sealForChat(conv,gif); _decCache[msg.id]={gif};
+  }else if(file){
+    msg.cfile=await sealForChat(conv,JSON.stringify(file)); _decCache[msg.id]={file};
+  }else if(poll){
+    const options=[];
+    for(const o of poll.options) options.push({ctext:await sealForChat(conv,o.text),votes:[]});
+    msg.cpoll={cq:await sealForChat(conv,poll.question),options,creator:me.number};
+    _decCache[msg.id]={poll:{question:poll.question,options:poll.options.map(o=>({text:o.text,votes:[]})),creator:me.number}};
+  }else if(event){
+    msg.cevt=await sealForChat(conv,JSON.stringify(event)); _decCache[msg.id]={event,text:'📅 Event: '+event.title};
+  }else{
+    const text=(_decCache[m.id]||{}).textFailed?'':msgText(m);
+    if(!text) return null;
+    msg.ctext=await sealForChat(conv,text); _decCache[msg.id]={text};
+  }
+  return msg;
+}
 async function forwardToTarget(c){
   if(!forwardMsgs.length||!me) return;
-  const key=c.key||dmKey(me.number,c.number);
+  const key=c.key||dmKey(me.number,c.number), isGroup=c.type==='group', done=()=>{ forwardMsgs=[]; exitMsgSelectMode(); };
+  closeModal('forward-modal');
   if(lockedChats[key]){
-    closeModal('forward-modal');
     showToast('Chat locked',scbErr('SCB-MSG-23','Open and unlock that chat first, then forward the message.'));
     forwardMsgs=[];
     return;
   }
-  closeModal('forward-modal');
+  if(isGroup?blockIfRestricted('noGroups','Group chats are turned off for your account.'):blockIfRestricted('noDm','Direct messages are turned off for your account.')) return done();
+  if(!isGroup&&isBlockedEitherWay(c.number)){ showToast('Cannot send',scbErr('SCB-MSG-21','This conversation is blocked.')); return done(); }
   try{
-    let conv=await getOrMakeConvo(key,c.type==='group'?c.members:[me.number,c.number]);
-    const out=[];
+    let conv=await getOrMakeConvo(key,isGroup?c.members:[me.number,c.number]);
+    const out=[], start=Date.now(), zr=_zrExpireAt();
     for(const fm of forwardMsgs){
-      const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:me.number,time:Date.now(),seen:[],forwarded:true};
-      if(msgHasGif(fm)){
-        const gifUrl=msgGifUrl(fm);
-        msg.cgif=await sealForChat(conv,gifUrl);
-        _decCache[msg.id]={gif:gifUrl};
-      }else{
-        const clean=fm.poll?'📊 '+(dec(fm.poll.question)||'Poll'):msgText(fm);
-        msg.ctext=await sealForChat(conv,clean);
-        _decCache[msg.id]={text:clean};
-      }
+      const msg=await _forwardCopy(fm,conv,start+out.length); // one millisecond apart, so they keep their order
+      if(!msg) continue;
+      if(me.shadowMuted) msg.shadowMuted=true;
+      if(zr) msg.zrExpireAt=zr;
+      if(Array.isArray(conv.pendingApproval)&&conv.pendingApproval.includes(me.number)) msg.quarantined=true;
       out.push(msg);
     }
+    const left=forwardMsgs.length-out.length;
+    if(!out.length){ showToast('Forward failed',scbErr('SCB-MSG-29','Games, view-once messages and messages this device can\'t read can\'t be forwarded.')); return done(); }
     conv=currentChat(conv);
     conv.messages.push(...out);
     trimChat(conv);
     await saveConvos();
-    showToast('Forwarded',dec(c.name)?((forwardMsgs.length>1?forwardMsgs.length+' messages sent to ':'Sent to ')+dec(c.name)):'Message forwarded');
+    showToast('Forwarded',(dec(c.name)?((out.length>1?out.length+' messages sent to ':'Sent to ')+dec(c.name)):'Message forwarded')+(left?'. '+left+' couldn\'t be forwarded.':''));
     if(activeConvo&&activeConvo.key===key){renderMessages(conv.messages);lastMsgHash=JSON.stringify(conv.messages);}
   }catch(e){if(!toldNoKey(e)) showToast('Forward failed',scbErr('SCB-MSG-07','That message couldn\'t be forwarded. The server rejected the write.',(e.message||'')));}
-  forwardMsgs=[];
-  exitMsgSelectMode();
+  done();
 }
 
 // -- IN-CHAT MESSAGE SEARCH -----------------------------------------------------

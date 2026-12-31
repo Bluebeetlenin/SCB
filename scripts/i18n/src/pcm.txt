@@ -837,3 +837,4 @@
 836|Dangerous tools wey be for owner only.
 837|Read di warning for each tool before you press am.
 838|You fit delete only your own messages.
+839|You no fit forward games, view-once messages and messages wey this device no fit read.

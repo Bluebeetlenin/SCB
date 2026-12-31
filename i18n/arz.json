@@ -837,5 +837,6 @@
  "Owner Tools": "أدوات المالك",
  "Dangerous tools kept for the owner.": "أدوات خطيرة للمالك بس.",
  "Read the warning on each tool before you press it.": "اقرا التحذير على كل أداة قبل ما تدوس عليها.",
- "You can only delete your own messages.": "تقدر تمسح رسايلك إنت بس."
+ "You can only delete your own messages.": "تقدر تمسح رسايلك إنت بس.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "مينفعش تحوّل الألعاب ورسايل المشاهدة مرة واحدة والرسايل اللي الجهاز ده مش قادر يقراها."
 }

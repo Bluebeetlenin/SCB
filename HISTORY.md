@@ -304,3 +304,6 @@ A chat used to be saved as one record with its messages inside, so it had to be 
 - The admin cleanup counted a chat as empty if it had no member list and no messages inside. It now leaves moved chats alone.
 - The admin digest counts read an old format and were wrong. They now use `mtAdminChats`.
 Tests: `message-store.test.js` (`SCB_TEST_ENGINE=firefox` or `webkit` for the other browsers), `worker/test/migrate-messages.test.mjs`.
+
+## Jan 1 2027: forwarding copies the whole message
+`forwardToTarget()` copied only text and GIFs, so files, encrypted polls and events went out as empty text, and a message this device couldn't read was sent as its placeholder. `_forwardCopy()` now seals the content again for the new chat. A poll starts with no votes and belongs to the person who forwarded it. Games, view-once messages and unreadable ones are refused (`SCB-MSG-29`); in a bulk forward the others still go. Forwarding also follows the same account limits, blocks, approval hold and zero retention setting as typing. Test `forward.test.js`.

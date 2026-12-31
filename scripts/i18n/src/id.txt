@@ -837,3 +837,4 @@
 836|Alat berbahaya khusus pemilik.
 837|Baca peringatan di tiap alat sebelum menekannya.
 838|Anda hanya dapat menghapus pesan Anda sendiri.
+839|Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan.

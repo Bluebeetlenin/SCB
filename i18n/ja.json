@@ -837,5 +837,6 @@
  "Owner Tools": "所有者ツール",
  "Dangerous tools kept for the owner.": "所有者専用の危険なツール。",
  "Read the warning on each tool before you press it.": "各ツールは警告を読んでから押してください。",
- "You can only delete your own messages.": "削除できるのは自分のメッセージだけです。"
+ "You can only delete your own messages.": "削除できるのは自分のメッセージだけです。",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "ゲーム、1回だけ表示のメッセージ、この端末で読めないメッセージは転送できません。"
 }

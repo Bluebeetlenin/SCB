@@ -837,3 +837,4 @@
 836|Zana hatari zilizotengwa kwa mmiliki.
 837|Soma onyo la kila zana kabla ya kuibonyeza.
 838|Unaweza kufuta ujumbe wako mwenyewe tu.
+839|Michezo, ujumbe wa kutazama mara moja na ujumbe ambao kifaa hiki hakiwezi kusoma haviwezi kusambazwa.

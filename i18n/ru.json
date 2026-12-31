@@ -837,5 +837,6 @@
  "Owner Tools": "Инструменты владельца",
  "Dangerous tools kept for the owner.": "Опасные инструменты только для владельца.",
  "Read the warning on each tool before you press it.": "Прочитайте предупреждение у каждого инструмента, прежде чем нажимать.",
- "You can only delete your own messages.": "Вы можете удалять только свои сообщения."
+ "You can only delete your own messages.": "Вы можете удалять только свои сообщения.",
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Игры, одноразовые сообщения и сообщения, которые это устройство не может прочитать, нельзя переслать."
 }
