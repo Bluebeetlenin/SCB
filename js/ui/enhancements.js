@@ -370,8 +370,12 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.03';
+const CHANGELOG_VERSION='2027.01.04';
 const CHANGELOG=[
+  {version:'2027.01.04',items:[
+    {icon:'chat',error:'You could not see from the tab icon that messages were waiting',fix:'It now has a red dot with the number of unread messages'},
+    {icon:'chat',error:'Messages were marked as seen, and self-destruct ones deleted, while the tab was in the background',fix:'Both now wait until you come back'}
+  ]},
   {version:'2027.01.03',items:[
     {icon:'key',error:'After turning 18, an account kept its under-18 message settings',fix:'The settings now follow your date of birth'},
     {icon:'sliders',error:'Some game news posts showed bits of web code in the text',fix:'Only the article is shown'}

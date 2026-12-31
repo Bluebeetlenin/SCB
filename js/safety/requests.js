@@ -237,7 +237,7 @@ function saveSafetyPref(key,on){
   };
   const renderSidebarBefore=renderSidebar;
   renderSidebar=function(){
-    if(currentTab==='requests'){ renderRequestList(); return; }
+    if(currentTab==='requests'){ renderRequestList(); updateUnreadBadge(); return; }
     renderSidebarBefore.apply(this,arguments);
     const list=document.getElementById('sb-list');
     if(!list||currentTab!=='chats'||searchQ) return;
