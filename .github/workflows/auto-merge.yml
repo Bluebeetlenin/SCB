@@ -1,4 +1,4 @@
-name: Auto-merge claude PRs
+name: Auto-merge PRs
 
 # A PR from a claude/* branch in THIS repo merges itself once it is marked
 # ready (not draft), has no `hold` label, the full check ("PR checks") has
@@ -6,10 +6,8 @@ name: Auto-merge claude PRs
 # preview is green. Marking a PR ready is the approval.
 # Add the `hold` label to a PR to stop it merging.
 # A pull request that changes the merge or deploy machinery itself (.github/,
-# the gate, the CSP check, Claude's permission settings) is merged by hand.
-# Only claude/* branches ever auto-merge. A PR from any other branch (for
-# example v0/*) is never merged by this workflow: the owner merges it by hand
-# after review.
+# the gate, the CSP check, the permission settings) is merged by hand.
+# Only claude/* branches ever auto-merge. The owner merges any other branch by hand.
 #
 # It does not sit and wait for the full check: it runs when that check finishes
 # (workflow_run), and again when a PR is marked ready or `hold` is removed.

@@ -19,11 +19,10 @@ git fetch origin scb/main && git log --oneline origin/scb/main -3
 - Never force-push. Never push to any other branch without explicit permission.
 - **Pull requests:** open every PR from a `claude/*` branch as ready for review (not draft). Emil chose this so nothing waits on a manual "Mark ready". `.github/workflows/auto-merge.yml` then merges it once the full check, the CSP check and the Vercel preview are green, and starts Remote Deploy (about 15 minutes after the push). To stop one, add the `hold` label before it goes green (or open that PR as a draft). So only open a PR when the work has passed the checklist below. A PR that changes `.github/`, `scripts/auto-merge-gate.js`, `scripts/csp_check.py` or `.claude/settings`/`hooks` never merges by itself: ask the owner, then merge it by hand.
 
-## GitHub is the hub (Claude for fullstack, v0 for UI design)
+## GitHub is the hub
 - Everything arrives as a pull request into `scb/main`. Nobody pushes to `scb/main` directly.
 - Claude works on `claude/*` branches. Those PRs merge themselves once ready and green (see above).
-- v0 works on `v0/*` branches. **Those never auto-merge** (`auto-merge.yml` only handles `claude/*`). Label them `hold`, port the design into the plain-HTML app (no React, `data-act` handlers, CSP rules), add tests, and let the owner merge by hand after reading the Vercel preview.
-- `V0_DESIGN_BRIEF.md` is what v0 is told: our colours, the hard rules, and the PR flow.
+- Only `claude/*` pull requests auto-merge. The owner merges any other branch by hand.
 - `.github/workflows/pr-checks.yml` runs `node scripts/full-check.js` on every PR from any branch. Auto-merge waits for it to pass (Dec 22 2026, owner's choice, after a PR merged while its full check was failing): `auto-merge.yml` runs when "PR checks" finishes and asks `scripts/auto-merge-gate.js` (test `auto-merge-gate.test.js`). If the check fails, fix it or re-run the failed job; a later pass merges by itself. A red result means do not merge by hand either. Cross-browser is not part of the gate. The first gated merge (PR 112) went through by removing `hold`, the only trigger that existed for it; the workflow itself only starts from the copy on `scb/main`.
 
 ## Deploy pipeline
@@ -115,7 +114,7 @@ Before committing:
 - [ ] New Firebase listener? Add error callback as 2nd arg
 - [ ] Edited inline `<script>`? Run `update-csp-hashes.ps1`
 - [ ] Edited anything in `js/` or `css/`? Re-stamp `?v=` in the HTML (full-check fails on a stale stamp)
-- [ ] Run `node scripts/full-check.js --quick` and fix every FAIL. For a new feature or bigger change run `/gauntlet` (all layers) and report what was not checked
+- [ ] Run `node scripts/full-check.js --quick` and fix every FAIL. For a new feature or bigger change run `node scripts/gauntlet.js` (all layers) and report what was not checked
 - [ ] Hover, modal, or layout change? Look at it in a browser on desktop and mobile, not only the tests
 - [ ] User text going into `innerHTML`? Wrap it in `esc()`. Never trust names, bios or messages
 - [ ] Async or Firebase call? Handle failure (`try/catch` or `.catch`) and show the user something, never a silent freeze
@@ -159,7 +158,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - Dialogs, calls, friends, lockdown, vault, admin roles, test accounts, landing art: read the HISTORY.md entry before editing.
 
 ## Tests and commands
-`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). It runs up to 4 test files at once (`SCB_CHECK_JOBS=1` for one at a time); tests named `rules*` take turns for the emulator port. `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check. Commands: `/check`, `/ship`, `/status`, `/inquire [area]`, `/eta [question]` (progress and time left).
+`node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). It runs up to 4 test files at once (`SCB_CHECK_JOBS=1` for one at a time); tests named `rules*` take turns for the emulator port. `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check.
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
@@ -189,6 +188,7 @@ SCB's infra is free (Firebase free tier, Vercel, Cloudflare), so there is no fin
 Do not implement any of the above until Steve explicitly says SCB is ready.
 
 ## User preferences (Steve)
+- No AI credit lines: leave `Co-Authored-By`, session links and "Generated with" footers out of commits, pull requests and comments, and keep tool names out of code and docs (owner's request, Dec 31 2026).
 - Push immediately after every commit — never leave things unpushed.
 - Before committing any new or changed text (app wording, docs, notes, comments, commit and PR text), run the `humanizer:humanizer` skill on it.
 - Stay in the same chat session, don't start fresh.

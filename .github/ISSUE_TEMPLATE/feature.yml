@@ -21,7 +21,7 @@ body:
       options:
         - "auto-ok: copy, CSS, tests, docs"
         - "needs-owner-ok: database rules, flags, Worker, auth, live data"
-        - "design: needs a v0 design first"
+        - "design: needs a design first"
     validations:
       required: true
   - type: textarea

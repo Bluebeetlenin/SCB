@@ -6,7 +6,6 @@
  */
 const PLAYWRIGHT_PATH = (() => {
   const candidates = [
-    '/tmp/claude-0/-home-user-CubeLeap-/cd1865d1-c9c3-53c0-b714-7689b92a6590/scratchpad/node_modules/playwright',
     'playwright'
   ];
   for (const c of candidates) { try { require.resolve(c); return c; } catch {} }

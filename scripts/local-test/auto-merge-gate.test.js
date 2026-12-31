@@ -18,7 +18,7 @@ ok(!go(pr(), [run('success', { app: { slug: 'other' } })]), 'ignores a check of 
 ok(!go(pr(), [run('success', { name: 'cross-browser' })]), 'another check passing is not enough');
 ok(!go(pr({ draft: true }), [run('success')]), 'refuses a draft');
 ok(!go(pr({ labels: [{ name: 'hold' }] }), [run('success')]), 'refuses a held pull request');
-ok(!go(pr({}, { ref: 'v0/a' }), [run('success')]), 'refuses a non-claude branch');
+ok(!go(pr({}, { ref: 'other/a' }), [run('success')]), 'refuses a non-claude branch');
 ok(!go(pr({}, { repo: { full_name: 'x/r' } }), [run('success')]), 'refuses a fork');
 ok(!go(pr(), [run('success')], 'old'), 'refuses a commit that is no longer the head');
 ok(!go({}, [run('success')]), 'does nothing without a pull request');

@@ -1,6 +1,6 @@
 name: LiveKit check
 
-# Manual only. Runs the real LiveKit check from a normal network (the Claude cloud sandbox blocks
+# Manual only. Runs the real LiveKit check from a normal network (the cloud sandbox blocks
 # LiveKit's media ports). Two fake browsers join ONE throwaway room "scb-audit-<random>" on the real
 # LiveKit cloud and must see each other's audio and video; the token proxy, CORS and the live CSP are
 # checked too. Uses about a minute of LiveKit time. Signs in as the live-check test account
