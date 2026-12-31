@@ -341,3 +341,7 @@ Flag `people_by_need`. The app downloaded all accounts several times during sign
 - If the list doesn't load but single records do, the app switches over by itself.
 The meetings test for a double click now waits for the camera before counting sessions; on a busy computer it counted too early.
 Test: `people-by-need.test.js`.
+## Jan 1 2027: member changes are no longer undone by a refresh
+Adding, removing or approving a member waits for encryption keys before it is saved. If a message or the regular refresh came in during that wait, the chats in memory were replaced and the change went with them, while the screen said it had worked. `holdConvos(work)` in `js/core/data.js` now keeps server updates back until the change and its `saveConvos()` are done. A refresh that was already loading reads the list again. Found by the group key test, which failed about 1 time in 30.
+A live update also left the copy that saves are compared with (`_convosCacheSnapshot`) as it was, so removing someone who had joined since the last refresh changed nothing. Live updates now renew that copy.
+Test `keep-changes.test.js`.

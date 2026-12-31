@@ -29,7 +29,7 @@ const SCB_SRI_PINS = [
   { id:'cryptojs', label:'CryptoJS 4.2.0 (cdnjs)', url:'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js', hash:'sha384-mgWScxWVKP8F7PBbpNp7i/aSb17kN0LcifBpahAplF3Mn0GR4/u1oMpWIm2rD8yY' },
   { id:'fb-app', label:'Firebase App 10.13.0', url:'https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js', hash:'sha384-1hBNr0agKHNFwbheHcAJzeLri4PPLTLbaXUH5d9CauwS3A/PrkIt2tzxBJK3bHjY' },
   { id:'fb-db', label:'Firebase Database 10.13.0', url:'https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js', hash:'sha384-fXPb0uemoXlFCqQMtM0MOAv7FM0LsMegbR6x22q7lfnohaCNmTQzgA8BTrR8WqGx' },
-  { id:'fb-storage', label:'Firebase Storage 10.13.0', url:'https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js', hash:'sha384-I6aFwEp+2h4APt6+0RW32Ej4KnvuY3aO+maGRYNKNZtt2W2Hz/pEiyd+VJSm9QvQ' },
+  { id:'fb-storage', onDemand:true, label:'Firebase Storage 10.13.0', url:'https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js', hash:'sha384-I6aFwEp+2h4APt6+0RW32Ej4KnvuY3aO+maGRYNKNZtt2W2Hz/pEiyd+VJSm9QvQ' },
   { id:'fb-auth', label:'Firebase Auth 10.13.0', url:'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js', hash:'sha384-QCZO5nLB2oUUv0yv01wZHylPt2CPzKdo0YnmSYCTIOo8XPPIlsIP3f1cikv2oiJ1' },
   { id:'livekit', label:'livekit-client 2.22.3 (jsdelivr)', url:'https://cdn.jsdelivr.net/npm/livekit-client@2.22.3/dist/livekit-client.umd.min.js', hash:'sha384-MveBYLjjZe2VXnKzvBbPfyh5MEbiqNDeta9nzIGbtqnXmC+CwX/mLE5+M9PDIcPy' },
 ];
@@ -201,6 +201,8 @@ const SCB_CHECKS = [
         const tag=scripts.find(s=>s.src===pin.url);
         // The call library is only loaded when a call starts, so check the hash its loader will use.
         if(!tag && typeof LIVEKIT_SDK_URL==='string' && pin.url===LIVEKIT_SDK_URL) return pin.hash!==LIVEKIT_SDK_SRI;
+        // Loaded only when needed, and then with this same hash, so no tag yet is fine.
+        if(!tag && pin.onDemand) return false;
         return !tag || tag.getAttribute('integrity')!==pin.hash;
       });
       return {pass:mismatches.length===0, detail:mismatches.length? mismatches.map(p=>p.label).join(', ')+', missing or mismatched integrity attribute in the HTML' : 'All '+SCB_SRI_PINS.length+' pinned script tags carry the correct integrity attribute'};

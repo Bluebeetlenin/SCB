@@ -1496,7 +1496,17 @@ async function lookupInviteCode(code){
   const v=snap.exists()?snap.val():null;
   return v&&v.key?v:null;
 }
-async function getConvos(){
+// A change that has to wait for something (a new key for a group) before it can be saved. Until
+// `work` is done, updates from the server don't replace the chats in memory, or the change would
+// be lost with them. Do the whole change and its saveConvos() inside. Never call getConvos() there.
+let _convoHold=null;
+function holdConvos(work){
+  const done=(async()=>work())();
+  const mine=_convoHold=Promise.all([_convoHold,done.catch(()=>{})]).then(()=>{ if(_convoHold===mine) _convoHold=null; });
+  return done;
+}
+async function getConvos(again){
+  while(_convoHold) await _convoHold;
   if(_saveConvosPending){
     // Our own mutation is still queued in the 350ms debounce — reading the
     // server now would fetch the pre-write snapshot and silently revert the
@@ -1531,6 +1541,8 @@ async function getConvos(){
     try{ _normalizeConvo(c); }catch(e){ console.error('Failed to normalize conversation',c&&c.key,e); }
   });
   await decided; await mtFill(chats);
+  // A change was started while this was loading: what was read is already old, so read it again.
+  if(_convoHold||(_saveConvosPending&&!again)) return getConvos(true);
   convosCache=chats;
   // See getUsers()'s matching comment: callers mutate convosCache's objects
   // in place, so it can't double as saveConvos()'s "before" baseline — keep

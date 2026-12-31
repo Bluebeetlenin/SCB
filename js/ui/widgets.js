@@ -102,6 +102,8 @@ function _scbApplyConvoSnapshot(d){
   });
   _mtAttach(chats);
   convosCache=chats;
+  // What a save compares with. An older copy would hide changes, such as removing someone who has just joined.
+  _convosCacheSnapshot=JSON.parse(JSON.stringify(chats));
 }
 // CONVOS_BIN is the whole app's conversation tree, not just this user's —
 // a `.on('value')` listener on it fires for EVERY write anywhere (someone
@@ -136,14 +138,14 @@ function _scbOnConvoRaw(raw){
       // Never overwrite local state while our own write is in flight or
       // while unsent messages are only held locally — those cases are the
       // outbox's job and the 25s poll already handles them.
-      if(_saveConvosPending) return;
+      if(_saveConvosPending||_convoHold) return;
       if(!netOnline || outboxCount()>0) return;
       const fp=_scbMyConvoFingerprint(raw, me&&me.number);
       if(fp===_scbLastMyConvoFingerprint) return; // nothing this user is part of actually changed
       const chats=scbRawChats(raw);
       if(gdCold(chats)){
         await gdWarm(chats);
-        if(_scbRtTimer!==mine||_saveConvosPending||!me) return; // something newer came in
+        if(_scbRtTimer!==mine||_saveConvosPending||_convoHold||!me) return; // something newer came in
       }
       _scbLastMyConvoFingerprint=fp;
       _scbApplyConvoSnapshot(raw);
