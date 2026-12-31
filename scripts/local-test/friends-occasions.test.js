@@ -38,9 +38,15 @@ const ok = (name, cond, extra) => { console.log((cond ? '  PASS ' : '  FAIL ') +
   for (const [y, m, d, id] of [[2026,12,25,'christmas'],[2026,11,26,'thanks'],[2026,10,31,'halloween'],[2027,1,1,'newyear'],[2027,3,17,'stpatrick'],[2027,7,4,'usa'],[2027,8,15,'india'],[2027,7,14,'france'],[2027,4,27,'safreedom'],[2027,12,16,'bahrain'],[2027,10,29,'diwali'],[2027,3,11,'eidfitr'],[2027,2,6,'lunarny']]) {
     const got = await at(y, m, d); ok(`${y}-${m}-${d} is ${id}`, got === id, got);
   }
-  ok('an ordinary day has no look', await at(2027, 3, 3) === null && await p.evaluate(() => !document.querySelector('.occ-prop') && !document.documentElement.classList.contains('occ')));
+  ok('an ordinary day has no look', await at(2027, 3, 3) === null && await p.evaluate(() => !document.querySelector('.occ-art,.occ-flag') && !document.documentElement.classList.contains('occ')));
   await at(2026, 12, 25);
-  ok('logo gets a prop', await p.evaluate(() => !!document.querySelector('#sb-titlebar .occ-prop')));
+  ok('logo gets holiday art', await p.evaluate(() => !!document.querySelector('#sb-titlebar .occ-art')));
+  await at(2027, 7, 14);
+  const flag = await p.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map(e => e.id); return { marks: document.querySelectorAll('svg.scb-mark').length, filled: document.querySelectorAll('svg.scb-mark .occ-flag').length, art: document.querySelectorAll('.occ-art').length, twice: ids.filter((v, i) => ids.indexOf(v) !== i) }; });
+  ok('a national day fills every logo with the flag, once', flag.marks >= 3 && flag.filled === flag.marks && !flag.art && !flag.twice.length, flag);
+  await at(2027, 3, 3);
+  ok('the next ordinary day restores the logo', await p.evaluate(() => !document.querySelector('.occ-flag') && document.querySelector('#scb-logo-grad stop').getAttribute('stop-color') === '#6aa8e8'));
+  await at(2026, 12, 25);
   ok('switch turns it off', await p.evaluate(() => { toggleOccasions(false); const none = scbApplyOccasion(new Date(2026, 11, 25)); toggleOccasions(true); return none === null; }));
   const contrast = await p.evaluate(() => SCB_OCCASIONS.map(o => {
     document.documentElement.classList.add('occ', 'occ-' + o.id);
