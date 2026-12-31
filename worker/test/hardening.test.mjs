@@ -1,4 +1,4 @@
-// CORS origins, /giphy rate limit, /claude-deploy key check. Run: node worker/test/hardening.test.mjs
+// CORS origins, /giphy rate limit, /deploy key check. Run: node worker/test/hardening.test.mjs
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -15,12 +15,14 @@ for (const o of ['https://socloudybro-git-claude-x-syntax-group.vercel.app', 'ht
   ok(await acao(o) === o, 'own preview allowed: ' + o);
 for (const o of ['https://evil-socloudybro.vercel.app', 'https://socloudybro-x.vercel.app', 'https://socloudybro-x-other-team.vercel.app', 'https://socloudybro-x-syntax-group.vercel.app.evil.com', 'http://socloudybro-x-syntax-group.vercel.app'])
   ok(await acao(o) === PROD, 'foreign origin gets production header only: ' + o);
-// /claude-deploy key
-const dep = (key, env) => worker.fetch(new Request('https://w.example/claude-deploy', { method: 'POST', headers: key ? { 'X-Claude-Key': key } : {}, body: '{}' }), { SERVICE_ACCOUNT_JSON: '{}', FIREBASE_PROJECT_ID: 'p', ...env });
+// /deploy key
+const dep = (key, env) => worker.fetch(new Request('https://w.example/deploy', { method: 'POST', headers: key ? { 'X-Deploy-Key': key } : {}, body: '{}' }), { SERVICE_ACCOUNT_JSON: '{}', FIREBASE_PROJECT_ID: 'p', ...env });
 ok((await dep('wrong', { Claude_RemoteAccessKey: 'right' })).status === 401, 'wrong key refused');
 ok((await dep('', { Claude_RemoteAccessKey: 'right' })).status === 401, 'missing key refused');
 ok((await dep('x', {})).status === 401, 'no secret configured refuses');
 ok((await dep('right', { Claude_RemoteAccessKey: 'right' })).status !== 401, 'right key passes the key check');
+ok((await dep('new', { DEPLOY_KEY: 'new', Claude_RemoteAccessKey: 'old' })).status !== 401, 'DEPLOY_KEY is preferred');
+ok((await dep('old', { DEPLOY_KEY: 'new', Claude_RemoteAccessKey: 'old' })).status === 401, 'old key refused once DEPLOY_KEY is set');
 const src = readFileSync(join(here, '..', 'worker.js'), 'utf8');
 ok(/takeSlot\(env, 'giphy_ip'/.test(src), '/giphy calls the rate limiter');
 console.log(failed ? 'FAILED' : 'ok'); process.exit(failed ? 1 : 0);
