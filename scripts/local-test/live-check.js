@@ -60,6 +60,8 @@ for(const [name,opts] of cases){
       sideways:document.documentElement.scrollWidth>innerWidth+1,landing:!!document.getElementById('landing-page')&&getComputedStyle(document.getElementById('landing-page')).display!=='none'};
   });
   ok(st.splashGone,'leaves the splash screen');
+  // The page shows before the app is ready, so also check that the app behind it started.
+  ok(await p.waitForSelector('#landing-page:not(.lp-starting)',{state:'attached',timeout:15000}).then(()=>true,()=>false),'the app behind the first page started');
   ok(st.missing.length===0,'all main functions loaded'+(st.missing.length?': missing '+st.missing.join(','):''));
   ok(!st.sideways,'no sideways scroll on the first screen');
   await p.screenshot({path:path.join(out,name.replace(/\W+/g,'_')+'-1-first.png')});

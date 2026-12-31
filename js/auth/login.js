@@ -6,6 +6,7 @@ async function init(){
   const _dismissSplashOnError=()=>{
     const s=document.getElementById('scb-splash');
     if(s){ s.style.opacity='0'; setTimeout(()=>s.remove(),400); }
+    if(typeof scbLandingReady==='function') scbLandingReady();
   };
   try{
   // Wait for Firebase auth state to settle before any DB op. If no user exists,
@@ -29,6 +30,8 @@ async function init(){
     }),
     new Promise(resolve=>setTimeout(resolve,8000))
   ]);
+  // Stylesheets load in the background (js/landing.js); nothing is shown half-styled.
+  if(window.scbStyles) await window.scbStyles;
   // (email SDK removed — reports now go through Web3Forms, 2FA uses TOTP)
   loadStorage();
   _initCompactMode();
@@ -67,6 +70,7 @@ async function init(){
     } else {
       document.getElementById('landing-page').style.display='block';
       document.getElementById('shell').style.display='none';
+      if(typeof scbLandingReady==='function') scbLandingReady();
     }
     return;
   }
@@ -221,7 +225,8 @@ async function launch(){
   step('watchIncomingCalls', watchIncomingCalls);
   step('checkForSiteUpdate', checkForSiteUpdate);
   step('checkPendingChildApprovals', checkPendingChildApprovals);
-  step('showMainEmpty', showMainEmpty);
+  // The chat list works while the steps above are still waiting on the network. Leave whatever was opened by then.
+  if(!['chat-panel','settings-panel','updates-panel'].some(id=>document.getElementById(id).classList.contains('visible'))) step('showMainEmpty', showMainEmpty);
   // Asked for last so it lands on top of a fully-rendered app rather than
   // blocking the launch. If they dismiss it, they're asked again next launch —
   // the flag lives on the server record until a new password is actually set.

@@ -61,7 +61,7 @@ function renderNoteWidget(body){
   note.className='dash-note'+(last?'':' dash-widget-empty'); note.dir='auto';
   if(last){
     note.translate=false;
-    note.textContent=msgHasGif(last)?'GIF':msgHasPoll(last)?'Poll':msgFileData(last)?'Attachment':msgText(last);
+    note.textContent=msgPreview(last);
   } else note.textContent='No notes yet.';
   const write=document.createElement('button');
   write.type='button'; write.className='btn btn-ghost btn-sm'; write.dataset.ico='edit'; write.textContent='Write a note';

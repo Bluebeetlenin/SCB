@@ -1108,6 +1108,14 @@ function msgPollData(m){
   }
   return null;
 }
+// One line about a message, for lists. Never empty: games and messages this device can't read have no text of their own.
+function msgPreview(m){
+  if(msgHasGif(m)) return 'GIF';
+  if(msgHasPoll(m)) return 'Poll';
+  if(msgFileData(m)) return 'Attachment';
+  if(m.game) return ((typeof GAME_DEFS!=='undefined'&&GAME_DEFS[m.game.type])||{}).label||'Game';
+  return msgText(m)||'Message';
+}
 function msgHasPoll(m){
   if(!m) return false;
   return !!(_decCache[m.id]&&_decCache[m.id].poll)||!!m.poll;

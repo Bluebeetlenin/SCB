@@ -438,6 +438,7 @@ function getDashboardLayout(){
 }
 function saveDashboardLayout(layout){ saveLocal('cc_dashboard_layout_v2',JSON.stringify(layout)); }
 function showMainEmpty(){
+  hideAll();   // one panel at a time: home never shares the space with a chat or settings
   document.getElementById('main-empty').style.display='flex';
   // .visible is purely a marker for the phone CSS's :has(#main-empty.visible)
   // selectors (see that rule's comment) — display is still controlled by the
@@ -566,7 +567,7 @@ function renderPinnedWidget(body){
       const contact=knownContacts().find(x=>x.key===c.key);
       if(!contact) return;
       const u=msg.from===me.number?me:(lookupUser(msg.from)||{});
-      const preview=msgHasGif(msg)?'GIF':msgHasPoll(msg)?'Poll':msgText(msg);
+      const preview=msgPreview(msg);
       items.push({contact,chId,time:msg.time,text:(dec(u.name)||('#'+msg.from))+': '+preview});
     });
   });
@@ -615,7 +616,7 @@ function renderRecentWidget(body){
     if(!conv||!conv.messages||!conv.messages.length) return;
     const last=conv.messages[conv.messages.length-1];
     const u=last.from===me.number?me:(lookupUser(last.from)||{});
-    const preview=msgHasGif(last)?'GIF':msgHasPoll(last)?'Poll':msgFileData(last)?'Attachment':msgText(last);
+    const preview=msgPreview(last);
     items.push({c,time:last.time,text:(dec(u.name)||('#'+last.from))+': '+preview});
   });
   items.sort((a,b)=>b.time-a.time);
@@ -649,7 +650,7 @@ function renderUnreadWidget(body){
   body.innerHTML=items.slice(0,8).map(it=>{
     const conv=convosCache&&convosCache.find(x=>x&&x.key===it.c.key);
     const last=conv&&conv.messages&&conv.messages.length?conv.messages[conv.messages.length-1]:null;
-    const preview=last?(msgHasGif(last)?'GIF':msgHasPoll(last)?'Poll':msgFileData(last)?'Attachment':msgText(last).substring(0,28)):'';
+    const preview=last?msgPreview(last).substring(0,28):'';
     return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)" style="flex-direction:column;align-items:flex-start;gap:2px"><div style="display:flex;width:100%;align-items:center;gap:6px"><span translate="no" dir="auto" style="font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.c.name)+'</span><span class="dash-unread-badge">'+it.unread+'</span></div>'+(preview?'<span translate="no" dir="auto" style="font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;padding-left:0">'+esc(preview)+'</span>':'')+'</div>';
   }).join('');
 }

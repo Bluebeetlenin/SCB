@@ -981,13 +981,16 @@ async function applyCustomBgPhoto(input){
   const readAsDataUrl=()=>new Promise(res=>{ const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(file); });
   try{
     let url='';
-    if(fbstorage&&me&&me.number){
+    if(me&&me.number){
       try{
-        const ref=fbstorage.ref('bg_photos/'+me.number+'/custom_bg');
+        // Only custom backgrounds use Firebase Storage, so its library is fetched here.
+        const lib=SCB_SRI_PINS.find(p=>p.id==='fb-storage');
+        await loadScriptOnce(lib.url,lib.hash);
+        const ref=firebase.storage().ref('bg_photos/'+me.number+'/custom_bg');
         await ref.put(file);
         url=await ref.getDownloadURL();
       }catch(storageErr){
-        // Firebase Storage blocked or permission denied — fall back to local data URL
+        // Firebase Storage blocked, not loaded or permission denied — fall back to local data URL
         url=await readAsDataUrl();
       }
     } else {

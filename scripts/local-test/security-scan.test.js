@@ -16,7 +16,7 @@ const csp={}; String(H['Content-Security-Policy']).split(';').forEach(d=>{const 
 ok(!csp['script-src'].some(v=>v==="'unsafe-inline'"||v==="'unsafe-eval'"||v==='*'||v==='https:'||v==='data:'),'scripts: no inline, eval or any-host allowance');
 // A public CDN serves anyone's code, so only the exact files the app loads are allowed.
 ok(!csp['script-src'].some(v=>/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com|www\.gstatic\.com)\/?$/.test(v)),'scripts: no whole shared CDN is allowed');
-{ const src=['SoCloudyBro.html','js/safety/family-meetings.js'].map(f=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8')).join('\n');
+{ const src=['SoCloudyBro.html','js/safety/family-meetings.js','js/core/diagnostics.js'].map(f=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8')).join('\n');
   const used=[...new Set(src.match(/https:\/\/(?:cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|www\.gstatic\.com)\/[^'"\s<)]+\.js/g)||[])];
   ok(used.length>=6&&used.every(u=>csp['script-src'].some(a=>a.endsWith('/')?u.startsWith(a):u===a)),'every script the app loads from a CDN is still allowed ('+used.length+')'); }
 for(const [d,v] of [['object-src',"'none'"],['base-uri',"'self'"],['frame-ancestors',"'self'"],['form-action',"'self'"],['default-src',"'self'"]]) ok((csp[d]||[]).join(' ')===v,d+' is '+v);

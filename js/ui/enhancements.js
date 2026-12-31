@@ -370,8 +370,13 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.04';
+const CHANGELOG_VERSION='2027.01.06';
 const CHANGELOG=[
+  {version:'2027.01.06',items:[
+    {icon:'phone',error:'The front page took about five seconds to show on a slow phone',fix:'It now shows in about one'},
+    {icon:'file',error:'Every visit checked each file for changes again',fix:'Your browser now keeps them, so coming back is quicker'},
+    {icon:'chat',error:'Opening a chat right after the site loaded showed the home screen on top of it',fix:'The chat now stays open by itself'}
+  ]},
   {version:'2027.01.04',items:[
     {icon:'chat',error:'You could not see from the tab icon that messages were waiting',fix:'It now has a red dot with the number of unread messages'},
     {icon:'chat',error:'Messages were marked as seen, and self-destruct ones deleted, while the tab was in the background',fix:'Both now wait until you come back'}

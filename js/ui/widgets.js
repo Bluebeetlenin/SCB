@@ -947,12 +947,6 @@ catch(e){ console.error('call widget init failed', e); }
 
 try{ initThemeColors(); applyLanguage(); }
 catch(e){ console.error('feature theme/lang init failed', e); }
-// Paints the login screen's Google buttons (or their honest disabled state).
-// Safe to run whether or not anyone is signed in: if they are, the login modal
-// isn't on screen and this is a no-op beyond the lookups.
-try{ initGoogleSignIn(); }
-catch(e){ console.error('Google sign-in init failed', e); }
-
 // Delegated click handler for JS-built UI. Dynamic `onclick="…"` strings in
 // innerHTML are not covered by the CSP hashes (console spam), so those
 // elements carry data-act instead and are dispatched here.
