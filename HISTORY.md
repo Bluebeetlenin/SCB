@@ -330,3 +330,6 @@ Flag `seal_groups`, independent of the other two. Code in `js/core/group-details
 - Saved contact lists keep "Group" instead of the name, and a group's meeting no longer stores its name. A server with an invite code keeps a readable name in `invite_codes`, so people see what they join.
 - With the flag off again, encrypted groups stay encrypted. Older versions of the app show no name for them, so wait until devices have updated.
 Test: `sealed-groups.test.js`.
+
+## Jan 1 2027: member changes are no longer undone by a refresh
+Adding, removing or approving a member waits for encryption keys before it is saved. If a message or the regular refresh came in during that wait, the chats in memory were replaced and the change went with them, while the screen said it had worked. `holdConvos(work)` in `js/core/data.js` now keeps server updates back until the change and its `saveConvos()` are done. A refresh that was already loading reads the list again. Found by the group key test, which failed about 1 time in 30. Test `keep-changes.test.js`.

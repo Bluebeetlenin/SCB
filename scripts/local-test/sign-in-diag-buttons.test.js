@@ -38,6 +38,20 @@ let bad = 0; const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n 
   });
   t('integrity check does not blame the call library before a call', !/livekit/.test(cd.now.detail), cd.now.detail);
   t('integrity check still catches a wrong call-library hash', cd.wrong.pass === false && /livekit/.test(cd.wrong.detail), JSON.stringify(cd.wrong));
+  // ---- the Storage library is fetched only for a custom background
+  // The test server drops the hashes for its stand-in libraries, so put back the ones written in the page.
+  const tags = [...require('fs').readFileSync(require('path').join(__dirname, '../../SoCloudyBro.html'), 'utf8').matchAll(/<script[^>]*>/g)].map(x => [(x[0].match(/src="([^"]+)"/) || [])[1], (x[0].match(/integrity="([^"]+)"/) || [])[1]]).filter(x => x[0] && x[1]);
+  const st = await p.evaluate(tags => {
+    for (const s of document.querySelectorAll('script[src]')) { const x = tags.find(x => x[0] === s.src); if (x) s.setAttribute('integrity', x[1]); }
+    const run = () => SCB_CHECKS.find(x => x.id === 'cdn.tags_match_pins').run(), pin = id => SCB_SRI_PINS.find(x => x.id === id);
+    const now = run(); const tag = document.createElement('script'); tag.type = 'text/plain'; tag.src = pin('fb-storage').url; tag.integrity = 'sha384-wrong'; document.head.appendChild(tag);
+    const bad = run(); tag.integrity = pin('fb-storage').hash; const good = run(); tag.remove();
+    const db = [...document.querySelectorAll('script[src]')].find(s => s.src === pin('fb-db').url), hash = db.getAttribute('integrity'); db.removeAttribute('integrity'); const gone = run(); db.setAttribute('integrity', hash);
+    return { now, bad, good, gone };
+  }, tags);
+  t('integrity check passes on a normal page', st.now.pass === true, st.now.detail);
+  t('integrity check catches a Storage tag with a wrong hash', !st.bad.pass && /Storage/.test(st.bad.detail) && st.good.pass, JSON.stringify(st));
+  t('integrity check catches a tag that lost its hash', !st.gone.pass && /Database/.test(st.gone.detail), JSON.stringify(st.gone));
   t('an error with no detail is saved without empty fields', cd.sent === 1 && cd.undef === 0, JSON.stringify([cd.sent, cd.undef]));
   // the verify path with the fake token and a verify endpoint that refuses: must fail closed, never sign in
   const v = await p.evaluate(async () => { const before = me && me.number; let res, thrown = null; try { res = await verifyGoogleCredential('not.a.jwt'); } catch (e) { thrown = String(e.message || e).slice(0, 80); } return { res: res === undefined ? null : (res && res.sub) || null, thrown, same: me && me.number === before }; });

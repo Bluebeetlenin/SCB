@@ -54,7 +54,7 @@ const tests = {
   async keys(b) { // key changes, someone else's group, values moved around
     const { p, errs } = await start(b, seed(group()));
     const r = await p.evaluate(async () => { const out = {}; await openG(); const was = S().sealed; const oldKey = await getGroupAesKey(G());
-      await rotateGroupKey(G(), [1111, 2222]).then(x => { out.rot = x; }); if (!out.rot) return out; await saveConvos(); const now = S().sealed; out.all = Object.keys(was).every(f => now[f] && now[f].ct !== was[f].ct); out.oldCant = await aesDec(oldKey, now.name) === null; await fresh(); out.name = G().name;
+      await holdConvos(async () => { out.rot = await rotateGroupKey(G(), [1111, 2222]); await saveConvos(); }); if (!out.rot) return out; const now = S().sealed; out.all = Object.keys(was).every(f => now[f] && now[f].ct !== was[f].ct); out.oldCant = await aesDec(oldKey, now.name) === null; await fresh(); out.name = G().name;
       __fake.seed({ 'conversations/grp_one/sealed/info': now.name }); await fresh(); out.moved = G().info; return out; });
     ok(r.rot && r.all && r.oldCant && r.name === 'Zebra club', 'a new key encrypts the details again', r); ok(r.moved === undefined || r.moved !== 'Zebra club', 'a value copied to another field is ignored', r);
     const l = await p.evaluate(async () => { const out = {}, key = await getGroupAesKey(G()), put = async (f, v) => __fake.seed({ ['conversations/grp_one/sealed/' + f]: await aesEnc(key, _mtPad(JSON.stringify({ c: 'grp_one', f, v }), 256)) });

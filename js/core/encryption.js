@@ -1045,11 +1045,15 @@ async function _needGroupKey(c){
   if(!asked){
     c.keyWanted={...c.keyWanted,[me.number]:Date.now()};
     _convosDirty=true; saveConvos().catch(e=>console.warn('asking for the group key failed',e));
-  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)&&await rotateGroupKey(c,nums)){
+  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)){
     // Nobody could help for a day: an admin starts a new key. Older messages keep their old one.
-    delete c.keyWanted;
-    _convosDirty=true; await saveConvos();
-    const key=await getGroupAesKey(c);
+    const key=await holdConvos(async()=>{
+      c=currentChat(c);
+      if(!await rotateGroupKey(c,nums)) return null;
+      delete c.keyWanted;
+      _convosDirty=true; await saveConvos();
+      return getGroupAesKey(c);
+    });
     if(key) return key;
   }
   throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
