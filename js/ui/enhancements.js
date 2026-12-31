@@ -370,8 +370,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.01';
+const CHANGELOG_VERSION='2027.01.02';
 const CHANGELOG=[
+  {version:'2027.01.02',items:[
+    {icon:'sliders',error:'The help in the Admin Panel was in English only',fix:'It now follows your language'}
+  ]},
   {version:'2027.01.01',items:[
     {icon:'phone',error:'After one call or voice chat, later calls did not ring until you reloaded',fix:'Calls keep ringing'},
     {icon:'phone',error:'If joining a voice chat failed, the microphone could stay on',fix:'It switches off and tells you'},

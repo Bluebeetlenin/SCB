@@ -760,3 +760,79 @@
 759|Gerade nichts. Freunde erscheinen, wenn sie Musik auf Spotify hören oder spielen.
 760|Ein Kinderkonto wartet auf deine Zustimmung.
 761|Meine E-Mail bestätigen
+762|So funktioniert dieser Tab
+763|Was du hier tun kannst
+764|Hier verwendete Wörter (tippe eins an)
+765|Deine anderen Tabs
+766|Sperre
+767|Meldet die Person ab und sperrt sie aus der App, bis jemand die Sperre aufhebt.
+768|Stille Stummschaltung
+769|Ihre Nachrichten werden für eine festgelegte Zeit unbemerkt nicht zugestellt. Die Person erfährt nichts davon.
+770|Verifiziert
+771|Der blaue Haken: Der Inhaber hat bestätigt, wer hinter diesem Konto steht.
+772|Abzeichen
+773|Ein kleines Zeichen im Profil. Es gibt keine zusätzlichen Rechte.
+774|Entwicklerschlüssel
+775|Ein 10-stelliger Code, den jeder Admin einmal erstellt. Er wird vor allem abgefragt, was löscht, bearbeitet oder nicht rückgängig gemacht werden kann. Bewahre ihn sicher auf: Er wird nur einmal angezeigt. Gib ihn nie weiter.
+776|Eine Person teilt uns mit, dass etwas nicht stimmt, manchmal mit angehängten Nachrichten als Beleg.
+777|Spam-Markierung
+778|Eine Warnung, dass ein Konto offenbar Müll verschickt.
+779|SLA
+780|Servicelevel: wie lange Meldungen und Spam-Markierungen warten, bis sich jemand darum kümmert.
+781|Erledigen
+782|Als bearbeitet markieren. Erst das Nötige tun, dann erledigen.
+783|Berechtigung
+784|Eine Sache, die du tun darfst. Eine Rolle wie Tester oder Moderator ist eine Sammlung davon. Nur der Inhaber ändert sie.
+785|Diagnose
+786|Eine automatische Funktionsprüfung der App.
+787|Veröffentlichen
+788|Eine neue Version der App veröffentlichen. Alle bekommen sie.
+789|Notabschaltung
+790|Ein Notstopp für die ganze App. Nur der Inhaber benutzt ihn.
+791|Eine Übersicht, wie viel in der App los ist: Konten, Aktivität und offene Meldungen.
+792|Beginne hier. Gibt es offene Meldungen, gehe zu Meldungen.
+793|Alle Konten. Finde eine Person und bearbeite ihr Konto.
+794|Öffne Record, um Profil, Meldungen, Markierungen und Notizen zu sehen, bevor du etwas entscheidest.
+795|Schalte jemanden still stumm, der andere überflutet. Das endet von selbst.
+796|Sperre nur bei schwerem oder wiederholtem Schaden. Unban hebt die Sperre auf.
+797|Mit Badges vergibst oder entziehst du ein Abzeichen.
+798|Gruppen und Server.
+799|Prüfe eine Gruppe, die jemand gemeldet hat.
+800|Lösche eine Gruppe nur, wenn sie gegen die Regeln verstößt. Das lässt sich nicht rückgängig machen.
+801|Meldungen
+802|Was Leute gemeldet haben. Bearbeite die ältesten offenen zuerst.
+803|Lies den Grund und die angehängten Nachrichten.
+804|Drücke View user, um den Verlauf zu sehen.
+805|Handle bei Bedarf und drücke dann Mark resolved.
+806|Spam
+807|Konten, die wegen Müllversand markiert sind.
+808|Prüfe, ob es wirklich Müll ist. Eine rege, freundliche Person ist kein Spammer.
+809|Drücke Dismiss bei Fehlalarm.
+810|Sperre ein eindeutiges Spam-Konto.
+811|Wie schnell Meldungen und Spam-Markierungen bearbeitet werden.
+812|Suche nach Einträgen, die lange warten, und bearbeite diese zuerst.
+813|Exportiere das Moderationsprotokoll, wenn der Inhaber darum bittet.
+814|Feedback
+815|Bewertungen, Ideen und Fehlerberichte aus der App.
+816|Lies Fehlerberichte und versuche, das Problem nachzustellen.
+817|Antworte und markiere es dann als erledigt.
+818|Sende die Wochenübersicht an die Admins.
+819|Code
+820|Ändert die App für alle, die sie nutzen.
+821|Veröffentliche nichts, außer der Inhaber hat dich darum gebeten.
+822|Fehler
+823|Probleme, die die App selbst aufgezeichnet hat.
+824|Notiere den Fehlercode (er beginnt mit SCB-) und was du getan hast, und schicke beides an den Inhaber.
+825|Leere das Protokoll nicht, bevor der Inhaber es gesehen hat.
+826|Prüft, ob die Teile der App funktionieren.
+827|Starte sie, wenn etwas kaputt wirkt.
+828|Schicke die fehlgeschlagenen Zeilen an den Inhaber.
+829|Tests
+830|Die Liste der Dinge, die man in der App ausprobiert, um Probleme vor den Nutzern zu finden.
+831|Nimm einen dir zugeteilten Bereich und führe jeden Schritt in der App aus.
+832|Tippe eine Zeile einmal für Pass, zweimal für Fail, dreimal zum Zurücksetzen an.
+833|Schreibe bei einem Fail auf, was du getan hast, was du erwartet hast und was passiert ist.
+834|Drücke Copy report und schicke ihn an den Inhaber. Die Häkchen werden nur auf diesem Gerät gespeichert.
+835|Inhaber-Werkzeuge
+836|Gefährliche Werkzeuge, die dem Inhaber vorbehalten sind.
+837|Lies die Warnung bei jedem Werkzeug, bevor du darauf drückst.

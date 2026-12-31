@@ -546,9 +546,10 @@ async function submitLinkParent(){
     if(!ok){ err.textContent=scbErr('SCB-FAM-23','That password is incorrect.'); return; }
     const mine=users.find(u=>u&&u.number===me.number);
     if(!mine){ err.textContent=scbErr('SCB-FAM-24','Your account record wasn\'t found.'); return; }
-    mine.linkedParent=pnum;
-    mine.parentalPin=await hashPasswordV3(pin);   // same PBKDF2 helper as passwords, separate field
-    await saveUsers(users);
+    // The server saves the link and keeps the PIN where the app cannot read it.
+    const saved=await _parentWorker('parent/link',{parentNumber:pnum,pin});
+    if(!saved.ok) throw new Error(saved.error||'failed');
+    usersCache=[];
     me.linkedParent=pnum;
     try{ saveStorage(); }catch(e){}
     closeModal('scb-link-parent-modal');
@@ -565,10 +566,16 @@ async function submitUnlinkParent(){
     const users=await getUsers();
     const mine=users.find(u=>u&&u.number===me.number);
     if(!mine){ err.textContent=scbErr('SCB-FAM-27','Your account record wasn\'t found.'); return; }
-    const ok=await verifyPassword(pin, mine.parentalPin);
-    if(!mine.parentalPin || !ok){ err.textContent=scbErr('SCB-FAM-28','That PIN is incorrect.'); return; }
-    mine.linkedParent=null; mine.parentalPin=null; mine.restrictions=null;
-    await saveUsers(users);
+    // Older links still carry a hash on the record; the server needs the key made from it.
+    const old=String(mine.parentalPin||'').split('$');
+    const derived=old[0]==='v3'?await stretchSecret(pin,{salt:old[2],iterations:parseInt(old[1],10)}):undefined;
+    const done=await _parentWorker('parent/unlink',{pin,derived});
+    if(!done.ok){
+      if(done.status===429){ err.textContent=scbErr('SCB-FAM-23','Too many failed attempts. Try again in 5 minutes.'); return; }
+      if(done.data&&done.data.wrongPin){ err.textContent=scbErr('SCB-FAM-28','That PIN is incorrect.'); return; }
+      throw new Error(done.error||'failed');
+    }
+    usersCache=[];
     me.linkedParent=null; me.restrictions=null;
     try{ saveStorage(); }catch(e){}
     closeModal('scb-link-parent-modal');
@@ -582,11 +589,13 @@ async function checkParentLinkExpiry(){
     if(!me||!me.linkedParent) return;
     const age=calcAge(me.birthdate);
     if(age===null||age<18) return;
+    const done=await _parentWorker('parent/unlink',{expired:true});
+    if(!done.ok) return;
+    usersCache=[];
     const users=await getUsers();
     const mine=users.find(u=>u&&u.number===me.number);
     if(mine){
-      mine.linkedParent=null; mine.parentalPin=null; mine.restrictions=null;
-      mine.accountTier=deriveAccountTier(mine.birthdate);
+      mine.accountTier=deriveAccountTier(me.birthdate);
       await saveUsers(users);
     }
     me.linkedParent=null; me.restrictions=null;

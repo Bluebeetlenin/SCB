@@ -45,6 +45,7 @@ globalThis.fetch = async (url, init = {}) => {
     const last = parts[parts.length - 1]; const m = init.method || 'GET';
     if (m === 'GET') return json(parent[last] ?? null);
     if (m === 'PUT') { parent[last] = JSON.parse(init.body); return json(parent[last]); }
+    if (m === 'PATCH') { const patch = JSON.parse(init.body), node = parent[last] || (parent[last] = {}); for (const [k, v] of Object.entries(patch)) { if (v === null) delete node[k]; else node[k] = v; } return json(node); }
     if (m === 'DELETE') { delete parent[last]; return json(null); }
   }
   throw new Error('unexpected fetch ' + url);
@@ -137,4 +138,31 @@ r = await call('/admin/parent-email', { idToken: token({ number: '2015' }), numb
 console.log('limits');
 fresh(); const st = []; for (let i = 0; i < 62; i++) st.push((await call('/parent/pending', { idToken: token() }, '192.0.2.88')).status);
 ok(st.slice(0, 60).every(s => s === 200) && st[60] === 429, 'limited to 60 requests per hour per IP');
+// ---- a parent link the account makes itself: the PIN stays on the server ----
+{
+  const { createHash, pbkdf2Sync } = await import('node:crypto');
+  const teen = () => ({ 1: { number: 1, name: 'Teen', birthdate: '2012-01-01' }, 2: { number: 2, name: 'Grown' } });
+  const as1 = token({ number: '1' });
+  const link = (pin, parentNumber = 2) => call('/parent/link', { idToken: as1, parentNumber, pin }, '198.51.100.1');
+  const unlink = body => call('/parent/unlink', { idToken: as1, ...body }, '198.51.100.1');
+  reset(teen());
+  r = await link('12'); ok(r.status === 400 && !db.users[1].linkedParent, 'link: a short PIN is refused');
+  r = await link('4821', 1); ok(r.status === 400, 'link: an account cannot be its own parent');
+  r = await link('4821'); ok(r.status === 200 && db.users[1].linkedParent === 2 && db.parent_pins[1].hash && !db.users[1].parentalPin, 'link: saved, and no PIN hash on the account record');
+  r = await link('9999'); ok(r.status === 409, 'link: an existing link cannot be replaced');
+  db.users[1].restrictions = { noDm: true };
+  r = await unlink({ pin: '0000' }); ok(r.status === 403 && r.body.wrongPin && db.users[1].linkedParent === 2, 'unlink: wrong PIN keeps the link');
+  r = await unlink({ expired: true }); ok(r.status === 403 && db.users[1].linkedParent === 2, 'unlink: under 18 cannot end it by age');
+  r = await unlink({ pin: '4821' }); ok(r.status === 200 && !db.users[1].linkedParent && !db.users[1].restrictions && !db.parent_pins[1], 'unlink: the right PIN ends it');
+  reset(teen()); await link('4821');
+  for (let i = 0; i < 5; i++) await unlink({ pin: '0000' });
+  r = await unlink({ pin: '4821' }); ok(r.status === 429 && db.users[1].linkedParent === 2, 'unlink: guessing is stopped after five tries');
+  const salt = Buffer.from('0123456789abcdef').toString('base64');
+  const derived = pbkdf2Sync('5555', Buffer.from(salt, 'base64'), 600000, 32, 'sha256').toString('hex');
+  reset(teen()); Object.assign(db.users[1], { linkedParent: 2, parentalPin: 'v3$600000$' + salt + '$' + createHash('sha256').update(derived).digest('hex') });
+  r = await unlink({ pin: '5555', derived }); ok(r.status === 200 && !db.users[1].linkedParent, 'unlink: a link made before still opens with its PIN');
+  reset(teen(), { 1: { birthdate: '2000-01-01' } }); db.users[1].linkedParent = 2;
+  r = await unlink({ expired: true }); ok(r.status === 200 && !db.users[1].linkedParent, 'unlink: turning 18 ends the link');
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

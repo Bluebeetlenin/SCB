@@ -35,6 +35,13 @@ ok(r.refused,'no help for a tab you cannot open');
 ok(r.viewer,'someone who can only view is not told how to ban');
 ok(r.inside&&r.open,'the help sits at the top of the tab, already open');
 ok(r.remembered,'folding it away is remembered');
+const fr=await p.evaluate(async()=>{
+  me.adminAccess={v:2,permissions:['testing_view']};
+  await setLanguage('fr'); switchAdminTab('testing');
+  await new Promise(r=>setTimeout(r,200));
+  return document.getElementById('admin-help').textContent;
+});
+ok(/Ce que tu peux faire ici/.test(fr)&&!/What you can do here/.test(fr),'the help follows the chosen language');
 ok(!errs.length,'no page errors: '+errs.join(' | '));
 await b.close(); process.exit(failed?1:0);
 })();

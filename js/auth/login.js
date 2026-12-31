@@ -1746,8 +1746,8 @@ async function performScheduledAccountDeletion(){
       // Google" would keep matching it (the deleted check would then refuse the
       // login instead of letting that Google account start a fresh account).
       googleSub:null,googleEmail:'',linkedSyntaxAccount:null,linkedSyntaxAccountName:'',
-      // A child profile's parent link and restrictions stay: the database refuses a child removing them.
-      ...(users[idx].childOf?{childOf:users[idx].childOf,restrictions:users[idx].restrictions||null,linkedParent:users[idx].linkedParent||null}:{})
+      // A child's parent link and restrictions stay: the database refuses a child removing them.
+      ...(users[idx].childOf||users[idx].linkedParent?{childOf:users[idx].childOf||null,restrictions:users[idx].restrictions||null,linkedParent:users[idx].linkedParent||null,parentalPin:users[idx].parentalPin||null}:{})
     };
     if(typeof forgetAllFriends==='function') await forgetAllFriends();
     await saveUsers(users);
