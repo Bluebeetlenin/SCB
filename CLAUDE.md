@@ -39,7 +39,7 @@ Scripts are plain (non-module) files sharing one global scope. **Order matters**
 
 | Folder | Contents |
 |--------|----------|
-| `js/core/` | config, errors, diagnostics, encryption, data, messages |
+| `js/core/` | config, errors, diagnostics, encryption, data, messages, group-details |
 | `js/auth/` | login, account, sign-in |
 | `js/chat/`, `js/calls/`, `js/social/` | conversations, messages, voice, profiles, groups |
 | `js/admin/`, `js/safety/`, `js/ui/`, `js/dashboard/` | admin, moderation, widgets, home |
@@ -153,6 +153,8 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - `script-src` names the exact CDN files. A new or upgraded script needs its path in `vercel.json`.
 - Everything a person sends goes through `sealForChat(chat, value)` in `js/core/encryption.js`. With no key it throws an error marked `noKey`: call `toldNoKey(e)` and keep what was typed. Never send with `enc()`, whose key is public; it is for names and old data (`guards.test.js` checks). After awaiting a key, add to `currentChat(c)`, because the record in memory may have been replaced.
 - Message store (`js/core/messages.js`, flag `msg_tree`, off until the owner turns it on): each message is its own record at `chat_messages/<chat>/<id>`. `c.messages` is still a plain list, but holds only what has been loaded, so never treat a missing message as deleted. For the whole chat use `mtAllMessages(c)`, for one message `mtOne`, for admin counts `mtAdminChats`. Test `message-store.test.js`.
+- Encrypted marks (flag `seal_extras`, off; needs `msg_tree`): reactions, votes, event replies and games are stored as `xr`, `xv`, `xe` and `xg`, and lines about a group as `ctext`. In memory they are plain: change `m.reactions`, `options[].votes`, `m.rsvp` or `m.game` and save as usual. Never store a new readable copy of any of them. Test `sealed-marks.test.js`.
+- Encrypted group details (flag `seal_groups`, off; `js/core/group-details.js`): a group's name, info, picture, welcome rules, blocked words, and the names of its channels, roles and badges are stored at `conversations/<chat>/sealed/<field>`. In memory they are plain: change `c.name` or `c.channels` and call `saveConvos()`. Never copy a group's name to another place in the database without checking `gdPrivate(c)`; code that reads chat records directly gets no names. Test `sealed-groups.test.js`.
 - A chat change that waits for anything (a key, a lookup) before `saveConvos()` goes inside `holdConvos(async()=>{ ...; await saveConvos(); })`, or a refresh can undo it. Never call `getConvos()` in there. Test `keep-changes.test.js`.
 - Uploads are encrypted (`scbSealFile`), in pieces above 10 MB, and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
 - Start-up: a script in `<head>` shows the landing page at once to visitors who aren't signed in; everyone else gets the loading screen. Only `utilities`, `base`, `overrides` and `landing` CSS hold up the first screen. Other sheets are `media="print" class="scb-late"`, switched on by `js/landing.js`. Load big or rarely used scripts with `loadScriptOnce`. Test: `fast-start.test.js`.

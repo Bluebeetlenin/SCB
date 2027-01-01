@@ -174,7 +174,7 @@ function renderMessages(msgs) {
         const row = document.createElement('div'); row.className = 'call-event-row';
         const pill = document.createElement('div'); pill.className = 'call-event-pill';
         pill.style.cursor = 'default';
-        pill.textContent = m.text || '';
+        pill.textContent = msgText(m);
         row.appendChild(pill); wrap.appendChild(row);
         return;
       }
@@ -187,7 +187,7 @@ function renderMessages(msgs) {
       runMsgs.forEach(rm => {
         const r = document.createElement('div'); r.className = 'call-event-row';
         const p = document.createElement('div'); p.className = 'call-event-pill'; p.style.cursor = 'default';
-        p.textContent = rm.text || '';
+        p.textContent = msgText(rm);
         r.appendChild(p); detail.appendChild(r);
       });
       wrap.appendChild(detail);
@@ -1187,9 +1187,11 @@ async function addReaction(msg,emoji){
   else m.reactions[emoji].push(me.number);
   if(m.reactions[emoji].length===0) delete m.reactions[emoji];
   lastMsgHash='';
-  await saveConvos();
-  renderMessages(c.messages);
+  await saveMark();
+  renderMessages(currentChat(c).messages);
 }
+// Saves a reaction or vote. Without a key it is taken back and the person is told why.
+async function saveMark(){ try{ await saveConvos(); }catch(e){ if(!toldNoKey(e)) throw e; } }
 function renderReactions(reactions,msg,body){
   if(!reactions||!Object.keys(reactions).length) return;
   const bar=document.createElement('div');bar.className='reaction-bar';
@@ -1275,8 +1277,8 @@ async function votePoll(msgId,optIdx){
     _decCache[m.id].poll.options.forEach((o,i)=>{ if(optsArr[i]) o.votes=optsArr[i].votes; });
   }
   lastMsgHash='';
-  await saveConvos();
-  renderMessages(c.messages);
+  await saveMark();
+  renderMessages(currentChat(c).messages);
 }
 function renderPoll(poll,msgId,body){
   if(!poll||!Array.isArray(poll.options)){const card=document.createElement('div');card.className='poll-card';card.textContent='Poll unavailable.';body.appendChild(card);return;}

@@ -2,6 +2,8 @@
 (function(){
   const db={}; const log=[]; const __deny=[]; const __denyW=[];
   const wDenied=p=>__denyW.some(re=>re.test('/'+parts(p).join('/')));
+  // Like the published rules: an encrypted game only moves on by one version at a time.
+  const badGame=(p,v)=>{ const t='/'+parts(p).join('/'); if(!/\/xg$/.test(t)||!v) return false; const old=getAt(t); return v.v!==(old?old.v+1:1); };
   const rejectW=()=>Promise.reject(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'})); const listeners=[]; let authUser=null; const authCbs=[];
   const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
   const parts=p=>String(p||'').split('/').filter(Boolean);
@@ -30,8 +32,8 @@
     const r={key:parts(path).pop()||null,path,parent:parts(path).length?mkRef(parts(path).slice(0,-1).join('/')):null,
       ref:null,toString:()=>path,
       child:c=>mkRef(path+'/'+c), once:()=>read('read'), get:()=>read('read'),
-      set:v=>{if(wDenied(path))return rejectW();rec('write',path);setAt(path,v);fire();return Promise.resolve();},
-      update:o=>{if(Object.keys(o||{}).some(k=>wDenied(path+'/'+k)))return rejectW();rec('update',path);for(const k of Object.keys(o||{}))setAt(path+'/'+k,o[k]);fire();return Promise.resolve();},
+      set:v=>{if(wDenied(path)||badGame(path,v))return rejectW();rec('write',path);setAt(path,v);fire();return Promise.resolve();},
+      update:o=>{if(Object.keys(o||{}).some(k=>wDenied(path+'/'+k)||badGame(path+'/'+k,o[k])))return rejectW();rec('update',path);for(const k of Object.keys(o||{}))setAt(path+'/'+k,o[k]);fire();return Promise.resolve();},
       remove:()=>{if(wDenied(path))return rejectW();rec('remove',path);setAt(path,null);fire();return Promise.resolve();},
       push:v=>{const id=pushId();const c=mkRef(path+'/'+id);if(v===undefined)return c;rec('push',path);setAt(path+'/'+id,v);fire();const p=Promise.resolve();c.then=p.then.bind(p);c.catch=p.catch.bind(p);return c;},
       transaction:async f=>{if(wDenied(path))return rejectW();rec('transaction',path);const nv=f(clone(getAt(path)));if(nv!==undefined){setAt(path,nv);fire();}return {committed:nv!==undefined,snapshot:snap(path,clone(getAt(path)))};},

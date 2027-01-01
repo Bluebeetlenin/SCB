@@ -131,7 +131,7 @@ let removedContacts = {}; // key → true, persisted so sync never re-adds them
 // localStorage.clear() + a full reload, but that's not the only path to a new
 // session: this closes the gap for that case too.
 function resetLocalSessionState(){
-  mtReset();
+  mtReset(); gdReset();
   _removeBannerRow('sched-missed-banner');
   contacts = [];
   activeConvo = null;
@@ -236,7 +236,7 @@ async function savePrefsToFirebase(){
   if(!me||!me.number||typeof fbdb==='undefined') return;
   try{
     const prefs={
-      contacts:(contacts||[]).filter(c=>c&&String(c.number)!=='00000').map(({type,number,name,key,bio,info,members,request,isSelf})=>({type,number,name,key,bio:bio||undefined,info:info||undefined,members:members||undefined,request:request||undefined,isSelf:isSelf||undefined})),
+      contacts:(contacts||[]).filter(c=>c&&String(c.number)!=='00000').map(c=>gdPrivate(c)?{...c,name:'Group',info:''}:c).map(({type,number,name,key,bio,info,members,request,isSelf})=>({type,number,name,key,bio:bio||undefined,info:info||undefined,members:members||undefined,request:request||undefined,isSelf:isSelf||undefined})),
       locked:lockedChats||{},
       archived:archivedContacts||{},
       muted:mutedChats||{},
@@ -1268,6 +1268,7 @@ function scbRawChats(val){
 // by both closes that gap for good instead of requiring the two to be
 // "kept in step" by hand.
 function _normalizeConvo(c){
+  gdFill(c);
   // First, so nothing below can stop half way and leave a value unchecked.
   scbCleanRecord('convo',c);
   // Firebase Realtime Database drops empty arrays entirely on write, so any
@@ -1390,7 +1391,7 @@ function _inviteEntry(c){
 // Best effort and separate from saving the chat, so a refused write loses nothing.
 function _syncInviteIndex(c,oldCode){
   try{
-    if(!c||!c.isServer||!c.inviteCode) return;
+    if(!c||!c.isServer||!c.inviteCode||gdLocked(c)) return;
     const upd={}; upd[c.inviteCode]=_inviteEntry(c);
     if(oldCode&&oldCode!==c.inviteCode) upd[oldCode]=null;
     fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
@@ -1403,7 +1404,7 @@ function _backfillInviteIndexOnce(){
   try{
     const upd={};
     convosCache.forEach(c=>{
-      if(c&&c.isServer&&c.inviteCode&&Array.isArray(c.admins)&&c.admins.map(Number).includes(Number(me.number))) upd[c.inviteCode]=_inviteEntry(c);
+      if(c&&c.isServer&&c.inviteCode&&!gdLocked(c)&&Array.isArray(c.admins)&&c.admins.map(Number).includes(Number(me.number))) upd[c.inviteCode]=_inviteEntry(c);
     });
     if(Object.keys(upd).length) fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
   }catch(e){}
@@ -1451,6 +1452,7 @@ async function getConvos(again){
   if(!indexed) _backfillConvoIndexOnce(val);
   // Strip falsy slots (Firebase can introduce null gaps in arrays)
   const chats=scbRawChats(val).filter(scbKeyOk);
+  await gdWarm(chats);
   chats.forEach(c=>{
     // Wrapped per-conversation: a bug or corrupted field in one conversation
     // (e.g. a group's malformed data) must never block loading/opening any
@@ -1635,14 +1637,25 @@ function saveConvos(){
         // since nothing here ever mutates it) sidesteps that entirely, the
         // same fix as saveUsers()/saveReports().
         const prevByKey=new Map((_convosCacheSnapshot||[]).filter(c=>c&&c.key).map(c=>[c.key,c]));
-        const convoUpdates={}, ownList=[]; // ownList: chats whose messages are stored one by one
-        for(const c of toSave){
+        const convoUpdates={}, ownList=[], groupSeals=[]; // ownList: chats whose messages are stored one by one
+        let failed=null;
+        for(let c of toSave){
           if(!c||!c.key) continue;
-          const before=prevByKey.get(c.key);
+          let before=prevByKey.get(c.key);
           // One chat you can't write to would get the whole save rejected, so
           // leave out chats you aren't in. Membership before the change counts,
           // or leaving a group could never be saved.
           if(!_maySaveConvo(c,before)) continue;
+          if(_isGroupChat(c)&&(c.sealed||gdSeals())){
+            // Name, picture and labels go out encrypted. Only this group waits if that fails.
+            try{
+              const had=c.sealed, sealed=await gdSealedFor(c,before);
+              if(!_sameValue(had,sealed)) groupSeals.push({key:c.key,had,sealed});
+              c={...c,sealed}; if(!sealed) delete c.sealed;
+            }catch(e){ failed=e; gdUndo(c,before); const kept=sent.findIndex(x=>x&&x.key===c.key); if(kept>=0&&before) sent[kept]=before; continue; }
+            c=gdStrip(c);
+            if(before){ before=gdStrip(before); prevByKey.set(c.key,before); }
+          }
           if(mtUses(c)){
             const {messages,...details}=c, {messages:_old,...beforeDetails}=before||{};
             if(!before||JSON.stringify(beforeDetails)!==JSON.stringify(details)) convoUpdates[c.key]=details;
@@ -1653,7 +1666,6 @@ function saveConvos(){
         }
         // Messages go first where you already are a member, so "Sam left" is saved
         // before you are out. In a new chat the chat has to exist first.
-        let failed=null;
         const saveLists=early=>Promise.all(ownList.filter(x=>!!x.early===early).map(x=>mtSaveChat(x.c,x.messages).catch(e=>{ failed=e; })));
         await saveLists(true);
         // New chats are written as they are. Ones already on the server are
@@ -1687,6 +1699,12 @@ function saveConvos(){
             delete convoUpdates[key];
           }
         }));
+        groupSeals.forEach(({key,had,sealed})=>{
+          if(!convoUpdates[key]) return;
+          const now=convosCache.find(c=>c&&c.key===key), copy=sent.find(c=>c&&c.key===key);
+          if(now&&_sameValue(now.sealed,had)) now.sealed=sealed;
+          if(copy) copy.sealed=sealed;
+        });
         await saveLists(false);
         if(failed) throw failed;
         _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);

@@ -32,7 +32,7 @@ function _mtState(key){
 }
 function mtReset(){
   mtStopWatching();
-  _mtChats.clear(); _mtRefused.clear(); _mtDirty.clear(); clearTimeout(_mtTimer);
+  _mtChats.clear(); _mtOpened.clear(); _mtRefused.clear(); _mtDirty.clear(); clearTimeout(_mtTimer);
   _mtMode=null;
 }
 // A phone with a fast clock must not send messages from the future.
@@ -72,6 +72,7 @@ function mtEncode(m){
 function mtDecode(id,stored){
   const m=JSON.parse(JSON.stringify(stored));
   m.id=_mtUnesc(id);
+  _mtUnseal(m);
   m.seen=_mtWho(m.seen);
   if(m.reactions&&typeof m.reactions==='object'){
     const out={};
@@ -87,6 +88,137 @@ function mtDecode(id,stored){
   _scbCleanMessage(m);
   if(!m.seen) m.seen=[];
   return m;
+}
+
+// -- ENCRYPTED MARKS -----------------------------------------------------------
+// With the 'seal_extras' flag on, reactions (xr), votes (xv), event replies (xe)
+// and games (xg) are stored encrypted, one value per person. In memory they are
+// the same plain fields as before. Readable and encrypted ones are both
+// understood whatever the flag says; if a person has both, the encrypted one counts.
+//
+// Decrypting takes a moment, so opened values are kept by their ciphertext and
+// filled in the next time the list is built.
+const _mtOpened=new Map(); // ciphertext -> { id, k, w, v }, or null if it can't be opened
+const _MT_MARKS={xr:'r',xv:'v',xe:'e'}, MT_MARK_BYTES=256, MT_GAME_BYTES=1024;
+function mtSeals(){ return _mtMode===true&&isFeatureEnabled('seal_extras',false); }
+const _mtTag=x=>x&&typeof x==='object'&&typeof x.ct==='string'?x.iv+'|'+x.ct:'';
+// The length would give away which emoji or option it is, so fill up to a fixed size.
+function _mtPad(text,size){ const n=new TextEncoder().encode(text).length; return text+' '.repeat((size-n%size)%size); }
+// The message and person are inside, so a value can't be copied to another place.
+async function _mtSealValue(c,id,k,w,v){
+  const body={id,k,w,v};
+  const x=await sealForChat(c,_mtPad(JSON.stringify(body),k==='g'?MT_GAME_BYTES:MT_MARK_BYTES));
+  _mtOpened.set(_mtTag(x),body);
+  return x;
+}
+function _mtSealedParts(m){
+  const out=[];
+  if(!m||typeof m!=='object') return out;
+  for(const f of Object.keys(_MT_MARKS)) if(m[f]&&typeof m[f]==='object') for(const [who,x] of Object.entries(m[f])) out.push({f,k:_MT_MARKS[f],w:who,x});
+  if(m.xg&&typeof m.xg==='object') out.push({f:'xg',k:'g',w:String(m.xg.v),x:m.xg});
+  return out.filter(p=>_mtTag(p.x));
+}
+// Opens what isn't open yet. Returns how many values became readable.
+async function _mtOpenRaw(c,raw){
+  const todo=new Map();
+  for(const m of Object.values(raw||{})) for(const p of _mtSealedParts(m)){ const t=_mtTag(p.x); if(!_mtOpened.has(t)) todo.set(t,p.x); }
+  if(!todo.size||!c) return 0;
+  const key=await getConvoAesKey(c);
+  if(!key&&!c.pastKeys) return 0; // tried again once there is a key
+  const open=_chatOpener(c,key);
+  let n=0;
+  await Promise.all([...todo].map(async([t,x])=>{
+    let v=null;
+    try{ v=JSON.parse(await open(x)); }catch(e){}
+    if(v&&typeof v==='object') n++; else v=null;
+    _mtOpened.set(t,v);
+  }));
+  return n;
+}
+// Opens everything loaded for a chat, then shows it.
+async function mtOpenMarks(c){
+  if(!mtUses(c)) return;
+  const s=_mtChats.get(c.key);
+  if(!s) return;
+  let n=0;
+  for(const r of [...s.ranges.values()]) n+=await _mtOpenRaw(c,r.raw);
+  if(n) _mtChanged(c.key);
+}
+function _mtRetryMarks(){ for(const [t,v] of _mtOpened) if(v===null) _mtOpened.delete(t); }
+const _mtText=(s,max)=>typeof s==='string'&&s.length>0&&s.length<=max;
+function _mtDropMark(m,k,who){
+  if(k==='e'){ if(m.rsvp) delete m.rsvp['u'+who]; return; }
+  Object.values((k==='r'?m.reactions:m.votes)||{}).forEach(o=>{ if(o&&typeof o==='object') delete o[who]; });
+}
+function _mtUnseal(m){
+  for(const {f,k,w,x} of _mtSealedParts(m)){
+    const o=_mtOpened.get(_mtTag(x));
+    if(!o||o.id!==m.id||o.k!==k||String(o.w)!==w) continue;
+    if(f==='xg'){ m.game=o.v; continue; }
+    _mtDropMark(m,k,w);
+    if(k==='e'){ if(_mtText(o.v,20)) m.rsvp=Object.assign({},m.rsvp,{['u'+w]:o.v}); continue; }
+    const field=k==='r'?'reactions':'votes', all=m[field]=m[field]&&typeof m[field]==='object'?m[field]:{};
+    (Array.isArray(o.v)?o.v:[]).slice(0,40).forEach(v=>{
+      if(k==='r'?!_mtText(v,64):!Number.isInteger(v)||v<0) return;
+      const at=k==='r'?_mtEsc(v):'o'+v;
+      all[at]=Object.assign({},all[at],{[w]:true});
+    });
+  }
+  delete m.xr; delete m.xv; delete m.xe; delete m.xg;
+}
+// One person's marks on an encoded message, the way they are encrypted.
+function _mtMarks(enc,k,who){
+  if(k==='e') return (enc.rsvp||{})['u'+who]??null;
+  const all=(k==='r'?enc.reactions:enc.votes)||{}, on=Object.keys(all).filter(x=>all[x]&&all[x][who]).sort();
+  return on.length?on.map(x=>k==='r'?_mtUnesc(x):Number(x.slice(1))):null;
+}
+// Where a readable copy of those marks is still stored.
+function _mtReadable(id,stored,k,who){
+  if(k==='e') return (stored.rsvp||{})['u'+who]!==undefined?[id+'/rsvp/u'+who]:[];
+  const f=k==='r'?'reactions':'votes';
+  return Object.keys(stored[f]||{}).filter(x=>(stored[f][x]||{})[who]).map(x=>id+'/'+f+'/'+x+'/'+who);
+}
+function _mtStored(s,id){ for(const r of s.ranges.values()) if(r.raw&&r.raw[id]) return r.raw[id]; return {}; }
+// Your own older marks, still readable on the server: replace them with encrypted ones.
+async function _mtSealOld(c){
+  const s=_mtState(c.key);
+  if(s.sealedOld||!mtSeals()||!netOnline) return;
+  s.sealedOld=true;
+  if(_saveConvosPending) await _saveConvosPending.catch(()=>{});
+  const n=String(me.number), ops=[];
+  for(const r of s.ranges.values()) for(const [id,stored] of Object.entries(r.raw||{})){
+    if(!_mtReal(stored)) continue;
+    for(const [f,k] of Object.entries(_MT_MARKS)){
+      const old=_mtReadable(id,stored,k,n);
+      if(!old.length) continue;
+      if(!(stored[f]||{})[n]) ops.push({id,msg:_mtUnesc(id),path:id+'/'+f+'/'+n,seal:k,value:_mtMarks(stored,k,n),quiet:true});
+      old.forEach(path=>ops.push({id,msg:_mtUnesc(id),path,value:null,quiet:true}));
+    }
+  }
+  if(!ops.length) return;
+  // If the encrypted copy can't be made or saved, the readable one stays.
+  const noKey=await _mtSealOps(c,ops), skip=new Set(noKey.map(o=>o.id));
+  const go=ops.filter(o=>!skip.has(o.id));
+  for(let i=0;i<go.length;i+=200) await fbdb.ref(CHAT_MSGS_BIN+'/'+c.key).update(Object.fromEntries(go.slice(i,i+200).map(o=>[o.path,o.value])));
+}
+// Encrypts what is about to be saved. Returns the changes that had no key.
+async function _mtSealOps(c,ops){
+  const failed=[];
+  for(const o of ops){
+    try{
+      if(o.seal&&o.value!==null) o.value=await _mtSealValue(c,o.msg,o.seal,String(me.number),o.value);
+      else if(o.create&&mtSeals()){
+        const v=o.value;
+        if(v.game){ const x=await _mtSealValue(c,o.msg,'g','1',v.game); o.value={...v,xg:{v:1,...x}}; delete o.value.game; }
+        else if(v.type==='system'&&v.text){ o.quiet=true; o.value={...v,ctext:await sealForChat(c,v.text)}; delete o.value.text; }
+      }
+    }catch(e){
+      if(!e.noKey) throw e;
+      if(o.value&&o.value.type!=='system') o.quiet=false;
+      o.error=e; failed.push(o);
+    }
+  }
+  return failed;
 }
 
 // -- LOADING -------------------------------------------------------------------
@@ -157,6 +289,7 @@ async function mtFill(chats){
   await Promise.all(mine.map(_mtLoadChat));
   if(_saveConvosPending) await _saveConvosPending.catch(()=>{});
   _mtAttach(chats);
+  mine.forEach(c=>mtOpenMarks(c).catch(e=>console.warn('marks failed to open',e&&e.message)));
 }
 function _mtAttach(chats){
   const old=new Map((convosCache||[]).filter(c=>c&&c.key).map(c=>[c.key,c.messages]));
@@ -188,7 +321,9 @@ function _mtListen(key,rid,r){
   mine.cb=q.on('value',snap=>{
     if(r.sub!==mine) return;
     r.raw=snap.val()||{}; r.live=true;
-    _mtChanged(key);
+    const c=(convosCache||[]).find(x=>x&&x.key===key), show=()=>_mtChanged(key);
+    // Open new values first, so a mark doesn't vanish for a moment while it changes.
+    _mtOpenRaw(c,r.raw).then(show,show);
   },err=>{ if(r.sub===mine){ r.sub=null; r.live=false; } console.warn('message watch error',key,err&&err.message); });
 }
 function _mtUnlisten(r){
@@ -243,14 +378,36 @@ function _mtApply(){
 
 // -- SAVING --------------------------------------------------------------------
 // Fields that belong to one person each: only your own entry is ever written.
-function _mtOwnChanges(id,was,now,out){
-  const n=String(me.number);
+function _mtOwnChanges(id,was,now,stored,out){
+  const n=String(me.number), plain={r:true,v:true,e:true};
   const one=(path,a,b)=>{ if((a===undefined?null:a)!==(b===undefined?null:b)) out.push({id,path:id+'/'+path,value:b===undefined?null:b,quiet:true}); };
   one('seen/'+n,(was.seen||{})[n],(now.seen||{})[n]);
-  one('rsvp/u'+n,(was.rsvp||{})['u'+n],(now.rsvp||{})['u'+n]);
+  for(const [f,k] of Object.entries(_MT_MARKS)){
+    // Once yours are encrypted they stay so, or the older encrypted value would win.
+    if(!mtSeals()&&!(stored[f]||{})[n]) continue;
+    plain[k]=false;
+    const mine=_mtMarks(now,k,n);
+    if(_sameValue(_mtMarks(was,k,n),mine)) continue;
+    if(mine!==null||(stored[f]||{})[n]) out.push({id,path:id+'/'+f+'/'+n,seal:k,value:mine,quiet:true});
+    _mtReadable(id,stored,k,n).forEach(path=>out.push({id,path,value:null,quiet:true}));
+  }
+  if(plain.e) one('rsvp/u'+n,(was.rsvp||{})['u'+n],(now.rsvp||{})['u'+n]);
   ['reactions','votes'].forEach(f=>{
+    if(!plain[f[0]]) return;
     for(const k of new Set([...Object.keys(was[f]||{}),...Object.keys(now[f]||{})])) one(f+'/'+k+'/'+n,((was[f]||{})[k]||{})[n],((now[f]||{})[k]||{})[n]);
   });
+}
+// Drawing a game fills in its empty squares: [null,5] and {1:5} are the same board.
+function _mtBare(v){
+  if(!v||typeof v!=='object') return v;
+  const o={};
+  Object.keys(v).sort().forEach(k=>{ const x=_mtBare(v[k]); if(x!==null&&x!==undefined&&!(typeof x==='object'&&!Object.keys(x).length)) o[k]=x; });
+  return o;
+}
+// A board is merged square by square. As a list it would be merged like a set of names.
+function _mtMergeGame(was,mine,server){
+  const g=x=>x?(x.board?{...x,board:_mtBare(x.board)}:x):undefined;
+  return _merge3(g(was),g(mine),g(server));
 }
 const _MT_FIXED=new Set(['id','from','time','o','type','channelId','seen','rsvp','reactions','votes']);
 function _mtChanges(c,messages){
@@ -272,11 +429,13 @@ function _mtChanges(c,messages){
     const now=mtEncode(m), after=JSON.stringify(now);
     if(after===base) continue;
     const was=JSON.parse(base), from=out.length;
-    _mtOwnChanges(id,was,now,out);
+    const stored=_mtStored(s,id);
+    _mtOwnChanges(id,was,now,stored,out);
     for(const f of new Set([...Object.keys(was),...Object.keys(now)])){
       if(_MT_FIXED.has(f)||_sameValue(was[f],now[f])) continue;
+      if(f==='game'&&_sameValue(_mtBare(was[f]),_mtBare(now[f]))) continue; // only looked at, not played
       const op={id,path:id+'/'+f,value:now[f]===undefined?null:now[f]};
-      if(f==='game'){ op.was=was[f]; op.merge=true; } // two players can move at the same moment
+      if(f==='game'){ op.was=was[f]; op.merge=true; op.sealGame=mtSeals()||!!stored.xg; } // two players can move at the same moment
       out.push(op);
     }
     for(let i=from;i<out.length;i++){ out[i].msg=m.id; out[i].after=after; }
@@ -288,9 +447,9 @@ function _mtChanges(c,messages){
   }
   return out;
 }
-async function _mtWrite(key,ops){
-  const ref=fbdb.ref(CHAT_MSGS_BIN+'/'+key), refused=[];
-  const plain=ops.filter(o=>!o.merge);
+async function _mtWrite(c,ops){
+  const key=c.key, ref=fbdb.ref(CHAT_MSGS_BIN+'/'+key), refused=await _mtSealOps(c,ops), noKey=new Set(refused);
+  const plain=ops.filter(o=>!o.merge&&!noKey.has(o));
   if(plain.length){
     try{ await ref.update(Object.fromEntries(plain.map(o=>[o.path,o.value]))); }
     catch(e){
@@ -303,16 +462,39 @@ async function _mtWrite(key,ops){
     }
   }
   for(const o of ops.filter(x=>x.merge)){
-    try{ await fbdb.ref(CHAT_MSGS_BIN+'/'+key+'/'+o.path).transaction(server=>{ const v=_merge3(o.was,o.value===null?undefined:o.value,server===null?undefined:server); return v===undefined?null:v; }); }
-    catch(e){ if(!_isDenied(e)) throw e; o.error=e; refused.push(o); }
+    try{ if(o.sealGame) await _mtWriteGame(c,o); else await fbdb.ref(CHAT_MSGS_BIN+'/'+key+'/'+o.path).transaction(server=>{ const v=_mtMergeGame(o.was,o.value,server); return v===undefined?null:v; }); }
+    catch(e){ if(!_isDenied(e)&&!e.noKey) throw e; o.error=e; refused.push(o); }
   }
   return refused;
+}
+// An encrypted game can't be merged by the server, so every version is numbered
+// and only the next number is accepted. Beaten to it: apply the move to the newer board.
+async function _mtWriteGame(c,o){
+  const ref=fbdb.ref(CHAT_MSGS_BIN+'/'+c.key+'/'+o.id);
+  let last=null;
+  for(let tries=0;tries<5;tries++){
+    if(tries) await new Promise(r=>setTimeout(r,100*tries));
+    const node=(await ref.get()).val();
+    if(!_mtReal(node)) return; // deleted meanwhile
+    await _mtOpenRaw(c,{[o.id]:node});
+    const now=mtDecode(o.id,node), v=((node.xg||{}).v||0)+1;
+    if(node.xg&&!now.game) throw noKeyError('This device can\'t open this game yet.');
+    const x=await _mtSealValue(c,o.msg,'g',String(v),_mtMergeGame(o.was,o.value,now.game));
+    const change={xg:{v,...x}};
+    if(node.game!==undefined) change.game=null;
+    try{ await ref.update(change); return; }
+    catch(e){
+      if(!_isDenied(e)) throw e;
+      last=e;
+    }
+  }
+  throw last;
 }
 // Saves one chat's messages. `messages` is what should be stored now.
 async function mtSaveChat(c,messages){
   const s=_mtState(c.key), ops=_mtChanges(c,messages);
   if(!ops.length) return;
-  const refused=await _mtWrite(c.key,ops), bad=new Set(refused);
+  const refused=await _mtWrite(c,ops), bad=new Set(refused);
   for(const o of ops){
     if(bad.has(o)) continue;
     if(o.remove) s.base.delete(o.msg);
@@ -343,6 +525,7 @@ async function mtLoadOlder(c,channelId,count=MT_PAGE){
     const older=await _mtRead(c.key,{..._mtBounds(rid,undefined,r.start-1),last:count})||{};
     const times=_mtTimes(older);
     r.start=times.length<count?0:times.reduce((a,b)=>Math.min(a,b));
+    await _mtOpenRaw(c,older);
     r.raw={...older,...r.raw};
     if(r.sub){ const old=r.sub; _mtListen(c.key,rid,r); r.live=true; try{ old.q.off('value',old.cb); }catch(e){} }
     if(_saveConvosPending) await _saveConvosPending.catch(()=>{});
@@ -363,6 +546,7 @@ async function mtAllMessages(c){
   if([...s.ranges.values()].every(r=>r.start===0)) return c.messages||[];
   if(s.all&&Date.now()-s.allAt<60000) return _mtWithNewest(s.all,c.messages);
   const raw=await _mtRead(c.key,{by:'time'})||{};
+  await _mtOpenRaw(c,raw);
   s.all=_mtList(raw); s.allAt=Date.now();
   return _mtWithNewest(s.all,c.messages);
 }
@@ -377,6 +561,7 @@ function mtOne(c,id,done){
   if(pins.has(id)) return pins.get(id);
   pins.set(id,undefined);
   _fbReadWithFallback(CHAT_MSGS_BIN+'/'+c.key+'/'+_mtEsc(id),'Loading message').then(async v=>{
+    await _mtOpenRaw(c,{[_mtEsc(id)]:v});
     const m=_mtReal(v)?mtDecode(_mtEsc(id),v):null;
     if(m) await decryptConvoMessages({...c,messages:[m]}).catch(()=>{});
     pins.set(id,m); if(done) done();
@@ -415,6 +600,8 @@ function mtAfterRender(wrap){
     wrap._mtWired=true;
     wrap.addEventListener('scroll',()=>{ if(wrap.scrollTop<250) _mtScrollBack(wrap); },{passive:true});
   }
+  const c=activeConvo&&mtSeals()&&(convosCache||[]).find(x=>x&&x.key===activeConvo.key);
+  if(c&&mtUses(c)&&!_mtState(c.key).sealedOld) mtOpenMarks(c).then(()=>_mtSealOld(c)).catch(e=>console.warn('older marks were not encrypted',e&&e.message));
   if(wrap.clientHeight&&wrap.scrollHeight<=wrap.clientHeight+50) _mtScrollBack(wrap);
 }
 // Makes sure a message is on screen before something scrolls to it.

@@ -532,7 +532,7 @@ async function saveGroupInfo() {
   // kept seeing the old name forever, and the renamer themselves lost it on a
   // new device or after a localStorage clear. Write the fields that are
   // actually read, in the plaintext format the group record already uses.
-  if (conv) { conv.name = name; conv.info = info; await saveConvos(); }
+  if (conv) { conv.name = name; conv.info = info; try { await saveConvos(); } catch (e) { if (toldNoKey(e, 'Not saved')) return; throw e; } }
   activeConvo.name = name; activeConvo.info = info;
   const ci = contacts.find(c=>c&&c.key === activeConvo.key);
   if (ci) { ci.name = name; ci.info = info; saveStorage(); }
@@ -991,7 +991,7 @@ async function saveRole() {
   if (!conv) return;
   if (!conv.roles) conv.roles = [];
   conv.roles.push({ id: Date.now().toString(36), name, icon, desc, priority });
-  await saveConvos();
+  try { await saveConvos(); } catch (e) { if (toldNoKey(e, 'Not saved')) return; throw e; }
   closeModal('role-modal');
   showToast('Role created', name);
   openGroupPanel();
@@ -1074,7 +1074,7 @@ async function saveBadge(){
   if(!liveConv) return;
   if(!liveConv.badges) liveConv.badges=[];
   liveConv.badges.push({id:Date.now().toString(36),name,icon,desc,criteria});
-  await saveConvos();
+  try{ await saveConvos(); }catch(e){ if(toldNoKey(e,'Not saved')) return; throw e; }
   closeModal('badge-modal');
   showToast('Badge created',icon+' '+name);
   openGroupPanel();

@@ -194,7 +194,7 @@ function applyAvatar(url){
   else if(avatarTarget==='group-edit'){
     if(!activeConvo) return;
     // Update the in-memory conv and contact records, then persist
-    if(convosCache){const conv=convosCache.find(x=>x&&x.key===activeConvo.key);if(conv){conv.avatar=url;saveConvos();}}
+    if(convosCache){const conv=convosCache.find(x=>x&&x.key===activeConvo.key);if(conv){conv.avatar=url;saveConvos().catch(e=>{ if(!toldNoKey(e,'Not saved')) console.warn('group picture not saved',e); });}}
     activeConvo.avatar=url;
     const ci=contacts.find(c=>c&&c.key===activeConvo.key);
     if(ci){ci.avatar=url;saveStorage();}

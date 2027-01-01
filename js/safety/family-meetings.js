@@ -651,11 +651,11 @@ function startNewMeeting(){
   joinMeeting(id,{name});
 }
 // Everyone in the room sees the same name: it lives next to the room's chat.
-function attachMeetingName(meetingId, name){
+function attachMeetingName(meetingId, name, own){
   const ref=fbdb.ref(MEETINGS_ROOT+'/'+meetingId+'/name');
   const onName=ref.on('value', s=>{
     const label=document.getElementById('scb-meeting-name-label');
-    if(label) label.textContent=cleanMeetingName(s.val());
+    if(label) label.textContent=own||cleanMeetingName(s.val());
   }, err=>console.warn('meeting name listener error', err));
   meetingState.refs.push({ref, event:'value', cb:onName});
   if(name) ref.set(name).catch(e=>console.warn('meeting name could not be saved', e));
@@ -688,7 +688,9 @@ async function startMeetingForActiveGroup(){
   const c=activeConvo;
   if(!c){ openMeetingsPanel(); return; }
   if(blockIfRestricted('noVoice','Meetings are turned off for your account.')) return;
-  joinMeeting(await groupMeetingCode(c),{name:cleanMeetingName(c.name)});
+  // An encrypted group name is shown here but not saved with the meeting.
+  const name=cleanMeetingName(c.name);
+  joinMeeting(await groupMeetingCode(c),gdPrivate(c)?{ownName:name}:{name});
 }
 
 // ---- Transport selection ----------------------------------------------------
@@ -1075,7 +1077,7 @@ async function joinMeeting(meetingId, opts={}){
       document.getElementById('scb-meeting-chat-log').innerHTML='';
       const nameLabel=document.getElementById('scb-meeting-name-label'); if(nameLabel) nameLabel.textContent='';
       await connectToMeetingRoom(meetingId, stream);
-      if(!opts.kind) attachMeetingName(meetingId, opts.name);
+      if(!opts.kind) attachMeetingName(meetingId, opts.name, opts.ownName);
       if(typeof liveRoomOpened==='function') liveRoomOpened();
       renderMeetingGrid();
       updateMeetingControls();
