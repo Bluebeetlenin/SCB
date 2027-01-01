@@ -67,12 +67,12 @@
      this file — it reads the Syntax database over plain REST. -->
 <script defer src="/js/syntax-account.js?v=d8e071e4ea"></script>
 <!-- media="print" loads a stylesheet without holding up the first screen; js/landing.js turns it on. The order still decides which rule wins. -->
-<link rel="stylesheet" href="/css/utilities.css?v=ca7533c5bb">
-<link rel="stylesheet" href="/css/base.css?v=9f8f9105ee">
-<link rel="stylesheet" href="/css/chat.css?v=bb11ad6a0c" media="print" class="scb-late">
-<link rel="stylesheet" href="/css/controls.css?v=e9087befb3" media="print" class="scb-late">
-<link rel="stylesheet" href="/css/devices.css?v=32f3803db2" media="print" class="scb-late">
-<link rel="stylesheet" href="/css/theme.css?v=0667503f70" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/utilities.css?v=b148e25f62">
+<link rel="stylesheet" href="/css/base.css?v=0613dcc51a">
+<link rel="stylesheet" href="/css/chat.css?v=8efb080acd" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/controls.css?v=838a859bd9" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/devices.css?v=697b7e6fe3" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/theme.css?v=25f911a015" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/overrides.css?v=bc1f1bdf56">
 </head>
@@ -91,7 +91,7 @@
 </div>
 <style>
 #scb-splash{
-  position:fixed;inset:0;z-index:99999;
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:#09090e;
   transition:opacity .45s ease;
@@ -948,15 +948,16 @@ window.addEventListener('error',function _splashErrorGuard(e){
 
 <!-- PUBLIC LANDING PAGE — visible before login, satisfies Google OAuth verification -->
 <div class="scb-u-76 lp-starting" id="landing-page">
-<link rel="stylesheet" href="/css/landing.css?v=882b7782ab">
-<link rel="stylesheet" href="/css/landing-shapes.css?v=48dcc38821" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/landing.css?v=bf91a5d2c5">
+<link rel="stylesheet" href="/css/landing-shapes.css?v=9e34539cd7" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/interact.css?v=34bb29a1e4" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/features.css?v=44bc87beb2" media="print" class="scb-late">
-<link rel="stylesheet" href="/css/modals.css?v=b3d811af76" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/modals.css?v=35fb12df75" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/i18n.css?v=ccfa7ad4e1" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/extras.css?v=f7ced5bde9" media="print" class="scb-late">
-<link rel="stylesheet" href="/css/polish.css?v=51ea153528" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/polish.css?v=77049b1463" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/icons.css?v=4f54258a4f" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/screens.css?v=d7c9c77048" media="print" class="scb-late">
 
   <!-- NAV -->
   <nav class="lp-nav" id="lp-nav">
@@ -1054,6 +1055,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </nav>
   </footer>
 </div>
+<script src="/js/ui/screens.js?v=5e223fd3a8"></script>
 <script src="/js/landing.js?v=593cd033d8"></script>
 
 <!-- PRIVACY POLICY MODAL -->
@@ -2754,27 +2756,27 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/diagnostics.js?v=35bd49a07b"></script>
 <script src="/js/core/encryption.js?v=b2b5fb8499"></script>
 <script src="/js/core/data.js?v=f7974d2811"></script>
-<script src="/js/core/messages.js?v=41e5dffebf"></script>
+<script src="/js/core/messages.js?v=f40f60e405"></script>
 <script src="/js/core/group-details.js?v=7a3508fdc2"></script>
 <script src="/js/auth/login.js?v=f8495b2976"></script>
 <link rel="prefetch" as="script" href="/js/auth/avatar-art.js?v=21ae338783" id="scb-avatar-art">
 <script src="/js/auth/account.js?v=6b369579f4"></script>
-<script src="/js/chat/conversations.js?v=4143f01716"></script>
+<script src="/js/chat/conversations.js?v=c55b5995c7"></script>
 <script src="/js/calls/voice.js?v=83c983adbe"></script>
-<script src="/js/chat/message-actions.js?v=02d653532d"></script>
+<script src="/js/chat/message-actions.js?v=0a68760f72"></script>
 <script src="/js/dashboard/dashboard.js?v=d5ed56cc3a"></script>
 <script src="/js/dashboard/game-news.js?v=28d9d84c24"></script>
-<script src="/js/notifications.js?v=69f1482c80"></script>
-<script src="/js/social/profiles-groups.js?v=be27eb8a3f"></script>
-<script src="/js/chat/extras.js?v=87dcd7b607"></script>
+<script src="/js/notifications.js?v=6d15654203"></script>
+<script src="/js/social/profiles-groups.js?v=7b645ba867"></script>
+<script src="/js/chat/extras.js?v=04b1cc973d"></script>
 <script src="/js/games.js?v=f1b15cbaf6"></script>
-<script src="/js/admin/panel.js?v=a9c42e04f1"></script>
+<script src="/js/admin/panel.js?v=174bfbf91d"></script>
 <script src="/js/admin/tools.js?v=2d0b8532a1"></script>
 <script src="/js/admin/testing.js?v=97833a3108"></script>
-<script src="/js/assistant.js?v=116d94bcc0"></script>
+<script src="/js/assistant.js?v=e81d1ff0a2"></script>
 <script src="/js/safety/moderation.js?v=b892bcbffc"></script>
-<script src="/js/safety/family-meetings.js?v=c00f3815c8"></script>
-<script src="/js/ui/enhancements.js?v=9d14106ac3"></script>
+<script src="/js/safety/family-meetings.js?v=ecc6bf0b23"></script>
+<script src="/js/ui/enhancements.js?v=3f77183c9e"></script>
 <script src="/js/auth/sign-in.js?v=b82974d402"></script>
 <script src="/js/auth/recovery.js?v=d10fba52ca"></script>
 <script src="/js/ui/widgets.js?v=055c380e4f"></script>
@@ -2993,7 +2995,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <div class="scb-u-259" id="reaction-picker">
 </div>
 
-<script src="/js/privacy.js?v=062d8abb0e"></script>
+<script src="/js/privacy.js?v=91af94cbfe"></script>
 
 <!-- Avatar zoom overlay -->
 <div class="scb-u-260" id="avatar-zoom-overlay" onclick="closeAvatarZoom()">

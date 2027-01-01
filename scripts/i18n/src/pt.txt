@@ -838,25 +838,31 @@
 837|Leia o aviso de cada ferramenta antes de tocar nela.
 838|Você só pode apagar suas próprias mensagens.
 839|Jogos, mensagens de visualização única e mensagens que este dispositivo não consegue ler não podem ser encaminhados.
-840|Não consegue usar nenhum?
-841|Pedir para voltar a entrar
-842|Voltar ao login
-843|Ver meu pedido
-844|Esta conta não pode ser recuperada
-845|Leva {0} dias.
-846|Leva {0} dias, e o dono do SoCloudyBro precisa concordar.
-847|Todo dispositivo conectado à sua conta é avisado e pode interromper.
-848|No final você escolhe uma nova senha e configura um novo autenticador. Seus outros dispositivos são desconectados e suas chaves de acesso são removidas.
-849|Enviar código por e-mail
-850|Iniciar o pedido
-851|Seu pedido está aberto
-852|Pronto em {0}.
-853|O dono ainda precisa concordar.
-854|Cancelar meu pedido
-855|Alguém pediu para entrar na sua conta
-856|Se não foi você, interrompa agora e mude sua senha.
-857|Não fui eu
-858|Fui eu
-859|Se você perder o celular, ainda não consegue voltar a entrar
-860|Confirme seu e-mail
-861|Nova senha e autenticador
+840|Tipo de tela
+841|Para leitores digitais, TVs e consoles: mais fácil de ler e funciona com as setas ou um controle.
+842|Automático
+843|Celular ou computador
+844|TV ou console
+845|Leitor digital
+846|Não consegue usar nenhum?
+847|Pedir para voltar a entrar
+848|Voltar ao login
+849|Ver meu pedido
+850|Esta conta não pode ser recuperada
+851|Leva {0} dias.
+852|Leva {0} dias, e o dono do SoCloudyBro precisa concordar.
+853|Todo dispositivo conectado à sua conta é avisado e pode interromper.
+854|No final você escolhe uma nova senha e configura um novo autenticador. Seus outros dispositivos são desconectados e suas chaves de acesso são removidas.
+855|Enviar código por e-mail
+856|Iniciar o pedido
+857|Seu pedido está aberto
+858|Pronto em {0}.
+859|O dono ainda precisa concordar.
+860|Cancelar meu pedido
+861|Alguém pediu para entrar na sua conta
+862|Se não foi você, interrompa agora e mude sua senha.
+863|Não fui eu
+864|Fui eu
+865|Se você perder o celular, ainda não consegue voltar a entrar
+866|Confirme seu e-mail
+867|Nova senha e autenticador

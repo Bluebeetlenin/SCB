@@ -838,25 +838,31 @@
 837|Lies die Warnung bei jedem Werkzeug, bevor du darauf drückst.
 838|Du kannst nur deine eigenen Nachrichten löschen.
 839|Spiele, einmalig sichtbare Nachrichten und Nachrichten, die dieses Gerät nicht lesen kann, lassen sich nicht weiterleiten.
-840|Geht beides nicht?
-841|Zugang zurückfordern
-842|Zurück zur Anmeldung
-843|Meine Anfrage ansehen
-844|Dieses Konto kann nicht wiederhergestellt werden
-845|Es dauert {0} Tage.
-846|Es dauert {0} Tage, und der Inhaber von SoCloudyBro muss zustimmen.
-847|Jedes Gerät, das in deinem Konto angemeldet ist, wird informiert und kann es stoppen.
-848|Am Ende wählst du ein neues Passwort und richtest eine neue Authenticator-App ein. Deine anderen Geräte werden abgemeldet und deine Passkeys entfernt.
-849|Code per E-Mail senden
-850|Anfrage starten
-851|Deine Anfrage läuft
-852|Bereit am {0}.
-853|Der Inhaber muss noch zustimmen.
-854|Meine Anfrage abbrechen
-855|Jemand möchte in dein Konto
-856|Wenn du das nicht warst, stoppe es jetzt und ändere dein Passwort.
-857|Das war ich nicht
-858|Das war ich
-859|Wenn du dein Handy verlierst, kommst du noch nicht wieder rein
-860|Bestätige deine E-Mail
-861|Neues Passwort und Authenticator
+840|Bildschirmart
+841|Für E-Reader, Fernseher und Konsolen: besser lesbar und mit Pfeiltasten oder Controller bedienbar.
+842|Automatisch
+843|Handy oder Computer
+844|Fernseher oder Konsole
+845|E-Reader
+846|Geht beides nicht?
+847|Zugang zurückfordern
+848|Zurück zur Anmeldung
+849|Meine Anfrage ansehen
+850|Dieses Konto kann nicht wiederhergestellt werden
+851|Es dauert {0} Tage.
+852|Es dauert {0} Tage, und der Inhaber von SoCloudyBro muss zustimmen.
+853|Jedes Gerät, das in deinem Konto angemeldet ist, wird informiert und kann es stoppen.
+854|Am Ende wählst du ein neues Passwort und richtest eine neue Authenticator-App ein. Deine anderen Geräte werden abgemeldet und deine Passkeys entfernt.
+855|Code per E-Mail senden
+856|Anfrage starten
+857|Deine Anfrage läuft
+858|Bereit am {0}.
+859|Der Inhaber muss noch zustimmen.
+860|Meine Anfrage abbrechen
+861|Jemand möchte in dein Konto
+862|Wenn du das nicht warst, stoppe es jetzt und ändere dein Passwort.
+863|Das war ich nicht
+864|Das war ich
+865|Wenn du dein Handy verlierst, kommst du noch nicht wieder rein
+866|Bestätige deine E-Mail
+867|Neues Passwort und Authenticator

@@ -178,7 +178,7 @@ button.game-chip-name{border:0;background:none;padding:0;font:inherit;color:inhe
 @keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
 
 /* ── LOCK SCREEN ── */
-#lock-screen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:none;flex-direction:row;padding-top:var(--banner-stack-h,0px);transition:padding-top .15s}
+#lock-screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;background:var(--bg);display:none;flex-direction:row;padding-top:var(--banner-stack-h,0px);transition:padding-top .15s}
 #lock-screen.visible{display:flex}
 #lock-left, #lock-right { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
 #lock-left { background: linear-gradient(135deg, rgba(0,120,212,0.1), transparent); border-right: 1px solid var(--border); }
@@ -187,7 +187,7 @@ button.game-chip-name{border:0;background:none;padding:0;font:inherit;color:inhe
 /* ── GROUP PANEL ── */
 .group-avatar{width:38px;height:38px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
 #gp-avatar{position:relative;cursor:pointer;width:72px;height:72px;border-radius:14px;font-size:28px}
-#gp-avatar::after{content:'📷';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);border-radius:14px;font-size:22px;opacity:0;transition:opacity 0.2s}
+#gp-avatar::after{content:'📷';position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);border-radius:14px;font-size:22px;opacity:0;transition:opacity 0.2s}
 #gp-avatar:hover::after{opacity:1}
 
 /* ── AUTH TABS ── */

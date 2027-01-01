@@ -131,7 +131,7 @@ function renderMessages(msgs) {
       if (row) _anchor = { id: row.getAttribute('data-msg-id'), y: row.getBoundingClientRect().top };
     }
     wrap.querySelectorAll('[data-msg-id]').forEach(r => _oldIds.add(r.getAttribute('data-msg-id')));
-    wrap.querySelectorAll('.gif-bubble img').forEach(i => { if (i.complete && i.naturalWidth) _oldGifs.set(i.closest('[data-msg-id]')?.getAttribute('data-msg-id') + '|' + i.dataset.gifSrc, i); });
+    wrap.querySelectorAll('.gif-bubble img').forEach(i => { const row = i.closest('[data-msg-id]'); if (row && i.complete && i.naturalWidth) _oldGifs.set(row.getAttribute('data-msg-id') + '|' + i.dataset.gifSrc, i); });
   }
   wrap.dataset.drawn = activeConvo ? activeConvo.key + '|' + (activeChannelId || '') : '';
   wrap.innerHTML = '';
@@ -541,7 +541,7 @@ async function sendMsg(gifUrl) {
   const sendingTo = activeConvo.key;
   input.value = ''; autoResize(input);
   if(typeof _saveDraft==='function') _saveDraft(); // clear saved draft immediately on send
-  document.getElementById('gif-picker')?.classList.remove('visible');
+  const picker = document.getElementById('gif-picker'); if (picker) picker.classList.remove('visible');
   const _sendBtn = document.getElementById('send-btn');
   if (_sendBtn) {
     _sendBtn.disabled = true;
@@ -674,7 +674,7 @@ function openThread(parent) {
   if (input) input.value = '';
   openModal('thread-modal');
   renderThreadPanel();
-  setTimeout(() => document.getElementById('thread-reply-input')?.focus(), 50);
+  setTimeout(() => { const i = document.getElementById('thread-reply-input'); if (i) i.focus(); }, 50);
 }
 function closeThreadPanel() {
   activeThread = null;

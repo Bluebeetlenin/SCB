@@ -838,25 +838,31 @@
 837|Lee la advertencia de cada herramienta antes de pulsarla.
 838|Solo puedes eliminar tus propios mensajes.
 839|No se pueden reenviar juegos, mensajes de una sola visualización ni mensajes que este dispositivo no puede leer.
-840|¿No puedes usar ninguno?
-841|Pedir volver a entrar
-842|Volver al inicio de sesión
-843|Ver mi solicitud
-844|Esta cuenta no se puede recuperar
-845|Tarda {0} días.
-846|Tarda {0} días y el dueño de SoCloudyBro tiene que aceptarlo.
-847|Se avisa a todos los dispositivos con tu sesión abierta, y pueden detenerlo.
-848|Al final eliges una contraseña nueva y configuras un autenticador nuevo. Se cierra la sesión en tus otros dispositivos y se eliminan tus llaves de acceso.
-849|Enviarme un código por correo
-850|Iniciar la solicitud
-851|Tu solicitud está abierta
-852|Lista el {0}.
-853|El dueño aún tiene que aceptar.
-854|Cancelar mi solicitud
-855|Alguien pidió entrar en tu cuenta
-856|Si no fuiste tú, detenlo ahora y cambia tu contraseña.
-857|No fui yo
-858|Fui yo
-859|Si pierdes el teléfono, todavía no podrías volver a entrar
-860|Confirma tu correo
-861|Nueva contraseña y autenticador
+840|Tipo de pantalla
+841|Para lectores electrónicos, televisores y consolas: más fácil de leer y funciona con las flechas o un mando.
+842|Automático
+843|Teléfono u ordenador
+844|Televisor o consola
+845|Lector electrónico
+846|¿No puedes usar ninguno?
+847|Pedir volver a entrar
+848|Volver al inicio de sesión
+849|Ver mi solicitud
+850|Esta cuenta no se puede recuperar
+851|Tarda {0} días.
+852|Tarda {0} días y el dueño de SoCloudyBro tiene que aceptarlo.
+853|Se avisa a todos los dispositivos con tu sesión abierta, y pueden detenerlo.
+854|Al final eliges una contraseña nueva y configuras un autenticador nuevo. Se cierra la sesión en tus otros dispositivos y se eliminan tus llaves de acceso.
+855|Enviarme un código por correo
+856|Iniciar la solicitud
+857|Tu solicitud está abierta
+858|Lista el {0}.
+859|El dueño aún tiene que aceptar.
+860|Cancelar mi solicitud
+861|Alguien pidió entrar en tu cuenta
+862|Si no fuiste tú, detenlo ahora y cambia tu contraseña.
+863|No fui yo
+864|Fui yo
+865|Si pierdes el teléfono, todavía no podrías volver a entrar
+866|Confirma tu correo
+867|Nueva contraseña y autenticador

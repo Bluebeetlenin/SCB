@@ -838,25 +838,31 @@
 837|Soma onyo la kila zana kabla ya kuibonyeza.
 838|Unaweza kufuta ujumbe wako mwenyewe tu.
 839|Michezo, ujumbe wa kutazama mara moja na ujumbe ambao kifaa hiki hakiwezi kusoma haviwezi kusambazwa.
-840|Huwezi kutumia chochote kati ya hivyo?
-841|Omba kurudi kwenye akaunti
-842|Rudi kwenye kuingia
-843|Ona ombi langu
-844|Akaunti hii haiwezi kurejeshwa
-845|Inachukua siku {0}.
-846|Inachukua siku {0}, na mmiliki wa SoCloudyBro lazima akubali.
-847|Kila kifaa kilichoingia kwenye akaunti yako huarifiwa, na kinaweza kulisimamisha.
-848|Mwishoni unachagua nenosiri jipya na kuweka kithibitishaji kipya. Vifaa vyako vingine hutolewa na funguo zako za siri huondolewa.
-849|Nitumie msimbo kwa barua pepe
-850|Anza ombi
-851|Ombi lako liko wazi
-852|Tayari tarehe {0}.
-853|Mmiliki bado lazima akubali.
-854|Ghairi ombi langu
-855|Mtu ameomba kuingia kwenye akaunti yako
-856|Kama si wewe, lisimamishe sasa na ubadilishe nenosiri lako.
-857|Si mimi
-858|Ni mimi
-859|Ukipoteza simu yako, bado huwezi kurudi
-860|Thibitisha barua pepe yako
-861|Nenosiri na kithibitishaji kipya
+840|Aina ya skrini
+841|Kwa visomaji vya kielektroniki, TV na vifaa vya michezo: ni rahisi kusoma, na hufanya kazi kwa vitufe vya mishale au kidhibiti.
+842|Kiotomatiki
+843|Simu au kompyuta
+844|TV au kifaa cha michezo
+845|Kisomaji cha kielektroniki
+846|Huwezi kutumia chochote kati ya hivyo?
+847|Omba kurudi kwenye akaunti
+848|Rudi kwenye kuingia
+849|Ona ombi langu
+850|Akaunti hii haiwezi kurejeshwa
+851|Inachukua siku {0}.
+852|Inachukua siku {0}, na mmiliki wa SoCloudyBro lazima akubali.
+853|Kila kifaa kilichoingia kwenye akaunti yako huarifiwa, na kinaweza kulisimamisha.
+854|Mwishoni unachagua nenosiri jipya na kuweka kithibitishaji kipya. Vifaa vyako vingine hutolewa na funguo zako za siri huondolewa.
+855|Nitumie msimbo kwa barua pepe
+856|Anza ombi
+857|Ombi lako liko wazi
+858|Tayari tarehe {0}.
+859|Mmiliki bado lazima akubali.
+860|Ghairi ombi langu
+861|Mtu ameomba kuingia kwenye akaunti yako
+862|Kama si wewe, lisimamishe sasa na ubadilishe nenosiri lako.
+863|Si mimi
+864|Ni mimi
+865|Ukipoteza simu yako, bado huwezi kurudi
+866|Thibitisha barua pepe yako
+867|Nenosiri na kithibitishaji kipya

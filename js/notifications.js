@@ -135,7 +135,7 @@ function playMessageSound(){
 }
 function previewMessageSound(id){
   const ctx=_scbAudioCtx(); if(!ctx) return;
-  const useId=id||document.getElementById('message-sound-select')?.value||getPrivacyPref('messageSoundId','classic');
+  const useId=id||(document.getElementById('message-sound-select')||{}).value||getPrivacyPref('messageSoundId','classic');
   _scbPlayPattern(ctx,(MESSAGE_SOUNDS[useId]||MESSAGE_SOUNDS.classic).notes);
 }
 function saveMessageSoundChoice(id){ savePrivacyPref('messageSoundId',id); previewMessageSound(id); }
@@ -156,7 +156,7 @@ function stopCallRingtone(){
 }
 function previewCallRingtone(id){
   const ctx=_scbAudioCtx(); if(!ctx) return;
-  const useId=id||document.getElementById('call-ringtone-select')?.value||getPrivacyPref('callRingtoneId','classic');
+  const useId=id||(document.getElementById('call-ringtone-select')||{}).value||getPrivacyPref('callRingtoneId','classic');
   _scbPlayPattern(ctx,(CALL_RINGTONES[useId]||CALL_RINGTONES.classic).notes);
 }
 function saveCallRingtoneChoice(id){ savePrivacyPref('callRingtoneId',id); previewCallRingtone(id); }
@@ -168,7 +168,7 @@ function playPingSound(){
 }
 function previewPingSound(id){
   const ctx=_scbAudioCtx(); if(!ctx) return;
-  const useId=id||document.getElementById('ping-sound-select')?.value||getPrivacyPref('pingSoundId','classic');
+  const useId=id||(document.getElementById('ping-sound-select')||{}).value||getPrivacyPref('pingSoundId','classic');
   _scbPlayPattern(ctx,(PING_SOUNDS[useId]||PING_SOUNDS.classic).notes);
 }
 function savePingSoundChoice(id){ savePrivacyPref('pingSoundId',id); previewPingSound(id); }

@@ -337,7 +337,7 @@ const LIFETIME_BADGE_CATS = [
     unit:'contacts',
     stat(n){
       // Count unique DM contacts visible in local data for this number
-      if(n===me?.number) return (contacts||[]).filter(c=>c.type!=='group').length;
+      if(me&&n===me.number) return (contacts||[]).filter(c=>c.type!=='group').length;
       // For others: count convos where both they and the viewer are participants (approximation)
       if(!convosCache) return 0;
       return convosCache.filter(c=>c&&c.type!=='group'&&(c.participants||[]).includes(n)).length;

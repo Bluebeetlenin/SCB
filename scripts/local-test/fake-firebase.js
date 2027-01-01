@@ -15,7 +15,7 @@
     // prune empty parents
     for(let i=ks.length-1;i>0;i--){const par=getAt(ks.slice(0,i).join('/'));if(par&&!Object.keys(par).length)setAt(ks.slice(0,i).join('/'),null);else break;}};
   const snap=(path,val)=>({key:parts(path).pop()||null,val:()=>clone(val),exists:()=>val!==null&&val!==undefined,
-    child:c=>snap(path+'/'+c,(val&&typeof val==='object'?val[c]:null)??null),
+    child:c=>snap(path+'/'+c,val&&typeof val==='object'&&val[c]!==undefined?val[c]:null),
     forEach:f=>{if(val&&typeof val==='object')for(const k of Object.keys(val)){if(f(snap(path+'/'+k,val[k]))===true)break;}},
     numChildren:()=>val&&typeof val==='object'?Object.keys(val).length:0, hasChildren:()=>!!(val&&typeof val==='object'&&Object.keys(val).length)});
   const fire=()=>listeners.slice().forEach(l=>{const v=l.view();const s=JSON.stringify(v);if(s!==l.last){l.last=s;setTimeout(()=>l.cb(snap(l.path,clone(v))),0);}});

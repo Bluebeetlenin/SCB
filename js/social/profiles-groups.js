@@ -35,7 +35,7 @@ function badWordPattern(word) {
     body = '(?:' + letters.join(' ') + '|' + letters.map(l => l + '+').join('[._\\-]*') + ')';
     end = '(?:s|es|ies|ed|er|ers|ing|in|y|ty|head)?';
   } else body = esc(word);
-  return (_bwPatterns[word] = new RegExp('(?<![\\p{L}\\p{N}])' + body + end + '(?![\\p{L}\\p{N}])', 'giu'));
+  return (_bwPatterns[word] = new RegExp('(^|[^\\p{L}\\p{N}])' + body + end + '(?![\\p{L}\\p{N}])', 'giu'));
 }
 function filterBadWords(text) {
   if (!text) return text;
@@ -44,7 +44,7 @@ function filterBadWords(text) {
   const conv = activeConvo && convosCache ? convosCache.find(x=>x&&x.key===activeConvo.key) : null;
   const customWords = (conv && conv.autoModWords) || [];
   const allWords = BAD_WORDS.concat(customWords.filter(w=>w&&w.trim()));
-  allWords.forEach(w => { out = out.replace(badWordPattern(w), m => '#'.repeat(m.length)); });
+  allWords.forEach(w => { out = out.replace(badWordPattern(w), (m, before) => before + '#'.repeat(m.length - before.length)); });
   return out;
 }
 async function saveWelcomeRules(){
@@ -878,7 +878,8 @@ async function _removeMemberFromConv(conv, num) {
       if (remainingMembers.length) {
         let nextAdmin = remainingMembers[0];
         if (conv.memberJoinedAt) {
-          const sorted = remainingMembers.slice().sort((a, b) => (conv.memberJoinedAt[a] ?? Infinity) - (conv.memberJoinedAt[b] ?? Infinity));
+          const joined = n => conv.memberJoinedAt[n] == null ? Infinity : conv.memberJoinedAt[n];
+          const sorted = remainingMembers.slice().sort((a, b) => joined(a) - joined(b));
           nextAdmin = sorted[0];
         }
         conv.admins = [nextAdmin];

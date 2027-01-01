@@ -838,6 +838,12 @@ Dangerous tools kept for the owner.
 Read the warning on each tool before you press it.
 You can only delete your own messages.
 Games, view-once messages and messages this device can't read can't be forwarded.
+Screen type
+For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.
+Automatic
+Phone or computer
+TV or console
+E-reader
 Can't use either?
 Ask to get back in
 Back to sign in

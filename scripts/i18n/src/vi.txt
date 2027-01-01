@@ -838,25 +838,31 @@
 837|Đọc cảnh báo của từng công cụ trước khi nhấn.
 838|Bạn chỉ có thể xóa tin nhắn của chính mình.
 839|Không thể chuyển tiếp trò chơi, tin nhắn xem một lần và tin nhắn mà thiết bị này không đọc được.
-840|Không dùng được cả hai?
-841|Yêu cầu vào lại
-842|Quay lại đăng nhập
-843|Xem yêu cầu của tôi
-844|Không thể khôi phục tài khoản này
-845|Mất {0} ngày.
-846|Mất {0} ngày, và chủ của SoCloudyBro phải đồng ý.
-847|Mọi thiết bị đang đăng nhập tài khoản của bạn đều được báo và có thể dừng lại.
-848|Cuối cùng bạn chọn mật khẩu mới và thiết lập ứng dụng xác thực mới. Các thiết bị khác bị đăng xuất và khóa truy cập của bạn bị xóa.
-849|Gửi mã qua email cho tôi
-850|Bắt đầu yêu cầu
-851|Yêu cầu của bạn đang mở
-852|Sẵn sàng vào {0}.
-853|Chủ vẫn phải đồng ý.
-854|Hủy yêu cầu của tôi
-855|Có người yêu cầu vào tài khoản của bạn
-856|Nếu không phải bạn, hãy dừng ngay và đổi mật khẩu.
-857|Không phải tôi
-858|Là tôi
-859|Nếu mất điện thoại, bạn chưa thể vào lại
-860|Xác nhận email của bạn
-861|Mật khẩu và ứng dụng xác thực mới
+840|Loại màn hình
+841|Dành cho máy đọc sách, TV và máy chơi game: dễ đọc hơn, dùng được phím mũi tên hoặc tay cầm.
+842|Tự động
+843|Điện thoại hoặc máy tính
+844|TV hoặc máy chơi game
+845|Máy đọc sách
+846|Không dùng được cả hai?
+847|Yêu cầu vào lại
+848|Quay lại đăng nhập
+849|Xem yêu cầu của tôi
+850|Không thể khôi phục tài khoản này
+851|Mất {0} ngày.
+852|Mất {0} ngày, và chủ của SoCloudyBro phải đồng ý.
+853|Mọi thiết bị đang đăng nhập tài khoản của bạn đều được báo và có thể dừng lại.
+854|Cuối cùng bạn chọn mật khẩu mới và thiết lập ứng dụng xác thực mới. Các thiết bị khác bị đăng xuất và khóa truy cập của bạn bị xóa.
+855|Gửi mã qua email cho tôi
+856|Bắt đầu yêu cầu
+857|Yêu cầu của bạn đang mở
+858|Sẵn sàng vào {0}.
+859|Chủ vẫn phải đồng ý.
+860|Hủy yêu cầu của tôi
+861|Có người yêu cầu vào tài khoản của bạn
+862|Nếu không phải bạn, hãy dừng ngay và đổi mật khẩu.
+863|Không phải tôi
+864|Là tôi
+865|Nếu mất điện thoại, bạn chưa thể vào lại
+866|Xác nhận email của bạn
+867|Mật khẩu và ứng dụng xác thực mới

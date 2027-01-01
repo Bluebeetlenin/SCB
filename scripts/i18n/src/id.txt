@@ -838,25 +838,31 @@
 837|Baca peringatan di tiap alat sebelum menekannya.
 838|Anda hanya dapat menghapus pesan Anda sendiri.
 839|Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan.
-840|Tidak bisa memakai keduanya?
-841|Minta masuk kembali
-842|Kembali ke masuk
-843|Lihat permintaan saya
-844|Akun ini tidak bisa dipulihkan
-845|Butuh {0} hari.
-846|Butuh {0} hari, dan pemilik SoCloudyBro harus setuju.
-847|Setiap perangkat yang masuk ke akunmu diberi tahu, dan bisa menghentikannya.
-848|Di akhir kamu memilih kata sandi baru dan menyiapkan autentikator baru. Perangkat lainmu dikeluarkan dan kunci sandimu dihapus.
-849|Kirim kode ke email saya
-850|Mulai permintaan
-851|Permintaanmu sedang berjalan
-852|Siap pada {0}.
-853|Pemilik masih harus setuju.
-854|Batalkan permintaan saya
-855|Seseorang meminta masuk ke akunmu
-856|Kalau ini bukan kamu, hentikan sekarang dan ganti kata sandimu.
-857|Ini bukan saya
-858|Ini saya
-859|Kalau ponselmu hilang, kamu belum bisa masuk lagi
-860|Konfirmasi emailmu
-861|Kata sandi dan autentikator baru
+840|Jenis layar
+841|Untuk e-reader, TV, dan konsol: lebih mudah dibaca, dan bisa dipakai dengan tombol panah atau kontroler.
+842|Otomatis
+843|Ponsel atau komputer
+844|TV atau konsol
+845|E-reader
+846|Tidak bisa memakai keduanya?
+847|Minta masuk kembali
+848|Kembali ke masuk
+849|Lihat permintaan saya
+850|Akun ini tidak bisa dipulihkan
+851|Butuh {0} hari.
+852|Butuh {0} hari, dan pemilik SoCloudyBro harus setuju.
+853|Setiap perangkat yang masuk ke akunmu diberi tahu, dan bisa menghentikannya.
+854|Di akhir kamu memilih kata sandi baru dan menyiapkan autentikator baru. Perangkat lainmu dikeluarkan dan kunci sandimu dihapus.
+855|Kirim kode ke email saya
+856|Mulai permintaan
+857|Permintaanmu sedang berjalan
+858|Siap pada {0}.
+859|Pemilik masih harus setuju.
+860|Batalkan permintaan saya
+861|Seseorang meminta masuk ke akunmu
+862|Kalau ini bukan kamu, hentikan sekarang dan ganti kata sandimu.
+863|Ini bukan saya
+864|Ini saya
+865|Kalau ponselmu hilang, kamu belum bisa masuk lagi
+866|Konfirmasi emailmu
+867|Kata sandi dan autentikator baru

@@ -168,7 +168,7 @@ function _mtUnseal(m){
 }
 // One person's marks on an encoded message, the way they are encrypted.
 function _mtMarks(enc,k,who){
-  if(k==='e') return (enc.rsvp||{})['u'+who]??null;
+  if(k==='e'){ const v=(enc.rsvp||{})['u'+who]; return v===undefined?null:v; }
   const all=(k==='r'?enc.reactions:enc.votes)||{}, on=Object.keys(all).filter(x=>all[x]&&all[x][who]).sort();
   return on.length?on.map(x=>k==='r'?_mtUnesc(x):Number(x.slice(1))):null;
 }

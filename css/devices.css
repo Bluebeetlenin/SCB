@@ -79,7 +79,7 @@ body.device-tablet .msg-body{max-width:74%}
 .poll-opt-row{margin-bottom:6px;cursor:pointer}
 .poll-opt-bar-wrap{background:var(--bg3);border-radius:6px;height:28px;position:relative;overflow:hidden}
 .poll-opt-bar{height:100%;background:var(--accent);border-radius:6px;transition:width 0.4s ease;opacity:0.7}
-.poll-opt-label{position:absolute;inset:0;display:flex;align-items:center;padding:0 10px;font-size:12px;justify-content:space-between}
+.poll-opt-label{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;padding:0 10px;font-size:12px;justify-content:space-between}
 .poll-opt-avatars{display:flex;margin-top:2px;gap:2px}
 .poll-opt-av{width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bg)}
 .poll-total{font-size:10px;color:var(--muted);margin-top:6px}

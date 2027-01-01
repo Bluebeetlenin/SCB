@@ -1484,7 +1484,7 @@ scbFeatureCSS.textContent = `
 #scb-language-select{width:auto;min-width:150px}
 
 /* ── MEETINGS ── */
-#scb-meeting-room{position:fixed;inset:0;z-index:480;background:var(--bg);display:none;flex-direction:column}
+#scb-meeting-room{position:fixed;top:0;right:0;bottom:0;left:0;z-index:480;background:var(--bg);display:none;flex-direction:column}
 #scb-meeting-room.visible{display:flex;animation:scbMeetingIn .3s cubic-bezier(0.16,1,0.3,1)}
 @keyframes scbMeetingIn{from{opacity:0;transform:scale(0.99)}to{opacity:1;transform:scale(1)}}
 #scb-meeting-top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);
@@ -1499,7 +1499,7 @@ scbFeatureCSS.textContent = `
 .scb-meet-tile{position:relative;background:#000;border:1px solid var(--border);border-radius:var(--r);
   overflow:hidden;aspect-ratio:16/9;box-shadow:var(--shadow)}
 .scb-meet-tile video{width:100%;height:100%;object-fit:cover;display:block}
-.scb-meet-tap{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;padding:8px 16px;border:0;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.scb-meet-tap{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;width:fit-content;height:fit-content;padding:8px 16px;border:0;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
 .scb-meet-name{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:500;
   padding:3px 9px;border-radius:var(--r-pill);backdrop-filter:blur(6px)}
