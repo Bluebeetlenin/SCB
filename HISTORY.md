@@ -397,3 +397,6 @@ Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
 
 ## Jan 1 2027: copying messages again before the switch
 `migrate messages copy` only added messages it hadn't taken yet. While `msg_tree` is off the app still changes the old lists, so a message deleted or edited after the first copy would have come back as it was. With the flag off, a repeat copy now follows the old list. In a chat of 100 or more, messages older than the first one on the list are kept, because the app may have trimmed them to save room. With the flag on, it only adds new ones, as before. Run `copy` right before turning the flag on. Test: `worker/test/migrate-messages.test.mjs`.
+
+## Jan 1 2027: no more repeated full checks
+One release could take three or four full checks: one on the branch, one again inside the gauntlet, one more when a page timed out, and another when `scb/main` moved on meanwhile. `scripts/check-memory.js` now remembers which tests passed on exactly which files. `full-check.js` has `--final`, `--reuse` and `--failed`, and prints each test as it finishes. Nothing is skipped on changed files, and an uncommitted edit is never remembered. Test: `check-memory.test.js`.

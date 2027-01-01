@@ -167,6 +167,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 
 ## Tests and commands
 `node scripts/full-check.js` prints only failures and a total (`--verbose` for every line). It runs up to 4 test files at once (`SCB_CHECK_JOBS=1` for one at a time); tests named `rules*` take turns for the emulator port. `--changed` runs just the tests touching files changed from `origin/scb/main`: use it while working, never as the final check.
+Don't repeat a long check for nothing. Before a release run `node scripts/full-check.js --final` once, as the last step: it stops straight away if `scb/main` has work the branch lacks (merge it first), and doesn't repeat a run that passed on exactly these files in the last 24 hours. After a failure that needs no edit, `--failed` runs only what did not pass, and a test that passes only then is named as unsteady. Any edit means a new full run, so finish every edit first, and run nothing heavy beside it. `gauntlet.js` uses the same memory for step 1 (`--fresh` repeats it). The memory is `scb-full-check.json` in the git folder.
 
 ## Common pitfalls
 1. **Wrong file** — Grep finds the function but it's in the wrong file. Check the path before editing.
