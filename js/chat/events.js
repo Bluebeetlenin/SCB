@@ -94,7 +94,7 @@ async function _changeEvent(msgId,change){
   _convosDirty=true;
   lastMsgHash=''; renderMessages(c.messages);
   try{ await saveConvos(); }
-  catch(e){ console.warn('event update failed',e); showToast('Not saved','Your change couldn\'t be saved. Check your connection.'); }
+  catch(e){ if(toldNoKey(e)) return; console.warn('event update failed',e); showToast('Not saved','Your change couldn\'t be saved. Check your connection.'); }
 }
 function answerEvent(msgId,answer){
   return _changeEvent(msgId,m=>{

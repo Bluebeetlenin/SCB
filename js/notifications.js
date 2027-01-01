@@ -338,6 +338,7 @@ function syncContactsFromConvos(){
       }
     } else if(isGroup&&isParticipant){
       if(removedContacts[c.key]) return;
+      const unread=gdLocked(c); // keep the name this device already knows
       const alreadyHave=contacts.find(x=>x&&x.key===c.key);
       if(!alreadyHave){
         contacts.push({type:'group',key:c.key,name:c.name||'Group',info:c.info||'',avatar:c.avatar||'',members:c.participants||c.members||[]});
@@ -349,7 +350,7 @@ function syncContactsFromConvos(){
         // copy when the shared record differs.
         // Only when the shared record actually carries a value — a legacy group
         // record missing `name` must not blank out a good local one.
-        if(typeof c.name==='string' && c.name && alreadyHave.name!==c.name){ alreadyHave.name=c.name; changed=true; }
+        if(!unread && typeof c.name==='string' && c.name && alreadyHave.name!==c.name){ alreadyHave.name=c.name; changed=true; }
         if(typeof c.info==='string' && (alreadyHave.info||'')!==c.info){ alreadyHave.info=c.info; changed=true; }
         // Members were only ever set once, at first sync — a member added,
         // approved (Servers), or removed afterward never reached anyone

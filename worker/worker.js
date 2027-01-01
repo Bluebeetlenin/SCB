@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2026-12-31-message-store';
+const WORKER_VERSION = '2027-01-01-parent-children';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -80,6 +80,9 @@ export default {
       }
       if (path === '/parent/pending' && req.method === 'POST') {
         return await handleParentPending(req, env, corsHeaders);
+      }
+      if (path === '/parent/children' && req.method === 'POST') {
+        return await handleParentChildren(req, env, corsHeaders);
       }
       if (path === '/parent/link' && req.method === 'POST') {
         return await handleParentLink(req, env, corsHeaders);
@@ -601,6 +604,16 @@ async function handleParentPending(req, env, corsHeaders) {
   // account's own claim, so it only earns a prompt to prove it, never a name.
   const claimed = cleanEmail((privs[c.claims.number] || {}).email);
   return jsonResp({ children: [], needProof: waitingFor(claimed).length > 0 }, 200, corsHeaders);
+}
+// The accounts a parent looks after: child profiles they made and teens who linked them. Numbers only.
+async function handleParentChildren(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const mine = v => v !== undefined && v !== null && String(v) === c.claims.number;
+  try {
+    const children = usersFromRaw(await readJson(env, accessToken, 'users')).filter(u => !u.deleted && (mine(u.linkedParent) || mine(u.childOf))).map(u => Number(u.number));
+    return jsonResp({ children }, 200, corsHeaders);
+  } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
 // A parental PIN is kept where only the server can read it, and only the server checks it.
 async function parentPinHash(pin, salt) {

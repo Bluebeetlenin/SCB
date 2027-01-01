@@ -4,7 +4,7 @@ const { spawn } = require('child_process'), fs = require('fs'), os = require('os
 require('../java-on-path');
 const JAR = path.join(os.homedir(), '.cache/firebase/emulators/firebase-database-emulator-v4.11.2.jar'), PORT = 9341;
 if (!fs.existsSync(JAR)) { console.log('SKIP group key rules test (emulator jar not found)'); process.exit(0); }
-const rules = fs.readFileSync(path.join(__dirname, '../../DATABASE_RULES_LIVE_2026-12-31.json'), 'utf8');
+const rules = fs.readFileSync(path.join(__dirname, '../../DATABASE_RULES_LIVE_2027-01-01.json'), 'utf8');
 let failed = 0; const ok = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) failed++; };
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = n => b64({ alg: 'none', typ: 'JWT' }) + '.' + b64({ iat: 1, exp: 9999999999, auth_time: 1, user_id: 'u' + n, sub: 'u' + n, uid: 'u' + n, number: String(n), firebase: { sign_in_provider: 'custom', identities: {} } }) + '.';

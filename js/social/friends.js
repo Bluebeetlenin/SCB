@@ -147,7 +147,7 @@ async function submitAddFriend(){
   if(!n || n<1000){ err.textContent=scbErr('SCB-FRND-02','Enter a valid number.'); return; }
   if(n===Number(me.number)){ err.textContent=scbErr('SCB-FRND-03','That\'s your own number.'); return; }
   if(isFriend(n)){ err.textContent=scbErr('SCB-FRND-04','You are already friends.'); return; }
-  const u=(await getUsers()).find(x=>x.number===n);
+  const u=(await getUsers(n)).find(x=>x.number===n);
   if(!u || u.deleted){ err.textContent=scbErr('SCB-FRND-05',`#${n} is not registered.`); return; }
   if(await sendFriendRequest(n)) input.value='';
 }

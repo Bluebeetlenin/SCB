@@ -488,6 +488,7 @@ const _decCache={};      // msgId -> {text, gif, poll}
 // instead of needing a full page reload to ever re-check.
 function _retryFailedDecryptions(){
   Object.keys(_decCache).forEach(id=>{ if(_decCache[id]&&_decCache[id].textFailed) delete _decCache[id]; });
+  _mtRetryMarks(); gdRetry();
 }
 const _dmAesCache={};    // otherNumber -> CryptoKey
 const _groupAesCache={}; // convoKey -> CryptoKey
@@ -778,6 +779,7 @@ function _userPubKeyStr(number){
 }
 
 async function getDmAesKey(otherNumber){
+  if(!_userPubKeyStr(otherNumber)) await needUser(otherNumber).catch(e=>console.warn('account not loaded',e&&e.message));
   const jwkStr=_userPubKeyStr(otherNumber);
   // Security feature 12/32: don't just silently re-derive and move on if
   // this contact's key changed since we last saw it — flag it loudly.
@@ -988,9 +990,9 @@ async function getConvoAesKey(c){
 // is in the public code. enc()/dec() remain for names and for reading old messages.
 function noKeyError(text){ const e=new Error(text); e.noKey=true; return e; }
 // Says why something was held back. False when the error is about something else.
-function toldNoKey(e){
+function toldNoKey(e,title){
   if(!e||!e.noKey) return false;
-  showToast('Not sent',scbErr('SCB-MSG-28',e.message));
+  showToast(title||'Not sent',scbErr('SCB-MSG-28',e.message));
   return true;
 }
 async function sealForChat(c,value){
@@ -1044,11 +1046,15 @@ async function _needGroupKey(c){
   if(!asked){
     c.keyWanted={...c.keyWanted,[me.number]:Date.now()};
     _convosDirty=true; saveConvos().catch(e=>console.warn('asking for the group key failed',e));
-  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)&&await rotateGroupKey(c,nums)){
+  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)){
     // Nobody could help for a day: an admin starts a new key. Older messages keep their old one.
-    delete c.keyWanted;
-    _convosDirty=true; await saveConvos();
-    const key=await getGroupAesKey(c);
+    const key=await holdConvos(async()=>{
+      c=currentChat(c);
+      if(!await rotateGroupKey(c,nums)) return null;
+      delete c.keyWanted;
+      _convosDirty=true; await saveConvos();
+      return getGroupAesKey(c);
+    });
     if(key) return key;
   }
   throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
@@ -1065,6 +1071,8 @@ async function _startGroupKey(c,nums){
   }catch(e){ console.warn('group key not saved',e.message); }
   if(!saved) throw noKeyError('The encryption key for this chat couldn\'t be saved. Check your connection and try again.');
   c.wrappedKeys=saved; currentChat(c).wrappedKeys=saved;
+  const base=(_convosCacheSnapshot||[]).find(x=>x&&x.key===c.key);
+  if(base) base.wrappedKeys=JSON.parse(JSON.stringify(saved)); // already on the server
   delete _groupAesCache[c.key];
   const key=await getGroupAesKey(c);
   if(!key) throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
@@ -1128,6 +1136,7 @@ async function _openQuote(m,open,entry){
 }
 async function decryptConvoMessages(c){
   if(!c||!c.messages) return;
+  mtOpenMarks(c).catch(e=>console.warn('marks failed to open',e&&e.message));
   const key=await getConvoAesKey(c);
   const open=_chatOpener(c,key);
   for(const m of c.messages){
@@ -1213,6 +1222,8 @@ function msgPollData(m){
   if(c&&c.poll){
     // Ensure cached poll options are an array (Firebase may have returned an object)
     if(c.poll.options && !Array.isArray(c.poll.options)) c.poll.options=Object.values(c.poll.options);
+    // Only the texts are remembered: votes come from the message, which changes as people vote.
+    if(c.poll.options&&m.cpoll){ const now=Object.values(m.cpoll.options||{}); c.poll.options.forEach((o,i)=>{ if(o&&now[i]) o.votes=now[i].votes||[]; }); }
     if(c.poll.options) c.poll.options.forEach(o=>{ if(o&&!Array.isArray(o.votes)) o.votes=Object.values(o.votes||{}); });
     return c.poll;
   }

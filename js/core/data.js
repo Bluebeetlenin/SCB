@@ -131,7 +131,7 @@ let removedContacts = {}; // key → true, persisted so sync never re-adds them
 // localStorage.clear() + a full reload, but that's not the only path to a new
 // session: this closes the gap for that case too.
 function resetLocalSessionState(){
-  mtReset();
+  mtReset(); gdReset(); peopleReset();
   _removeBannerRow('sched-missed-banner');
   contacts = [];
   activeConvo = null;
@@ -236,7 +236,7 @@ async function savePrefsToFirebase(){
   if(!me||!me.number||typeof fbdb==='undefined') return;
   try{
     const prefs={
-      contacts:(contacts||[]).filter(c=>c&&String(c.number)!=='00000').map(({type,number,name,key,bio,info,members,request,isSelf})=>({type,number,name,key,bio:bio||undefined,info:info||undefined,members:members||undefined,request:request||undefined,isSelf:isSelf||undefined})),
+      contacts:(contacts||[]).filter(c=>c&&String(c.number)!=='00000').map(c=>gdPrivate(c)?{...c,name:'Group',info:''}:c).map(({type,number,name,key,bio,info,members,request,isSelf})=>({type,number,name,key,bio:bio||undefined,info:info||undefined,members:members||undefined,request:request||undefined,isSelf:isSelf||undefined})),
       locked:lockedChats||{},
       archived:archivedContacts||{},
       muted:mutedChats||{},
@@ -481,7 +481,89 @@ function _keepPublicPii(rec,before){
   return out;
 }
 // -- USERS ---------------------------------------------------------------------
-async function getUsers(){
+// With the 'people_by_need' flag on, this device loads the accounts it deals with, one record
+// each: you, your contacts and friends, and the members of your chats. Anyone else is fetched
+// when a screen asks for them: getUsers(number), needUser(number), or lookupUser(number), which
+// answers "unknown" the first time and redraws when the record is in.
+const PEOPLE_AT_ONCE=20, PEOPLE_FRESH=20000, PEOPLE_SLOW=5*60000;
+const _peopleRead=new Map(), _peopleGone=new Map(), _peopleAsked=new Set(); // number -> time read, or found missing
+let _peopleOnly=false, _peopleTimer=null;
+function peopleByNeed(){ return _peopleOnly||isFeatureEnabled('people_by_need',false); }
+const _peopleNums=list=>[...new Set(list.map(Number))].filter(n=>Number.isInteger(n)&&n>0);
+function _peopleNear(){
+  return _peopleNums([].concat((contacts||[]).filter(c=>c&&c.type!=='group'&&!c.isSelf).map(c=>c.number),
+    friendNumbers(),Object.keys(_friendRequests),me.blocked||[],me.blockedMessages||[],me.blockedCalls||[],me.linkedParent||0,me.childOf||0));
+}
+function _peopleDue(n,limit){
+  const now=Date.now();
+  return usersCache.some(u=>u&&u.number===n)?now-(_peopleRead.get(n)||0)>limit:now-(_peopleGone.get(n)||0)>PEOPLE_SLOW;
+}
+async function _readPeople(must,rest){
+  const got=new Map(), todo=[...must,...rest], sure=new Set(must);
+  const lane=async()=>{
+    for(let n;(n=todo.shift())!==undefined;){
+      try{ got.set(n,await _fbReadWithFallback(USERS_BIN+'/'+n,'Loading accounts')); }
+      catch(e){ if(sure.has(n)) throw e; } // someone else's record: tried again next time
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(PEOPLE_AT_ONCE,todo.length)},lane));
+  return got;
+}
+async function _getPeople(also){
+  const own=me?Number(me.number):0, must=_peopleNums([own,...also]);
+  if(!must.length) throw Object.assign(new Error('permission_denied: not signed in'),{code:'PERMISSION_DENIED'});
+  const near=me?_peopleNear():[];
+  const far=me?_peopleNums((convosCache||[]).filter(mtMine).flatMap(_convoRoster)):[];
+  const rest=[...new Set([...near.filter(n=>_peopleDue(n,PEOPLE_FRESH)),...far.filter(n=>_peopleDue(n,PEOPLE_SLOW))])].filter(n=>!must.includes(n));
+  const got=await _readPeople(must,rest), now=Date.now(), fresh=new Map();
+  for(const [n,v] of got){
+    const u=v&&v.number!=null?scbCleanRecord('user',Object.assign(v,{number:n})):null;
+    if(u){ fresh.set(n,u); _peopleRead.set(n,now); _peopleGone.delete(n); } else _peopleGone.set(n,now);
+  }
+  if(own) await _hydrateOwnPrivateFields([...fresh.values()]);
+  const keep=list=>(list||[]).filter(u=>u&&!got.has(u.number));
+  _usersCacheSnapshot=keep(_usersCacheSnapshot).concat(JSON.parse(JSON.stringify([...fresh.values()])));
+  usersCache=keep(usersCache).concat([...fresh.values()]);
+  return usersCache;
+}
+// Accounts this device deals with, always including your own and any number passed in.
+// Someone who isn't in the answer may still exist unless their number was passed in.
+async function getUsers(...also){
+  if(!peopleByNeed()){
+    try{ return await getAllUsers(); }
+    catch(e){ if(!me||!_isDenied(e)) throw e; }
+    const out=await _getPeople(also);
+    _peopleOnly=true; // the list did not load, single records did
+    return out;
+  }
+  return _getPeople(also);
+}
+async function needUser(number){
+  const n=Number(number);
+  if(me&&n>0&&peopleByNeed()&&!lookupUser(n)&&_peopleDue(n,PEOPLE_SLOW)) await getUsers(n);
+  return lookupUser(n);
+}
+// Your own record, straight from the server. Nothing in memory changes.
+async function getMyRecord(){
+  const v=await _fbReadWithFallback(USERS_BIN+'/'+me.number,'Loading your account');
+  return v&&v.number!=null?scbCleanRecord('user',Object.assign(v,{number:me.number})):null;
+}
+function _askPerson(n){
+  if(!me||!(n>0)||!Number.isInteger(n)||!peopleByNeed()||_peopleAsked.has(n)||!_peopleDue(n,PEOPLE_SLOW)) return;
+  _peopleAsked.add(n);
+  if(_peopleTimer) return;
+  _peopleTimer=setTimeout(async()=>{
+    _peopleTimer=null;
+    const nums=[..._peopleAsked]; _peopleAsked.clear();
+    try{ await getUsers(...nums); }
+    catch(e){ nums.forEach(x=>_peopleGone.set(x,Date.now())); console.warn('accounts could not be loaded',e&&e.message); return; }
+    if(!me||!nums.some(x=>usersCache.some(u=>u&&u.number===x))) return;
+    syncContactsFromConvos(); renderSidebar();
+    if(activeConvo){ const c=currentChat(activeConvo); if(c.messages){ lastMsgHash=''; renderMessages(c.messages); } }
+  },60);
+}
+// Every account. For the admin screens only.
+async function getAllUsers(){
   const val=await _fbReadWithFallback(USERS_BIN,'Loading accounts');
   if(!val){ usersCache=[]; _usersCacheSnapshot=[]; return usersCache; }
   // Support both legacy monolithic format {users:[...]} and new per-number format {<number>:{...}}
@@ -503,6 +585,7 @@ async function getUsers(){
   return usersCache;
 }
 let _usersCacheSnapshot=[];
+function peopleReset(){ _peopleRead.clear(); _peopleGone.clear(); _peopleAsked.clear(); clearTimeout(_peopleTimer); _peopleTimer=null; _peopleOnly=false; }
 async function saveUsers(u){
   // Guard against a cold/never-primed cache silently degrading this into a
   // blanket write again (every record looking "new" with no prior baseline
@@ -523,9 +606,7 @@ async function saveUsers(u){
   // including the caller's own change. Scoping to just the changed
   // records sidesteps that staleness entirely.
   const updates={};
-  const seenNumbers=new Set();
   for(const x of valid){
-    seenNumbers.add(x.number);
     const before=prevByNum.get(x.number);
     if(!before||JSON.stringify(before)!==JSON.stringify(x)){
       if(_shouldSplitOwn(x)){
@@ -536,9 +617,7 @@ async function saveUsers(u){
       }else updates[USERS_BIN+'/'+x.number]=_keepPublicPii(x,before);
     }
   }
-  for(const before of prevByNum.values()){
-    if(!seenNumbers.has(before.number)) updates[USERS_BIN+'/'+before.number]=null;
-  }
+  // A missing account is never a deleted one: this list may hold only some of them.
   if(!Object.keys(updates).length) return;
   await fbdb.ref().update(updates);
   // The snapshot mirrors what is on the shared record, not the in-memory extras.
@@ -871,7 +950,9 @@ async function scbSessionLapsed(number){
 }
 async function scbAccountMissing(number,users){
   try{
-    if(!number||!Array.isArray(users)||!users.some(x=>x&&x.number!==number)) return false;
+    if(!number||!Array.isArray(users)) return false;
+    // A list with others in it shows that reading works. With single records, ask the connection.
+    if(!users.some(x=>x&&x.number!==number)&&!(peopleByNeed()&&(await _withFirebaseTimeout(fbdb.ref('.info/connected').once('value'),'Connection check',8000)).val()===true)) return false;
     const snap=await _withFirebaseTimeout(fbdb.ref('users/'+number).get(),'Account check',8000);
     if(!snap||typeof snap.exists!=='function') return false;
     const v=snap.exists()?snap.val():null;
@@ -1119,7 +1200,7 @@ async function heartbeat(){
   }catch{}
 }
 function isOnline(ls){return ls&&(Date.now()-ls)<40000;}
-function lookupUser(num){const n=Number(num);return usersCache.find(u=>Number(u.number)===n);}
+function lookupUser(num){const n=Number(num),u=usersCache.find(x=>Number(x.number)===n);if(!u)_askPerson(n);return u;}
 
 // -- CONVOS --------------------------------------------------------------------
 // A chat is saved as one record, so it keeps its newest messages only.
@@ -1268,6 +1349,7 @@ function scbRawChats(val){
 // by both closes that gap for good instead of requiring the two to be
 // "kept in step" by hand.
 function _normalizeConvo(c){
+  gdFill(c);
   // First, so nothing below can stop half way and leave a value unchecked.
   scbCleanRecord('convo',c);
   // Firebase Realtime Database drops empty arrays entirely on write, so any
@@ -1390,7 +1472,7 @@ function _inviteEntry(c){
 // Best effort and separate from saving the chat, so a refused write loses nothing.
 function _syncInviteIndex(c,oldCode){
   try{
-    if(!c||!c.isServer||!c.inviteCode) return;
+    if(!c||!c.isServer||!c.inviteCode||gdLocked(c)) return;
     const upd={}; upd[c.inviteCode]=_inviteEntry(c);
     if(oldCode&&oldCode!==c.inviteCode) upd[oldCode]=null;
     fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
@@ -1403,7 +1485,7 @@ function _backfillInviteIndexOnce(){
   try{
     const upd={};
     convosCache.forEach(c=>{
-      if(c&&c.isServer&&c.inviteCode&&Array.isArray(c.admins)&&c.admins.map(Number).includes(Number(me.number))) upd[c.inviteCode]=_inviteEntry(c);
+      if(c&&c.isServer&&c.inviteCode&&!gdLocked(c)&&Array.isArray(c.admins)&&c.admins.map(Number).includes(Number(me.number))) upd[c.inviteCode]=_inviteEntry(c);
     });
     if(Object.keys(upd).length) fbdb.ref(INVITE_CODES_BIN).update(upd).catch(()=>{});
   }catch(e){}
@@ -1414,7 +1496,17 @@ async function lookupInviteCode(code){
   const v=snap.exists()?snap.val():null;
   return v&&v.key?v:null;
 }
-async function getConvos(){
+// A change that has to wait for something (a new key for a group) before it can be saved. Until
+// `work` is done, updates from the server don't replace the chats in memory, or the change would
+// be lost with them. Do the whole change and its saveConvos() inside. Never call getConvos() there.
+let _convoHold=null;
+function holdConvos(work){
+  const done=(async()=>work())();
+  const mine=_convoHold=Promise.all([_convoHold,done.catch(()=>{})]).then(()=>{ if(_convoHold===mine) _convoHold=null; });
+  return done;
+}
+async function getConvos(again){
+  while(_convoHold) await _convoHold;
   if(_saveConvosPending){
     // Our own mutation is still queued in the 350ms debounce — reading the
     // server now would fetch the pre-write snapshot and silently revert the
@@ -1441,6 +1533,7 @@ async function getConvos(){
   if(!indexed) _backfillConvoIndexOnce(val);
   // Strip falsy slots (Firebase can introduce null gaps in arrays)
   const chats=scbRawChats(val).filter(scbKeyOk);
+  await gdWarm(chats);
   chats.forEach(c=>{
     // Wrapped per-conversation: a bug or corrupted field in one conversation
     // (e.g. a group's malformed data) must never block loading/opening any
@@ -1448,6 +1541,8 @@ async function getConvos(){
     try{ _normalizeConvo(c); }catch(e){ console.error('Failed to normalize conversation',c&&c.key,e); }
   });
   await decided; await mtFill(chats);
+  // A change was started while this was loading: what was read is already old, so read it again.
+  if(_convoHold||(_saveConvosPending&&!again)) return getConvos(true);
   convosCache=chats;
   // See getUsers()'s matching comment: callers mutate convosCache's objects
   // in place, so it can't double as saveConvos()'s "before" baseline — keep
@@ -1623,14 +1718,25 @@ function saveConvos(){
         // since nothing here ever mutates it) sidesteps that entirely, the
         // same fix as saveUsers()/saveReports().
         const prevByKey=new Map((_convosCacheSnapshot||[]).filter(c=>c&&c.key).map(c=>[c.key,c]));
-        const convoUpdates={}, ownList=[]; // ownList: chats whose messages are stored one by one
-        for(const c of toSave){
+        const convoUpdates={}, ownList=[], groupSeals=[]; // ownList: chats whose messages are stored one by one
+        let failed=null;
+        for(let c of toSave){
           if(!c||!c.key) continue;
-          const before=prevByKey.get(c.key);
+          let before=prevByKey.get(c.key);
           // One chat you can't write to would get the whole save rejected, so
           // leave out chats you aren't in. Membership before the change counts,
           // or leaving a group could never be saved.
           if(!_maySaveConvo(c,before)) continue;
+          if(_isGroupChat(c)&&(c.sealed||gdSeals())){
+            // Name, picture and labels go out encrypted. Only this group waits if that fails.
+            try{
+              const had=c.sealed, sealed=await gdSealedFor(c,before);
+              if(!_sameValue(had,sealed)) groupSeals.push({key:c.key,had,sealed});
+              c={...c,sealed}; if(!sealed) delete c.sealed;
+            }catch(e){ failed=e; gdUndo(c,before); const kept=sent.findIndex(x=>x&&x.key===c.key); if(kept>=0&&before) sent[kept]=before; continue; }
+            c=gdStrip(c);
+            if(before){ before=gdStrip(before); prevByKey.set(c.key,before); }
+          }
           if(mtUses(c)){
             const {messages,...details}=c, {messages:_old,...beforeDetails}=before||{};
             if(!before||JSON.stringify(beforeDetails)!==JSON.stringify(details)) convoUpdates[c.key]=details;
@@ -1641,7 +1747,6 @@ function saveConvos(){
         }
         // Messages go first where you already are a member, so "Sam left" is saved
         // before you are out. In a new chat the chat has to exist first.
-        let failed=null;
         const saveLists=early=>Promise.all(ownList.filter(x=>!!x.early===early).map(x=>mtSaveChat(x.c,x.messages).catch(e=>{ failed=e; })));
         await saveLists(true);
         // New chats are written as they are. Ones already on the server are
@@ -1675,6 +1780,12 @@ function saveConvos(){
             delete convoUpdates[key];
           }
         }));
+        groupSeals.forEach(({key,had,sealed})=>{
+          if(!convoUpdates[key]) return;
+          const now=convosCache.find(c=>c&&c.key===key), copy=sent.find(c=>c&&c.key===key);
+          if(now&&_sameValue(now.sealed,had)) now.sealed=sealed;
+          if(copy) copy.sealed=sealed;
+        });
         await saveLists(false);
         if(failed) throw failed;
         _writeConvoIndex(Object.entries(convoUpdates).filter(([k,v])=>k!=='conversations'&&v).map(([k,v])=>v),prevByKey);
@@ -1909,10 +2020,8 @@ async function getOrMakeConvo(key,participants){
 async function applyPendingAccountReset(){
   if(!me) return false;
   let u=null;
-  try{
-    const users=await getUsers();
-    u=users.find(x=>x&&x.number===me.number);
-  }catch(e){ console.error('Account-reset check failed:',e); return false; }
+  try{ u=await getMyRecord(); }
+  catch(e){ console.error('Account-reset check failed:',e); return false; }
   if(!u||!u.accountReset||!u.accountReset.at) return false;
   const at=Number(u.accountReset.at)||0;
   let ack=0;

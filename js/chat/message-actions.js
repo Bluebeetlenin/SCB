@@ -594,7 +594,7 @@ function _buildReportEvidence(convoKey){
     if(!conv||!Array.isArray(conv.messages)) return [];
     return conv.messages.slice(-REPORT_EVIDENCE_COUNT).map(m=>{
       let text='';
-      if(m.type==='system') text='[system] '+(m.text||'');
+      if(m.type==='system') text='[system] '+msgText(m);
       else if(_decCache[m.id]&&_decCache[m.id].text!=null) text=_decCache[m.id].text;
       else if(m.text) text=dec(m.text)||'[could not decrypt]';
       else if(m.gif||m.cgif) text='[GIF]';

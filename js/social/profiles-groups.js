@@ -532,7 +532,7 @@ async function saveGroupInfo() {
   // kept seeing the old name forever, and the renamer themselves lost it on a
   // new device or after a localStorage clear. Write the fields that are
   // actually read, in the plaintext format the group record already uses.
-  if (conv) { conv.name = name; conv.info = info; await saveConvos(); }
+  if (conv) { conv.name = name; conv.info = info; try { await saveConvos(); } catch (e) { if (toldNoKey(e, 'Not saved')) return; throw e; } }
   activeConvo.name = name; activeConvo.info = info;
   const ci = contacts.find(c=>c&&c.key === activeConvo.key);
   if (ci) { ci.name = name; ci.info = info; saveStorage(); }
@@ -632,17 +632,19 @@ async function submitAddGroupMembers(){
   nums.length=0; nums.push(...privacyAllowedNums);
   if(!nums.length){ err.textContent=scbErr('SCB-GRP-49','None of those contacts can be added. Their privacy settings don\'t allow it.'); return; }
   try{
-    const failed=[];
-    for(const n of nums){ if(!await addMemberToGroupKey(conv,n)) failed.push(n); }
-    const added=nums.filter(n=>!failed.includes(n));
-    if(added.length) _recordGroupInvites(added.length);
-    added.forEach(n=>_maybeQuarantineNewMember(conv,n));
-    const existing=new Set((conv.participants||conv.members||[]).map(Number));
-    added.forEach(n=>existing.add(n));
-    const merged=[...existing];
-    conv.participants=merged; conv.members=merged;
-    added.forEach(n=>{ const u=lookupUser(n); _addSystemMessage(conv,(dec(u&&u.name)||('#'+n))+' was added to the group'); });
-    await saveConvos();
+    const failed=[]; let added=[];
+    await holdConvos(async()=>{
+      for(const n of nums){ if(!await addMemberToGroupKey(conv,n)) failed.push(n); }
+      added=nums.filter(n=>!failed.includes(n));
+      if(added.length) _recordGroupInvites(added.length);
+      added.forEach(n=>_maybeQuarantineNewMember(conv,n));
+      const existing=new Set((conv.participants||conv.members||[]).map(Number));
+      added.forEach(n=>existing.add(n));
+      const merged=[...existing];
+      conv.participants=merged; conv.members=merged;
+      added.forEach(n=>{ const u=lookupUser(n); _addSystemMessage(conv,(dec(u&&u.name)||('#'+n))+' was added to the group'); });
+      await saveConvos();
+    });
     closeModal('add-group-member-modal');
     const privacyNote=privacyBlocked.length?(' ('+privacyBlocked.length+' other contact'+(privacyBlocked.length===1?'':'s')+' couldn\'t be added. Their privacy settings don\'t allow it.)'):'';
     if(failed.length&&added.length){
@@ -661,9 +663,11 @@ async function leaveGroup() {
   if (!convosCache) return;
   const conv = convosCache.find(x=>x&&x.key === activeConvo.key);
   if (conv) {
-    await _removeMemberFromConv(conv, me.number);
-    _addSystemMessage(conv,(dec(me.name)||me.name||('#'+me.number))+' left the '+(conv.isServer?'server':'group'));
-    await saveConvos();
+    await holdConvos(async()=>{
+      await _removeMemberFromConv(conv, me.number);
+      _addSystemMessage(conv,(dec(me.name)||me.name||('#'+me.number))+' left the '+(conv.isServer?'server':'group'));
+      await saveConvos();
+    });
   }
   contacts = contacts.filter(c=>c&&c.key !== activeConvo.key);
   saveStorage(); activeConvo = null;
@@ -766,23 +770,26 @@ async function approveJoinRequest(num){
     showToast('Invite limit reached','Make a new invite code to approve more people.'); return;
   }
   try{
-    const wrapped=await addMemberToGroupKey(conv,num);
+    const wrapped=await holdConvos(async()=>{
+      if(!await addMemberToGroupKey(conv,num)) return false;
+      const existing=new Set((conv.participants||conv.members||[]).map(Number));
+      existing.add(num);
+      const merged=[...existing];
+      conv.participants=merged; conv.members=merged;
+      conv.joinRequests=(conv.joinRequests||[]).filter(r=>r.number!==num);
+      _maybeQuarantineNewMember(conv,num);
+      // Counted here: someone asking to join can't write the chat, so their own
+      // count was never saved and "max uses" never ran out.
+      conv.inviteUsed=(Number(conv.inviteUsed)||0)+1;
+      const joinedUser=lookupUser(num);
+      _addSystemMessage(conv,(dec(joinedUser&&joinedUser.name)||('#'+num))+' joined the '+(conv.isServer?'server':'group'));
+      await saveConvos();
+      return true;
+    });
     if(!wrapped){
       showToast('Can\'t approve yet',scbErr('SCB-GRP-41','Couldn\'t securely add this person. No key exchange with them yet. Ask them to DM you first, then approve again.'));
       return;
     }
-    const existing=new Set((conv.participants||conv.members||[]).map(Number));
-    existing.add(num);
-    const merged=[...existing];
-    conv.participants=merged; conv.members=merged;
-    conv.joinRequests=(conv.joinRequests||[]).filter(r=>r.number!==num);
-    _maybeQuarantineNewMember(conv,num);
-    // Counted here: someone asking to join can't write the chat, so their own
-    // count was never saved and "max uses" never ran out.
-    conv.inviteUsed=(Number(conv.inviteUsed)||0)+1;
-    const joinedUser=lookupUser(num);
-    _addSystemMessage(conv,(dec(joinedUser&&joinedUser.name)||('#'+num))+' joined the '+(conv.isServer?'server':'group'));
-    await saveConvos();
     _syncInviteIndex(conv);
     openGroupPanel();
     showToast('Member approved','');
@@ -875,7 +882,7 @@ async function _removeMemberFromConv(conv, num) {
           nextAdmin = sorted[0];
         }
         conv.admins = [nextAdmin];
-        const promotedUser = (usersCache || []).find(u => u && u.number === nextAdmin);
+        const promotedUser = lookupUser(nextAdmin);
         const promotedName = promotedUser ? (dec(promotedUser.name) || promotedUser.name) : ('#' + nextAdmin);
         _addSystemMessage(conv, promotedName + ' is now an admin (the group had none left)');
       }
@@ -919,20 +926,21 @@ async function memberCtxAction(action) {
     closeModal('group-panel-overlay'); openChat(c);
   } else if (action === 'remove') {
     if (!confirm('Kick this member?')) return;
-    await _removeMemberFromConv(conv, num);
+    await holdConvos(async()=>{ await _removeMemberFromConv(conv, num); await saveConvos(); });
     if (activeConvo) activeConvo.members = (activeConvo.members || []).filter(n => n !== num);
     const ci = contacts.find(x=>x&&x.key === conv.key); if (ci) ci.members = (ci.members || []).filter(n => n !== num);
-    saveStorage();
-    await saveConvos(); openGroupPanel(); showToast('Member kicked', '');
+    saveStorage(); openGroupPanel(); showToast('Member kicked', '');
   } else if (action === 'ban') {
     if (!confirm('Ban and kick this member? They will not be able to be added back to this group.')) return;
-    await _removeMemberFromConv(conv, num);
-    if (!conv.banned) conv.banned = [];
-    if (!conv.banned.includes(num)) conv.banned.push(num);
+    await holdConvos(async()=>{
+      await _removeMemberFromConv(conv, num);
+      if (!conv.banned) conv.banned = [];
+      if (!conv.banned.includes(num)) conv.banned.push(num);
+      await saveConvos();
+    });
     if (activeConvo) activeConvo.members = (activeConvo.members || []).filter(n => n !== num);
     const ci = contacts.find(x=>x&&x.key === conv.key); if (ci) ci.members = (ci.members || []).filter(n => n !== num);
-    saveStorage();
-    await saveConvos(); openGroupPanel(); showToast('Member banned and kicked', '');
+    saveStorage(); openGroupPanel(); showToast('Member banned and kicked', '');
   } else if (action === 'admin') {
     if (!conv.admins) conv.admins = [];
     if (!conv.admins.includes(num)) conv.admins.push(num);
@@ -983,7 +991,7 @@ async function saveRole() {
   if (!conv) return;
   if (!conv.roles) conv.roles = [];
   conv.roles.push({ id: Date.now().toString(36), name, icon, desc, priority });
-  await saveConvos();
+  try { await saveConvos(); } catch (e) { if (toldNoKey(e, 'Not saved')) return; throw e; }
   closeModal('role-modal');
   showToast('Role created', name);
   openGroupPanel();
@@ -1066,7 +1074,7 @@ async function saveBadge(){
   if(!liveConv) return;
   if(!liveConv.badges) liveConv.badges=[];
   liveConv.badges.push({id:Date.now().toString(36),name,icon,desc,criteria});
-  await saveConvos();
+  try{ await saveConvos(); }catch(e){ if(toldNoKey(e,'Not saved')) return; throw e; }
   closeModal('badge-modal');
   showToast('Badge created',icon+' '+name);
   openGroupPanel();
@@ -1243,7 +1251,7 @@ function equippedBadgeHtml(num){
 async function openGrantBadgeModal(number){
   if(!requirePermission('badges_grant')) return;
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x.number===number);
     if(!u){ showToast('Not found',''); return; }
     const existing=Array.isArray(u.globalBadges)?u.globalBadges:[];
@@ -1276,7 +1284,7 @@ async function grantGlobalBadge(number){
   const name=(nameEl.value||'').trim().slice(0,40);
   if(!name){ showToast('Name required',''); return; }
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x.number===number);
     if(!u){ showToast('Not found',''); return; }
     if(!Array.isArray(u.globalBadges)) u.globalBadges=[];
@@ -1290,7 +1298,7 @@ async function grantGlobalBadge(number){
 async function revokeGlobalBadge(number,index){
   if(!requirePermission('badges_grant')) return;
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x.number===number);
     if(!u||!Array.isArray(u.globalBadges)) return;
     const removed=u.globalBadges.splice(index,1)[0];

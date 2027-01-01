@@ -5,7 +5,7 @@
 // Run: node scripts/local-test/security-scan.test.js
 const {chromium}=require('playwright'); const {openApp}=require('./app-helper');
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const LIVE='DATABASE_RULES_LIVE_2026-12-31.json';
+const LIVE='DATABASE_RULES_LIVE_2027-01-01.json';
 const root=path.join(__dirname,'../..'); const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 let failed=0; const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m); if(!c)failed++;};
 const known=(closed,m)=>console.log(closed?'  PASS '+m:'  WARN known gap, still open: '+m);

@@ -91,12 +91,12 @@ const SCB_CHECKS = [
       }catch(e){return {pass:false,detail:e.message};}
     }
   },
-  { id:'fb.read', cat:'Firebase', name:'Can read users/ from Firebase',
+  { id:'fb.read', cat:'Firebase', name:'Can read an account from Firebase',
     async:true,
     run:async()=>{
       try{
-        const snap=await firebase.database().ref('users').limitToFirst(1).once('value');
-        return {pass:true,detail:'Got '+(snap.numChildren?snap.numChildren():Object.keys(snap.val()||{}).length)+' record(s)'};
+        const snap=await firebase.database().ref('users/'+me.number+'/number').once('value');
+        return {pass:snap.exists(),detail:snap.exists()?'Got your account':'Your account record is missing'};
       }catch(e){return {pass:false,detail:e.message};}
     }
   },

@@ -29,6 +29,14 @@ for(const status of [0,429,502]){
   const r=await login(status);
   ok(/couldn't be checked/.test(r.err)&&!r.counted,`lookup answers ${status||'nothing'}: says it couldn't check, and doesn't count the try (${r.err})`);
 }
+// With accounts loaded one at a time, a visitor gets an empty list instead of a refusal.
+await p.evaluate(()=>{ window.__closed=window.getUsers; window.getUsers=async()=>[]; });
+for(const status of [0,502]){
+  const r=await login(status);
+  ok(/couldn't be checked/.test(r.err)&&!r.counted,`empty account list, lookup answers ${status||'nothing'}: the same (${r.err})`);
+}
+{ const r=await login(200); ok(/Incorrect number or password/.test(r.err)&&r.counted,'empty account list, unknown email: still reads as a wrong password, and counts'); }
+await p.evaluate(()=>{ window.getUsers=window.__closed; });
 let r=await login(200);
 ok(/Incorrect number or password/.test(r.err)&&r.counted,'an unknown email still reads as a wrong password, and counts');
 ok(r.lookups===1,'and is looked up once, not twice ('+r.lookups+')');

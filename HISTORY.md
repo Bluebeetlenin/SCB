@@ -308,7 +308,48 @@ Tests: `message-store.test.js` (`SCB_TEST_ENGINE=firefox` or `webkit` for the ot
 ## Jan 1 2027: forwarding copies the whole message
 `forwardToTarget()` copied only text and GIFs, so files, encrypted polls and events went out as empty text, and a message this device couldn't read was sent as its placeholder. `_forwardCopy()` now seals the content again for the new chat. A poll starts with no votes and belongs to the person who forwarded it. Games, view-once messages and unreadable ones are refused (`SCB-MSG-29`); in a bulk forward the others still go. Forwarding also follows the same account limits, blocks, approval hold and zero retention setting as typing. Test `forward.test.js`.
 
+## Jan 1 2027: reactions, votes, event replies and games encrypted (built, off)
+Flag `seal_extras`. Everything happens in `js/core/messages.js` between the store and the plain list the screens use.
+- Each person's marks are one encrypted value, filled up to a fixed length so the size says nothing. The message id and the person's number are inside; a value found anywhere else is ignored.
+- A game has a version number. The database accepts only the next one, so a move made on an old board is applied to the newer board and sent again.
+- Old readable marks still work. Opening a chat encrypts your own older ones; nobody can do that for someone else, so an inactive person's stay readable.
+- With the flag off again, marks that are already encrypted stay so.
+- Without a key, a reaction or vote is taken back and the person is told. A line such as "Sam joined" is left out, so the join itself still works.
+- Opening 3,000 marks takes about 40 ms.
+- Still visible to the service: who is in a chat, who wrote or reacted and when, and who has read what.
+Found on the way: other people's votes on an encrypted poll didn't show until you voted (the counts were remembered from the first look), and two moves at the same moment could lose one, because a board was merged like a list of names.
+Test: `sealed-marks.test.js`.
+
+## Jan 1 2027: group details encrypted (built, off)
+Flag `seal_groups`, independent of the other two. Code in `js/core/group-details.js`; loading goes through `_normalizeConvo`, saving through `saveConvos`.
+- One encrypted value per field, so two admins changing different things don't overwrite each other. The chat and field are inside; a value found anywhere else is ignored.
+- Only an admin's device encrypts, because the database lets nobody else change these. Opening a group is enough. The readable copy goes in the same write, after the encrypted one has been opened as a check.
+- Ids, order, role holders, member and admin numbers stay readable: the database checks them.
+- Without the key a group is called "Encrypted group" and the key is asked for. A new name that can't be encrypted is refused and put back; other chats still save.
+- After a key change the next admin to open the group encrypts the details again. Until then the old key, kept for members, still opens them. Someone who joins in between sees "Encrypted group" for that time.
+- Saved contact lists keep "Group" instead of the name, and a group's meeting no longer stores its name. A server with an invite code keeps a readable name in `invite_codes`, so people see what they join.
+- With the flag off again, encrypted groups stay encrypted. Older versions of the app show no name for them, so wait until devices have updated.
+Test: `sealed-groups.test.js`.
+
+## Jan 1 2027: load only the accounts a device needs (built, off)
+Flag `people_by_need`. The app downloaded all accounts several times during sign-in, which is slow on a phone. It now loads you, your contacts, friends and requests, the people you blocked, and members of your chats: one record each, 20 at a time. Records of contacts are read again after 20 seconds, those of other group members after 5 minutes.
+- `lookupUser(n)` answers "unknown" for someone new, fetches them in the background and redraws. A number that doesn't exist is asked for once per 5 minutes.
+- `saveUsers()` no longer deletes an account that is missing from the list it is given. Deleting has its own calls.
+- `scbAccountMissing()` checks the one record and the connection, because "nobody else in the list" says nothing now.
+- Google sign-in with no answer from the server says so. It used to look through the list instead, and could have offered a new account.
+- A parent's list of children comes from the Worker route `/parent/children`. Deploy the Worker before turning the flag on.
+- If the list doesn't load but single records do, the app switches over by itself.
+The meetings test for a double click now waits for the camera before counting sessions; on a busy computer it counted too early.
+Test: `people-by-need.test.js`.
+## Jan 1 2027: member changes are no longer undone by a refresh
+Adding, removing or approving a member waits for encryption keys before it is saved. If a message or the regular refresh came in during that wait, the chats in memory were replaced and the change went with them, while the screen said it had worked. `holdConvos(work)` in `js/core/data.js` now keeps server updates back until the change and its `saveConvos()` are done. A refresh that was already loading reads the list again. Found by the group key test, which failed about 1 time in 30.
+A live update also left the copy that saves are compared with (`_convosCacheSnapshot`) as it was, so removing someone who had joined since the last refresh changed nothing. Live updates now renew that copy.
+Test `keep-changes.test.js`.
+## Jan 1 2027: live rules copy, and a steadier sign-in check
+`DATABASE_RULES_LIVE_2027-01-01.json` replaces the Dec 31 copy. It adds the places for the message store (`chat_messages`) and was compared with the live rules after publishing.
+`live-login-check.js` looked at the friends list exactly 3 seconds after sign-in and failed in 3 of the last 16 runs because the first answer came later than that. It now waits up to 15 seconds and prints a warning with the time when it was slow. Sign-in was timed on the fake backend before and after the member-change fix: same number of reads, same time.
 ## Jan 1 2027: sign-in and sign-up failures (daily inquiry)
 - A failed `/login-lookup`, or a code the server never judged, read as "incorrect" and counted toward the local lockout. `_emailLookupFailed` and `_codeNotChecked` keep the two apart.
 - A refused sign-up left `cc_me` holding the number, so a reload opened the app under it. `submitSetup` now saves only after `/signup/bootstrap` succeeds.
+- With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too.
 - Test: `signin-outage.test.js`.
