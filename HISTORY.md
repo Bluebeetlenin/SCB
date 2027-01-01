@@ -348,3 +348,8 @@ Test `keep-changes.test.js`.
 ## Jan 1 2027: live rules copy, and a steadier sign-in check
 `DATABASE_RULES_LIVE_2027-01-01.json` replaces the Dec 31 copy. It adds the places for the message store (`chat_messages`) and was compared with the live rules after publishing.
 `live-login-check.js` looked at the friends list exactly 3 seconds after sign-in and failed in 3 of the last 16 runs because the first answer came later than that. It now waits up to 15 seconds and prints a warning with the time when it was slow. Sign-in was timed on the fake backend before and after the member-change fix: same number of reads, same time.
+## Jan 1 2027: sign-in and sign-up failures (daily inquiry)
+- A failed `/login-lookup`, or a code the server never judged, read as "incorrect" and counted toward the local lockout. `_emailLookupFailed` and `_codeNotChecked` keep the two apart.
+- A refused sign-up left `cc_me` holding the number, so a reload opened the app under it. `submitSetup` now saves only after `/signup/bootstrap` succeeds.
+- With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too. Only when the list is empty: otherwise the wording would show which numbers have an account.
+- Test: `signin-outage.test.js`.

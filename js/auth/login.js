@@ -586,12 +586,16 @@ async function recoverSubmitStep(){
     if(!isBackup&&!/^\d{6}$/.test(entered)){ err.textContent=scbErr('SCB-RECOV-14','Enter the 6-digit code, or a backup code.'); return; }
     try{
       if(isBackup) _scbMintBackup=entered; else _scbMintTotp=entered;
-      let ok;
+      let ok, signedIn=false;
+      _lastMintStatus=0; _lastMintTwoFa=null;
       try{
-        ok=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:_recoverState.answers,check2fa:true})
-          && (_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
+        signedIn=await _tryUpgradeToCustomAuth(_recoverState.number,{secAnswers:_recoverState.answers,check2fa:true});
+        ok=signedIn&&(_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
       }finally{ _scbMintTotp=null; _scbMintBackup=null; }
-      if(!ok){ _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-15','Incorrect code.'); return; }
+      if(!ok){
+        const why=_codeNotChecked(signedIn);
+        if(why){ err.textContent=why; return; }
+        _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-15','Incorrect code.'); return; }
       _clearLoginRateLimit(recoverKey);
       _recoverState.verified=true;
       document.getElementById('recover-step-2fa').style.display='none';
@@ -985,11 +989,13 @@ async function submitLogin() {
       catch(e){
         if(!_isDenied(e)) throw e;
         // The list is closed to visitors, so only the server can check this log-in.
-        if(first==='unavailable' && number){ err.textContent = scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'); return; }
       }
+      // With nobody readable, known and unknown accounts look the same here. Never say this when the list
+      // did load: the different wording would show which numbers have an account.
+      if(!users.length && first==='unavailable' && (number||_emailLookupFailed)){ err.textContent = scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'); return; }
       user = first==='in' ? users.find(u => u.number === number)
         : loginByNumber ? users.find(u => u.number === number)
-        : await scbFindUserByEmail(users, identity);
+        : users.length ? await scbFindUserByEmail(users, identity) : undefined;
     }
     if(!user) {
       // Same wording and same attempt counter as a wrong password, so this screen
@@ -1147,14 +1153,17 @@ async function _recoveryQuestions(number){
     return j&&j.ok?j:null;
   }catch(e){ return null; }finally{ clearTimeout(timer); }
 }
+// True when the last email lookup got no answer, which is not the same as "no such account".
+let _emailLookupFailed=false;
 // Finds an account number from an email through the Worker, so login keeps working when emails are no longer
 // in the public user list (EMAIL_DOB_PLAN.md, step 1). Returns a number, or null when unknown or on any failure.
 async function scbLookupAccountByEmail(email){
   try{
     const em=String(email||'').trim().toLowerCase(); if(!em) return null;
+    _emailLookupFailed=false;
     const r=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,'login-lookup'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em})});
-    if(!r.ok) return null; const j=await r.json(); return (j&&Number.isInteger(j.number))?j.number:null;
-  }catch(e){ return null; }
+    if(!r.ok){ _emailLookupFailed=true; return null; } const j=await r.json(); return (j&&Number.isInteger(j.number))?j.number:null;
+  }catch(e){ _emailLookupFailed=true; return null; }
 }
 async function scbFindUserByEmail(users,email){
   const em=String(email||'').trim().toLowerCase(); if(!em) return undefined;
@@ -1186,6 +1195,14 @@ async function submitLoginSetEmail(){
     finally{ _scbMintTotp=null; }
   }catch(e){ err.textContent=scbErr('SCB-AUTH-19','Your email address couldn\'t be saved. The server rejected the update.',e.message); }
 }
+// What to say when the server never judged a code, so it isn't called wrong or counted. null when it did.
+function _codeNotChecked(signedIn){
+  if(signedIn||_lastMintTwoFa) return null;
+  if(_lastMintStatus===429) return scbErr('SCB-AUTH-26','Too many failed attempts. Try again in 5 minutes.');
+  if(_lastMintStatus===503) return scbErr('SCB-AUTH-25','SoCloudyBro is offline for safety. Please try again later.');
+  if(_lastMintStatus===0||_lastMintStatus>=500) return scbErr('SCB-AUTH-23','Your two-factor code couldn\'t be checked. The server request failed.');
+  return null;
+}
 async function submit2faCode(){
   const err=document.getElementById('login-2fa-error'); err.textContent='';
   if(!pending2fa){ err.textContent=scbErr('SCB-AUTH-20','Session expired. Log in again.'); return; }
@@ -1204,13 +1221,15 @@ async function submit2faCode(){
   if(rl&&rl.count>=5){ err.textContent=scbErr('SCB-AUTH-22','Too many incorrect codes. Try again in 5 minutes.'); return; }
   const btn=document.getElementById('login-2fa-btn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
   try{
-    let ok;
+    let ok, signedIn=false;
+    _lastMintStatus=0;
     if(isBackup){
       // Backup codes are always checked by the Worker, which also uses it up.
       _scbMintBackup=entered; _lastMintTwoFa=null;
       try{
         const proof=_loginRawPwd?{password:_loginRawPwd}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:null);
-        ok=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof)&&_lastMintTwoFa==='verified';
+        signedIn=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof);
+        ok=signedIn&&_lastMintTwoFa==='verified';
         if(ok) _scbCodeSpentFor=String(pending2fa.user.number);
         else{
           const cu=firebase.auth&&firebase.auth().currentUser;
@@ -1222,7 +1241,7 @@ async function submit2faCode(){
       _scbMintTotp=entered; _lastMintTwoFa=null; _lastMintNeed2fa=false;
       try{
         const proof=_loginRawPwd?{password:_loginRawPwd,check2fa:true}:(_loginGoogleCredential?{googleCredential:_loginGoogleCredential,check2fa:true}:null);
-        const minted=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof);
+        const minted=signedIn=!!proof&&await _tryUpgradeToCustomAuth(pending2fa.user.number,proof);
         ok=minted&&_lastMintTwoFa==='verified';
         if(!ok&&!_lastMintNeed2fa&&pending2fa.user.totpSecret) ok=await verifyTotpCode(pending2fa.user.totpSecret,entered);
         else if(!ok) ok=minted&&_lastMintTwoFa==='trusted';
@@ -1237,6 +1256,9 @@ async function submit2faCode(){
       }finally{ _scbMintTotp=null; }
     }
     if(!ok){
+      // An account whose secret is on this device was still checked here, so that one counts.
+      const why=isBackup||!pending2fa.user.totpSecret?_codeNotChecked(signedIn):null;
+      if(why){ err.textContent=why; return; }
       const rd=_recordLoginFailure(rlId);
       const remaining=5-rd.count;
       err.textContent=scbErr('SCB-AUTH-22', remaining>0
@@ -1546,7 +1568,7 @@ async function loginWithPasskey(){
   try{
     const number=loginByNumber ? parseInt(identity) : await scbLookupAccountByEmail(identity);
     let users=[];
-    try{ users=await getUsers(...(number?[number]:[])); }catch(e){ if(!number) throw e; }
+    try{ users=await getUsers(...(number?[number]:[])); }catch(e){ if(!number&&!_isDenied(e)) throw e; }
     user=loginByNumber ? users.find(u=>u.number===number) : await scbFindUserByEmail(users,identity);
     // Not readable before sign-in: the server checks the passkey, then the record is read.
     if(!user&&!users.length&&number) user={number,needRecord:true};
@@ -1554,7 +1576,12 @@ async function loginWithPasskey(){
     if(err) err.textContent=scbErr('SCB-AUTH-22','Passkey sign-in failed.',e.message||'');
     return;
   }
-  if(!user){ if(err) err.textContent=scbErr('SCB-AUTH-18','No account found for that login.'); return; }
+  if(!user){
+    if(err) err.textContent=!loginByNumber&&_emailLookupFailed
+      ? scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.')
+      : scbErr('SCB-AUTH-18','No account found for that login.');
+    return;
+  }
   await _attemptPasskeyLogin(user,user.pwd,'login-error');
 }
 // -- LOCK SCREEN ---------------------------------------------------------------
