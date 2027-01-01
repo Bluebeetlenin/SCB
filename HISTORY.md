@@ -394,3 +394,6 @@ Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
 - For 30 days after it, a new request also needs the owner's yes, because no signed-in device is left to object.
 - Passkeys stay. Someone who can unlock a passkey can still sign in, and that ends the request.
 Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
+
+## Jan 1 2027: copying messages again before the switch
+`migrate messages copy` only added messages it hadn't taken yet. While `msg_tree` is off the app still changes the old lists, so a message deleted or edited after the first copy would have come back as it was. With the flag off, a repeat copy now follows the old list. Old messages the app trimmed to save room are kept. With the flag on, it only adds new ones, as before. Run `copy` right before turning the flag on. Test: `worker/test/migrate-messages.test.mjs`.

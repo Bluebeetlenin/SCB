@@ -3017,7 +3017,8 @@ async function handleMigratePwd(req, env, corsHeaders) {
 // Moves chat messages from the list on each chat to one record per message (chat_messages/<chat>/<id>).
 // A few chats per call, so each call stays inside the free plan's limits: the caller passes `next` back
 // as `after` until `done`. migration/messages/<chat> remembers which messages were already taken, so
-// copying again only adds new ones and never brings back one deleted since.
+// copying again only adds new ones and never brings back one deleted since. Until the msg_tree flag is on, the
+// app still changes the old lists, so a copy then brings edits and deletions along too.
 const MSG_MOVE_CHATS = 5, MSG_MOVE_MESSAGES = 400;
 const safeKey = s => String(s).replace(/[%.#$\/\[\]\u0000-\u001f\u007f]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 const plainKey = s => String(s).replace(/%([0-9A-F]{2})/g, (all, h) => String.fromCharCode(parseInt(h, 16)));
@@ -3069,6 +3070,7 @@ async function handleMigrateMessages(req, env, corsHeaders) {
   if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
   try {
     if (mode !== 'dry' && !(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
+    const inUse = mode === 'copy' && (await readJson(env, accessToken, 'admin_site/feature_flags/msg_tree')) !== true; // the old lists
     const keys = (await shallowKeys(env, accessToken, 'conversations')).filter(k => k !== 'conversations').sort();
     const todo = keys.filter(k => k > after);
     const sum = { chats: 0, old: 0, moved: 0, toCopy: 0, changed: 0, failed: 0, notSafe: 0, noMembers: 0 };
@@ -3086,11 +3088,12 @@ async function handleMigrateMessages(req, env, corsHeaders) {
       const up = {}, base = `chat_messages/${k}/`;
       try {
         if (mode === 'copy') {
-          // After a restore the old list was in use again, so what it says goes.
-          const take = mark.restored ? [...old.keys()] : fresh;
+          // While the old list is in use, or was again after a restore, what it says goes.
+          const follow = mark.restored || (inUse && chat.msgTree !== true && !!mark.at);
+          const take = follow ? [...old.keys()] : fresh;
           for (const id of take) { up[base + id] = storedMessage(old.get(id)); up[`migration/messages/${k}/ids/${id}`] = true; }
-          if (mark.restored) {
-            const oldest = Math.min(...[...old.values()].map(m => Number(m.time) || 1));
+          if (follow) {
+            const oldest = !old.size ? 0 : Math.min(...[...old.values()].map(m => Number(m.time) || 1));
             const now = (await readJson(env, accessToken, `chat_messages/${chatPath(k)}`)) || {};
             for (const [id, m] of Object.entries(now)) if (taken[id] && !old.has(id) && m && m.time >= oldest) { up[base + id] = null; sum.changed++; }
             up[`migration/messages/${k}/restored`] = null;
