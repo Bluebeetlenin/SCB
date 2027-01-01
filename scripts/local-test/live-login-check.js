@@ -58,6 +58,9 @@ for(const [name,opts] of [['iPhone 14',devices['iPhone 14']],['Laptop 1366x768',
   ok(r.splashGone,'splash is gone');
   ok(!r.sideways,'no sideways scroll');
   // The published rules: friends answers, and meetings can't be listed all at once.
+  // The first answer depends on the connection, so wait for it. More than 15 seconds is a failure.
+  const waited=await p.evaluate(async()=>{ const t=Date.now(); while(typeof friendsState==='function'&&friendsState()==='loading'&&Date.now()-t<15000) await new Promise(r=>setTimeout(r,100)); return Date.now()-t; });
+  if(waited>1000) warn('friends took '+((3000+waited)/1000).toFixed(1)+' s after sign-in');
   const rules=await p.evaluate(async()=>{
     let meetings='readable';
     try{ await firebase.database().ref('syntax_meetings').once('value'); }catch(e){ meetings='refused'; }

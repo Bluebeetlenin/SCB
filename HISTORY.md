@@ -345,3 +345,6 @@ Test: `people-by-need.test.js`.
 Adding, removing or approving a member waits for encryption keys before it is saved. If a message or the regular refresh came in during that wait, the chats in memory were replaced and the change went with them, while the screen said it had worked. `holdConvos(work)` in `js/core/data.js` now keeps server updates back until the change and its `saveConvos()` are done. A refresh that was already loading reads the list again. Found by the group key test, which failed about 1 time in 30.
 A live update also left the copy that saves are compared with (`_convosCacheSnapshot`) as it was, so removing someone who had joined since the last refresh changed nothing. Live updates now renew that copy.
 Test `keep-changes.test.js`.
+## Jan 1 2027: live rules copy, and a steadier sign-in check
+`DATABASE_RULES_LIVE_2027-01-01.json` replaces the Dec 31 copy. It adds the places for the message store (`chat_messages`) and was compared with the live rules after publishing.
+`live-login-check.js` looked at the friends list exactly 3 seconds after sign-in and failed in 3 of the last 16 runs because the first answer came later than that. It now waits up to 15 seconds and prints a warning with the time when it was slow. Sign-in was timed on the fake backend before and after the member-change fix: same number of reads, same time.
