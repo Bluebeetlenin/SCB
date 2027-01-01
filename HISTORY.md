@@ -364,7 +364,7 @@ Test `keep-changes.test.js`.
 Not tried on a real e-reader, TV or console.
 Test: `screens-modes.test.js`. It uses a current browser; Chromium 75 was tried by hand.
 
-- Account checks (Jan 1 2027): the Worker now saves emails and Google links itself (`/account/email`, `/account/google`), keeps what was proved in `account_proofs` and `google_links` (server only), limits security answers to 5 a day, answers 502 instead of 401 or 429 when it could not read the database, checks the approving parent's age, and counts emailed codes per account. `TURNSTILE_SECRET` switches on the sign-up check once it is added. Deploy the Worker before the app.
+- Account checks (Jan 1 2027): the Worker now saves emails and Google links itself (`/account/email`, `/account/google`), keeps what was proved in `account_proofs` and `google_links` (server only), limits security answers to 5 a day, answers 502 instead of 401 or 429 when it could not read the database, checks the approving parent's age, and counts emailed codes per account. `TURNSTILE_SECRET` switches on the sign-up check once it is added.
 
 ## Jan 1 2027: getting back in without a two-factor code
 `js/auth/recovery.js`, and ACCOUNT RECOVERY in `worker/worker.js`. Two-factor was a dead end for someone who lost the authenticator and the backup codes.
@@ -384,5 +384,5 @@ Test: `screens-modes.test.js`. It uses a current browser; Chromium 75 was tried 
 - The old second step stands until the last moment: new password, new authenticator and new backup codes are written together. Passkeys and remembered devices are removed.
 - `_recFinished()` opens the message key backup with the old password before signing in with the new one. The other way round makes a new key, and old chats can't be read.
 - Not for the owner or admins. An admin reset no longer turns two-factor off.
-Deploy the Worker before the app. Emails have only been tried against a fake mail service.
+The Worker went live first. Emails have only been tried against a fake mail service.
 Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
