@@ -844,3 +844,25 @@
 843|Handy oder Computer
 844|Fernseher oder Konsole
 845|E-Reader
+846|Geht beides nicht?
+847|Zugang zurückfordern
+848|Zurück zur Anmeldung
+849|Meine Anfrage ansehen
+850|Dieses Konto kann nicht wiederhergestellt werden
+851|Es dauert {0} Tage.
+852|Es dauert {0} Tage, und der Inhaber von SoCloudyBro muss zustimmen.
+853|Jedes Gerät, das in deinem Konto angemeldet ist, wird informiert und kann es stoppen.
+854|Am Ende wählst du ein neues Passwort und richtest eine neue Authenticator-App ein. Deine anderen Geräte werden abgemeldet und deine Passkeys entfernt.
+855|Code per E-Mail senden
+856|Anfrage starten
+857|Deine Anfrage läuft
+858|Bereit am {0}.
+859|Der Inhaber muss noch zustimmen.
+860|Meine Anfrage abbrechen
+861|Jemand möchte in dein Konto
+862|Wenn du das nicht warst, stoppe es jetzt und ändere dein Passwort.
+863|Das war ich nicht
+864|Das war ich
+865|Wenn du dein Handy verlierst, kommst du noch nicht wieder rein
+866|Bestätige deine E-Mail
+867|Neues Passwort und Authenticator

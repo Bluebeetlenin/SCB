@@ -844,3 +844,25 @@
 843|Phone or computer
 844|TV or console
 845|E-reader
+846|You no fit use any of dem?
+847|Ask make you enter back
+848|Go back to sign in
+849|See my request
+850|Dis account no fit come back
+851|E go take {0} days.
+852|E go take {0} days, and di owner of SoCloudyBro must gree.
+853|Every device wey dey signed in for your account go hear am, and e fit stop am.
+854|For di end you go choose new password and set up new authenticator. Your oda devices go sign out and your passkeys go comot.
+855|Send me code for email
+856|Start di request
+857|Your request don open
+858|E go ready {0}.
+859|Di owner still need gree.
+860|Cancel my request
+861|Somebody ask to enter your account
+862|If no be you, stop am now and change your password.
+863|No be me
+864|Na me
+865|If your phone loss, you never fit enter back
+866|Confirm your email
+867|New password and authenticator

@@ -372,8 +372,13 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.13';
+const CHANGELOG_VERSION='2027.01.14';
 const CHANGELOG=[
+  {version:'2027.01.14',items:[
+    {icon:'lock',error:'Changing your email or Google account was checked only by the app',fix:'The server now checks it too, and may ask you to sign in again first'},
+    {icon:'key',error:'If you lost your authenticator and your backup codes, there was no way back in',fix:'The code screen now has "Can\'t use either?". It takes days, and your signed-in devices can stop it'},
+    {icon:'lock',error:'Two-factor could be on with no saved backup codes',fix:'You now save the codes and confirm your email before it turns on'}
+  ]},
   {version:'2027.01.13',items:[
     {icon:'sliders',error:'SoCloudyBro was hard to read and use on e-readers, TVs and consoles',fix:'It now has a clearer look for them and works with arrow keys or a controller. Change it in Settings, Accessibility, Screen type'}
   ]},

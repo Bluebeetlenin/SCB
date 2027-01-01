@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2027-01-01-parent-children';
+const WORKER_VERSION = '2027-01-02-account-recovery';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -130,6 +130,19 @@ export default {
         return await handleCspReport(req, env, corsHeaders);
       }
 
+      if (path === '/account/email' && req.method === 'POST') {
+        return await handleAccountEmail(req, env, corsHeaders);
+      }
+      if (path === '/account/google' && req.method === 'POST') {
+        return await handleAccountGoogle(req, env, corsHeaders);
+      }
+      const recovery = /^\/recovery\/(start|state|withdraw|code|setup|finish|mine|approve|stop)$/.exec(path);
+      if (recovery && req.method === 'POST') {
+        return await handleRecovery(req, env, corsHeaders, recovery[1]);
+      }
+      if (path === '/admin/recovery' && req.method === 'POST') {
+        return await handleAdminRecovery(req, env, corsHeaders);
+      }
       if (path === '/recovery/questions' && req.method === 'POST') {
         return await handleRecoveryQuestions(req, env, corsHeaders);
       }
@@ -206,6 +219,7 @@ export default {
 
     } catch(e) {
       console.error('Worker error:', e.message);
+      if (e.busy) return jsonResp({ error: 'The server could not check that. Please try again in a moment.' }, 502, corsHeaders);
       return new Response(JSON.stringify({ error: 'Something went wrong. Please try again.' }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
@@ -258,19 +272,36 @@ async function handleMintToken(req, env, corsHeaders) {
   const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   const userRes = await fetch(userUrl);
   if (!userRes.ok) {
+    await handBack();
     return jsonResp({ error: 'Could not look up account' }, 502, corsHeaders);
   }
   const user = await userRes.json();
-  if (user && (user.banned || user.deleted)) {
-    return jsonResp({ error: 'Account is not available' }, 403, corsHeaders);
+  try {
+    await addPrivatePassword(user, number, env, accessToken);
+    await addPrivatePasskeys(user, number, env, accessToken);
+    await addPrivateSecQuestions(user, number, env, accessToken);
+  } catch (e) {
+    await handBack(); // nothing was judged, so the try does not count
+    return jsonResp({ error: 'Could not look up account' }, 502, corsHeaders);
   }
 
-  await addPrivatePassword(user, number, env, accessToken);
-  await addPrivatePasskeys(user, number, env, accessToken);
-  await addPrivateSecQuestions(user, number, env, accessToken);
+  // Security answers are easier to guess than a password, so they get far fewer tries.
+  const byAnswers = !(typeof googleCredential === 'string' && googleCredential) && !(passkeyAssertion && typeof passkeyAssertion === 'object') && isValidSecAnswers(secAnswers);
+  if (byAnswers && !await takeSlot(env, 'answers_acct', who, ANSWER_TRIES_PER_DAY, 24 * HOUR_MS)) {
+    await noteLockout(env, accessToken, who);
+    return jsonResp({ error: 'Too many attempts. Try again tomorrow.' }, 429, corsHeaders);
+  }
 
   const verified = user ? await verifyMintProof(user, { password, googleCredential, passkeyAssertion, secAnswers }, env) : false;
   if (!verified) return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders);
+  if (byAnswers) await giveSlotBack(env, 'answers_acct', who);
+  // Said only to someone who has proved the account is theirs.
+  if (user.banned || user.deleted) return jsonResp({ error: 'Account is not available' }, 403, corsHeaders);
+  // This person holds the Google account, so it is theirs even if somebody copied its id.
+  if (typeof googleCredential === 'string' && googleCredential) {
+    try { await keepGoogleLink(env, accessToken, user.googleSub, who); await confirmByGoogle(env, accessToken, who, await verifyGoogleIdToken(googleCredential)); }
+    catch (e) { console.warn('google link', e.message); }
+  }
 
   if (body.checkOnly === true) {
     await handBack();
@@ -300,13 +331,19 @@ async function handleMintToken(req, env, corsHeaders) {
   await handBack();
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
-  return jsonResp({ token: customToken, twoFa: twoFaState }, 200, corsHeaders);
+  // Someone who has the code, or a passkey, needs no recovery. Whoever asked for one is not them.
+  let deviceMark;
+  if (twoFaState === 'verified' || (passkeyAssertion && typeof passkeyAssertion === 'object' && !googleCredential)) {
+    await putJson(env, accessToken, `recovery/${who}`, null);
+    if (twoFaState === 'verified') try { deviceMark = await markDevice(env, accessToken, who, body.deviceMark); } catch (e) { console.warn('device mark', e.message); }
+  }
+  return jsonResp({ token: customToken, twoFa: twoFaState, deviceMark }, 200, corsHeaders);
 }
 
 const BLACKLIST_ADD_PER_HOUR = 5;
 const BLACKLIST_CHECKS_PER_HOUR = 120;
 const MINT_FAILS_PER_IP = 30;
-const MINT_TRIES_PER_PAIR = 5, MINT_TRIES_PER_ACCOUNT = 40, MFA_TRIES_PER_HOUR = 10;
+const MINT_TRIES_PER_PAIR = 5, MINT_TRIES_PER_ACCOUNT = 40, MFA_TRIES_PER_HOUR = 10, ANSWER_TRIES_PER_DAY = 5;
 function callerIp(req) { return req.headers.get('CF-Connecting-IP') || null; }
 function validDeviceId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{6,80}$/.test(id); }
 async function readBlacklist(env, accessToken) {
@@ -340,7 +377,8 @@ async function clueOf(req, body) {
   return (await sha256Hex('scb-bl-clue:' + ua + '|' + lang + '|' + scr)).slice(0, 16);
 }
 function entryBlocks(b, who, env, now) {
-  if (b.deviceId === who.deviceId) return true;
+  // Members can see each other's device ids, so an id alone does not prove it is the same device.
+  if (b.deviceId === who.deviceId && (!v2On(env) || !b.clue || !who.clue || b.clue === who.clue || (who.ip && b.ip === who.ip))) return true;
   if (!v2On(env)) return !!(who.ip && b.ip === who.ip);
   if (b.emailHash && who.emailHash && b.emailHash === who.emailHash) return true;
   if (who.ip && b.ip === who.ip) {
@@ -425,9 +463,10 @@ async function verifyFirebaseIdToken(token, env) {
   if (!claims.firebase || claims.firebase.sign_in_provider !== 'custom' || typeof claims.number !== 'string' || !claims.number) throw new Error('Not an account session');
   return claims;
 }
+const busy = why => Object.assign(new Error(why), { busy: true });
 async function readJson(env, accessToken, path) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`);
-  if (!r.ok) throw new Error('read failed: ' + path);
+  if (!r.ok) throw busy('read failed: ' + path);
   return r.json();
 }
 const ACCOUNT_KEY = /^[1-9]\d{0,8}$/;
@@ -457,18 +496,23 @@ async function sessionEnded(env, accessToken, claims) {
   const after = await readJson(env, accessToken, `sessions_after/${claims.number}`);
   return typeof after === 'number' && !(claims.auth_time >= after);
 }
+// Stops old sessions renewing, which is what cuts off database access.
+async function endFirebaseSessions(env, accessToken, number, now) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:update`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ localId: 'u' + number, validSince: String(now) })
+  });
+  if (!r.ok) throw busy('sign-out');
+}
 async function handleSessionsRevoke(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
   const number = c.claims.number, now = Math.floor(Date.now() / 1000);
   try {
-    // Firebase first: it stops old sessions renewing, which is what cuts off database access.
-    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:update`, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ localId: 'u' + number, validSince: String(now) })
-    });
-    if (!r.ok) return jsonResp({ error: 'Could not sign out your other devices. Please try again.' }, 502, corsHeaders);
+    await endFirebaseSessions(env, accessToken, number, now);
     await putJson(env, accessToken, `sessions_after/${number}`, now);
+    // A lost device must not count as a known one in a recovery.
+    await putJson(env, accessToken, `device_marks/${number}`, null);
     // Devices that were signed out stop getting alerts too.
     await putJson(env, accessToken, `push_subs/${number}`, null).catch(e => console.warn('push clear', e.message));
     return jsonResp({ ok: true }, 200, corsHeaders);
@@ -626,6 +670,13 @@ function isAdult(birthdate) {
   born.setUTCFullYear(born.getUTCFullYear() + 18);
   return born.getTime() <= Date.now();
 }
+// The saved age group counts only when no birth date is on file. A child profile is never an adult.
+async function isAdultAccount(env, accessToken, number, known) {
+  const u = known || await readJson(env, accessToken, `users/${number}`);
+  if (!u || u.childOf || u.linkedParent || ['pending', 'denied'].includes(u.parentalConsentStatus)) return false;
+  const born = (await readJson(env, accessToken, `users_private/${number}/birthdate`)) || u.birthdate;
+  return born ? isAdult(born) : ['adult', 'elderly'].includes(u.accountTier);
+}
 async function handleParentLink(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
@@ -643,9 +694,7 @@ async function handleParentLink(req, env, corsHeaders) {
     await addPrivatePassword(other, parent, env, accessToken);
     if (!await verifyMintProof(other, { password: c.body.password }, env)) return jsonResp({ error: 'That password is incorrect', wrongPassword: true }, 403, corsHeaders);
     await tries.handBack();
-    const born = (await readJson(env, accessToken, `users_private/${parent}/birthdate`)) || other.birthdate;
-    // The saved age group counts only when no birth date is on file.
-    if (born ? !isAdult(born) : !['adult', 'elderly'].includes(other.accountTier)) return jsonResp({ error: 'Not 18 or older', notAdult: true }, 403, corsHeaders);
+    if (!await isAdultAccount(env, accessToken, parent, other)) return jsonResp({ error: 'Not 18 or older', notAdult: true }, 403, corsHeaders);
     const salt = crypto.randomUUID();
     await putJson(env, accessToken, `parent_pins/${child}`, { salt, hash: await parentPinHash(pin, salt) });
     await patchJson(env, accessToken, `users/${child}`, { linkedParent: parent, parentalPin: null });
@@ -690,6 +739,10 @@ async function handleParentDecide(req, env, corsHeaders) {
   catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
   if (!user || parentEmailFor(user, priv) !== proven) return jsonResp({ error: 'Not the registered parent' }, 403, corsHeaders);
   if (user.parentalConsentStatus !== 'pending') return jsonResp({ error: 'Already decided' }, 409, corsHeaders);
+  if (decision === 'approved') {
+    try { if (!await isAdultAccount(env, accessToken, c.claims.number)) return jsonResp({ error: 'Only an account verified as 18 or older can approve this', notAdult: true }, 403, corsHeaders); }
+    catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
+  }
   const put = (field, value) => fetch(`${dbBaseUrl(env)}/users/${child}/${field}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
   if (decision === 'approved') { const r1 = await put('parentNumber', Number(c.claims.number)); if (!r1.ok) return jsonResp({ error: 'Could not save' }, 502, corsHeaders); }
   const r2 = await put('parentalConsentStatus', decision);
@@ -751,13 +804,9 @@ async function handleMassReportCheck(req, env, corsHeaders) {
 
 async function addPrivatePasskeys(user, number, env, accessToken) {
   if (!user || (Array.isArray(user.passkeys) && user.passkeys.length)) return;
-  try {
-    const r = await fetch(`${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/passkeys.json?access_token=${accessToken}`);
-    if (!r.ok) return;
-    const raw = await r.json();
-    const list = Array.isArray(raw) ? raw : Object.values(raw || {});
-    if (list.length) user.passkeys = list.filter(Boolean);
-  } catch (e) {}
+  const raw = await readJson(env, accessToken, `users_private/${encodeURIComponent(number)}/passkeys`);
+  const list = (Array.isArray(raw) ? raw : Object.values(raw || {})).filter(Boolean);
+  if (list.length) user.passkeys = list;
 }
 async function handlePasskeyOptions(req, env, corsHeaders) {
   let body; try { body = await req.json(); } catch (e) { return jsonResp({ error: 'Expected JSON body' }, 400, corsHeaders); }
@@ -779,8 +828,8 @@ async function handlePasskeyOptions(req, env, corsHeaders) {
 
 // The app tells the account holder that someone has been guessing. Written once per five minutes.
 async function noteLockout(env, accessToken, number) {
-  if (!await takeSlot(env, 'lockout_note', number, 1, 5 * 60 * 1000)) return;
   try {
+    if (!await takeSlot(env, 'lockout_note', number, 1, 5 * 60 * 1000)) return;
     if (!(await readJson(env, accessToken, `users/${number}/number`))) return;
     await putJson(env, accessToken, `users/${number}/lastLockoutAt`, Date.now());
   } catch (e) {}
@@ -863,31 +912,18 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
   return { required: true, ok, wrongCode: !ok, via: 'code' };
 }
 
+// A failed read throws: "could not check" must never read as "wrong password".
 async function addPrivatePassword(user, number, env, accessToken) {
   if (!user || user.pwd) return;
-  try {
-    let allowed = user.createdAt >= PRIVATE_PASSWORDS_SINCE;
-    if (!allowed) {
-      const mr = await fetch(`${dbBaseUrl(env)}/migration/pwd_moved/${encodeURIComponent(number)}.json?access_token=${accessToken}`);
-      allowed = mr.ok && (await mr.json()) === true;
-    }
-    if (!allowed) return;
-    const privUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/pwd.json?access_token=${accessToken}`;
-    const privRes = await fetch(privUrl);
-    if (privRes.ok) {
-      const pwd = await privRes.json();
-      if (typeof pwd === 'string') user.pwd = pwd;
-    }
-  } catch (e) {
-  }
+  if (!(user.createdAt >= PRIVATE_PASSWORDS_SINCE) && (await readJson(env, accessToken, `migration/pwd_moved/${encodeURIComponent(number)}`)) !== true) return;
+  const pwd = await readJson(env, accessToken, `users_private/${encodeURIComponent(number)}/pwd`);
+  if (typeof pwd === 'string') user.pwd = pwd;
 }
 
 async function addPrivateSecQuestions(user, number, env, accessToken) {
   if (!user) return;
-  try {
-    const q = await readJson(env, accessToken, `users_private/${number}/secQuestions`);
-    if (Array.isArray(q) && q.length === 2) user.secQuestions = q;
-  } catch (e) {}
+  const q = await readJson(env, accessToken, `users_private/${number}/secQuestions`);
+  if (Array.isArray(q) && q.length === 2) user.secQuestions = q;
 }
 
 async function handleSignupBootstrap(req, env, corsHeaders) {
@@ -914,7 +950,16 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   if (Object.values(reserved || {}).map(Number).includes(Number(number))) {
     return jsonResp({ error: 'That number is reserved.' }, 409, corsHeaders);
   }
-  const email = String(body.email || '').trim().toLowerCase().slice(0, 254), googleSub = String(body.googleSub || '').slice(0, 64);
+  if (pwdHash.length > 200) return jsonResp({ error: 'Bad request' }, 400, corsHeaders);
+  if (!await isHuman(req, env, body.human)) return jsonResp({ error: 'Please complete the check that you are human, then try again.', reason: 'human' }, 403, corsHeaders);
+  // Google's own signature decides which Google account this is, not what the page says.
+  let google = null;
+  if (typeof body.googleCredential === 'string' && body.googleCredential) {
+    try { google = await verifyGoogleIdToken(body.googleCredential); }
+    catch (e) { return jsonResp({ error: 'Google sign-in has expired. Please try again.' }, 401, corsHeaders); }
+  }
+  const email = String(body.email || '').trim().toLowerCase().slice(0, 254), googleSub = google ? google.sub : String(body.googleSub || '').slice(0, 64);
+  const provenEmail = !!google && google.email_verified === true && cleanEmail(google.email) === cleanEmail(email) && !!cleanEmail(email);
   try {
     const who = { deviceId: validDeviceId(body.deviceId) ? body.deviceId : undefined, ip: callerIp(req) };
     if (v2On(env)) { who.emailHash = await emailHashOf(email); who.clue = await clueOf(req, body); }
@@ -924,8 +969,10 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   if (email || googleSub) {
     const all = usersFromRaw(await readJson(env, accessToken, 'users'));
     const privs = email ? Object.values((await readJson(env, accessToken, 'users_private')) || {}) : [];
-    if (email && all.concat(privs).some(u => u && String(u.email || '').trim().toLowerCase() === email)) return jsonResp({ error: 'That email already has an account.', reason: 'email' }, 409, corsHeaders);
-    if (googleSub && all.some(u => u && u.googleSub === googleSub)) return jsonResp({ error: 'That Google account is already linked.', reason: 'google' }, 409, corsHeaders);
+    const proofs = provenEmail ? Object.values((await readJson(env, accessToken, 'account_proofs')) || {}) : [];
+    // An address somebody only typed in does not keep out the person who has proved it is theirs.
+    if (email && (provenEmail ? proofs : all.concat(privs)).some(u => u && String(u.email || '').trim().toLowerCase() === email)) return jsonResp({ error: 'That email already has an account.', reason: 'email' }, 409, corsHeaders);
+    if (googleSub && (google ? await googleLinkOf(env, accessToken, googleSub, all) !== null : all.some(u => u && u.googleSub === googleSub))) return jsonResp({ error: 'That Google account is already linked.', reason: 'google' }, 409, corsHeaders);
   }
   const userUrl = `${dbBaseUrl(env)}/users/${encodeURIComponent(number)}.json?access_token=${accessToken}`;
   const read = await fetch(userUrl, { headers: { 'X-Firebase-ETag': 'true' } });
@@ -939,7 +986,7 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
   const write = await fetch(userUrl, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', 'if-match': etag },
-    body: JSON.stringify({ number: Number(number), createdAt })
+    body: JSON.stringify({ number: Number(number), createdAt, ...(google ? { googleSub, googleEmail: cleanEmail(google.email) || '' } : {}), ...(provenEmail ? { emailVerified: true } : {}) })
   });
   if (!write.ok) {
     return jsonResp({ error: 'That number is already in use.' }, write.status === 412 ? 409 : 502, corsHeaders);
@@ -952,8 +999,297 @@ async function handleSignupBootstrap(req, env, corsHeaders) {
     await fetch(userUrl, { method: 'DELETE' }).catch(()=>{});
     return jsonResp({ error: 'Could not finish sign-up. Please try again.' }, 502, corsHeaders);
   }
-  return jsonResp({ ok: true, createdAt }, 200, corsHeaders);
+  try {
+    if (cleanEmail(email)) await putJson(env, accessToken, `users_private/${number}/email`, email);
+    if (provenEmail) await patchJson(env, accessToken, `account_proofs/${number}`, { email, emailAt: createdAt });
+    if (google) await keepGoogleLink(env, accessToken, googleSub, String(number));
+  } catch (e) { console.warn('sign-up extras', e.message); } // the account works; these can be set again later
+  return jsonResp({ ok: true, createdAt, saved: true, confirmed: provenEmail }, 200, corsHeaders);
 }
+
+// -- PROOFS -------------------------------------------------------------------
+// account_proofs/<number> and google_links/<hash> are in no database rule, so only this Worker reads or
+// writes them. An email or Google id on an account record is a claim; these say which claims were proved.
+const ACCOUNT_FRESH_S = 15 * 60;
+const googleKey = async sub => (await sha256Hex('scb-google:' + sub)).slice(0, 40);
+async function keepGoogleLink(env, accessToken, sub, number) {
+  const path = `google_links/${await googleKey(sub)}`;
+  if (String(await readJson(env, accessToken, path)) !== String(number)) await putJson(env, accessToken, path, Number(number));
+}
+// The account a Google id belongs to: null for none, 'many' when nobody has proved which.
+async function googleLinkOf(env, accessToken, sub, users) {
+  const hits = users.filter(u => u.googleSub && u.googleSub === sub).map(u => Number(u.number));
+  const proved = Number(await readJson(env, accessToken, `google_links/${await googleKey(sub)}`));
+  if (hits.includes(proved)) return proved;
+  return hits.length > 1 ? 'many' : hits.length ? hits[0] : null;
+}
+// Google vouches for an address: if it is the one on file, or none is, that address is confirmed.
+async function confirmByGoogle(env, accessToken, n, g) {
+  const email = g.email_verified === true ? cleanEmail(g.email) : null;
+  if (!email) return false;
+  const proofs = (await readJson(env, accessToken, 'account_proofs')) || {};
+  if (proofs[n] && cleanEmail(proofs[n].email) === email) return true;
+  const saved = cleanEmail(await readJson(env, accessToken, `users_private/${n}/email`)) || cleanEmail(await readJson(env, accessToken, `users/${n}/email`));
+  if ((saved && saved !== email) || Object.entries(proofs).some(([k, v]) => k !== String(n) && v && cleanEmail(v.email) === email)) return false;
+  await putJson(env, accessToken, `users_private/${n}/email`, email);
+  await patchJson(env, accessToken, `account_proofs/${n}`, { email, emailAt: Date.now() });
+  await putJson(env, accessToken, `users/${n}/emailVerified`, true);
+  return true;
+}
+async function isHuman(req, env, answer) {
+  if (!env.TURNSTILE_SECRET) return true; // off until the key is added
+  if (typeof answer !== 'string' || !answer || answer.length > 2048) return false;
+  const form = new FormData();
+  form.append('secret', env.TURNSTILE_SECRET); form.append('response', answer);
+  if (callerIp(req)) form.append('remoteip', callerIp(req));
+  let d;
+  try { const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form, signal: AbortSignal.timeout(8000) }); d = await r.json(); }
+  catch (e) { throw busy('human check'); }
+  return d.success === true && isAllowedOrigin('https://' + d.hostname);
+}
+const isFresh = claims => Date.now() / 1000 - (claims.auth_time || 0) < ACCOUNT_FRESH_S;
+// Saves the account's own email. With an emailed code or Google's word for it, it is also marked as proved.
+async function handleAccountEmail(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const n = c.claims.number;
+  const tried = !!(c.body.googleCredential || c.body.otpChallenge);
+  const proven = tried ? (await googleEmail(c.body.googleCredential)) || (await otpEmail(env, c.body)) : null;
+  if (tried && !proven) return jsonResp({ error: 'That code is wrong or has expired.', needProof: true }, 403, corsHeaders);
+  const email = proven || cleanEmail(c.body.email);
+  if (!email) return jsonResp({ error: 'Enter a valid email address' }, 400, corsHeaders);
+  const had = (await readJson(env, accessToken, `account_proofs/${n}`)) || {};
+  const now = cleanEmail(await readJson(env, accessToken, `users_private/${n}/email`)) || cleanEmail(had.email) || cleanEmail(await readJson(env, accessToken, `users/${n}/email`));
+  // Somebody holding an unlocked phone must not be able to move the account to their own address.
+  if (now !== email && !isFresh(c.claims)) return jsonResp({ error: 'Sign in again to change your email', stale: true }, 403, corsHeaders);
+  const proofs = (await readJson(env, accessToken, 'account_proofs')) || {};
+  const others = o => Object.entries(o).some(([k, v]) => k !== n && ACCOUNT_KEY.test(k) && v && cleanEmail(v.email) === email);
+  if (others(proofs)) return jsonResp({ error: 'That email is already used by another account', taken: true }, 409, corsHeaders);
+  if (!proven && now !== email && (others((await readJson(env, accessToken, 'users_private')) || {}) || others((await readJson(env, accessToken, 'users')) || {}))) return jsonResp({ error: 'That email is already used by another account', taken: true }, 409, corsHeaders);
+  await putJson(env, accessToken, `users_private/${n}/email`, email);
+  if (proven) {
+    if (cleanEmail(had.email) !== email || !had.emailAt) await patchJson(env, accessToken, `account_proofs/${n}`, { email, emailAt: Date.now() });
+    await putJson(env, accessToken, `users/${n}/emailVerified`, true);
+  } else if (had.email && cleanEmail(had.email) !== email) {
+    await patchJson(env, accessToken, `account_proofs/${n}`, { email: null, emailAt: null });
+    await putJson(env, accessToken, `users/${n}/emailVerified`, false);
+  }
+  return jsonResp({ ok: true, email, proved: !!proven || cleanEmail(had.email) === email }, 200, corsHeaders);
+}
+// Connects or disconnects the Google account Google itself vouches for.
+async function handleAccountGoogle(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const n = c.claims.number;
+  if (!isFresh(c.claims)) return jsonResp({ error: 'Sign in again first', stale: true }, 403, corsHeaders);
+  const mine = (await readJson(env, accessToken, `users/${n}/googleSub`)) || null;
+  if (c.body.off === true) {
+    if (mine && Number(await readJson(env, accessToken, `google_links/${await googleKey(mine)}`)) === Number(n)) await putJson(env, accessToken, `google_links/${await googleKey(mine)}`, null);
+    await patchJson(env, accessToken, `users/${n}`, { googleSub: null, googleEmail: null });
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  }
+  let g; try { g = await verifyGoogleIdToken(String(c.body.googleCredential || '')); } catch (e) { return jsonResp({ error: 'Google sign-in has expired. Please try again.' }, 401, corsHeaders); }
+  if (mine && mine !== g.sub) return jsonResp({ error: 'A different Google account is already connected', other: true }, 409, corsHeaders);
+  const key = `google_links/${await googleKey(g.sub)}`, holder = Number(await readJson(env, accessToken, key));
+  if (holder && holder !== Number(n) && (await readJson(env, accessToken, `users/${holder}/googleSub`)) === g.sub) return jsonResp({ error: 'That Google account is connected to another account', taken: holder }, 409, corsHeaders);
+  await patchJson(env, accessToken, `users/${n}`, { googleSub: g.sub, googleEmail: cleanEmail(g.email) || '' });
+  await putJson(env, accessToken, key, Number(n));
+  const confirmed = await confirmByGoogle(env, accessToken, n, g);
+  return jsonResp({ ok: true, googleSub: g.sub, googleEmail: cleanEmail(g.email) || '', confirmed }, 200, corsHeaders);
+}
+
+// -- ACCOUNT RECOVERY ---------------------------------------------------------
+// For someone with two-factor on who has lost the app and the backup codes. It never skips a step: the
+// password is always needed, then an emailed code or a device the account has used with a code before,
+// then a wait, then a new authenticator. recovery/, recovery_freeze/ and device_marks/ are in no
+// database rule, so only this Worker reads or writes them.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REC_DAYS = 7, REC_LONG_DAYS = 14, REC_EMAIL_DAYS = 30, REC_FREEZE_DAYS = 30, REC_KEEP_DAYS = 30;
+const randomHex = bytes => _hex(crypto.getRandomValues(new Uint8Array(bytes)));
+const isSecret = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
+// A device that passed the code step gets a secret of its own. The device list on the account cannot do
+// this job: the app writes it, and other members can read it.
+async function markDevice(env, accessToken, n, old) {
+  const now = Date.now(), all = (await readJson(env, accessToken, `device_marks/${n}`)) || {};
+  const hash = isSecret(old) ? await sha256Hex(old) : null, known = !!(hash && all[hash]);
+  const mark = known ? old : randomHex(32);
+  all[known ? hash : await sha256Hex(mark)] = { at: now };
+  await putJson(env, accessToken, `device_marks/${n}`, Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 10)));
+  return mark;
+}
+async function openRecovery(env, accessToken, n) {
+  const rec = await readJson(env, accessToken, `recovery/${n}`);
+  if (!rec || !rec.id || !rec.keyHash) return null;
+  if (Date.now() > rec.expiresAt) { await putJson(env, accessToken, `recovery/${n}`, null); return null; }
+  return rec;
+}
+// What still has to happen. A signed-in device that is in use has to say yes; if it stays silent (it may be
+// the stolen phone), only the owner can let the request go on.
+function recoveryState(rec) {
+  const silent = !!rec.usedAt && !rec.deviceAt;
+  const needOwner = !!rec.owner || silent;
+  const ownerOk = !!rec.ownerAt && !(silent && rec.usedAt > rec.ownerAt);
+  const waited = Date.now() >= rec.readyAt;
+  return { at: rec.at, readyAt: rec.readyAt, expiresAt: rec.expiresAt, byEmail: !!rec.email, known: !!rec.known, deviceUsed: !!rec.usedAt, deviceOk: !!rec.deviceAt, needOwner, ownerOk, waited, go: waited && (!needOwner || ownerOk) };
+}
+const maskEmail = e => e.replace(/^(.)(.*)@/, (m, a, b) => a + (b ? '***' : '') + '@');
+const isAdminRecord = (n, user) => String(n) === OWNER_NUMBER || !!(user && user.adminAccess);
+// Who may ask, and what it takes. Returns { refuse } or { days, owner, email, emailAt, known }.
+async function recoveryRoute(env, accessToken, n, user, mark) {
+  if (isAdminRecord(n, user)) return { refuse: 'admin' };
+  if (!user.totpEnabled) return { refuse: 'off' };
+  const frozen = await readJson(env, accessToken, `recovery_freeze/${n}`);
+  if (frozen && frozen.until > Date.now()) return { refuse: 'frozen', until: frozen.until };
+  const proof = (await readJson(env, accessToken, `account_proofs/${n}`)) || {};
+  const from = proof.email && proof.emailAt ? proof.emailAt + REC_EMAIL_DAYS * DAY_MS : 0;
+  const email = from && Date.now() >= from ? cleanEmail(proof.email) : null;
+  const known = isSecret(mark) && !!(await readJson(env, accessToken, `device_marks/${n}/${await sha256Hex(mark)}`));
+  if (!email && !known) return { refuse: 'none', ...(from ? { emailFrom: from } : {}) };
+  return { days: email && known ? REC_DAYS : REC_LONG_DAYS, owner: !(email && known), email, emailAt: email ? proof.emailAt : null, known };
+}
+async function mailRecoveryCode(env, n, email, use, corsHeaders) {
+  if (!await takeSlot(env, 'recovery_mail', n, 5, DAY_MS) || !await takeSlot(env, 'otp_day', 'accounts', Number(env.OTP_PER_DAY) || 100, DAY_MS)) return jsonResp({ error: 'Too many codes requested. Try again tomorrow.' }, 429, corsHeaders);
+  const sent = await mailCode(env, email, use);
+  return sent.error ? jsonResp({ error: 'The email could not be sent. Try again later.' }, 502, corsHeaders) : jsonResp({ ok: true, challenge: sent.challenge, email: maskEmail(email) }, 200, corsHeaders);
+}
+async function handleRecovery(req, env, corsHeaders, action) {
+  const no = (status, error, more) => jsonResp({ error, ...more }, status, corsHeaders), yes = o => jsonResp({ ok: true, ...o }, 200, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (action === 'mine' || action === 'approve' || action === 'stop') return recoveryFromDevice(req, env, corsHeaders, accessToken, action);
+  let body; try { body = await req.json(); } catch (e) { return no(400, 'Expected JSON body'); }
+  const n = String(body && body.number);
+  if (!isAccountNumber(n)) return no(400, 'Bad request');
+  if (await lockdownActive(env, accessToken)) return no(503, 'SoCloudyBro is offline for safety. Please try again later.', { lockdown: true });
+  const path = `recovery/${n}`;
+
+  // The password is checked with the same limits as signing in. Security answers and Google do not replace it.
+  const passwordOk = async () => {
+    const tries = await takeSignInTry(env, accessToken, clientIp(req), n);
+    if (!tries) return { err: no(429, 'Too many attempts. Try again later.') };
+    let user;
+    try { user = await readJson(env, accessToken, `users/${n}`); await addPrivatePassword(user, n, env, accessToken); }
+    catch (e) { await tries.handBack(); throw busy('account read'); }
+    if (!user || typeof body.password !== 'string' || !await verifyMintProof(user, { password: body.password }, env)) return { err: no(401, 'Invalid credentials') };
+    await tries.handBack();
+    if (user.banned || user.deleted) return { err: no(403, 'Account is not available') };
+    return { user };
+  };
+
+  if (action === 'start') {
+    const p = await passwordOk(); if (p.err) return p.err;
+    const route = await recoveryRoute(env, accessToken, n, p.user, body.deviceMark);
+    if (route.refuse) return no(403, 'This account cannot be recovered this way', { reason: route.refuse, until: route.until, emailFrom: route.emailFrom });
+    const use = 'recovery-start:' + n;
+    if (body.send === true && route.email) return mailRecoveryCode(env, n, route.email, use, corsHeaders);
+    if (body.begin !== true) return yes({ days: route.days, owner: route.owner, email: route.email ? maskEmail(route.email) : null, known: route.known, open: !!(await openRecovery(env, accessToken, n)) });
+    if (route.email && (await otpEmail(env, body, use)) !== route.email) return no(403, 'That code is wrong or has expired.', { reason: 'code' });
+    if (!await takeSlot(env, 'recovery_open', n, 3, 7 * DAY_MS)) return no(429, 'Too many requests this week. Try again later.');
+    const key = randomHex(32), now = Date.now(), readyAt = now + route.days * DAY_MS;
+    const from = req.headers.get('CF-IPCountry') || '';
+    const rec = { id: randomHex(8), keyHash: await sha256Hex(key), at: now, readyAt, expiresAt: readyAt + REC_KEEP_DAYS * DAY_MS, owner: route.owner, known: route.known, ...(route.email ? { email: route.email, emailAt: route.emailAt } : {}), ...(/^[A-Z]{2}$/.test(from) ? { from } : {}) };
+    await putJson(env, accessToken, path, rec); // replaces an older request, and its waiting time
+    return yes({ key, state: recoveryState(rec) });
+  }
+
+  // Everything after this is for the device that started the request.
+  if (!await takeSlot(env, 'recovery_ip', clientIp(req), 120, HOUR_MS)) return no(429, 'Too many attempts. Try again later.');
+  const read = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { headers: { 'X-Firebase-ETag': 'true' } });
+  if (!read.ok) throw busy('read failed: recovery');
+  const etag = read.headers.get('ETag'), rec = await read.json();
+  if (!rec || !rec.id || !isSecret(body.key) || !(await safeEqual(await sha256Hex(body.key), rec.keyHash || '')) || Date.now() > rec.expiresAt) return no(404, 'This request has ended', { reason: 'gone' });
+  const state = recoveryState(rec);
+  if (action === 'state') return yes({ state });
+  if (action === 'withdraw') { await putJson(env, accessToken, path, null); return yes(); }
+  if (!state.go) return no(403, 'It is not time yet', { reason: 'wait', state });
+  const end = async reason => { await putJson(env, accessToken, path, null); return no(403, 'This request has ended', { reason }); };
+  const user = await readJson(env, accessToken, `users/${n}`);
+  if (!user || user.banned || user.deleted || isAdminRecord(n, user)) return end('gone');
+  if (!user.totpEnabled) return end('off');
+  if (rec.email) {
+    const proof = (await readJson(env, accessToken, `account_proofs/${n}`)) || {};
+    if (cleanEmail(proof.email) !== rec.email || proof.emailAt !== rec.emailAt) return end('email');
+  }
+  const use = 'recovery-end:' + rec.id;
+  if (action === 'code') return rec.email ? mailRecoveryCode(env, n, rec.email, use, corsHeaders) : no(400, 'Bad request');
+  if (action === 'setup') {
+    if (rec.email && (await otpEmail(env, body, use)) !== rec.email) return no(403, 'That code is wrong or has expired.', { reason: 'code' });
+    const secret = newTotpSecret();
+    await patchJson(env, accessToken, path, { secret, setupUntil: Date.now() + HOUR_MS });
+    return yes({ secret });
+  }
+  if (action !== 'finish') return no(404, 'Not found');
+
+  if (!rec.secret || !(rec.setupUntil > Date.now())) return no(403, 'Please start the last step again', { reason: 'setup' });
+  const newPwd = body.newPwdHash;
+  if (typeof newPwd !== 'string' || newPwd.length > 200 || !/^v3\$/.test(newPwd)) return no(400, 'Bad request');
+  const p = await passwordOk(); if (p.err) return p.err;
+  if (!await takeSlot(env, 'recovery_code', rec.id, 10, HOUR_MS)) return no(429, 'Too many attempts. Try again later.');
+  const step = await totpMatchStep(rec.secret, body.totpCode);
+  if (step === null) return no(403, 'Incorrect code', { reason: 'totp' });
+  // Written only if nobody stopped or finished the request since it was read.
+  const claim = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...(etag ? { 'if-match': etag } : {}) }, body: JSON.stringify({ ...rec, usedStep: step }) });
+  if (claim.status === 412) return no(409, 'This request has changed. Please look again.', { reason: 'changed' });
+  if (!claim.ok) throw busy('write failed: recovery');
+  const codes = [], hashes = {};
+  while (codes.length < 10) { const c = newBackupCode(); if (!codes.includes(c)) { codes.push(c); hashes[await sha256Hex('scb-backup:' + n + ':' + c.replace('-', ''))] = true; } }
+  const mark = randomHex(32), now = Date.now();
+  await endFirebaseSessions(env, accessToken, n, Math.floor(now / 1000));
+  // One write, so the account never has the new password with the old second step, or none.
+  const P = `users_private/${n}/`, U = `users/${n}/`;
+  await patchRoot(env, accessToken, {
+    [P + 'pwd']: newPwd, [P + 'totpSecret']: rec.secret, [P + 'totpLastStep']: step, [P + 'backupCodes']: hashes, [P + 'passkeys']: null, [P + 'trustedDevices']: null,
+    ...(p.user.pwd && user.pwd ? { [U + 'pwd']: newPwd } : {}), [U + 'totpEnabled']: true, [U + 'totpSecret']: null, [U + 'passkeys']: null, [U + 'trustedDevices']: null, [U + 'mustChangePassword']: null,
+    [`device_marks/${n}`]: { [await sha256Hex(mark)]: { at: now } }, [`sessions_after/${n}`]: Math.floor(now / 1000), [`push_subs/${n}`]: null, [path]: null,
+    [`admin_site/audit_log/r${now}_${randomHex(3)}`]: { at: now, by: Number(n), action: 'account recovered', target: Number(n) },
+  });
+  const token = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + n, { number: n, email: (user.email || '').toLowerCase() });
+  return yes({ token, backupCodes: codes, deviceMark: mark });
+}
+// From a device that is still signed in.
+async function recoveryFromDevice(req, env, corsHeaders, accessToken, action) {
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const n = c.claims.number, rec = await openRecovery(env, accessToken, n), path = `recovery/${n}`;
+  if (action === 'stop') {
+    await putJson(env, accessToken, path, null);
+    // Stopping is for any device. Blocking new requests takes a fresh sign-in, or a stolen phone could do it.
+    const fresh = isFresh(c.claims), until = Date.now() + REC_FREEZE_DAYS * DAY_MS;
+    if (fresh) { await putJson(env, accessToken, `recovery_freeze/${n}`, { until }); await putJson(env, accessToken, `users/${n}/mustChangePassword`, true); }
+    return jsonResp({ ok: true, frozen: fresh, until: fresh ? until : null }, 200, corsHeaders);
+  }
+  // So the app can remind someone who has two-factor on but no way back in.
+  const proof = action === 'mine' ? (await readJson(env, accessToken, `account_proofs/${n}`)) || {} : {};
+  const back = action === 'mine' ? { emailAt: proof.emailAt || null, codes: Object.keys((await readJson(env, accessToken, `users_private/${n}/backupCodes`)) || {}).length } : {};
+  if (!rec) return jsonResp({ ok: true, open: false, ...back }, 200, corsHeaders);
+  if (action === 'approve') {
+    if (!((c.claims.auth_time || 0) * 1000 < rec.at)) return jsonResp({ error: 'This device signed in after the request was made' }, 403, corsHeaders);
+    await patchJson(env, accessToken, path, { deviceAt: Date.now() });
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  }
+  if (!rec.usedAt) await patchJson(env, accessToken, path, { usedAt: Date.now() });
+  return jsonResp({ ok: true, open: true, at: rec.at, readyAt: rec.readyAt, from: rec.from || null, approved: !!rec.deviceAt, ...back }, 200, corsHeaders);
+}
+// The owner sees what is waiting for a yes. Nobody can change what a request takes or let a refused one in.
+async function handleAdminRecovery(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  if (c.body.list === true) {
+    const all = (await readJson(env, accessToken, 'recovery')) || {};
+    const list = Object.entries(all).filter(([n, r]) => ACCOUNT_KEY.test(n) && r && r.id && Date.now() <= r.expiresAt).map(([n, r]) => ({ number: Number(n), id: r.id, from: r.from || null, ...recoveryState(r) }));
+    return jsonResp({ ok: true, list }, 200, corsHeaders);
+  }
+  const n = String(c.body.number), rec = isAccountNumber(n) ? await openRecovery(env, accessToken, n) : null;
+  if (!rec || rec.id !== c.body.id) return jsonResp({ error: 'That request has ended' }, 404, corsHeaders);
+  if (!(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed', devKey: true }, 403, corsHeaders);
+  const now = Date.now(), approve = c.body.approve === true;
+  if (approve) await patchJson(env, accessToken, `recovery/${n}`, { ownerAt: now }); else await putJson(env, accessToken, `recovery/${n}`, null);
+  await putJson(env, accessToken, `admin_site/audit_log/r${now}_${randomHex(3)}`, { at: now, by: Number(OWNER_NUMBER), action: approve ? 'approved account recovery' : 'refused account recovery', target: Number(n) });
+  return jsonResp({ ok: true }, 200, corsHeaders);
+}
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', BACKUP_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
+const pick = (chars, n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => chars[b & 31]).join('');
+const newTotpSecret = () => pick(B32, 32);
+const newBackupCode = () => pick(BACKUP_CHARS, 4) + '-' + pick(BACKUP_CHARS, 4);
 
 async function handleHashParams(req, env, corsHeaders) {
   let body;
@@ -1679,19 +2015,29 @@ async function handleSendOtp(req, env, corsHeaders) {
     return jsonResp({ error: 'Enter a valid email address' }, 400, corsHeaders);
   }
 
-  if (!await takeSlot(env, 'otp_send_ip', clientIp(req), 10, HOUR_MS) ||
+  // A signed-in person is counted by account. Everyone else shares a small daily allowance, so a
+  // stranger can't use up the emails that accounts need. Older app versions still come this way.
+  let by = null;
+  if (body.idToken) { try { by = (await verifyFirebaseIdToken(body.idToken, env)).number; } catch (e) { return jsonResp({ error: 'Sign in again' }, 401, corsHeaders); } }
+  const room = by ? await takeSlot(env, 'otp_send_acct', by, 6, HOUR_MS) && await takeSlot(env, 'otp_day', 'accounts', Number(env.OTP_PER_DAY) || 100, 24 * HOUR_MS)
+    : await takeSlot(env, 'otp_send_ip', clientIp(req), 10, HOUR_MS) && await takeSlot(env, 'otp_day', 'strangers', Number(env.OTP_STRANGERS_PER_DAY) || 30, 24 * HOUR_MS);
+  if (!room ||
       !await takeSlot(env, 'otp_send_email', email, 3, 15 * 60 * 1000)) {
     return jsonResp({ error: 'Too many codes requested. Try again later.' }, 429, corsHeaders);
   }
 
+  const sent = await mailCode(env, email);
+  if (sent.error) return jsonResp({ error: 'Could not send the verification email: ' + sent.error }, 502, corsHeaders);
+  return jsonResp({ challenge: sent.challenge }, 200, corsHeaders);
+}
+// Emails a code. With `use`, the code is good for that one thing and nothing else.
+async function mailCode(env, email, use) {
   const codeBytes = new Uint32Array(1);
   crypto.getRandomValues(codeBytes);
   const secureCode = String(100000 + (codeBytes[0] % 900000));
-
   const exp = Date.now() + OTP_TTL_MS;
   const codeMac = await otpCodeMac(env, email, exp, secureCode);
-  const challenge = await signOtpChallenge(env, { email, codeMac, exp });
-
+  const challenge = await signOtpChallenge(env, { email, codeMac, exp, ...(use ? { use } : {}) });
   const sendRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1703,11 +2049,8 @@ async function handleSendOtp(req, env, corsHeaders) {
       template_params: { to_email: email, name: email, code: secureCode },
     }),
   });
-  if (!sendRes.ok) {
-    const errBody = await sendRes.text().catch(() => '');
-    return jsonResp({ error: 'Could not send the verification email: ' + errBody }, 502, corsHeaders);
-  }
-  return jsonResp({ challenge }, 200, corsHeaders);
+  if (!sendRes.ok) return { error: (await sendRes.text().catch(() => '')) || String(sendRes.status) };
+  return { challenge };
 }
 
 async function handleVerifyOtp(req, env, corsHeaders) {
@@ -1726,7 +2069,7 @@ async function handleVerifyOtp(req, env, corsHeaders) {
   } catch (e) {
     return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
-  if (Date.now() > payload.exp) {
+  if (payload.use || Date.now() > payload.exp) {
     return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
   if (!await takeSlot(env, 'otp_verify', String(payload.codeMac), 5, OTP_TTL_MS)) {
@@ -1740,14 +2083,16 @@ async function handleVerifyOtp(req, env, corsHeaders) {
 }
 
 // The email a valid emailed code proves, or null.
-async function otpEmail(env, body) {
+async function otpEmail(env, body, use) {
   const challenge = typeof body.otpChallenge === 'string' ? body.otpChallenge : '';
   const code = typeof body.otpCode === 'string' ? body.otpCode.trim() : '';
   if (!challenge || !/^\d{6}$/.test(code)) return null;
   let payload; try { payload = await verifyOtpChallenge(env, challenge); } catch (e) { return null; }
-  if (Date.now() > payload.exp) return null;
+  if (Date.now() > payload.exp || (payload.use || '') !== (use || '')) return null;
   if (!await takeSlot(env, 'otp_verify', String(payload.codeMac), 5, OTP_TTL_MS)) return null;
-  return (await otpCodeMac(env, payload.email, payload.exp, code)) === payload.codeMac ? cleanEmail(payload.email) : null;
+  if ((await otpCodeMac(env, payload.email, payload.exp, code)) !== payload.codeMac) return null;
+  // A code with a use works once.
+  return !use || await takeSlot(env, 'otp_used', String(payload.codeMac), 1, OTP_TTL_MS) ? cleanEmail(payload.email) : null;
 }
 async function getOtpHmacKey(env) {
   const sa = parseServiceAccount(env.SERVICE_ACCOUNT_JSON);
@@ -1816,10 +2161,10 @@ async function takeSlot(env, bucket, id, max, windowMs) {
     const url = `${dbBaseUrl(env)}/rate_limits/${bucket}/${key}.json?access_token=${token}`;
     for (let attempt = 0; attempt < 5; attempt++) {
       const read = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
-      if (!read.ok) break;
+      if (!read.ok) throw new Error('read ' + read.status);
       const etag = read.headers.get('ETag');
       const slot = await read.json();
-      if (!etag) break;
+      if (!etag) throw new Error('no ETag');
       const now = Date.now();
       const current = slot && now - slot.start < windowMs ? slot : { start: now, count: 0 };
       if (current.count >= max) return false;
@@ -1829,10 +2174,12 @@ async function takeSlot(env, bucket, id, max, windowMs) {
         body: JSON.stringify({ start: current.start, count: current.count + 1 })
       });
       if (write.ok) return true;
-      if (write.status !== 412) break;
+      if (write.status !== 412) throw new Error('write ' + write.status);
     }
   } catch (e) {
+    // Still refused, but not as "too many tries": that would blame the person for our fault.
     console.error('Rate limit check failed:', e.message);
+    throw busy('limit not checked');
   }
   return false;
 }
@@ -2206,7 +2553,7 @@ async function handleDevKey(req, env, corsHeaders) {
 // Admin → Owner Tools → Firebase Rules Manager. A browser can't read or publish database
 // rules; the service account can. Owner only. What is live is saved before every publish.
 // Publishing also needs the owner's developer key.
-const RULES_MAX = 200000;
+const RULES_MAX = 900000;
 function parseRules(text) {
   const bare = text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str || '');
   return JSON.parse(bare);
@@ -2378,6 +2725,10 @@ async function handleLoginLookup(req, env, corsHeaders) {
     const found = new Set(users.filter(u => String(u.email || '').trim().toLowerCase() === email).map(u => String(u.number)));
     const privs = (await readJson(env, accessToken, 'users_private')) || {};
     for (const k of Object.keys(privs)) if (ACCOUNT_KEY.test(k) && privs[k] && String(privs[k].email || '').trim().toLowerCase() === email) found.add(k);
+    if (found.size > 1) { // the one who proved it wins over whoever only typed it in
+      const proofs = (await readJson(env, accessToken, 'account_proofs')) || {};
+      for (const k of [...found]) if (!proofs[k] || cleanEmail(proofs[k].email) !== email) found.delete(k);
+    }
     return jsonResp({ ok: true, number: found.size === 1 ? Number([...found][0]) : null }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
@@ -2391,9 +2742,9 @@ async function handleGoogleLookup(req, env, corsHeaders) {
   catch (e) { return jsonResp({ error: 'Invalid credentials' }, 401, corsHeaders); }
   try {
     const users = usersFromRaw(await readJson(env, accessToken, 'users'));
-    const hits = users.filter(u => u.googleSub && u.googleSub === claims.sub);
-    if (hits.length > 1) return jsonResp({ error: 'This Google account is linked to more than one account. Sign in with your number and password.' }, 409, corsHeaders);
-    return jsonResp({ ok: true, number: hits.length ? Number(hits[0].number) : null }, 200, corsHeaders);
+    const number = await googleLinkOf(env, accessToken, claims.sub, users);
+    if (number === 'many') return jsonResp({ error: 'This Google account is linked to more than one account. Sign in with your number and password.' }, 409, corsHeaders);
+    return jsonResp({ ok: true, number }, 200, corsHeaders);
   } catch (e) { return jsonResp({ error: 'Could not check' }, 502, corsHeaders); }
 }
 async function handleAdminAccountEmail(req, env, corsHeaders) {
@@ -2672,7 +3023,7 @@ function oldMessages(chat) {
 }
 async function shallowKeys(env, accessToken, path) {
   const r = await fetch(`${dbBaseUrl(env)}/${path}.json?shallow=true&access_token=${accessToken}`);
-  if (!r.ok) throw new Error('read failed: ' + path);
+  if (!r.ok) throw busy('read failed: ' + path);
   return Object.keys((await r.json()) || {});
 }
 async function handleMigrateMessages(req, env, corsHeaders) {

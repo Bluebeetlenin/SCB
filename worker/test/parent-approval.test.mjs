@@ -85,7 +85,7 @@ for (const [label, t] of [
 r = await call('/parent/pending', {}); ok(r.status === 401, 'no token: 401');
 
 console.log('deciding');
-const fresh = () => reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }), 2002: kid(2002, { parentEmail: 'someone@else.com' }) });
+const fresh = () => reset({ 2001: kid(2001, { parentEmail: 'parent@x.com' }), 2002: kid(2002, { parentEmail: 'someone@else.com' }), 1: { number: 1, accountTier: 'adult' } });
 fresh(); r = await call('/parent/decide', { idToken: token({ number: '1' }), googleCredential: proof(), childNumber: 2001, decision: 'approved' });
 ok(r.status === 200 && db.users[2001].parentalConsentStatus === 'approved' && db.users[2001].parentNumber === 1, 'approve: status set and the parent\'s number recorded');
 fresh(); r = await call('/parent/decide', { idToken: token(), googleCredential: proof(), childNumber: 2001, decision: 'denied' });
@@ -100,7 +100,7 @@ ok(r.status === 409 && db.users[2001].parentalConsentStatus === 'approved', 'a d
 fresh(); r = await call('/parent/decide', { idToken: token(), googleCredential: proof(), childNumber: 2001, decision: 'maybe' }); ok(r.status === 400, 'a bad decision is refused');
 r = await call('/parent/decide', { idToken: token(), googleCredential: proof(), childNumber: 'x', decision: 'approved' }); ok(r.status === 400, 'a bad child number is refused');
 r = await call('/parent/decide', { idToken: token(), googleCredential: proof(), childNumber: 9999, decision: 'approved' }); ok(r.status === 403, 'a child that does not exist is refused');
-reset({ 2001: kid(2001) }, { 2001: { parentEmail: 'parent@x.com' } }); r = await call('/parent/decide', { idToken: token(), googleCredential: proof(), childNumber: 2001, decision: 'approved' });
+reset({ 2001: kid(2001), 1: { number: 1, accountTier: 'adult' } }, { 2001: { parentEmail: 'parent@x.com' } }); r = await call('/parent/decide', { idToken: token(), googleCredential: proof(), childNumber: 2001, decision: 'approved' });
 ok(r.status === 200 && db.users[2001].parentalConsentStatus === 'approved', 'works when the email is only in the owner-only area');
 fresh(); r = await call('/parent/decide', { idToken: token({ firebase: { sign_in_provider: 'anonymous' }, number: undefined }), childNumber: 2001, decision: 'approved' });
 ok(r.status === 401 && db.users[2001].parentalConsentStatus === 'pending', 'an anonymous session cannot decide');

@@ -844,3 +844,25 @@
 843|Waya ko kwamfuta
 844|Talabijin ko na'urar wasa
 845|Na'urar karatu
+846|Ba za ka iya amfani da ko ɗaya ba?
+847|Nemi komawa ciki
+848|Koma zuwa shiga
+849|Duba buƙatata
+850|Ba za a iya dawo da wannan asusun ba
+851|Yana ɗaukar kwana {0}.
+852|Yana ɗaukar kwana {0}, kuma dole mai SoCloudyBro ya yarda.
+853|Ana sanar da kowace na'ura da ke cikin asusunka, kuma tana iya dakatar da shi.
+854|A ƙarshe za ka zaɓi sabuwar kalmar sirri ka saita sabon manhajar tantancewa. Za a fitar da sauran na'urorinka kuma a cire maɓallan shiga.
+855|Aiko mini lamba ta imel
+856|Fara buƙatar
+857|Buƙatarka a buɗe take
+858|A shirye ranar {0}.
+859|Har yanzu dole mai shi ya yarda.
+860|Soke buƙatata
+861|Wani ya nemi shiga asusunka
+862|Idan ba kai ba ne, dakatar da shi yanzu ka canza kalmar sirri.
+863|Ba ni ba ne
+864|Ni ne
+865|Idan ka rasa wayarka, ba za ka iya komawa ba tukuna
+866|Tabbatar da imel ɗinka
+867|Sabuwar kalmar sirri da manhajar tantancewa

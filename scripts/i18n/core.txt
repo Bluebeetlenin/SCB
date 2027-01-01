@@ -844,3 +844,25 @@ Automatic
 Phone or computer
 TV or console
 E-reader
+Can't use either?
+Ask to get back in
+Back to sign in
+See my request
+This account can't be recovered
+It takes {0} days.
+It takes {0} days, and the owner of SoCloudyBro has to agree.
+Every device that is signed in to your account is told, and can stop it.
+At the end you choose a new password and set up a new authenticator. Your other devices are signed out and your passkeys are removed.
+Email me a code
+Start the request
+Your request is open
+Ready on {0}.
+The owner still has to agree.
+Cancel my request
+Someone asked to get into your account
+If this wasn't you, stop it now and change your password.
+This wasn't me
+It was me
+If you lose your phone, you can't get back in yet
+Confirm your email
+New password and authenticator

@@ -974,6 +974,7 @@ document.addEventListener('click', function(e){
     case 'backupCodesCopy': copyBackupCodes(); break;
     case 'backupCodesDownload': downloadBackupCodes(); break;
     case 'backupCodesDone': closeBackupCodes(); break;
+    case 'cantUseCode': e.preventDefault(); openCantUseCode(); break;
     case 'backupCodesNew': onNewBackupCodesClick(); break;
     case 'adminBanSet': adminBanSet(d.id); break;
     case 'adminBanLift': adminBanLift(d.id); break;
