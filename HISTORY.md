@@ -400,3 +400,6 @@ Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
 
 ## Jan 1 2027: no more repeated full checks
 One release could take three or four full checks: one on the branch, one again inside the gauntlet, one more when a page timed out, and another when `scb/main` moved on meanwhile. `scripts/check-memory.js` now remembers which tests passed on exactly which files. `full-check.js` has `--final`, `--reuse` and `--failed`, and prints each test as it finishes. Nothing is skipped on changed files, and an uncommitted edit is never remembered. Test: `check-memory.test.js`.
+
+## Jan 1 2027: last message in the chat list
+The list cut the last message after 32 letters (28 and 40 on the dashboard) whatever the width. Now the row itself cuts it, with dots at the edge. Test: `chat-preview.test.js`.

@@ -17,7 +17,7 @@ function renderSidebar(){
     const isActive=activeConvo&&activeConvo.key===key;
     const conv=convosCache?convosCache.find(x=>x&&x.key===key):null;
     const lastMsg=conv&&conv.messages.length?conv.messages[conv.messages.length-1]:null;
-    const preview=lastMsg?(lastMsg.gif?'🖼 GIF':lastMsg.type==='ping'?'🔔 Ping':lastMsg.type==='call'?'📞 '+(lastMsg.missed?scbT('missed_call'):scbT('voice_call')):(msgText(lastMsg)||'')).substring(0,32):'';
+    const preview=lastMsg?(lastMsg.gif?'🖼 GIF':lastMsg.type==='ping'?'🔔 Ping':lastMsg.type==='call'?'📞 '+(lastMsg.missed?scbT('missed_call'):scbT('voice_call')):(msgText(lastMsg)||'')).substring(0,200):'';
     const timeStr=lastMsg?fmtTime(lastMsg.time):'';
     const online=c.type!=='group'?isOnline((lookupUser(c.number)||{}).lastSeen):false;
     const inCall=c.type!=='group'&&_numbersInActiveCall.has(Number(c.number));
