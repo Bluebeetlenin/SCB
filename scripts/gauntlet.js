@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // One command for the whole automatic Gauntlet. Runs every layer that needs no person, writes each log to <outDir>, prints one table.
-//   node scripts/gauntlet.js [--quick] [--no-live] [--no-remote] [--no-retry] [--out=<dir>]
+//   node scripts/gauntlet.js [--quick] [--no-live] [--no-remote] [--no-retry] [--fresh] [--out=<dir>]
+// Step 1 is not repeated if the full check passed on exactly these files in the last 24 hours (--fresh repeats it); its second try runs only what did not pass.
 // A failed step runs once more: passing the second time is FLAKY, which is reported and still fails the run.
 // --quick: fast subsets. --no-live: skip the live site. --no-remote: skip GitHub-runner workflows (LiveKit, logged-in live check).
 // Needs: playwright. Optional: AXE=<axe.min.js> (accessibility), SCB_PW_BROWSERS=<dir with webkit+firefox installed> (cross-engine video), gh logged in (remote).
@@ -17,13 +18,13 @@ if (WIN) process.env.PYTHONUTF8 = '1';
 const has = f => process.argv.includes('--' + f); const quick = has('quick');
 const outArg = (process.argv.find(a => a.startsWith('--out=')) || '').slice(6); const OUT = outArg || fs.mkdtempSync(path.join(os.tmpdir(), 'scb-gauntlet-')); fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve(__dirname, '..'); const rows = []; let n = 0;
-function run(name, cmd, args, { timeout = 900, env = {}, okRe, warnRe } = {}) {
+function run(name, cmd, args, { timeout = 900, env = {}, okRe, warnRe, retryArgs } = {}) {
   const log = path.join(OUT, String(++n).padStart(2, '0') + '-' + name.replace(/\W+/g, '-').toLowerCase() + '.log'); const t0 = Date.now();
-  const once = () => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', timeout: timeout * 1000, maxBuffer: 1 << 28, env: { ...process.env, ...env } });
+  const once = (a = args) => spawnSync(cmd, a, { cwd: ROOT, encoding: 'utf8', timeout: timeout * 1000, maxBuffer: 1 << 28, env: { ...process.env, ...env } });
   const bad = r => r.status !== 0 && r.status !== 3 || /^\s*FAIL\b/m.test(r.stdout || '') || (okRe && !okRe.test(r.stdout || ''));
   let r = once(); let text = (r.stdout || '') + (r.stderr || ''); fs.writeFileSync(log, text);
   let flaky = '';
-  if (bad(r) && !has('no-retry')) { const first = (text.match(/^\s*FAIL\b.*$/m) || ['(no FAIL line)'])[0].trim(); const again = once(); if (!bad(again)) { flaky = first; fs.writeFileSync(log.replace(/\.log$/, '-first-try.log'), text); r = again; text = (r.stdout || '') + (r.stderr || ''); fs.writeFileSync(log, text); } }
+  if (bad(r) && !has('no-retry')) { const first = (text.match(/^\s*FAIL\b.*$/m) || ['(no FAIL line)'])[0].trim(); const again = once(retryArgs); if (!bad(again)) { flaky = first; fs.writeFileSync(log.replace(/\.log$/, '-first-try.log'), text); r = again; text = (r.stdout || '') + (r.stderr || ''); fs.writeFileSync(log, text); } }
   const fails = (text.match(/^\s*FAIL\b/gm) || []).length; const warns = (text.match(/^\s*WARN\b/gm) || []).length; const secs = Math.round((Date.now() - t0) / 1000);
   let status = r.error && r.error.code === 'ETIMEDOUT' ? 'FAIL' : (r.status === 0 && !fails ? 'PASS' : 'FAIL'); if (okRe && !okRe.test(text)) status = 'FAIL';
   if (r.status === 3 && /^NOT VERIFIED/m.test(text)) status = 'SKIP';
@@ -34,7 +35,7 @@ const skip = (name, why) => rows.push({ name, status: 'SKIP', detail: why, secs:
 const which = c => spawnSync(WIN ? 'where' : 'which', [c]).status === 0;
 if (which('git')) spawnSync('git', ['fetch', '-q', 'origin', 'scb/main'], { cwd: ROOT });
 
-run('1 full-check (every automatic check)', 'node', ['scripts/full-check.js', ...(quick ? ['--quick'] : [])], { timeout: 3000 });
+run('1 full-check (every automatic check)', 'node', ['scripts/full-check.js', ...(quick ? ['--quick'] : has('fresh') ? [] : ['--reuse'])], { timeout: 3000, retryArgs: quick ? undefined : ['scripts/full-check.js', '--failed'] });
 run('2 coverage gaps', 'node', ['scripts/feature-coverage.js', '--gaps'], { timeout: 120 });
 // The desktop sweep and the walkthrough are *.test.js files, so a full run of step 1 has already done them.
 if (quick) run('3 click sweep desktop', 'node', ['scripts/local-test/ui-crawl.test.js'], { timeout: 600 });

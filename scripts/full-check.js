@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 /**
  * SCB full check: every automatic check in one run. Read-only, no network,
- * no real data. Usage: node scripts/full-check.js [--quick]
+ * no real data. Usage: node scripts/full-check.js [--quick] [--changed] [--verbose]
+ *   --reuse   don't repeat a full run that passed on exactly these files in the last 24 hours
+ *   --failed  after a failed run on exactly these files, run only the test files that did not pass
+ *   --final   the run before a release: fetches scb/main first and stops (exit 2) if it has work
+ *             this branch lacks, since the result would be out of date. Includes --reuse.
  * Exit code 1 if anything fails. Add new tests to the lists below.
  */
 require('./java-on-path');
@@ -14,6 +18,21 @@ const verbose = process.argv.includes('--verbose');
 // --changed: only the tests that name a changed file or one of its functions.
 const onlyChanged = process.argv.includes('--changed');
 const results = [];
+const full = !quick && !onlyChanged;
+const memory = require('./check-memory')(root);
+if (process.argv.includes('--final')) {
+  const why = memory.behind();
+  if (why) { console.log('STOPPED before testing: ' + why); process.exit(2); }
+}
+const treeAtStart = full ? memory.tree() : '';
+const before = treeAtStart ? memory.read(treeAtStart) : null;
+if (before && before.complete && (process.argv.includes('--reuse') || process.argv.includes('--final'))) {
+  if (before.unsteady.length) console.log('Passed only on a later try: ' + before.unsteady.join(', '));
+  console.log(before.count + '/' + before.count + ' passed ' + memory.ago(before) + ' on exactly these files, so not repeated');
+  process.exit(0);
+}
+const already = before && process.argv.includes('--failed') ? before.passed : {};
+if (process.argv.includes('--failed') && !before) console.log('No earlier run on exactly these files: running everything.');
 
 function run(name, cmd, args, opts = {}) {
   const t = Date.now();
@@ -161,6 +180,9 @@ for (const f of fs.readdirSync(path.join(root, 'scripts/local-test')).filter(f =
 }
 for (const f of fs.readdirSync(path.join(root, 'worker/test')).filter(f => f.endsWith('.mjs') && wanted(f, 'worker/test')).sort()) jobs.push({ name: 'worker/test/' + f, file: 'worker/test/' + f, timeout: 240000 });
 
+// One line for each finished file, so a long run shows how far it is.
+let finished = 0;
+const progress = job => { finished++; console.log('  ' + finished + '/' + jobs.length + (job.result.ok ? ' ok ' : ' did not pass ') + job.name + ' ' + (job.result.ms / 1000).toFixed(0) + 's'); };
 const runFile = job => new Promise(done => {
   const t = Date.now();
   const child = spawn('node', [job.file], { cwd: root, timeout: job.timeout });
@@ -168,12 +190,16 @@ const runFile = job => new Promise(done => {
   const keep = d => { out = (out + d).slice(-20000); };
   child.stdout.setEncoding('utf8').on('data', keep);
   child.stderr.setEncoding('utf8').on('data', keep);
-  const end = ok => { job.result = { name: job.name, ok, ms: Date.now() - t, out: out.trim() }; done(); };
+  const end = ok => { job.result = { name: job.name, ok, ms: Date.now() - t, out: out.trim() }; progress(job); done(); };
   child.on('error', e => { keep(String(e)); end(false); });
   child.on('close', code => end(code === 0));
 });
 async function runFiles() {
   const lanes = Math.max(1, Number(process.env.SCB_CHECK_JOBS) || Math.min(4, os.cpus().length));
+  const kept = jobs.filter(j => already[j.name]);
+  for (const j of kept) results.push({ name: j.name, ok: true, ms: 0, out: '' });
+  for (const j of kept) jobs.splice(jobs.indexOf(j), 1);
+  if (kept.length) console.log(kept.length + ' test files passed ' + memory.ago(before) + ' on exactly these files. Running the other ' + jobs.length + '.');
   const shared = jobs.filter(j => !j.alone), alone = jobs.filter(j => j.alone);
   let next = 0;
   const lane = async () => { while (next < shared.length) await runFile(shared[next++]); };
@@ -188,6 +214,11 @@ runFiles().then(() => {
   for (const r of results) {
     if (!r.ok || verbose) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.name + '  (' + (r.ms / 1000).toFixed(1) + 's)');
     if (!r.ok) { failed++; console.log(r.out.split('\n').slice(-25).map(l => '     ' + l).join('\n')); }
+  }
+  // Remembered only if the files did not change while the tests ran.
+  if (treeAtStart && memory.tree() === treeAtStart) {
+    const unsteady = memory.write(treeAtStart, results, process.argv.includes('--failed') ? before : null);
+    if (unsteady.length) console.log('\nPassed only on a later try: ' + unsteady.join(', ') + '. Find out why.');
   }
   console.log('\n' + (results.length - failed) + '/' + results.length + ' passed' + (failed ? ', ' + failed + ' FAILED' : ''));
   process.exit(failed ? 1 : 0);
