@@ -374,6 +374,7 @@ async function isThisDeviceTrusted(user){
 }
 async function revokeTrustedDevice(hashPrefix){
   if(!me) return;
+  if(!await scbFreshSignIn()) return;
   if(!confirm('Revoke this trusted device? It will need to enter a 2FA code again next time.')) return;
   try{
     const users=await getUsers();
@@ -1193,7 +1194,7 @@ async function submitLoginSetEmail(){
     _scbMintTotp=code||null;
     try{ await finishLogin(user, pwdToStore); }
     finally{ _scbMintTotp=null; }
-  }catch(e){ err.textContent=scbErr('SCB-AUTH-19','Your email address couldn\'t be saved. The server rejected the update.',e.message); }
+  }catch(e){ err.textContent=e.taken?scbErr('SCB-AUTH-18','That email is already used by another account.'):scbErr('SCB-AUTH-19','Your email address couldn\'t be saved. The server rejected the update.',e.message); }
 }
 // What to say when the server never judged a code, so it isn't called wrong or counted. null when it did.
 function _codeNotChecked(signedIn){

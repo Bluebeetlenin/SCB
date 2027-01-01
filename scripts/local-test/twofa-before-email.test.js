@@ -21,6 +21,7 @@ const r=await p.evaluate(async()=>{
   document.getElementById('login-2fa-code').value='123456';
   await submit2faCode(); out.afterRight={email:!!_pendingEmailSetup,finished,view:document.getElementById('login-set-email-view').classList.contains('active')||getComputedStyle(document.getElementById('login-set-email-view')).display!=='none'};
   document.getElementById('login-set-email-input').value='a@b.co';
+  window._parentWorker=async()=>({ok:true,status:200,data:{}});
   await submitLoginSetEmail(); out.afterEmail={finished};
   return out;
 });

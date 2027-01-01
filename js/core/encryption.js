@@ -195,7 +195,7 @@ async function _signupBootstrap(number, pwdHash, extra){
       ...(ctl?{signal:ctl.signal}:{}),
     });
     const data = await res.json().catch(()=>null);
-    if(res.ok && data && data.ok) return {ok:true, createdAt:data.createdAt};
+    if(res.ok && data && data.ok) return {ok:true, createdAt:data.createdAt, saved:!!data.saved, confirmed:!!data.confirmed};
     return {ok:false, taken: res.status===409, reason: data&&data.reason, missing: res.status===404};
   }catch(e){
     console.warn('[auth] signup bootstrap failed:', e.message);

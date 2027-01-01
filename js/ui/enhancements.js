@@ -372,8 +372,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.12';
+const CHANGELOG_VERSION='2027.01.13';
 const CHANGELOG=[
+  {version:'2027.01.13',items:[
+    {icon:'lock',error:'Changing your email or Google account was checked only by the app',fix:'The server now checks it too, and may ask you to sign in again first'}
+  ]},
   {version:'2027.01.12',items:[
     {icon:'lock',error:'If the server didn\'t answer while you signed in, SoCloudyBro said your password or code was wrong',fix:'It now says it couldn\'t check, and the try isn\'t counted'}
   ]},

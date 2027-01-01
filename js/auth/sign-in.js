@@ -349,15 +349,6 @@ async function googleAuthenticate(identity){
     if(user){
       if(user.banned){ setErr('SCB-LINK-03','This account has been suspended.'); return; }
       if(user.deleted){ setErr('SCB-LINK-04','This account has been deleted.'); return; }
-      // Backfill the email-verification gate: Google is telling us this login's
-      // email is verified, so an account still waiting on that (created after
-      // EMAIL_VERIFY_GATE_SINCE, previously logged in some other way) is
-      // cleared right here, once, rather than needing a separate verify step
-      // after this login completes.
-      if(claims.emailVerified && !user.emailVerified){
-        user.emailVerified=true;
-        try{ await saveUsers(users); }catch(e){ console.warn('emailVerified backfill save failed',e); }
-      }
       // Respect 2FA — Google sign-in is an alternative way in, not a bypass.
       // Route through the same two-factor gate as the password login path.
       const pwdToStore=user.pwd||'';
@@ -425,8 +416,8 @@ function hydrateConnectedAccountsFromRecord(){
   const u=(usersCache||[]).find(x=>x&&x.number===me.number);
   if(!u) return;
   let changed=false;
-  if(!me.googleSub && u.googleSub){ me.googleSub=u.googleSub; changed=true; }
-  if(!me.googleEmail && u.googleEmail){ me.googleEmail=u.googleEmail; changed=true; }
+  // Only the server links a Google account, so its record wins: a link removed on another device goes here too.
+  if((me.googleSub||null)!==(u.googleSub||null)){ me.googleSub=u.googleSub||null; me.googleEmail=u.googleEmail||''; changed=true; }
   if(!me.linkedSyntaxAccount && u.linkedSyntaxAccount){ me.linkedSyntaxAccount=u.linkedSyntaxAccount; changed=true; }
   if(!me.linkedSyntaxAccountName && u.linkedSyntaxAccountName){ me.linkedSyntaxAccountName=u.linkedSyntaxAccountName; changed=true; }
   if(changed) try{ saveStorage(); }catch(e){}
@@ -520,27 +511,28 @@ function renderConnectedAccounts(){
 async function linkGoogleToCurrentAccount(identity){
   const claims=identity;
   if(!me) return;
+  const before={sub:me.googleSub||null,email:me.googleEmail||''};
   try{
-    const users=await getUsers();
-    let clash=users.find(u=>u&&u.googleSub&&u.googleSub===claims.sub&&u.number!==me.number);
-    if(!clash&&peopleByNeed()){
-      const taken=await _googleAccountNumber(_loginGoogleCredential);
-      if(taken===undefined) throw new Error('the server did not answer');
-      if(taken==='many'||(taken&&Number(taken)!==Number(me.number))) clash={number:taken==='many'?'?':taken};
+    // showEmailVerifyGate()/hideEmailVerifyGate() toggle this element through style.display.
+    const gate=document.getElementById('email-verify-gate'), atGate=!!gate&&getComputedStyle(gate).display!=='none'&&!me.emailVerified;
+    // The server checks Google's signature, and that nobody else holds this Google account, before it saves the link.
+    const r=await _parentWorker('account/google',{googleCredential:_loginGoogleCredential});
+    if(atGate){
+      const ok=(r.ok&&r.data.confirmed)?{ok:true,data:{email:claims.email}}:await _parentWorker('account/email',{googleCredential:_loginGoogleCredential});
+      if(ok.ok){ _emailConfirmed(String(ok.data.email||me.email||'').toLowerCase()); return; }
     }
-    if(clash){
-      showToast('Already linked',scbErr('SCB-LINK-06','That Google account is connected to SoCloudyBro #'+clash.number+'. Disconnect it there first.'));
+    if(!r.ok){
+      const why=r.data||{};
+      if(why.taken) showToast('Already linked',scbErr('SCB-LINK-06','That Google account is connected to SoCloudyBro #'+why.taken+'. Disconnect it there first.'));
+      else if(why.other) showToast('Already connected',scbErr('SCB-LINK-07','This account already has a different Google account connected. Disconnect that one first.'));
+      else if(why.stale) showToast('Sign in again first','For your safety, sign out and back in, then make this change within 15 minutes.');
+      else throw new Error(r.error||'the server did not answer');
       return;
     }
-    const mine=users.find(u=>u&&u.number===me.number);
-    if(mine && mine.googleSub && mine.googleSub!==claims.sub){
-      showToast('Already connected',scbErr('SCB-LINK-07','This account already has a different Google account connected. Disconnect that one first.'));
-      return;
-    }
-    me.googleSub=claims.sub;
-    me.googleEmail=(claims.email||'').toLowerCase();
-    const resolvedVerification=!me.emailVerified&&!!claims.emailVerified;
-    if(claims.emailVerified) me.emailVerified=true;
+    me.googleSub=r.data.googleSub;
+    me.googleEmail=r.data.googleEmail||'';
+    if(r.data.confirmed) me.emailVerified=true;
+    scbNoteOwnRecord({googleSub:me.googleSub,googleEmail:me.googleEmail,...(r.data.confirmed?{emailVerified:true}:{})});
     try{ saveStorage(); }catch(e){}
     // Backfill the Google-slot E2E key copy right away — this session already
     // holds the real keypair (from the password login that got us here), but
@@ -554,30 +546,11 @@ async function linkGoogleToCurrentAccount(identity){
       const privStored=localStorage.getItem('cc_e2e_priv_'+me.number);
       if(privStored) await _syncE2EKeyToCloudGoogle(claims.sub,me.number,JSON.parse(privStored));
     }catch(e){}
-    // Saved through registerOrUpdate() rather than a direct write, so it goes
-    // through the one save path every other per-account field uses and shows up
-    // on this account's other devices — same as saveThemeColors() does.
-    await registerOrUpdate();
     renderConnectedAccounts(); // self-guards if the Settings panel isn't in the DOM yet
     showToast('Google account connected', (me.googleEmail||'Your Google account')+' can now be used to sign in.');
-    // `launched` is already true by the time the email-verify gate can be
-    // showing (launch() sets it before checking needsEmailVerification()), so
-    // simply calling launch() again would hit its own re-entrancy guard and
-    // do nothing. Reload instead — the same resume pattern logOut()/
-    // forceLocalLogout() already use — so launch() runs its normal flow from
-    // a clean slate and this device's fresh `emailVerified:true` is read back
-    // from cc_me/the server rather than relying on in-memory state surviving.
-    // showEmailVerifyGate()/hideEmailVerifyGate() toggle this element via
-    // inline style.display, never a 'visible' class — check the property
-    // that's actually ever set, not one nothing in the file adds, or this
-    // never fires and the person has to click "Check again" themselves.
-    const _emailGateEl=document.getElementById('email-verify-gate');
-    if(resolvedVerification && _emailGateEl && _emailGateEl.style.display!=='none'){
-      location.reload();
-    }
   }catch(e){
     // Don't leave `me` claiming a link that never reached the server.
-    me.googleSub=null; me.googleEmail='';
+    me.googleSub=before.sub; me.googleEmail=before.email;
     try{ saveStorage(); }catch(err){}
     renderConnectedAccounts();
     showToast('Couldn\'t connect',scbErr('SCB-LINK-08','Your Google account couldn\'t be connected: saving the link failed.',(e.message||'the link could not be saved.')));
@@ -586,12 +559,12 @@ async function linkGoogleToCurrentAccount(identity){
 
 async function disconnectGoogleAccount(){
   if(!me||!me.googleSub) return;
+  if(!await scbFreshSignIn()) return;
   if(!confirm('Disconnect '+(me.googleEmail||'your Google account')+'? You\'ll need your SoCloudyBro email/number and password to sign in after this.')) return;
   try{
-    // Cleared by writing the record directly. registerOrUpdate() deliberately
-    // falls back to the stored value for these fields (so a stale device can't
-    // wipe them), which means it can never be used to clear one — the same
-    // reason submitUnlinkParent() writes linkedParent:null this way.
+    const r=await _parentWorker('account/google',{off:true});
+    if(!r.ok) throw new Error(r.error||'the server did not answer');
+    scbNoteOwnRecord({googleSub:null,googleEmail:null});
     const users=await getUsers();
     const mine=users.find(u=>u&&u.number===me.number);
     if(!mine){ showToast('Error',scbErr('SCB-LINK-09','Your account record wasn\'t found.')); return; }

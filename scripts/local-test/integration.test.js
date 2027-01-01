@@ -90,7 +90,7 @@ console.log('PARENT APPROVAL, parent email only in the owner-only area (private_
 p=await scenario({});
 await p.evaluate(async()=>{
   const hash=await hashPasswordV3('parentpass1');
-  __fake.seed({'users/1':{number:1,name:'Parent',email:'parent@x.com',createdAt:Date.now()},'users_private/1':{pwd:hash},
+  __fake.seed({'users/1':{number:1,name:'Parent',email:'parent@x.com',createdAt:Date.now()},'users_private/1':{pwd:hash,birthdate:'1985-03-03'},
     'users/2001':{number:2001,name:'Kid One',birthdate:'2016-03-03',parentalConsentStatus:'pending'},'users_private/2001':{parentEmail:'parent@x.com'},
     'users/2002':{number:2002,name:'Kid Two',birthdate:'2015-03-03',parentalConsentStatus:'pending'},'users_private/2002':{parentEmail:'someone@else.com'}});
   _featureFlagsCache={private_parent_email:true}; await firebase.auth().signInAnonymously();

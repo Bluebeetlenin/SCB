@@ -13,7 +13,7 @@ const signUp=(status,server)=>p.evaluate(async ([status,server])=>{
   window.getUsers=async()=>{ window.__lists++; return realUsers(); };
   window.fetch=async(u,i)=>{ const x=String(u);
     if(x.includes('number-free')) return server?new Response(JSON.stringify({ok:true,free:JSON.parse(i.body).numbers}),{status:200}):new Response('{}',{status:404});
-    if(x.includes('signup/bootstrap')) return new Response(status===200?'{"ok":true,"createdAt":123}':'{}',{status});
+    if(x.includes('signup/bootstrap')) return new Response(status===200?'{"ok":true,"createdAt":123,"saved":true}':'{}',{status});
     if(x.includes('blacklist-check')) return new Response('{"blocked":false}',{status:200});
     return real(u,i); };
   const ref=fbdb.ref.bind(fbdb);

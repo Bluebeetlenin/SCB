@@ -290,6 +290,12 @@ function resetEmailOtpStep(){
   const note=document.getElementById('email-otp-note'); if(note) note.textContent='';
   const err=document.getElementById('email-verify-error'); if(err) err.textContent='';
 }
+// Signed in, codes are counted per account, so a stranger can't use up this person's share.
+async function _askForCode(email){
+  const body={email}, cu=window.firebase&&firebase.auth&&firebase.auth().currentUser;
+  if(cu&&!cu.isAnonymous) try{ body.idToken=await cu.getIdToken(); }catch(e){}
+  return fetch(SEND_OTP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+}
 async function sendEmailOtp(){
   const addrEl=document.getElementById('email-otp-address');
   const email=(addrEl?addrEl.value:'').trim().toLowerCase();
@@ -300,7 +306,7 @@ async function sendEmailOtp(){
   const btn=document.getElementById('email-otp-send-btn');
   btn.disabled=true;const origLabel=btn.textContent;btn.innerHTML='<span class="spinner"></span>';
   try{
-    const res=await fetch(SEND_OTP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+    const res=await _askForCode(email);
     const data=await res.json().catch(()=>null);
     if(!res.ok||!data||!data.challenge){
       err.textContent=(data&&data.error)?data.error:'Couldn\'t send the code. Try again in a moment.';
@@ -327,36 +333,20 @@ async function verifyEmailOtp(){
   const btn=document.getElementById('email-otp-verify-btn');
   btn.disabled=true;const origLabel=btn.textContent;btn.innerHTML='<span class="spinner"></span>';
   try{
-    const res=await fetch(VERIFY_OTP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge:_emailOtpChallenge,code})});
-    const data=await res.json().catch(()=>null);
-    if(!res.ok||!data||!data.ok){
-      err.textContent=(data&&data.error)?data.error:'That code didn\'t match. Try again.';
-      return;
-    }
-    // Verified server-side — the Worker independently confirmed the code
-    // matches what it emailed to this address, same trust boundary as the
-    // Google-link path (which also only trusts the Worker's own check).
-    await _markEmailVerified(data.email);
+    // The server checks the code and saves the address as confirmed in one step.
+    const r=await _parentWorker('account/email',{otpChallenge:_emailOtpChallenge,otpCode:code});
+    if(!r.ok){ err.textContent=r.status?(r.error||'That code didn\'t match. Try again.'):'Couldn\'t reach the server. Check your connection and try again.'; return; }
+    _emailConfirmed(r.data.email);
   }catch(e){
     err.textContent='Couldn\'t reach the server. Check your connection and try again.';
   }finally{
     btn.disabled=false;btn.textContent=origLabel;
   }
 }
-async function _markEmailVerified(verifiedEmail){
-  try{
-    const users=await getUsers();
-    const u=users.find(x=>x.number===me.number);
-    if(u){
-      u.emailVerified=true;
-      await saveUsers(users);
-      if(verifiedEmail && !me.email){ try{ await scbSavePrivateEmail(me.number,verifiedEmail); me.email=verifiedEmail; }catch(e){} }
-    }
-    me.emailVerified=true; saveStorage();
-    location.reload();
-  }catch(e){
-    document.getElementById('email-verify-error').textContent=scbErr('SCB-SEC-23','Your verification status couldn\'t be saved.',(e.message||'Try again in a moment.'));
-  }
+function _emailConfirmed(email){
+  me.email=email; me.emailVerified=true;
+  scbNoteOwnRecord({emailVerified:true}); saveStorage();
+  location.reload();
 }
 function hideEmailVerifyGate(){
   const gate=document.getElementById('email-verify-gate');
@@ -445,7 +435,7 @@ async function _parentWorker(route,body){
     const cu=firebase.auth&&firebase.auth().currentUser;
     if(!cu||cu.isAnonymous) return {ok:false,status:401,error:'Sign out and back in first.'};
     const idToken=await cu.getIdToken();
-    const res=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,route),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,idToken})});
+    const res=await fetch(MINT_TOKEN_ENDPOINT.replace(/mint-token$/,route),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,idToken}),signal:AbortSignal.timeout(30000)});
     const data=await res.json().catch(()=>({}));
     return {ok:res.ok,status:res.status,data,error:data&&data.error};
   }catch(e){ return {ok:false,status:0,error:e&&e.message}; }
@@ -507,7 +497,7 @@ async function _parentProof(){
   if(!me||!me.email) return null;
   let sent;
   try{
-    const res=await fetch(SEND_OTP_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:me.email}),signal:AbortSignal.timeout(15000)});
+    const res=await _askForCode(me.email);
     sent=await res.json().catch(()=>({}));
     if(!res.ok||!sent.challenge){ showToast('Could not send a code',sent.error||'Try again.'); return null; }
   }catch(e){ showToast('Could not send a code','Check your connection and try again.'); return null; }
@@ -795,7 +785,6 @@ async function submitSetup(){
     if(_pendingGoogleSignup){
       me.googleSub=_pendingGoogleSignup.sub;
       me.googleEmail=_pendingGoogleSignup.email||'';
-      if(_pendingGoogleSignup.emailVerified) me.emailVerified=true;
     }
     if(needsParentalConsent){
       me.parentEmail=parentEmail;
@@ -811,7 +800,9 @@ async function submitSetup(){
     // side silently overwriting the other.
     try{ await _deviceIdReady; }catch(e){}
     const bootstrap = await _signupBootstrap(num, me.pwd, {email, googleSub:_pendingGoogleSignup?_pendingGoogleSignup.sub:'', deviceId,
+      ...(_pendingGoogleSignup&&_loginGoogleCredential?{googleCredential:_loginGoogleCredential}:{}), human:_turnstileToken||'',
       lang:String(navigator.language||'').slice(0,20), screen:Math.round(screen.width)+'x'+Math.round(screen.height)});
+    if(!bootstrap.ok) resetTurnstile(); // each answer works once
     if(bootstrap.missing){
       // The live Worker doesn't have the route yet: write as before, so sign-up
       // keeps working. Remove once the Worker is deployed.
@@ -820,6 +811,7 @@ async function submitSetup(){
     } else if(!bootstrap.ok){
       err.textContent = bootstrap.reason==='email' ? scbErr('SCB-SIGNUP-13','An account with that email already exists.')
         : bootstrap.reason==='google' ? scbErr('SCB-SIGNUP-14','That Google account is already linked to a SoCloudyBro account. Switch to Log In and use "Sign in with Google".')
+        : bootstrap.reason==='human' ? scbErr('SCB-SIGNUP-CAP','Please complete the security check.')
         : bootstrap.taken
         ? scbErr('SCB-SIGNUP-12', `#${num} is taken. Try another.`)
         : scbErr('SCB-SIGNUP-15', 'Your account couldn\'t be created. The server rejected the sign-up.');
@@ -828,6 +820,7 @@ async function submitSetup(){
       return;
     }
     if(bootstrap.ok) me.createdAt = bootstrap.createdAt;
+    me.emailVerified = !!bootstrap.confirmed;
     // Only now is the number this person's, so only now is it remembered on this device.
     saveStorage();
     // Now upgrade to a custom auth token — the record exists, so the Worker can
@@ -843,6 +836,13 @@ async function submitSetup(){
     if(!upgraded) throw new Error('Could not verify your identity with the server. Please try again.');
     // Write the full record now that we have custom auth.
     await registerOrUpdate();
+    // An older server leaves these to the app.
+    if(!bootstrap.saved){
+      try{
+        await scbSavePrivateEmail(num,email);
+        if(me.googleSub) await fbdb.ref(USERS_BIN+'/'+num).update({googleSub:me.googleSub,googleEmail:me.googleEmail});
+      }catch(e){ console.warn('sign-up extras',e.message); } // the account works, and signing in asks for an email if none is saved
+    }
     _pendingGoogleSignup=null;
     try{ await sendWelcomeMessage(); }catch{}
     closeModal('setup-modal');await launch();

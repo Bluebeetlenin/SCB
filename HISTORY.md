@@ -353,3 +353,4 @@ Test `keep-changes.test.js`.
 - A refused sign-up left `cc_me` holding the number, so a reload opened the app under it. `submitSetup` now saves only after `/signup/bootstrap` succeeds.
 - With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too. Only when the list is empty: otherwise the wording would show which numbers have an account.
 - Test: `signin-outage.test.js`.
+- Account checks (Jan 1 2027): the Worker now saves emails and Google links itself (`/account/email`, `/account/google`), keeps what was proved in `account_proofs` and `google_links` (server only), limits security answers to 5 a day, answers 502 instead of 401 or 429 when it could not read the database, checks the approving parent's age, and counts emailed codes per account. `TURNSTILE_SECRET` switches on the sign-up check once it is added. Deploy the Worker before the app.
