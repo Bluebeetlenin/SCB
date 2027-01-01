@@ -64,7 +64,9 @@ db.conversations[DM].messages = L().filter(m => m.id !== 'dot.id'); L().find(m =
 r = await all('copy'); const nowDm = db.chat_messages[DM];
 ok(r.b.failed === 0 && Object.keys(nowDm).length === count - 1 && !Object.values(nowDm).some(m => m.id === 'dot.id'), 'before the switch, a message deleted since the last copy goes from the new store too', ids());
 ok(nowDm.a1.edited === true && nowDm.p1.votes.o1[2222] === true, 'and edits and votes come along');
-db.conversations.grp_00.messages = db.conversations.grp_00.messages.slice(10); r = await all('copy'); ok(Object.keys(db.chat_messages.grp_00).length === 30, 'old messages the app cut off to save room are kept');
+db.conversations.grp_02.messages.shift(); r = await all('copy'); ok(Object.keys(db.chat_messages.grp_02).length === 29, 'also the very first message of a chat');
+db.conversations.grp_00.messages = Array.from({ length: 130 }, (_, j) => ({ id: 'm' + j, from: 3333, time: T + j, text: 't' + j })); await all('copy');
+db.conversations.grp_00.messages = db.conversations.grp_00.messages.slice(20).filter(m => m.id !== 'm60'); r = await all('copy'); ok(Object.keys(db.chat_messages.grp_00).length === 129 && !db.chat_messages.grp_00.m60, 'old messages the app cut off to save room are kept');
 db.conversations.grp_01.messages = null; r = await all('copy'); ok(!db.chat_messages.grp_01, 'a chat where everything was deleted ends up empty', db.chat_messages.grp_01);
 db = was; db.admin_site = { feature_flags: { msg_tree: true } };
 r = await all('copy'); ok(r.b.changed === 0, 'after the switch, copying again changes nothing', r.b);

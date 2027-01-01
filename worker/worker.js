@@ -3093,7 +3093,9 @@ async function handleMigrateMessages(req, env, corsHeaders) {
           const take = follow ? [...old.keys()] : fresh;
           for (const id of take) { up[base + id] = storedMessage(old.get(id)); up[`migration/messages/${k}/ids/${id}`] = true; }
           if (follow) {
-            const oldest = !old.size ? 0 : Math.min(...[...old.values()].map(m => Number(m.time) || 1));
+            // The app cuts a long list short, oldest first (from 500 messages; 100 in older versions). Anything
+            // missing from a shorter list was deleted. In a longer one, older than the first could be either.
+            const oldest = old.size < 100 ? 0 : Math.min(...[...old.values()].map(m => Number(m.time) || 1));
             const now = (await readJson(env, accessToken, `chat_messages/${chatPath(k)}`)) || {};
             for (const [id, m] of Object.entries(now)) if (taken[id] && !old.has(id) && m && m.time >= oldest) { up[base + id] = null; sum.changed++; }
             up[`migration/messages/${k}/restored`] = null;
