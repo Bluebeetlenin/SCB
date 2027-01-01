@@ -866,5 +866,9 @@
  "It was me": "Na me",
  "If you lose your phone, you can't get back in yet": "If your phone loss, you never fit enter back",
  "Confirm your email": "Confirm your email",
- "New password and authenticator": "New password and authenticator"
+ "New password and authenticator": "New password and authenticator",
+ "Your request was stopped": "Dem don stop your request",
+ "A device that is signed in to your account stopped it.": "One device wey dey signed in to your account na im stop am.",
+ "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "If dem thief that device, contact the owner of SoCloudyBro. Once dem sure say na you, dem fit sign out every device. Then ask again.",
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "The owner don sign out every device for your account. You fit ask again now, and the owner too must agree."
 }

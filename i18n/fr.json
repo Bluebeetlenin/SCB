@@ -866,5 +866,9 @@
  "It was me": "C'était moi",
  "If you lose your phone, you can't get back in yet": "Si vous perdez votre téléphone, vous ne pourrez pas encore revenir",
  "Confirm your email": "Confirmez votre e-mail",
- "New password and authenticator": "Nouveau mot de passe et authentification"
+ "New password and authenticator": "Nouveau mot de passe et authentification",
+ "Your request was stopped": "Votre demande a été arrêtée",
+ "A device that is signed in to your account stopped it.": "Un appareil connecté à votre compte l'a arrêtée.",
+ "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Si cet appareil a été volé, contactez le propriétaire de SoCloudyBro. Une fois sûr que c'est vous, il peut déconnecter tous les appareils. Refaites ensuite une demande.",
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Le propriétaire a déconnecté tous les appareils de votre compte. Vous pouvez refaire une demande, et le propriétaire doit aussi l'accepter."
 }

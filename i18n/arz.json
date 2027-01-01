@@ -866,5 +866,9 @@
  "It was me": "ده أنا",
  "If you lose your phone, you can't get back in yet": "لو ضاع موبايلك، لسه مش هتعرف ترجع",
  "Confirm your email": "أكد إيميلك",
- "New password and authenticator": "باسورد وتطبيق مصادقة جداد"
+ "New password and authenticator": "باسورد وتطبيق مصادقة جداد",
+ "Your request was stopped": "طلبك اتوقف",
+ "A device that is signed in to your account stopped it.": "جهاز مسجّل دخول على حسابك هو اللي وقّفه.",
+ "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "لو الجهاز ده اتسرق، كلّم صاحب SoCloudyBro. لما يتأكد إنه إنت، يقدر يسجّل خروج كل الأجهزة. وبعدها اطلب تاني.",
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "صاحب SoCloudyBro سجّل خروج كل الأجهزة من حسابك. تقدر تطلب تاني دلوقتي، ولازم هو كمان يوافق."
 }

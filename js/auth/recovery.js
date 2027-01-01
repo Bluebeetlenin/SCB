@@ -128,6 +128,12 @@ async function _recLook(){
   const r=await _recCall('state',{key:_recStore.get(_recKeyName(_rec.number))});
   if(!r.ok){
     if(r.status!==404||r.data.reason!=='gone') return _recWhy(r);
+    if(r.data.stopped){ // the key is kept, so they can look again after talking to the owner
+      _recShow('Your request was stopped',r.data.signedOut
+        ?['The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.']
+        :['A device that is signed in to your account stopped it.','If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.'],
+        null,[{label:'Ask to get back in',run:_recNeed},_recClose]); return '';
+    }
     _recStore.set(_recKeyName(_rec.number),null);
     _recShow('Your request has ended',[_recWhy(r)],null,[{label:'Ask to get back in',run:_recNeed},_recClose]); return '';
   }
@@ -287,7 +293,8 @@ async function renderAdminRecovery(){
   box.textContent='';
   const say=t=>{ const d=document.createElement('div'); d.textContent=t; d.style.color='var(--muted)'; box.appendChild(d); };
   if(!r.ok||!Array.isArray(r.data&&r.data.list)) return say(r.status===404?'The Worker does not have this yet.':'Could not load the requests.');
-  if(!r.data.list.length) return say('No requests.');
+  const stopped=Array.isArray(r.data.stopped)?r.data.stopped:[];
+  if(!r.data.list.length&&!stopped.length) return say('No requests.');
   r.data.list.sort((a,b)=>a.readyAt-b.readyAt).forEach(q=>{
     const row=document.createElement('div'); row.className='admin-recovery-row';
     const facts=document.createElement('div');
@@ -304,5 +311,18 @@ async function renderAdminRecovery(){
     if(q.needOwner&&!q.ownerOk) act('Agree','',true);
     act('Refuse','btn-ghost',false);
     box.appendChild(row);
+  });
+  // Stopped from a signed-in device. That is usually right, but a thief with the phone can do it too.
+  stopped.sort((a,b)=>b.stoppedAt-a.stoppedAt).forEach(q=>{
+    const row=document.createElement('div'), facts=document.createElement('div'), b=document.createElement('button'); row.className='admin-recovery-row';
+    facts.textContent='#'+q.number+' · asked '+_recDate(q.at)+(q.from?' from '+q.from:'')+' · stopped '+_recDate(q.stoppedAt)+' on a signed-in device · '+(q.byEmail?'email confirmed':'no email')+' · '+(q.known?'known device':'unknown device');
+    b.type='button'; b.className='btn btn-sm btn-ghost'; b.textContent='Sign out all devices';
+    b.onclick=async()=>{
+      if(!confirm('Sign out every device on #'+q.number+'?\n\nOnly do this if they told you their phone was stolen and you have checked it is really them, in a way other than SoCloudyBro. If the real owner stopped this request, leave it alone.\n\nIt does not let anyone in. They have to ask again, wait, and get your yes.')) return;
+      if(!await devKeyAllow()) return;
+      const a=await _parentWorker('admin/recovery',{number:q.number,id:q.id,signOut:true});
+      showToast(a.ok?'Signed out':'Not done',a.ok?'Every device on #'+q.number+' is signed out within an hour. They can ask again now.':a.error||'The Worker could not be reached.');
+      renderAdminRecovery(); };
+    row.append(facts,b); box.appendChild(row);
   });
 }

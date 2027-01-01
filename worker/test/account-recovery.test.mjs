@@ -193,6 +193,33 @@ make(); await begin(); r = await call('/recovery/stop', { idToken: signedIn(2) }
 ok(r.body.frozen && db.users[N].mustChangePassword === true && (await P('/recovery/start', { password: 'right', deviceMark: MARK })).body.reason === 'frozen', 'after a fresh sign-in it also blocks requests and asks for a new password');
 later(31); ok((await P('/recovery/start', { password: 'right', deviceMark: MARK })).status === 200, 'the block ends after 30 days');
 
+console.log('a thief keeps stopping it');
+const OWN = (b, t) => call('/admin/recovery', { idToken: t || unlockOwner(), ...b }, ip());
+make(); db.device_marks[N][sha('thief')] = { at: 2 }; db.users_private[N].trustedDevices = [{ hash: 'x' }]; db.push_subs = { [N]: { subs: {} } };
+for (let i = 0; i < 3; i++) { key = (await begin()).body.key; await call('/recovery/stop', { idToken: before() }, ip()); }
+ok((await P('/recovery/start', { password: 'right', deviceMark: MARK, begin: true, ...(await startCode()) })).status === 429, 'after three stopped requests the week is used up');
+r = await P('/recovery/state', { key }); ok(r.status === 404 && r.body.stopped === true && !r.body.signedOut, 'the one who asked is told it was stopped');
+ok(!(await P('/recovery/state', { key: 'c'.repeat(64) })).body.stopped, 'nobody else is');
+r = await OWN({ list: true }); let st = r.body.stopped[0]; ok(r.body.stopped.length === 1 && st.number === N && st.known && !/keyHash|mark|me@x/.test(JSON.stringify(r.body)), 'the owner sees it, without the key, the device or the address');
+ok((await OWN({ number: N, id: st.id, signOut: true }, signedIn(5))).status === 403, 'nobody but the owner can sign the devices out');
+const tk = unlockOwner(); delete db.dev_unlock; ok((await OWN({ number: N, id: st.id, signOut: true }, tk)).body.devKey === true, 'it takes the developer key');
+ok((await OWN({ number: N, id: 'other', signOut: true })).status === 404 && none(db.sessions_after), 'and the request it is about');
+revoked = 0; const thief = before(); r = await OWN({ number: N, id: st.id, signOut: true });
+ok(r.status === 200 && revoked === 1 && db.sessions_after[N] && !db.push_subs[N] && !db.users_private[N].trustedDevices, 'every device is signed out');
+ok(Object.keys(db.device_marks[N]).join() === sha(MARK), 'only the device that asked is still a known one');
+ok(db.users_private[N].pwd === undefined && db.users[N].pwd === h('right') && db.users_private[N].totpSecret === SECRET && !db.recovery[N], 'the password and two-factor are untouched, and nobody is let in');
+ok((await call('/recovery/stop', { idToken: thief }, ip())).status === 401, 'the stolen phone can no longer stop anything');
+ok((await P('/recovery/state', { key })).body.signedOut === true && (await OWN({ list: true })).body.stopped.length === 0, 'the one who asked is told, and it leaves the list');
+ok((await OWN({ number: N, id: st.id, signOut: true })).status === 404, 'it works once per stopped request');
+later(1.1); r = await begin(); key = r.body.key; ok(r.status === 200 && r.body.state.needOwner, 'a new request can start, and now needs the owner too');
+later(7.1); ok(!(await state(key)).go, 'the wait alone is not enough'); await OWN({ number: N, id: db.recovery[N].id, approve: true }); ok((await state(key)).go, 'with a yes it goes on');
+r = await setup(key); ok((await finish(key, r.body.secret)).status === 200 && !(db.recovery_stopped || {})[N], 'and it finishes');
+make(); await begin(); await call('/recovery/stop', { idToken: signedIn(2) }, ip()); ok((await OWN({ list: true })).body.stopped.length === 0, 'a stop after a fresh sign-in with a code cannot be undone by the owner');
+make(); await begin(); await call('/recovery/stop', { idToken: before() }, ip()); r = await call('/mint-token', { number: N, password: 'right', check2fa: true, totpCode: totp(SECRET) }, ip()); ok(r.status === 200 && (await OWN({ list: true })).body.stopped.length === 0, 'a sign-in with a real code takes it off the list');
+make(); await begin(); await call('/recovery/stop', { idToken: before() }, ip()); st = db.recovery_stopped[N]; db.users[N].adminAccess = { permissions: [] }; ok((await OWN({ number: N, id: st.id, signOut: true })).status === 403, 'not for an admin account');
+delete db.users[N].adminAccess; later(31); ok((await OWN({ list: true })).body.stopped.length === 0 && (await OWN({ number: N, id: st.id, signOut: true })).status === 404, 'after 30 days it is gone');
+make(); await call('/recovery/stop', { idToken: before() }, ip()); ok(none(db.recovery_stopped), 'stopping when nothing is open leaves nothing');
+
 console.log('signing in normally');
 make(); key = (await begin()).body.key; r = await call('/mint-token', { number: N, password: 'right', check2fa: true }, ip()); ok(r.status === 403 && db.recovery[N], 'the password alone does not touch a request');
 r = await call('/mint-token', { number: N, password: 'right', check2fa: true, totpCode: totp(SECRET) }, ip());

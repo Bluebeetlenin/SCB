@@ -866,3 +866,7 @@
 865|Nếu mất điện thoại, bạn chưa thể vào lại
 866|Xác nhận email của bạn
 867|Mật khẩu và ứng dụng xác thực mới
+868|Yêu cầu của bạn đã bị dừng
+869|Một thiết bị đang đăng nhập vào tài khoản của bạn đã dừng yêu cầu.
+870|Nếu thiết bị đó bị trộm, hãy liên hệ chủ sở hữu SoCloudyBro. Khi biết chắc đó là bạn, họ có thể đăng xuất mọi thiết bị. Sau đó hãy yêu cầu lại.
+871|Chủ sở hữu đã đăng xuất mọi thiết bị khỏi tài khoản của bạn. Bây giờ bạn có thể yêu cầu lại, và chủ sở hữu cũng phải đồng ý.

@@ -866,3 +866,7 @@
 865|Kalau ponselmu hilang, kamu belum bisa masuk lagi
 866|Konfirmasi emailmu
 867|Kata sandi dan autentikator baru
+868|Permintaan Anda dihentikan
+869|Perangkat yang masuk ke akun Anda menghentikannya.
+870|Jika perangkat itu dicuri, hubungi pemilik SoCloudyBro. Setelah yakin itu memang Anda, pemilik bisa mengeluarkan semua perangkat. Lalu ajukan lagi.
+871|Pemilik sudah mengeluarkan semua perangkat dari akun Anda. Anda bisa mengajukan lagi sekarang, dan pemilik juga harus menyetujuinya.
