@@ -696,8 +696,9 @@ function watchIncomingCalls(){
     _callClockRef.on('value',s=>{ _callClockSkew=Number(s.val())||0; },err=>{ console.warn('server clock unavailable',err); });
   }
   const ref=fbdb.ref('calls');
-  _globalCallsHandler=ref.on('value',snap=>{
+  const mine=_globalCallsHandler=ref.on('value',snap=>{
     if(!me) return;
+    if(_callsRefused){ _callsRefused=0; if(typeof startFriends==='function') startFriends(); } // refused at the same moment
     const all=snap.val()||{};
     if(typeof liveCallsChanged==='function') liveCallsChanged(all);
     // A call that ended was removed, so it is no longer listed: forget it, or
@@ -731,13 +732,25 @@ function watchIncomingCalls(){
     });
     if(_numbersInActiveCall.size||prevSize) renderSidebar();
   },err=>{
-    console.error('watchIncomingCalls permission/error:',err);
-    showToast('Calls unavailable',scbErr('SCB-CALL-08','Firebase is blocking the "calls" path. Check your Realtime Database rules.'));
+    // A refusal ends the listener for good. It happens when the sign-in changes or ends, here or in another tab,
+    // so try again before saying anything. While signing out it means nothing.
+    if(_globalCallsHandler!==mine) return;
+    _globalCallsHandler=null; _globalCallsRef=null;
+    if(!me||window._scbEndingSession) return;
+    console.warn('calls refused, trying again',err&&err.message);
+    const waits=[2000,10000,30000];
+    if(_callsRefused===waits.length) showToast('Calls unavailable',scbErr('SCB-CALL-08','You may miss calls. Reload the page, and sign in again if that doesn\'t help.'));
+    const wait=waits[_callsRefused]||300000;
+    _callsRefused++;
+    clearTimeout(_callsTimer);
+    _callsTimer=setTimeout(watchIncomingCalls,wait);
   });
   _globalCallsRef=ref;
 }
+let _callsRefused=0, _callsTimer=null; // refusals in a row
 let _globalCallsHandler=null, _globalCallsRef=null;
 function stopWatchingIncomingCalls(){
+  clearTimeout(_callsTimer); _callsRefused=0;
   if(_globalCallsRef&&_globalCallsHandler){ try{ _globalCallsRef.off('value',_globalCallsHandler); }catch(e){} }
   _globalCallsHandler=null; _globalCallsRef=null;
 }

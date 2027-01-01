@@ -403,3 +403,6 @@ One release could take three or four full checks: one on the branch, one again i
 
 ## Jan 1 2027: last message in the chat list
 The list cut the last message after 32 letters (28 and 40 on the dashboard) whatever the width. Now the row itself cuts it, with dots at the edge. Test: `chat-preview.test.js`.
+
+## Jan 1 2027: calls come back after a refusal
+The database drops a listener for good when it refuses it, which happens when the sign-in changes or ends, also from another tab. The app then showed SCB-CALL-08, blamed the rules and never rang again until a reload. `watchIncomingCalls()` now tries again after 2, 10 and 30 seconds, then every 5 minutes, and only says something after the third retry fails. The friends list comes back with it. Test: `calls-recover.test.js`.

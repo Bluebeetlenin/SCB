@@ -1,6 +1,6 @@
 // In-memory stand-in for Firebase compat SDK (app + database + auth). Test-only.
 (function(){
-  const db={}; const log=[]; const __deny=[]; const __denyW=[];
+  const db={}; const log=[]; const __deny=[]; const __denyW=[]; const __denyL=[];
   const wDenied=p=>__denyW.some(re=>re.test('/'+parts(p).join('/')));
   // Like the published rules: an encrypted game only moves on by one version at a time.
   const badGame=(p,v)=>{ const t='/'+parts(p).join('/'); if(!/\/xg$/.test(t)||!v) return false; const old=getAt(t); return v.v!==(old?old.v+1:1); };
@@ -37,7 +37,7 @@
       remove:()=>{if(wDenied(path))return rejectW();rec('remove',path);setAt(path,null);fire();return Promise.resolve();},
       push:v=>{const id=pushId();const c=mkRef(path+'/'+id);if(v===undefined)return c;rec('push',path);setAt(path+'/'+id,v);fire();const p=Promise.resolve();c.then=p.then.bind(p);c.catch=p.catch.bind(p);return c;},
       transaction:async f=>{if(wDenied(path))return rejectW();rec('transaction',path);const nv=f(clone(getAt(path)));if(nv!==undefined){setAt(path,nv);fire();}return {committed:nv!==undefined,snapshot:snap(path,clone(getAt(path)))};},
-      on:(ev,cb)=>{rec('listen',path);const l={path,cb,last:undefined,view};listeners.push(l);setTimeout(()=>{l.last=JSON.stringify(view());cb(snap(path,view()));},0);return cb;},
+      on:(ev,cb,err)=>{rec('listen',path);if(__denyL.some(re=>re.test('/'+parts(path).join('/')))){setTimeout(()=>err&&err(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'})),0);return cb;}const l={path,cb,err,last:undefined,view};listeners.push(l);setTimeout(()=>{l.last=JSON.stringify(view());cb(snap(path,view()));},0);return cb;},
       off:(ev,cb)=>{for(let i=listeners.length-1;i>=0;i--)if(listeners[i].path===path&&(!cb||listeners[i].cb===cb))listeners.splice(i,1);},
       onDisconnect:()=>({set:()=>Promise.resolve(),remove:()=>Promise.resolve(),update:()=>Promise.resolve(),cancel:()=>Promise.resolve()}),
       orderByChild:c=>mkRef(path,{...q,orderBy:c}),equalTo:v=>mkRef(path,{...q,equalTo:v}),startAt:v=>mkRef(path,{...q,startAt:v}),endAt:v=>mkRef(path,{...q,endAt:v}),
@@ -58,6 +58,8 @@
     signOut:async()=>setAuth(null)});
   window.firebase={apps:[1],initializeApp(){return {}},database,auth,storage:()=>({ref:()=>({put:async()=>({}),getDownloadURL:async()=>''})}),
     app:()=>({})};
-  window.__fake={db,log,deny:__deny,denyWrite:__denyW,seed:(o)=>{for(const k of Object.keys(o))setAt(k,o[k]);},get:getAt,reset:()=>{log.length=0;},setAuth,
+  window.__fake={db,log,deny:__deny,denyWrite:__denyW,denyListen:__denyL,
+    // As the real service does when a sign-in changes: the listener is dropped and told why.
+    dropListeners:re=>{for(let i=listeners.length-1;i>=0;i--)if(re.test('/'+parts(listeners[i].path).join('/'))){const l=listeners.splice(i,1)[0];if(l.err)l.err(Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'}));}},seed:(o)=>{for(const k of Object.keys(o))setAt(k,o[k]);},get:getAt,reset:()=>{log.length=0;},setAuth,
     reads:()=>log.filter(x=>x.op.startsWith('read')||x.op==='listen')};
 })();

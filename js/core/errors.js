@@ -121,7 +121,7 @@ const SCB_ERROR_CODES = {
   'SCB-CALL-05': {area:'Calls & voice channels', meaning:'Call blocked: already in a call'},
   'SCB-CALL-06': {area:'Calls & voice channels', meaning:'Call blocked: the conversation is blocked either way'},
   'SCB-CALL-07': {area:'Calls & voice channels', meaning:'Starting a 1:1 call threw'},
-  'SCB-CALL-08': {area:'Calls & voice channels', meaning:'Incoming/outgoing calls unavailable: Firebase rules block the calls path'},
+  'SCB-CALL-08': {area:'Calls & voice channels', meaning:'Incoming calls can\'t be seen: the database kept refusing. Usually the sign-in ended or changed; otherwise check the rules for calls'},
   'SCB-CALL-09': {area:'Calls & voice channels', meaning:'Call ended because audio could not be started on this device'},
   'SCB-CONT-01': {area:'Contacts / blocking', meaning:'Add contact attempted before account setup finished'},
   'SCB-CONT-02': {area:'Contacts / blocking', meaning:'Add contact: number missing or below 1000'},
