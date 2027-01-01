@@ -372,8 +372,13 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.17';
+const CHANGELOG_VERSION='2027.01.18';
 const CHANGELOG=[
+  {version:'2027.01.18',items:[
+    {icon:'key',error:'Tapping Get Started twice could end in an error, even though the account had been made',fix:'One tap is counted, and the button waits'},
+    {icon:'key',error:'A new password with a space at the start or end could not be used to log in',fix:'Those spaces are now left out everywhere'},
+    {icon:'clipboard',error:'West of London, a birthday counted one day early',fix:'Ages now change on the day itself'}
+  ]},
   {version:'2027.01.17',items:[
     {icon:'chat',error:'The chat list cut the last message short, even with room to spare',fix:'It now shows as much as fits'},
     {icon:'phone',error:'If your sign-in dropped for a moment, calls stopped ringing until you reloaded',fix:'The app now reconnects by itself'}
@@ -553,7 +558,11 @@ const CHANGELOG_ICONS={
   file:'<path d="M11 6h12l6 6v22H11zM23 6v6h6"/><path d="M15 23l4 4 6-7"/>',
   family:'<circle cx="14" cy="12" r="5"/><circle cx="28" cy="19" r="4"/><path d="M6 33c0-7 4-11 8-11s8 4 8 11M22 33c0-5 3-7 6-7s6 2 6 7"/>',
   sliders:'<path d="M7 11h26M7 20h26M7 29h26"/><circle cx="15" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="18" cy="29" r="3"/>',
-  chat:'<path d="M7 9h26v18H18l-8 6v-6H7z"/><path d="M20 13v9M16 19l4 4 4-4"/>'
+  chat:'<path d="M7 9h26v18H18l-8 6v-6H7z"/><path d="M20 13v9M16 19l4 4 4-4"/>',
+  key:'<circle cx="13" cy="20" r="7"/><path d="M20 20h15M29 20v7M35 20v5"/>',
+  clipboard:'<rect x="9" y="8" width="22" height="27" rx="3"/><path d="M15 8V5h10v3M15 19h10M15 26h7"/>',
+  bug:'<rect x="13" y="13" width="14" height="20" rx="7"/><path d="M16 13l-3-5M24 13l3-5M13 20H6M13 26l-6 5M27 20h7M27 26l6 5M13 21h14"/>',
+  wrench:'<path d="M25 6a8 8 0 0 0-7 11L7 28a3.500 3.500 0 0 0 5 5l11-11a8 8 0 0 0 11-10l-5 5-5-5 5-5a8 8 0 0 0-4-1z"/>'
 };
 function renderChangelog(){
   const body=document.getElementById('changelog-body');

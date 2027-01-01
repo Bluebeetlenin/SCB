@@ -406,3 +406,11 @@ The list cut the last message after 32 letters (28 and 40 on the dashboard) what
 
 ## Jan 1 2027: calls come back after a refusal
 The database drops a listener for good when it refuses it, which happens when the sign-in changes or ends, also from another tab. The app then showed SCB-CALL-08, blamed the rules and never rang again until a reload. `watchIncomingCalls()` now tries again after 2, 10 and 30 seconds, then every 5 minutes, and only says something after the third retry fails. The friends list comes back with it. Test: `calls-recover.test.js`.
+
+## Jan 2 2027: sign-up form (daily inquiry)
+- `submitSetup` disabled its button only after two waits on the network, so a second tap ran the sign-up again. The loser was told the number was taken and set `me=null` under the winner. It now takes one call at a time.
+- `calcAge` read a date picker's value as midnight in London, so west of there a birthday counted a day early.
+- Log-in trims the password, but change, recovery and child sign-up did not, so a password with a space at either end could not log in. All of them trim now.
+- The Privacy Policy and Terms line was only under Log In. It is on the sign-up form too.
+- Nine What's New lines named icons that did not exist.
+Test: `signup-form.test.js`.

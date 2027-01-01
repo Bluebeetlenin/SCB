@@ -675,7 +675,7 @@ async function recoverSubmitStep(){
   }else{
     // Step 3: set the new password
     const err=document.getElementById('recover-newpass-error'); err.textContent='';
-    const newPwd=document.getElementById('recover-newpass-input').value;
+    const newPwd=document.getElementById('recover-newpass-input').value.trim(); // log-in trims, so this must too
     if(!newPwd||newPwd.length<8){ err.textContent=scbErr('SCB-RECOV-10','Password must be at least 8 characters.'); return; }
     try{
       const users=await getUsers(_recoverState.number);
@@ -1649,8 +1649,8 @@ async function _warnIfBreachedPassword(password){
 async function submitChangePassword(){
   const err=document.getElementById('chpwd-error'); err.textContent='';
   const cur=document.getElementById('chpwd-current').value;
-  const nw=document.getElementById('chpwd-new').value;
-  const cf=document.getElementById('chpwd-confirm').value;
+  const nw=document.getElementById('chpwd-new').value.trim(); // log-in trims, so this must too
+  const cf=document.getElementById('chpwd-confirm').value.trim();
   if(!cur){ err.textContent='Enter your current password.'; return; }
   if(nw.length<8){ err.textContent='New password must be at least 8 characters.'; return; }
   if(nw!==cf){ err.textContent='Passwords do not match.'; return; }

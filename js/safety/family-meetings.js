@@ -457,7 +457,7 @@ async function createChildProfile(){
   if(!me || !parentIsAgeVerified()){ err.textContent=scbErr('SCB-FAM-10','Your own account must be age-verified as 18+.'); return; }
   const name=document.getElementById('scb-child-name').value.trim();
   const num=parseInt(document.getElementById('scb-child-number').value,10);
-  const pwd=document.getElementById('scb-child-password').value;
+  const pwd=document.getElementById('scb-child-password').value.trim(); // log-in trims, so this must too
   const bd=document.getElementById('scb-child-birthdate').value;
   if(!name){ err.textContent=scbErr('SCB-FAM-11','Enter the child\'s display name.'); return; }
   if(!num||num<1000||num>99999){ err.textContent=scbErr('SCB-FAM-12','Account number must be 1000–99999.'); return; }
