@@ -936,7 +936,18 @@ async function scbHydrateUserPrivate(user){
 }
 // Saves an email on the private record only (never the public one).
 async function scbSavePrivateEmail(number,email){
-  await fbdb.ref(USERS_PRIVATE+'/'+number+'/email').set(String(email));
+  const r=await _parentWorker('account/email',{email:String(email)});
+  if(r.ok) return;
+  // An older server has no such route: save it as before.
+  if(r.status===404){ await fbdb.ref(USERS_PRIVATE+'/'+number+'/email').set(String(email)); return; }
+  throw Object.assign(new Error(r.error||'The server did not answer.'),{taken:!!(r.data&&r.data.taken)});
+}
+// The server changed something on my record: keep the copy in memory equal, so a later save doesn't undo it.
+function scbNoteOwnRecord(fields){
+  for(const list of [usersCache,_usersCacheSnapshot]){
+    const mine=(list||[]).find(x=>x&&Number(x.number)===Number(me.number));
+    if(mine) for(const [k,v] of Object.entries(fields)){ if(v===null) delete mine[k]; else mine[k]=v; }
+  }
 }
 // True only when the server answered and there is clearly no account for this number: a direct read
 // worked, the record is missing or has no number (a leftover with only prefs), and the account list
@@ -1102,16 +1113,12 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   // has" rule as every field above, for the same reason: a device that hasn't
   // loaded the link yet must not blank it for the others.
   //
-  // Because of that fallback, these can only be CLEARED by writing the user
-  // record directly (getUsers → set to null → saveUsers), which is exactly what
-  // disconnectGoogleAccount()/disconnectSyntaxAccount() do — the same approach
-  // submitUnlinkParent() already uses for linkedParent.
-  payload.googleSub     = me.googleSub || (u&&u.googleSub) || null;
-  payload.googleEmail   = me.googleEmail || (u&&u.googleEmail) || '';
-  // Sticky true — OR'd with the server's copy so a device that hasn't caught
-  // up on a verification made elsewhere (or just did one locally) can never
-  // accidentally write the flag back to false.
-  payload.emailVerified = !!(me.emailVerified || (u&&u.emailVerified));
+  // Because of that fallback, linkedSyntaxAccount can only be CLEARED by writing the user record
+  // directly, as disconnectSyntaxAccount() does. The Google link and the confirmed email are saved
+  // by the server alone, so a save repeats what its record says.
+  payload.googleSub     = (u?u.googleSub:me.googleSub) || null;
+  payload.googleEmail   = (u?u.googleEmail:me.googleEmail) || '';
+  payload.emailVerified = !!(u?u.emailVerified:me.emailVerified);
   payload.linkedSyntaxAccount     = (me.linkedSyntaxAccount!==undefined&&me.linkedSyntaxAccount!==null) ? me.linkedSyntaxAccount : ((u&&u.linkedSyntaxAccount)||null);
   payload.linkedSyntaxAccountName = me.linkedSyntaxAccountName || (u&&u.linkedSyntaxAccountName) || '';
   payload.bizProfile    = me.bizProfile || (u&&u.bizProfile) || null;
@@ -1154,10 +1161,9 @@ async function registerOrUpdate(blockedOverride,blockedCallsOverride,blockedMess
   {
     const priv={};
     if(u.pwd) priv.pwd = u.pwd;
-    // A private copy of email and birth date (steps 2 and 3 of EMAIL_DOB_PLAN.md).
     // Email and birth date are no longer written to the public record (step 3 of EMAIL_DOB_PLAN.md).
-    const _em=me.email||u.email, _bd=me.birthdate||u.birthdate;
-    if(_em) priv.email = _em;
+    // The email is saved by the server (scbSavePrivateEmail), never from here.
+    const _bd=me.birthdate||u.birthdate;
     if(_bd) priv.birthdate = _bd;
     if(Object.keys(priv).length) fbdb.ref(USERS_PRIVATE+'/'+me.number).update(priv).catch(()=>{});
   }
@@ -2094,7 +2100,7 @@ function promptForcedPasswordChange(){
     document.getElementById('recover-step-newpass').style.display='block';
     document.getElementById('recover-newpass-input').value='';
     document.getElementById('recover-newpass-error').textContent='';
-    document.getElementById('recover-account-sub').textContent='An administrator asked you to choose a new password.';
+    document.getElementById('recover-account-sub').textContent='Choose a new password to keep your account safe.';
     document.getElementById('recover-step-btn').textContent='Set new password';
     openModal('recover-account-modal');
   }catch(e){ console.error('forced password change prompt failed:',e); }

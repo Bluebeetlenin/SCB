@@ -844,3 +844,25 @@
 843|Simu au kompyuta
 844|TV au kifaa cha michezo
 845|Kisomaji cha kielektroniki
+846|Huwezi kutumia chochote kati ya hivyo?
+847|Omba kurudi kwenye akaunti
+848|Rudi kwenye kuingia
+849|Ona ombi langu
+850|Akaunti hii haiwezi kurejeshwa
+851|Inachukua siku {0}.
+852|Inachukua siku {0}, na mmiliki wa SoCloudyBro lazima akubali.
+853|Kila kifaa kilichoingia kwenye akaunti yako huarifiwa, na kinaweza kulisimamisha.
+854|Mwishoni unachagua nenosiri jipya na kuweka kithibitishaji kipya. Vifaa vyako vingine hutolewa na funguo zako za siri huondolewa.
+855|Nitumie msimbo kwa barua pepe
+856|Anza ombi
+857|Ombi lako liko wazi
+858|Tayari tarehe {0}.
+859|Mmiliki bado lazima akubali.
+860|Ghairi ombi langu
+861|Mtu ameomba kuingia kwenye akaunti yako
+862|Kama si wewe, lisimamishe sasa na ubadilishe nenosiri lako.
+863|Si mimi
+864|Ni mimi
+865|Ukipoteza simu yako, bado huwezi kurudi
+866|Thibitisha barua pepe yako
+867|Nenosiri na kithibitishaji kipya

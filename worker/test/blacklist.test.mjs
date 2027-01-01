@@ -83,14 +83,15 @@ reset(); r = await call('/blacklist-add', { deviceId: 'dev_kid00001', email: 'Ki
 const e = db.blacklist.dev_kid00001;
 ok(e && e.emailHash && e.clue && e.ipUntil > Date.now() + 6 * 86400000 && e.ipUntil < Date.now() + 8 * 86400000, 'stores a hashed email, a clue and a 7-day IP expiry');
 ok(!JSON.stringify(db).toLowerCase().includes('kid@example.com'), 'the raw email is never stored');
-r = await call('/blacklist-check', { deviceId: 'dev_kid00001' }, '10.0.0.1', V2); ok(r.body.blocked === true, 'the same device is still blocked, any network');
+r = await call('/blacklist-check', { deviceId: 'dev_kid00001', ...PX7 }, '10.0.0.1', V2); ok(r.body.blocked === true, 'the same device is still blocked, any network');
+r = await call('/blacklist-check', { deviceId: 'dev_kid00001', lang: 'en-US', screen: '390x844' }, '10.0.0.1', V2, IPH); ok(r.body.blocked === false, 'another kind of device on another network is not blocked by the id alone');
 r = await call('/blacklist-check', { deviceId: 'dev_new00009', email: 'kid@example.com' }, '10.0.0.1', V2); ok(r.body.blocked === true, 'a new device with the same email (any case) is blocked');
 r = await call('/blacklist-check', { deviceId: 'dev_new00009', email: 'other@example.com', ...PX7 }, '192.0.2.10', V2); ok(r.body.blocked === true, 'same IP and same kind of device: blocked');
 r = await call('/blacklist-check', { deviceId: 'dev_new00009', email: 'other@example.com', lang: 'en-US', screen: '390x844' }, '192.0.2.10', V2, IPH); ok(r.body.blocked === false, 'same IP, different kind of device: let through');
 r = await call('/blacklist-check', { deviceId: 'dev_new00009', ...PX7 }, '192.0.2.10', {}); ok(r.body.blocked === true, 'flag off: the IP still blocks any device (old behaviour unchanged)');
 reset({ dev_kid00001: { ...e, blockedAt: Date.now() - 8 * 86400000, ipUntil: Date.now() - 86400000 } });
 r = await call('/blacklist-check', { deviceId: 'dev_new00009', ...PX7 }, '192.0.2.10', V2); ok(r.body.blocked === false, 'after 7 days the IP no longer blocks');
-r = await call('/blacklist-check', { deviceId: 'dev_kid00001' }, '10.0.0.1', V2); ok(r.body.blocked === true, 'but the device still does');
+r = await call('/blacklist-check', { deviceId: 'dev_kid00001', ...PX7 }, '10.0.0.1', V2); ok(r.body.blocked === true, 'but the device still does');
 reset({ dev_legacy01: { deviceId: 'dev_legacy01', ip: '192.0.2.77', blockedAt: Date.now() - 86400000 } });
 r = await call('/blacklist-check', { deviceId: 'dev_x0000001', ...PX7 }, '192.0.2.77', V2); ok(r.body.blocked === true, 'an old entry with no clue keeps a short IP ban');
 reset({ dev_legacy02: { deviceId: 'dev_legacy02', ip: '192.0.2.78', blockedAt: Date.now() - 400 * 86400000 } });

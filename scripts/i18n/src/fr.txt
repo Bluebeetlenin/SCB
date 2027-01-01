@@ -844,3 +844,25 @@
 843|Téléphone ou ordinateur
 844|Téléviseur ou console
 845|Liseuse
+846|Vous ne pouvez utiliser ni l'un ni l'autre ?
+847|Demander à revenir
+848|Retour à la connexion
+849|Voir ma demande
+850|Ce compte ne peut pas être récupéré
+851|Cela prend {0} jours.
+852|Cela prend {0} jours, et le propriétaire de SoCloudyBro doit accepter.
+853|Chaque appareil connecté à votre compte est prévenu et peut l'arrêter.
+854|À la fin, vous choisissez un nouveau mot de passe et configurez une nouvelle application d'authentification. Vos autres appareils sont déconnectés et vos clés d'accès supprimées.
+855|M'envoyer un code par e-mail
+856|Lancer la demande
+857|Votre demande est ouverte
+858|Prête le {0}.
+859|Le propriétaire doit encore accepter.
+860|Annuler ma demande
+861|Quelqu'un a demandé à entrer dans votre compte
+862|Si ce n'était pas vous, arrêtez-la maintenant et changez votre mot de passe.
+863|Ce n'était pas moi
+864|C'était moi
+865|Si vous perdez votre téléphone, vous ne pourrez pas encore revenir
+866|Confirmez votre e-mail
+867|Nouveau mot de passe et authentification
