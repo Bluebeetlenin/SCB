@@ -838,3 +838,9 @@
 837|Lies die Warnung bei jedem Werkzeug, bevor du darauf drückst.
 838|Du kannst nur deine eigenen Nachrichten löschen.
 839|Spiele, einmalig sichtbare Nachrichten und Nachrichten, die dieses Gerät nicht lesen kann, lassen sich nicht weiterleiten.
+840|Bildschirmart
+841|Für E-Reader, Fernseher und Konsolen: besser lesbar und mit Pfeiltasten oder Controller bedienbar.
+842|Automatisch
+843|Handy oder Computer
+844|Fernseher oder Konsole
+845|E-Reader

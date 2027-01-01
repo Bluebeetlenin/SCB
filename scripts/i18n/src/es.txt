@@ -838,3 +838,9 @@
 837|Lee la advertencia de cada herramienta antes de pulsarla.
 838|Solo puedes eliminar tus propios mensajes.
 839|No se pueden reenviar juegos, mensajes de una sola visualización ni mensajes que este dispositivo no puede leer.
+840|Tipo de pantalla
+841|Para lectores electrónicos, televisores y consolas: más fácil de leer y funciona con las flechas o un mando.
+842|Automático
+843|Teléfono u ordenador
+844|Televisor o consola
+845|Lector electrónico

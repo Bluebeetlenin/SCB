@@ -353,3 +353,13 @@ Test `keep-changes.test.js`.
 - A refused sign-up left `cc_me` holding the number, so a reload opened the app under it. `submitSetup` now saves only after `/signup/bootstrap` succeeds.
 - With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too. Only when the list is empty: otherwise the wording would show which numbers have an account.
 - Test: `signin-outage.test.js`.
+## Jan 1 2027: e-readers, TVs and consoles
+`js/ui/screens.js` and `css/screens.css`. The device is guessed from its browser; Settings, Accessibility, Screen type overrides it and is kept on the device.
+- E-reader look: black on white, no animation. TV look: clear of the picture's edges, larger text, a thick outline on the chosen control.
+- Arrow keys and a remote move between controls. Choosing a message opens its menu, because a remote has no right-click. A controller works where the browser hands it over; on Xbox and PlayStation it isn't read, so one press never counts twice.
+- `screens.js` loads before every other script, because it also adds functions older browsers lack.
+- Chromium 75 (2019) runs the app. The old syntax limit was `?.` and `??`, so don't use those in `js/`. Nor look-behind in patterns: older Safari stops on it.
+- Browsers from before 2020 ignore `gap` in flex rows. `fillGaps()` turns those rules into margins there.
+- A browser that can't run the app says so and suggests another device.
+Not tried on a real e-reader, TV or console.
+Test: `screens-modes.test.js`. It uses a current browser; Chromium 75 was tried by hand.

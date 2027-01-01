@@ -838,5 +838,11 @@
  "Dangerous tools kept for the owner.": "মালিকের জন্য রাখা ঝুঁকিপূর্ণ সরঞ্জাম।",
  "Read the warning on each tool before you press it.": "কোনো সরঞ্জাম চাপার আগে তার সতর্কতা পড়ুন।",
  "You can only delete your own messages.": "আপনি শুধু নিজের বার্তা মুছতে পারেন।",
- "Games, view-once messages and messages this device can't read can't be forwarded.": "গেম, একবার দেখার বার্তা এবং এই ডিভাইস পড়তে পারে না এমন বার্তা ফরওয়ার্ড করা যায় না।"
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "গেম, একবার দেখার বার্তা এবং এই ডিভাইস পড়তে পারে না এমন বার্তা ফরওয়ার্ড করা যায় না।",
+ "Screen type": "স্ক্রিনের ধরন",
+ "For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.": "ই-রিডার, টিভি ও কনসোলের জন্য: পড়া সহজ, আর তীর চিহ্নের বোতাম বা কন্ট্রোলার দিয়ে চলে।",
+ "Automatic": "স্বয়ংক্রিয়",
+ "Phone or computer": "ফোন বা কম্পিউটার",
+ "TV or console": "টিভি বা কনসোল",
+ "E-reader": "ই-রিডার"
 }

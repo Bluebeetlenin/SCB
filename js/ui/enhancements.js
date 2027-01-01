@@ -372,8 +372,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.12';
+const CHANGELOG_VERSION='2027.01.13';
 const CHANGELOG=[
+  {version:'2027.01.13',items:[
+    {icon:'sliders',error:'SoCloudyBro was hard to read and use on e-readers, TVs and consoles',fix:'It now has a clearer look for them and works with arrow keys or a controller. Change it in Settings, Accessibility, Screen type'}
+  ]},
   {version:'2027.01.12',items:[
     {icon:'lock',error:'If the server didn\'t answer while you signed in, SoCloudyBro said your password or code was wrong',fix:'It now says it couldn\'t check, and the try isn\'t counted'}
   ]},
@@ -611,6 +614,10 @@ function injectFeatureSettings(){
       '<div class="settings-row-main"><div class="settings-row-label" data-i18n="large_text">Simplified, larger text</div><div class="settings-row-sub">Bigger text and roomier buttons throughout. Optional: off unless you turn it on.</div></div>'+
       '<div class="settings-row-actions"><label class="switch"><input type="checkbox" id="scb-large-text-toggle"><span class="switch-slider"></span></label></div>'+
     '</div>'+
+    '<div class="settings-row">'+
+      '<div class="settings-row-main"><div class="settings-row-label">Screen type</div><div class="settings-row-sub">For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.</div></div>'+
+      '<div class="settings-row-actions"><select id="scb-screen-type" aria-label="Screen type"><option value="auto">Automatic</option><option value="normal">Phone or computer</option><option value="tv">TV or console</option><option value="eink">E-reader</option></select></div>'+
+    '</div>'+
   '</div>'+
   '<div class="settings-section" data-settings-tab="privacy">'+
     '<h3>Game Status</h3>'+
@@ -735,6 +742,8 @@ function injectFeatureSettings(){
   document.getElementById('scb-link-parent-row').onclick=openLinkParentModal;
   document.getElementById('scb-dob-btn').onclick=saveMyBirthdate;
   document.getElementById('scb-large-text-toggle').onchange=function(){ toggleLargeTextMode(this.checked); };
+  document.getElementById('scb-screen-type').value=scbScreenChoice();
+  document.getElementById('scb-screen-type').onchange=function(){ scbSetScreen(this.value); };
   const npToggle=document.getElementById('scb-now-playing-toggle');
   if(npToggle){
     npToggle.checked=nowPlayingEnabled();

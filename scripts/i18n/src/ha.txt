@@ -838,3 +838,9 @@
 837|Karanta gargaɗin kowane kayan aiki kafin ka danna.
 838|Saƙonninka kawai za ka iya gogewa.
 839|Ba za a iya tura wasanni, saƙonnin kallo sau ɗaya, da saƙonnin da wannan na'urar ba ta iya karantawa ba.
+840|Nau'in allo
+841|Don na'urorin karatu, talabijin da na'urorin wasa: ya fi sauƙin karantawa, kuma yana aiki da maɓallan kibiya ko na'urar sarrafawa.
+842|Ta atomatik
+843|Waya ko kwamfuta
+844|Talabijin ko na'urar wasa
+845|Na'urar karatu

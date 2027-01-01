@@ -916,7 +916,7 @@ async function pollSpotifyNP(){
     if(!res.ok){ if(res.status===401){clearSpotifyTokens();} return null; }
     const d=await res.json();
     if(!d||!d.is_playing||!d.item) return null;
-    return {platform:'spotify',track:d.item.name,artist:(d.item.artists||[]).map(a=>a.name).join(', '),albumArt:d.item.album?.images?.[1]?.url||d.item.album?.images?.[0]?.url||null,since:Date.now()};
+    return {platform:'spotify',track:d.item.name,artist:(d.item.artists||[]).map(a=>a.name).join(', '),albumArt:((d.item.album&&d.item.album.images||[])[1]||{}).url||((d.item.album&&d.item.album.images||[])[0]||{}).url||null,since:Date.now()};
   }catch{return null;}
 }
 

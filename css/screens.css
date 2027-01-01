@@ -1,0 +1,49 @@
+/* E-readers, TVs and consoles. js/ui/screens.js adds the classes. */
+#scb-old-browser{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;padding:12vh 8vw;background:#fff;color:#000;font:20px/1.6 sans-serif}
+#scb-old-browser h1{font-size:28px;margin-bottom:16px}
+
+/* Where you are, when moving with arrow keys, a remote or a controller. */
+.scb-moving :focus{outline:4px solid #e86100!important;outline-offset:2px!important}
+.scb-moving .switch input:focus+.switch-slider{outline:4px solid #e86100;outline-offset:2px}
+
+/* TVs cut off the edge of the picture, so nothing important goes there. */
+.scb-tv #shell{padding:calc(var(--banner-stack-h,0px) + 2.5vh) 2.5vw 2.5vh}
+.scb-tv .overlay{padding:3vh 3vw}
+.scb-tv #landing-page{padding-left:2.5vw;padding-right:2.5vw}
+.scb-tv .bubble,.scb-tv .sb-item-name,.scb-tv .settings-row-label,.scb-tv input,.scb-tv select,.scb-tv textarea{font-size:18px}
+.scb-tv .sb-item-preview,.scb-tv .settings-row-sub,.scb-tv .msg-meta{font-size:15px}
+.scb-tv .btn{font-size:17px;padding:12px 20px}
+.scb-tv .btn-sm{font-size:16px;padding:10px 16px}
+.scb-tv .icon-btn{min-width:46px;min-height:46px}
+/* The browser would not draw the page larger, so each panel is scaled by itself. */
+.scb-tv-wide #sidebar,.scb-tv-wide #main,.scb-tv-wide .modal,.scb-tv-wide #toast-stack,.scb-tv-wide #landing-page{zoom:1.4}
+.scb-tv-wide .modal{max-height:66vh}
+.scb-tv-wide #landing-page{height:71.4vh}
+
+/* E-ink: black on white, nothing that moves, nothing see-through. */
+:root.scb-eink,:root.scb-eink[data-theme]{
+  --bg:#fff;--bg2:#fff;--bg3:#fff;--bg4:#eee;--surface:#fff;--surface2:#fff;--surface3:#eee;
+  --border:#000;--border2:#000;--text:#000;--text2:#000;--muted:#222;--muted2:#333;
+  --accent:#000;--accent2:#000;--accent-hover:#000;--accent-bright:#000;--accent-grad:#000;--focus-ring:#000;
+  --success:#000;--danger:#000;--warn:#000;--warn-text:#000;--favorite:#000;
+  --warn-soft:#fff;--danger-soft:#fff;--success-soft:#fff;--shadow:none;--shadow-lg:none;
+  color-scheme:light;
+}
+.scb-eink *,.scb-eink *::before,.scb-eink *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;
+  text-shadow:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.scb-eink body,.scb-eink #shell,.scb-eink #landing-page,.scb-eink .modal,.scb-eink #chat-panel,.scb-eink #sidebar,.scb-eink #messages-wrap{background:#fff!important;color:#000!important}
+.scb-eink #chat-anim-overlay,.scb-eink .lp-art,.scb-eink .welcome-cloud-far,.scb-eink .welcome-cloud-near{display:none!important}
+.scb-eink .overlay{background:#fff!important}
+.scb-eink .modal{border:2px solid #000}
+.scb-eink .bubble,.scb-eink .msg-row.me .bubble{background:#fff!important;color:#000!important;border:1px solid #000!important}
+.scb-eink .msg-row.me .bubble{border-width:3px!important}
+.scb-eink .bubble *{color:#000!important}
+.scb-eink .btn,.scb-eink button{color:#000!important;background:#fff!important;border:2px solid #000!important}
+.scb-eink .icon-btn,.scb-eink button{min-height:40px}
+.scb-eink .btn:not(.btn-ghost):not(.btn-danger){background:#000!important;color:#fff!important}
+.scb-eink input,.scb-eink select,.scb-eink textarea{background:#fff!important;color:#000!important;border:2px solid #000!important}
+.scb-eink .sb-item-time,.scb-eink .settings-panel-body *,.scb-eink #settings-panel :not(.btn){color:#000}
+.scb-eink a{color:#000!important;text-decoration:underline}
+.scb-eink .bubble,.scb-eink .sb-item-name,.scb-eink .settings-row-label,.scb-eink input,.scb-eink textarea{font-size:18px}
+.scb-eink img{filter:grayscale(1) contrast(1.15)}
+.scb-eink.scb-moving :focus,.scb-eink :focus{outline:4px solid #000!important;outline-offset:2px!important}

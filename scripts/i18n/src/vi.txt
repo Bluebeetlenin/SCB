@@ -838,3 +838,9 @@
 837|Đọc cảnh báo của từng công cụ trước khi nhấn.
 838|Bạn chỉ có thể xóa tin nhắn của chính mình.
 839|Không thể chuyển tiếp trò chơi, tin nhắn xem một lần và tin nhắn mà thiết bị này không đọc được.
+840|Loại màn hình
+841|Dành cho máy đọc sách, TV và máy chơi game: dễ đọc hơn, dùng được phím mũi tên hoặc tay cầm.
+842|Tự động
+843|Điện thoại hoặc máy tính
+844|TV hoặc máy chơi game
+845|Máy đọc sách

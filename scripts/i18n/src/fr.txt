@@ -838,3 +838,9 @@
 837|Lis l’avertissement de chaque outil avant d’appuyer dessus.
 838|Vous ne pouvez supprimer que vos propres messages.
 839|Les jeux, les messages à vue unique et les messages que cet appareil ne peut pas lire ne peuvent pas être transférés.
+840|Type d'écran
+841|Pour les liseuses, téléviseurs et consoles : plus facile à lire, et utilisable avec les flèches ou une manette.
+842|Automatique
+843|Téléphone ou ordinateur
+844|Téléviseur ou console
+845|Liseuse

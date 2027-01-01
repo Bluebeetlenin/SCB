@@ -838,3 +838,9 @@
 837|Baca peringatan di tiap alat sebelum menekannya.
 838|Anda hanya dapat menghapus pesan Anda sendiri.
 839|Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan.
+840|Jenis layar
+841|Untuk e-reader, TV, dan konsol: lebih mudah dibaca, dan bisa dipakai dengan tombol panah atau kontroler.
+842|Otomatis
+843|Ponsel atau komputer
+844|TV atau konsol
+845|E-reader

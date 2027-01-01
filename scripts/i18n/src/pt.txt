@@ -838,3 +838,9 @@
 837|Leia o aviso de cada ferramenta antes de tocar nela.
 838|Você só pode apagar suas próprias mensagens.
 839|Jogos, mensagens de visualização única e mensagens que este dispositivo não consegue ler não podem ser encaminhados.
+840|Tipo de tela
+841|Para leitores digitais, TVs e consoles: mais fácil de ler e funciona com as setas ou um controle.
+842|Automático
+843|Celular ou computador
+844|TV ou console
+845|Leitor digital

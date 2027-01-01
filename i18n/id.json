@@ -838,5 +838,11 @@
  "Dangerous tools kept for the owner.": "Alat berbahaya khusus pemilik.",
  "Read the warning on each tool before you press it.": "Baca peringatan di tiap alat sebelum menekannya.",
  "You can only delete your own messages.": "Anda hanya dapat menghapus pesan Anda sendiri.",
- "Games, view-once messages and messages this device can't read can't be forwarded.": "Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan."
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan.",
+ "Screen type": "Jenis layar",
+ "For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.": "Untuk e-reader, TV, dan konsol: lebih mudah dibaca, dan bisa dipakai dengan tombol panah atau kontroler.",
+ "Automatic": "Otomatis",
+ "Phone or computer": "Ponsel atau komputer",
+ "TV or console": "TV atau konsol",
+ "E-reader": "E-reader"
 }

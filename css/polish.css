@@ -91,7 +91,7 @@
 @media (prefers-reduced-motion:reduce){.sb-item,.admin-dash-tab,#sb-search input{transition:none}}
 
 /* ── Lockdown screen ───────────────────────────────────── */
-.scb-lockdown{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#12161a);color:var(--text,#fff)}
+.scb-lockdown{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg,#12161a);color:var(--text,#fff)}
 .scb-lockdown-box{max-width:440px;text-align:center}
 .scb-lockdown-box h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
 .scb-lockdown-box p{font-size:15px;line-height:1.5;color:var(--text2,#cbd2da);margin:0 0 10px}

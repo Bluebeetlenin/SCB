@@ -838,3 +838,9 @@
 837|Read di warning for each tool before you press am.
 838|You fit delete only your own messages.
 839|You no fit forward games, view-once messages and messages wey this device no fit read.
+840|Screen type
+841|For e-reader, TV and console: e easy to read, and e dey work with arrow keys or controller.
+842|Automatic
+843|Phone or computer
+844|TV or console
+845|E-reader

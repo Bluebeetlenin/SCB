@@ -367,7 +367,7 @@ function _isGdprRegion(countryCode){
 function renderComplianceNotice(countryCode){
   const dlg=document.createElement('div');
   dlg.id='compliance-notice-modal';
-  dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+  dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)">
     <div style="font-size:28px;margin-bottom:8px">🔐</div>
     <h3 style="margin:0 0 6px;font-size:15px">Your data rights</h3>
@@ -414,7 +414,7 @@ function showRiskyLoginChallenge(country){
   return new Promise(resolve=>{
     const dlg=document.createElement('div');
     dlg.id='risky-login-modal';
-    dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+    dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
     dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:380px;box-shadow:var(--shadow-lg)">
       <div style="font-size:28px;margin-bottom:8px">🌍</div>
       <h3 style="margin:0 0 6px;font-size:15px">New sign-in location</h3>
@@ -518,7 +518,7 @@ function openSelfDestructedLog(){
         </div>`).join('')
       : '<div style="color:var(--muted);font-size:13px;padding:12px 0">No accounts have self-destructed yet.</div>';
     const dlg=document.createElement('div');
-    dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+    dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
     dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <h3 style="margin:0;font-size:15px">💀 Self-Destructed Accounts</h3>
@@ -550,7 +550,7 @@ function openLoginHistory(){
     ? history.map(h=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:13px;font-weight:500">${esc(h.device||'Unknown device')}</div><div style="font-size:11px;color:var(--muted)">${esc(h.os||'')}</div></div><div style="font-size:12px;color:var(--muted);text-align:right">${new Date(h.time).toLocaleString()}</div></div>`).join('')
     : '<div style="color:var(--muted);font-size:13px;padding:12px 0">No login history yet.</div>';
   const dlg=document.createElement('div');
-  dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
       <h3 style="margin:0;font-size:15px">🕐 Login History</h3>
@@ -585,7 +585,7 @@ function openSecurityLog(){
     ? log.map(e=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div style="font-size:18px;min-width:24px">${icons[e.type]||'📋'}</div><div style="flex:1"><div style="font-size:13px;font-weight:500">${esc(e.type.replace(/_/g,' '))}</div><div style="font-size:11px;color:var(--muted)">${esc(e.detail||'')} · ${esc(e.device||'')}</div></div><div style="font-size:11px;color:var(--muted);white-space:nowrap">${new Date(e.time).toLocaleString()}</div></div>`).join('')
     : '<div style="color:var(--muted);font-size:13px;padding:12px 0">No security events recorded yet.</div>';
   const dlg=document.createElement('div');
-  dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
       <h3 style="margin:0;font-size:15px">📋 Security Log</h3>
@@ -676,7 +676,7 @@ async function exportE2EKey(){
   el.remove();
   // Show in modal for easy copying
   const txt=document.createElement('div');
-  txt.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:16px';
+  txt.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:16px';
   txt.innerHTML='<div style="background:var(--surface);border-radius:14px;padding:20px;max-width:480px;width:100%">'
     +'<div style="font-weight:700;margin-bottom:8px;font-size:15px">🔑 Your Decryption Key</div>'
     +'<p style="font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5">This key lets any device read your messages. Keep it private: treat it like a password.</p>'
@@ -732,7 +732,7 @@ document.addEventListener('click', function(e){
   }catch{ return; }
   e.preventDefault();
   const dlg=document.createElement('div');
-  dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow-lg)">
     <div style="font-size:24px;margin-bottom:8px">🔗</div>
     <h3 style="margin:0 0 6px;font-size:15px">External link</h3>
@@ -865,7 +865,7 @@ function openDisappearingMenu(){
   const current=conv.disappearAfter||0;
   const opts=_DISAPPEAR_OPTIONS.map(o=>`<option value="${o.ms}"${o.ms===current?' selected':''}>${o.label}</option>`).join('');
   const dlg=document.createElement('div');
-  dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
+  dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;min-width:280px;max-width:90vw;box-shadow:var(--shadow-lg)">
     <h3 style="margin:0 0 8px;font-size:15px">⏱ Disappearing messages</h3>
     <p style="font-size:12px;color:var(--muted);margin:0 0 16px">Messages will be hidden and deleted from this chat after the selected time.</p>
@@ -991,7 +991,7 @@ async function openSafetyNumbers(){
   const fp=await _computeSafetyNumbers(otherNum);
   if(!fp){ showToast('Not encrypted','This chat doesn\'t have E2E encryption active yet. Ask the other person to open the app to exchange keys.'); return; }
   const dlg=document.createElement('div');
-  dlg.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
+  dlg.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
   dlg.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:24px;min-width:300px;max-width:90vw;box-shadow:var(--shadow-lg);text-align:center">
     <div style="font-size:28px;margin-bottom:8px">🔐</div>
     <h3 style="margin:0 0 6px;font-size:15px">Security verification</h3>
@@ -1111,7 +1111,7 @@ document.addEventListener('keyup',function(e){
   var blurOverlay = document.createElement('div');
   blurOverlay.id = 'scb-blur-overlay';
   blurOverlay.style.cssText = [
-    'position:fixed','inset:0','z-index:9998',
+    'position:fixed','top:0;right:0;bottom:0;left:0','z-index:9998',
     'background:var(--bg,#111)','display:none',
     'align-items:center','justify-content:center',
     'flex-direction:column','gap:12px',
@@ -1539,7 +1539,7 @@ function _cloudyShowTyping(){
   requestAnimationFrame(()=>{ feed.scrollTop=feed.scrollHeight; });
 }
 function _cloudyHideTyping(){
-  document.getElementById('cloudy-typing-row')?.remove();
+  { const t=document.getElementById('cloudy-typing-row'); if(t) t.remove(); };
 }
 
 function _renderCloudyChat(){

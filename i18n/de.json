@@ -838,5 +838,11 @@
  "Dangerous tools kept for the owner.": "Gefährliche Werkzeuge, die dem Inhaber vorbehalten sind.",
  "Read the warning on each tool before you press it.": "Lies die Warnung bei jedem Werkzeug, bevor du darauf drückst.",
  "You can only delete your own messages.": "Du kannst nur deine eigenen Nachrichten löschen.",
- "Games, view-once messages and messages this device can't read can't be forwarded.": "Spiele, einmalig sichtbare Nachrichten und Nachrichten, die dieses Gerät nicht lesen kann, lassen sich nicht weiterleiten."
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Spiele, einmalig sichtbare Nachrichten und Nachrichten, die dieses Gerät nicht lesen kann, lassen sich nicht weiterleiten.",
+ "Screen type": "Bildschirmart",
+ "For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.": "Für E-Reader, Fernseher und Konsolen: besser lesbar und mit Pfeiltasten oder Controller bedienbar.",
+ "Automatic": "Automatisch",
+ "Phone or computer": "Handy oder Computer",
+ "TV or console": "Fernseher oder Konsole",
+ "E-reader": "E-Reader"
 }
