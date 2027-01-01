@@ -23,6 +23,7 @@ async function scenario(env){
   const etags=new Map();
   // The Worker's own outbound calls: Google token exchange, signing keys, and the database (the page's fake).
   globalThis.fetch=async(url,init={})=>{ const u=new URL(url); const json=(x,st=200,h={})=>new Response(JSON.stringify(x),{status:st,headers:h});
+    if(u.hostname==='identitytoolkit.googleapis.com') return json({});
     if(u.hostname==='oauth2.googleapis.com') return json({access_token:'tok'});
     if(u.hostname==='api.emailjs.com'){ await p.evaluate(c=>{ window.__mailed=c; },JSON.parse(init.body).template_params.code); return json({}); }
     if(u.hostname==='www.googleapis.com'&&u.pathname.includes('securetoken')) return json({keys:[jwk]});
@@ -30,6 +31,7 @@ async function scenario(env){
       const pth=decodeURIComponent(u.pathname).replace(/\.json$/,'').split('/').filter(Boolean).join('/'); const m=init.method||'GET';
       if(m==='GET'){ const v=await p.evaluate(x=>__fake.get(x),pth); return json(v,200,{ETag:'e'+(etags.get(pth)||0)}); }
       if(m==='PUT'){ await p.evaluate(([x,v])=>__fake.seed({[x]:v}),[pth,JSON.parse(init.body)]); etags.set(pth,(etags.get(pth)||0)+1); return json(JSON.parse(init.body)); }
+      if(m==='PATCH'){ const v=JSON.parse(init.body), pre=pth?pth+'/':''; await p.evaluate(x=>__fake.seed(x),Object.fromEntries(Object.entries(v).map(([a,b2])=>[pre+a,b2]))); return json(v); }
       if(m==='DELETE'){ await p.evaluate(x=>__fake.seed({[x]:null}),pth); return json(null); }
     }
     throw new Error('unexpected Worker fetch '+url); };
@@ -109,5 +111,38 @@ ok(r.st==='approved'&&r.pn===1,'Approve works end to end: the child is approved 
 ok(r.other==='pending','the other child is untouched');
 await p.evaluate(()=>approveChildAccount(2002)); r=await p.evaluate(()=>({st:__fake.get('users/2002/parentalConsentStatus'),t:__t.join(' / ')}));
 ok(r.st==='pending'&&/Approval failed/.test(r.t),'trying to approve someone else\'s child is refused');
+console.log('BACK IN WITHOUT A CODE');
+p=await scenario({ENFORCE_2FA:'1'});
+await p.evaluate(async secret=>{
+  await firebase.auth().signInAnonymously(); _featureFlagsCache={private_secrets:true};
+  __fake.seed({'users/1111':{number:1111,name:'Alice',email:'a@x.com',totpEnabled:true,createdAt:Date.now()},'users_private/1111':{pwd:await hashPasswordV3('hunter2pass'),totpSecret:secret},
+    'account_proofs/1111':{email:'a@x.com',emailAt:Date.now()-40*86400000}});
+  // A message key, saved with the old password.
+  const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey','deriveBits']), priv=await crypto.subtle.exportKey('jwk',kp.privateKey);
+  window.__d=priv.d; __fake.seed({'users/1111/pubkey':JSON.stringify(await crypto.subtle.exportKey('jwk',kp.publicKey))});
+  await firebase.auth().signInWithCustomToken('x.'+btoa(JSON.stringify({uid:'u1111',claims:{number:'1111'}}))+'.y'); window.me={number:1111}; await _syncE2EKeyToCloud('hunter2pass',1111,priv); window.me=null;
+  await firebase.auth().signOut(); await firebase.auth().signInAnonymously();
+  window.__fin=null; window.finishLogin=async u=>{ __fin={n:u.number,raw:_loginRawPwd}; }; window._warnIfBreachedPassword=async()=>true;
+},SECRET);
+await attemptSafe(await code()); // a sign-in with a code makes this a known device
+async function attemptSafe(c){ await p.evaluate(async c=>{ document.getElementById('login-2fa-code').value=c; window._loginRawPwd='hunter2pass'; pending2fa={user:{number:1111,totpEnabled:true},pwdToStore:'v3$x'}; await submit2faCode(); await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); },c); }
+ok(await p.evaluate(()=>/^[0-9a-f]{64}$/.test(localStorage.getItem('scb_device_mark_1111')||'')),'a sign-in with a code marks the device');
+const step=(l,fill={})=>p.evaluate(async([l,fill])=>{ const m=document.getElementById('recover-2fa-modal'); for(const [k,v] of Object.entries(fill)) document.getElementById('recover-2fa-'+k).value=v; [...m.querySelectorAll('button')].find(b2=>b2.textContent===l).onclick(); await new Promise(r=>setTimeout(r,2500)); return document.getElementById('recover-2fa-modal').innerText||document.getElementById('recover-2fa-modal').textContent; },[l,fill]);
+const mailed=()=>p.evaluate(()=>window.__mailed);
+await p.evaluate(()=>{ __fin=null; window._loginRawPwd='hunter2pass'; pending2fa={user:{number:1111}}; openCantUseCode(); });
+let t=await step('Ask to get back in'); ok(/It takes 7 days\./.test(t),'a confirmed email and a known device: 7 days');
+await step('Email me a code'); t=await step('Start the request',{code:await mailed()}); ok(/Your request is open/.test(t)&&await p.evaluate(()=>!!__fake.get('recovery/1111/id')),'the request is made with the emailed code');
+await p.evaluate(()=>{ __fake.seed({'recovery/1111/readyAt':Date.now()-1}); openCantUseCode(); });
+t=await step('See my request'); ok(/get back in now/.test(t),'when the wait is over it says so');
+await step('Continue'); t=await step('Continue',{code:await mailed()}); const fresh=await p.evaluate(()=>document.getElementById('recover-2fa-secret').value); ok(/^[A-Z2-7]{32}$/.test(fresh),'the second emailed code gives a new setup key');
+const now2=x=>p.evaluate(async x=>totpCodeAt(x,Math.floor(Date.now()/1000/30)),x);
+await step('Finish',{totp:await now2(fresh),new:'brand-new-pass',again:'brand-new-pass'}); await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>__fin&&__fin.n===1111&&__fin.raw==='brand-new-pass'&&firebase.auth().currentUser.number==='1111'&&!__fake.get('recovery/1111')),'the new password and authenticator are set and the person is signed in');
+ok(await p.evaluate(async()=>{ const same=()=>JSON.parse(localStorage.getItem('cc_e2e_priv_1111')||'{}').d===__d; if(!same()) return false; localStorage.removeItem('cc_e2e_priv_1111'); if(await _restoreE2EKeyFromCloud('hunter2pass',1111)) return false; return await _restoreE2EKeyFromCloud('brand-new-pass',1111)&&same(); }),'the old message key survives: it now opens with the new password, and no longer with the old one');
+const enter=(pwd,c)=>p.evaluate(async([pwd,c])=>{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); _scbMintTotp=c; try{ return [await _tryUpgradeToCustomAuth(1111,{password:pwd,check2fa:true}),_lastMintStatus]; }finally{ _scbMintTotp=null; } },[pwd,c]);
+ok(!(await enter('hunter2pass',await now2(fresh)))[0]&&!(await enter('brand-new-pass',await now2(SECRET)))[0],'the old password and the old authenticator are refused');
+ok(await p.evaluate(()=>_shownBackupCodes.length===10)&&await p.evaluate(async()=>{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); _scbMintBackup=_shownBackupCodes[0]; try{ return await _tryUpgradeToCustomAuth(1111,{password:'brand-new-pass'}); }finally{ _scbMintBackup=null; } }),'a new backup code works');
+ok(p.errs.length===0,'no page errors'+(p.errs.length?': '+p.errs[0]:'')); await p.close();
+
 console.log(failed?`\n${failed} FAILED`:'\nall passed'); await b.close(); process.exit(failed?1:0);
 })();

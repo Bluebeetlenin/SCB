@@ -178,6 +178,11 @@ var _lastMintTwoFa=null;
 function _scbTrustedDeviceToken(number){
   try{ return localStorage.getItem('cc_trusted_device_'+number)||undefined; }catch(e){ return undefined; }
 }
+// A secret the server gives a device that passed the code step. It makes this a known device if the person
+// ever has to recover the account, and does nothing by itself.
+function _scbDeviceMark(number){
+  try{ return localStorage.getItem('scb_device_mark_'+number)||undefined; }catch(e){ return undefined; }
+}
 // Called once, by signUp(), before the custom-token upgrade. Returns
 // {ok:true, createdAt} on success, {ok:false, missing:true} when the live
 // Worker doesn't have the route yet, or {ok:false, taken:true} when the
@@ -220,7 +225,7 @@ async function _tryUpgradeToCustomAuth(number, proof){
         // The 2FA code (only set for the moment right after the user typed it)
         // and this device's trusted-device token. The Worker checks both when
         // it enforces 2FA; undefined values are dropped by JSON.stringify.
-        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number), check2fa:proof.check2fa||undefined}),
+        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number), deviceMark:_scbDeviceMark(number), check2fa:proof.check2fa||undefined}),
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }
@@ -229,6 +234,7 @@ async function _tryUpgradeToCustomAuth(number, proof){
     const data = await res.json().catch(()=>null);
     _lastMintTwoFa=(data&&data.twoFa)||null;
     if(!data || !data.token) return false;
+    if(data.deviceMark) try{ localStorage.setItem('scb_device_mark_'+number,data.deviceMark); }catch(e){}
     await firebase.auth().signInWithCustomToken(data.token);
     return true;
   }catch(e){

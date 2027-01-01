@@ -838,3 +838,25 @@
 837|Karanta gargaɗin kowane kayan aiki kafin ka danna.
 838|Saƙonninka kawai za ka iya gogewa.
 839|Ba za a iya tura wasanni, saƙonnin kallo sau ɗaya, da saƙonnin da wannan na'urar ba ta iya karantawa ba.
+840|Ba za ka iya amfani da ko ɗaya ba?
+841|Nemi komawa ciki
+842|Koma zuwa shiga
+843|Duba buƙatata
+844|Ba za a iya dawo da wannan asusun ba
+845|Yana ɗaukar kwana {0}.
+846|Yana ɗaukar kwana {0}, kuma dole mai SoCloudyBro ya yarda.
+847|Ana sanar da kowace na'ura da ke cikin asusunka, kuma tana iya dakatar da shi.
+848|A ƙarshe za ka zaɓi sabuwar kalmar sirri ka saita sabon manhajar tantancewa. Za a fitar da sauran na'urorinka kuma a cire maɓallan shiga.
+849|Aiko mini lamba ta imel
+850|Fara buƙatar
+851|Buƙatarka a buɗe take
+852|A shirye ranar {0}.
+853|Har yanzu dole mai shi ya yarda.
+854|Soke buƙatata
+855|Wani ya nemi shiga asusunka
+856|Idan ba kai ba ne, dakatar da shi yanzu ka canza kalmar sirri.
+857|Ba ni ba ne
+858|Ni ne
+859|Idan ka rasa wayarka, ba za ka iya komawa ba tukuna
+860|Tabbatar da imel ɗinka
+861|Sabuwar kalmar sirri da manhajar tantancewa

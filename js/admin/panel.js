@@ -221,7 +221,6 @@ function adminResetAccount(num){
   if(line) line.textContent='This clears '+nm+'\'s profile: name, bio, status, avatar and theme colours, and gives them a completely fresh start. Their message history, chats and groups stay exactly as they are, and so do their password, email, account age, blocked list and any connected Google or Syntax account.';
   const k=document.getElementById('admin-reset-keys'); if(k) k.checked=false;
   const p=document.getElementById('admin-reset-pwd'); if(p) p.checked=false;
-  const m=document.getElementById('admin-reset-mfa'); if(m) m.checked=false;
   const err=document.getElementById('admin-reset-error'); if(err) err.textContent='';
   openModal('admin-reset-modal');
 }
@@ -233,7 +232,6 @@ async function submitAdminResetAccount(){
   if(!num){ if(err) err.textContent=scbErr('SCB-ADMIN-09','No user selected.'); return; }
   const regenKeys=!!(document.getElementById('admin-reset-keys')||{}).checked;
   const forcePwd=!!(document.getElementById('admin-reset-pwd')||{}).checked;
-  const clearMfa=!!(document.getElementById('admin-reset-mfa')||{}).checked;
   const btn=document.getElementById('admin-reset-submit');
   if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span>'; }
   try{
@@ -261,14 +259,8 @@ async function submitAdminResetAccount(){
     // already handles: getDmAesKey() returns null and decryptConvoMessages()
     // marks bubbles textFailed instead of crashing.
     if(regenKeys) u.pubkey=null;
-    // --- two-factor sign-in: an admin-side rescue for a genuinely locked-out
-    // account (no passkey on hand and no security questions set up).
-    // secQuestions are deliberately left untouched: they're
-    // the solution, not the lock, and clearing them would only strip a
-    // working recovery option the account might still have. ------------------
-    if(clearMfa){ u.totpEnabled=false; u.totpSecret=''; u.faceMfaEnabled=false; u.faceDescriptor=null; }
     // --- the stamp the target's own client reads ------------------------------
-    u.accountReset={at:Date.now(),by:me.number,keys:regenKeys,pwd:forcePwd,mfa:clearMfa};
+    u.accountReset={at:Date.now(),by:me.number,keys:regenKeys,pwd:forcePwd};
     // Keeps the current hash valid for one more sign-in and then makes them
     // choose a new one. Blanking `pwd` instead would be a real security
     // regression: submitLogin() treats an empty `pwd` as "no password set yet
@@ -281,7 +273,7 @@ async function submitAdminResetAccount(){
     // moderation log), so this records itself on the target's own record rather
     // than inventing an audit system that nothing else here uses.
     if(!Array.isArray(u.resetHistory)) u.resetHistory=[];
-    u.resetHistory.push({by:me.number,at:Date.now(),keysRegenerated:regenKeys,passwordResetRequired:forcePwd,mfaCleared:clearMfa});
+    u.resetHistory.push({by:me.number,at:Date.now(),keysRegenerated:regenKeys,passwordResetRequired:forcePwd});
     await saveUsers(users);
     closeModal('admin-reset-modal');
     _adminResetTarget=null;
@@ -1540,7 +1532,7 @@ async function renderAdminOverviewTab(){
 // — plain user / delegated admin / owner — visible in the panel's structure
 // instead of only in which buttons happen to render inside a shared tab.
 function renderAdminOwnerToolsTab(){
-  setTimeout(()=>{ if(typeof renderAdminBansSection==='function') renderAdminBansSection(); },0);
+  setTimeout(()=>{ if(typeof renderAdminBansSection==='function') renderAdminBansSection(); if(typeof renderAdminRecovery==='function') renderAdminRecovery(); },0);
   const body=document.getElementById('admin-dashboard-body');
   if(me.number!==ADMIN_NUMBER){ if(body) body.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Owner only.</div>'; return; }
   body.innerHTML=`
@@ -1560,6 +1552,9 @@ function renderAdminOwnerToolsTab(){
       <input type="text" id="admin-new-flag-key" placeholder="new_flag_key" style="flex:1">
       <button class="btn btn-ghost btn-sm" onclick="addFeatureFlag()">+ Add</button>
     </div>
+    <h4 style="margin:0 0 6px;font-size:13px;font-weight:600">🔑 Account recovery</h4>
+    <p style="font-size:11px;color:var(--muted);margin:0 0 10px">People with two-factor on who lost their codes. Agree only if you know it is them: ask in person or on a call. You can't shorten the wait.</p>
+    <div id="admin-recovery-list" style="margin-bottom:18px;font-size:12px">Loading…</div>
     <h4 style="margin:0 0 6px;font-size:13px;font-weight:600">🚫 Age bans</h4>
     <p style="font-size:11px;color:var(--muted);margin:0 0 10px">Choose how long a ban lasts. Each ban can have its own length, or lift it now.</p>
     <div id="admin-bans-section" style="margin-bottom:18px"></div>

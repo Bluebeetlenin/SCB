@@ -838,3 +838,25 @@
 837|Baca peringatan di tiap alat sebelum menekannya.
 838|Anda hanya dapat menghapus pesan Anda sendiri.
 839|Game, pesan sekali lihat, dan pesan yang tidak dapat dibaca perangkat ini tidak dapat diteruskan.
+840|Tidak bisa memakai keduanya?
+841|Minta masuk kembali
+842|Kembali ke masuk
+843|Lihat permintaan saya
+844|Akun ini tidak bisa dipulihkan
+845|Butuh {0} hari.
+846|Butuh {0} hari, dan pemilik SoCloudyBro harus setuju.
+847|Setiap perangkat yang masuk ke akunmu diberi tahu, dan bisa menghentikannya.
+848|Di akhir kamu memilih kata sandi baru dan menyiapkan autentikator baru. Perangkat lainmu dikeluarkan dan kunci sandimu dihapus.
+849|Kirim kode ke email saya
+850|Mulai permintaan
+851|Permintaanmu sedang berjalan
+852|Siap pada {0}.
+853|Pemilik masih harus setuju.
+854|Batalkan permintaan saya
+855|Seseorang meminta masuk ke akunmu
+856|Kalau ini bukan kamu, hentikan sekarang dan ganti kata sandimu.
+857|Ini bukan saya
+858|Ini saya
+859|Kalau ponselmu hilang, kamu belum bisa masuk lagi
+860|Konfirmasi emailmu
+861|Kata sandi dan autentikator baru

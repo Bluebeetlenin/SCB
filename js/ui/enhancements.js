@@ -375,7 +375,9 @@ function initChatDragDrop(){
 const CHANGELOG_VERSION='2027.01.13';
 const CHANGELOG=[
   {version:'2027.01.13',items:[
-    {icon:'lock',error:'Changing your email or Google account was checked only by the app',fix:'The server now checks it too, and may ask you to sign in again first'}
+    {icon:'lock',error:'Changing your email or Google account was checked only by the app',fix:'The server now checks it too, and may ask you to sign in again first'},
+    {icon:'key',error:'If you lost your authenticator and your backup codes, there was no way back in',fix:'The code screen now has "Can\'t use either?". It takes days, and your signed-in devices can stop it'},
+    {icon:'lock',error:'Two-factor could be on with no saved backup codes',fix:'You now save the codes and confirm your email before it turns on'}
   ]},
   {version:'2027.01.12',items:[
     {icon:'lock',error:'If the server didn\'t answer while you signed in, SoCloudyBro said your password or code was wrong',fix:'It now says it couldn\'t check, and the try isn\'t counted'}

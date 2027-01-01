@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2027-01-02-account-checks';
+const WORKER_VERSION = '2027-01-02-account-recovery';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -135,6 +135,13 @@ export default {
       }
       if (path === '/account/google' && req.method === 'POST') {
         return await handleAccountGoogle(req, env, corsHeaders);
+      }
+      const recovery = /^\/recovery\/(start|state|withdraw|code|setup|finish|mine|approve|stop)$/.exec(path);
+      if (recovery && req.method === 'POST') {
+        return await handleRecovery(req, env, corsHeaders, recovery[1]);
+      }
+      if (path === '/admin/recovery' && req.method === 'POST') {
+        return await handleAdminRecovery(req, env, corsHeaders);
       }
       if (path === '/recovery/questions' && req.method === 'POST') {
         return await handleRecoveryQuestions(req, env, corsHeaders);
@@ -324,7 +331,13 @@ async function handleMintToken(req, env, corsHeaders) {
   await handBack();
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
-  return jsonResp({ token: customToken, twoFa: twoFaState }, 200, corsHeaders);
+  // Someone who has the code, or a passkey, needs no recovery. Whoever asked for one is not them.
+  let deviceMark;
+  if (twoFaState === 'verified' || (passkeyAssertion && typeof passkeyAssertion === 'object' && !googleCredential)) {
+    await putJson(env, accessToken, `recovery/${who}`, null);
+    if (twoFaState === 'verified') try { deviceMark = await markDevice(env, accessToken, who, body.deviceMark); } catch (e) { console.warn('device mark', e.message); }
+  }
+  return jsonResp({ token: customToken, twoFa: twoFaState, deviceMark }, 200, corsHeaders);
 }
 
 const BLACKLIST_ADD_PER_HOUR = 5;
@@ -483,18 +496,23 @@ async function sessionEnded(env, accessToken, claims) {
   const after = await readJson(env, accessToken, `sessions_after/${claims.number}`);
   return typeof after === 'number' && !(claims.auth_time >= after);
 }
+// Stops old sessions renewing, which is what cuts off database access.
+async function endFirebaseSessions(env, accessToken, number, now) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:update`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ localId: 'u' + number, validSince: String(now) })
+  });
+  if (!r.ok) throw busy('sign-out');
+}
 async function handleSessionsRevoke(req, env, corsHeaders) {
   const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
   const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
   const number = c.claims.number, now = Math.floor(Date.now() / 1000);
   try {
-    // Firebase first: it stops old sessions renewing, which is what cuts off database access.
-    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:update`, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ localId: 'u' + number, validSince: String(now) })
-    });
-    if (!r.ok) return jsonResp({ error: 'Could not sign out your other devices. Please try again.' }, 502, corsHeaders);
+    await endFirebaseSessions(env, accessToken, number, now);
     await putJson(env, accessToken, `sessions_after/${number}`, now);
+    // A lost device must not count as a known one in a recovery.
+    await putJson(env, accessToken, `device_marks/${number}`, null);
     // Devices that were signed out stop getting alerts too.
     await putJson(env, accessToken, `push_subs/${number}`, null).catch(e => console.warn('push clear', e.message));
     return jsonResp({ ok: true }, 200, corsHeaders);
@@ -1079,6 +1097,199 @@ async function handleAccountGoogle(req, env, corsHeaders) {
   const confirmed = await confirmByGoogle(env, accessToken, n, g);
   return jsonResp({ ok: true, googleSub: g.sub, googleEmail: cleanEmail(g.email) || '', confirmed }, 200, corsHeaders);
 }
+
+// -- ACCOUNT RECOVERY ---------------------------------------------------------
+// For someone with two-factor on who has lost the app and the backup codes. It never skips a step: the
+// password is always needed, then an emailed code or a device the account has used with a code before,
+// then a wait, then a new authenticator. recovery/, recovery_freeze/ and device_marks/ are in no
+// database rule, so only this Worker reads or writes them.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REC_DAYS = 7, REC_LONG_DAYS = 14, REC_EMAIL_DAYS = 30, REC_FREEZE_DAYS = 30, REC_KEEP_DAYS = 30;
+const randomHex = bytes => _hex(crypto.getRandomValues(new Uint8Array(bytes)));
+const isSecret = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
+// A device that passed the code step gets a secret of its own. The device list on the account cannot do
+// this job: the app writes it, and other members can read it.
+async function markDevice(env, accessToken, n, old) {
+  const now = Date.now(), all = (await readJson(env, accessToken, `device_marks/${n}`)) || {};
+  const hash = isSecret(old) ? await sha256Hex(old) : null, known = !!(hash && all[hash]);
+  const mark = known ? old : randomHex(32);
+  all[known ? hash : await sha256Hex(mark)] = { at: now };
+  await putJson(env, accessToken, `device_marks/${n}`, Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 10)));
+  return mark;
+}
+async function openRecovery(env, accessToken, n) {
+  const rec = await readJson(env, accessToken, `recovery/${n}`);
+  if (!rec || !rec.id || !rec.keyHash) return null;
+  if (Date.now() > rec.expiresAt) { await putJson(env, accessToken, `recovery/${n}`, null); return null; }
+  return rec;
+}
+// What still has to happen. A signed-in device that is in use has to say yes; if it stays silent (it may be
+// the stolen phone), only the owner can let the request go on.
+function recoveryState(rec) {
+  const silent = !!rec.usedAt && !rec.deviceAt;
+  const needOwner = !!rec.owner || silent;
+  const ownerOk = !!rec.ownerAt && !(silent && rec.usedAt > rec.ownerAt);
+  const waited = Date.now() >= rec.readyAt;
+  return { at: rec.at, readyAt: rec.readyAt, expiresAt: rec.expiresAt, byEmail: !!rec.email, known: !!rec.known, deviceUsed: !!rec.usedAt, deviceOk: !!rec.deviceAt, needOwner, ownerOk, waited, go: waited && (!needOwner || ownerOk) };
+}
+const maskEmail = e => e.replace(/^(.)(.*)@/, (m, a, b) => a + (b ? '***' : '') + '@');
+const isAdminRecord = (n, user) => String(n) === OWNER_NUMBER || !!(user && user.adminAccess);
+// Who may ask, and what it takes. Returns { refuse } or { days, owner, email, emailAt, known }.
+async function recoveryRoute(env, accessToken, n, user, mark) {
+  if (isAdminRecord(n, user)) return { refuse: 'admin' };
+  if (!user.totpEnabled) return { refuse: 'off' };
+  const frozen = await readJson(env, accessToken, `recovery_freeze/${n}`);
+  if (frozen && frozen.until > Date.now()) return { refuse: 'frozen', until: frozen.until };
+  const proof = (await readJson(env, accessToken, `account_proofs/${n}`)) || {};
+  const from = proof.email && proof.emailAt ? proof.emailAt + REC_EMAIL_DAYS * DAY_MS : 0;
+  const email = from && Date.now() >= from ? cleanEmail(proof.email) : null;
+  const known = isSecret(mark) && !!(await readJson(env, accessToken, `device_marks/${n}/${await sha256Hex(mark)}`));
+  if (!email && !known) return { refuse: 'none', ...(from ? { emailFrom: from } : {}) };
+  return { days: email && known ? REC_DAYS : REC_LONG_DAYS, owner: !(email && known), email, emailAt: email ? proof.emailAt : null, known };
+}
+async function mailRecoveryCode(env, n, email, use, corsHeaders) {
+  if (!await takeSlot(env, 'recovery_mail', n, 5, DAY_MS) || !await takeSlot(env, 'otp_day', 'accounts', Number(env.OTP_PER_DAY) || 100, DAY_MS)) return jsonResp({ error: 'Too many codes requested. Try again tomorrow.' }, 429, corsHeaders);
+  const sent = await mailCode(env, email, use);
+  return sent.error ? jsonResp({ error: 'The email could not be sent. Try again later.' }, 502, corsHeaders) : jsonResp({ ok: true, challenge: sent.challenge, email: maskEmail(email) }, 200, corsHeaders);
+}
+async function handleRecovery(req, env, corsHeaders, action) {
+  const no = (status, error, more) => jsonResp({ error, ...more }, status, corsHeaders), yes = o => jsonResp({ ok: true, ...o }, 200, corsHeaders);
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  if (action === 'mine' || action === 'approve' || action === 'stop') return recoveryFromDevice(req, env, corsHeaders, accessToken, action);
+  let body; try { body = await req.json(); } catch (e) { return no(400, 'Expected JSON body'); }
+  const n = String(body && body.number);
+  if (!isAccountNumber(n)) return no(400, 'Bad request');
+  if (await lockdownActive(env, accessToken)) return no(503, 'SoCloudyBro is offline for safety. Please try again later.', { lockdown: true });
+  const path = `recovery/${n}`;
+
+  // The password is checked with the same limits as signing in. Security answers and Google do not replace it.
+  const passwordOk = async () => {
+    const tries = await takeSignInTry(env, accessToken, clientIp(req), n);
+    if (!tries) return { err: no(429, 'Too many attempts. Try again later.') };
+    let user;
+    try { user = await readJson(env, accessToken, `users/${n}`); await addPrivatePassword(user, n, env, accessToken); }
+    catch (e) { await tries.handBack(); throw busy('account read'); }
+    if (!user || typeof body.password !== 'string' || !await verifyMintProof(user, { password: body.password }, env)) return { err: no(401, 'Invalid credentials') };
+    await tries.handBack();
+    if (user.banned || user.deleted) return { err: no(403, 'Account is not available') };
+    return { user };
+  };
+
+  if (action === 'start') {
+    const p = await passwordOk(); if (p.err) return p.err;
+    const route = await recoveryRoute(env, accessToken, n, p.user, body.deviceMark);
+    if (route.refuse) return no(403, 'This account cannot be recovered this way', { reason: route.refuse, until: route.until, emailFrom: route.emailFrom });
+    const use = 'recovery-start:' + n;
+    if (body.send === true && route.email) return mailRecoveryCode(env, n, route.email, use, corsHeaders);
+    if (body.begin !== true) return yes({ days: route.days, owner: route.owner, email: route.email ? maskEmail(route.email) : null, known: route.known, open: !!(await openRecovery(env, accessToken, n)) });
+    if (route.email && (await otpEmail(env, body, use)) !== route.email) return no(403, 'That code is wrong or has expired.', { reason: 'code' });
+    if (!await takeSlot(env, 'recovery_open', n, 3, 7 * DAY_MS)) return no(429, 'Too many requests this week. Try again later.');
+    const key = randomHex(32), now = Date.now(), readyAt = now + route.days * DAY_MS;
+    const from = req.headers.get('CF-IPCountry') || '';
+    const rec = { id: randomHex(8), keyHash: await sha256Hex(key), at: now, readyAt, expiresAt: readyAt + REC_KEEP_DAYS * DAY_MS, owner: route.owner, known: route.known, ...(route.email ? { email: route.email, emailAt: route.emailAt } : {}), ...(/^[A-Z]{2}$/.test(from) ? { from } : {}) };
+    await putJson(env, accessToken, path, rec); // replaces an older request, and its waiting time
+    return yes({ key, state: recoveryState(rec) });
+  }
+
+  // Everything after this is for the device that started the request.
+  if (!await takeSlot(env, 'recovery_ip', clientIp(req), 120, HOUR_MS)) return no(429, 'Too many attempts. Try again later.');
+  const read = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { headers: { 'X-Firebase-ETag': 'true' } });
+  if (!read.ok) throw busy('read failed: recovery');
+  const etag = read.headers.get('ETag'), rec = await read.json();
+  if (!rec || !rec.id || !isSecret(body.key) || !(await safeEqual(await sha256Hex(body.key), rec.keyHash || '')) || Date.now() > rec.expiresAt) return no(404, 'This request has ended', { reason: 'gone' });
+  const state = recoveryState(rec);
+  if (action === 'state') return yes({ state });
+  if (action === 'withdraw') { await putJson(env, accessToken, path, null); return yes(); }
+  if (!state.go) return no(403, 'It is not time yet', { reason: 'wait', state });
+  const end = async reason => { await putJson(env, accessToken, path, null); return no(403, 'This request has ended', { reason }); };
+  const user = await readJson(env, accessToken, `users/${n}`);
+  if (!user || user.banned || user.deleted || isAdminRecord(n, user)) return end('gone');
+  if (!user.totpEnabled) return end('off');
+  if (rec.email) {
+    const proof = (await readJson(env, accessToken, `account_proofs/${n}`)) || {};
+    if (cleanEmail(proof.email) !== rec.email || proof.emailAt !== rec.emailAt) return end('email');
+  }
+  const use = 'recovery-end:' + rec.id;
+  if (action === 'code') return rec.email ? mailRecoveryCode(env, n, rec.email, use, corsHeaders) : no(400, 'Bad request');
+  if (action === 'setup') {
+    if (rec.email && (await otpEmail(env, body, use)) !== rec.email) return no(403, 'That code is wrong or has expired.', { reason: 'code' });
+    const secret = newTotpSecret();
+    await patchJson(env, accessToken, path, { secret, setupUntil: Date.now() + HOUR_MS });
+    return yes({ secret });
+  }
+  if (action !== 'finish') return no(404, 'Not found');
+
+  if (!rec.secret || !(rec.setupUntil > Date.now())) return no(403, 'Please start the last step again', { reason: 'setup' });
+  const newPwd = body.newPwdHash;
+  if (typeof newPwd !== 'string' || newPwd.length > 200 || !/^v3\$/.test(newPwd)) return no(400, 'Bad request');
+  const p = await passwordOk(); if (p.err) return p.err;
+  if (!await takeSlot(env, 'recovery_code', rec.id, 10, HOUR_MS)) return no(429, 'Too many attempts. Try again later.');
+  const step = await totpMatchStep(rec.secret, body.totpCode);
+  if (step === null) return no(403, 'Incorrect code', { reason: 'totp' });
+  // Written only if nobody stopped or finished the request since it was read.
+  const claim = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...(etag ? { 'if-match': etag } : {}) }, body: JSON.stringify({ ...rec, usedStep: step }) });
+  if (claim.status === 412) return no(409, 'This request has changed. Please look again.', { reason: 'changed' });
+  if (!claim.ok) throw busy('write failed: recovery');
+  const codes = [], hashes = {};
+  while (codes.length < 10) { const c = newBackupCode(); if (!codes.includes(c)) { codes.push(c); hashes[await sha256Hex('scb-backup:' + n + ':' + c.replace('-', ''))] = true; } }
+  const mark = randomHex(32), now = Date.now();
+  await endFirebaseSessions(env, accessToken, n, Math.floor(now / 1000));
+  // One write, so the account never has the new password with the old second step, or none.
+  const P = `users_private/${n}/`, U = `users/${n}/`;
+  await patchRoot(env, accessToken, {
+    [P + 'pwd']: newPwd, [P + 'totpSecret']: rec.secret, [P + 'totpLastStep']: step, [P + 'backupCodes']: hashes, [P + 'passkeys']: null, [P + 'trustedDevices']: null,
+    ...(p.user.pwd && user.pwd ? { [U + 'pwd']: newPwd } : {}), [U + 'totpEnabled']: true, [U + 'totpSecret']: null, [U + 'passkeys']: null, [U + 'trustedDevices']: null, [U + 'mustChangePassword']: null,
+    [`device_marks/${n}`]: { [await sha256Hex(mark)]: { at: now } }, [`sessions_after/${n}`]: Math.floor(now / 1000), [`push_subs/${n}`]: null, [path]: null,
+    [`admin_site/audit_log/r${now}_${randomHex(3)}`]: { at: now, by: Number(n), action: 'account recovered', target: Number(n) },
+  });
+  const token = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + n, { number: n, email: (user.email || '').toLowerCase() });
+  return yes({ token, backupCodes: codes, deviceMark: mark });
+}
+// From a device that is still signed in.
+async function recoveryFromDevice(req, env, corsHeaders, accessToken, action) {
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  const n = c.claims.number, rec = await openRecovery(env, accessToken, n), path = `recovery/${n}`;
+  if (action === 'stop') {
+    await putJson(env, accessToken, path, null);
+    // Stopping is for any device. Blocking new requests takes a fresh sign-in, or a stolen phone could do it.
+    const fresh = isFresh(c.claims), until = Date.now() + REC_FREEZE_DAYS * DAY_MS;
+    if (fresh) { await putJson(env, accessToken, `recovery_freeze/${n}`, { until }); await putJson(env, accessToken, `users/${n}/mustChangePassword`, true); }
+    return jsonResp({ ok: true, frozen: fresh, until: fresh ? until : null }, 200, corsHeaders);
+  }
+  // So the app can remind someone who has two-factor on but no way back in.
+  const proof = action === 'mine' ? (await readJson(env, accessToken, `account_proofs/${n}`)) || {} : {};
+  const back = action === 'mine' ? { emailAt: proof.emailAt || null, codes: Object.keys((await readJson(env, accessToken, `users_private/${n}/backupCodes`)) || {}).length } : {};
+  if (!rec) return jsonResp({ ok: true, open: false, ...back }, 200, corsHeaders);
+  if (action === 'approve') {
+    if (!((c.claims.auth_time || 0) * 1000 < rec.at)) return jsonResp({ error: 'This device signed in after the request was made' }, 403, corsHeaders);
+    await patchJson(env, accessToken, path, { deviceAt: Date.now() });
+    return jsonResp({ ok: true }, 200, corsHeaders);
+  }
+  if (!rec.usedAt) await patchJson(env, accessToken, path, { usedAt: Date.now() });
+  return jsonResp({ ok: true, open: true, at: rec.at, readyAt: rec.readyAt, from: rec.from || null, approved: !!rec.deviceAt, ...back }, 200, corsHeaders);
+}
+// The owner sees what is waiting for a yes. Nobody can change what a request takes or let a refused one in.
+async function handleAdminRecovery(req, env, corsHeaders) {
+  const accessToken = await getAccessToken(env.SERVICE_ACCOUNT_JSON);
+  const c = await parentCaller(req, env, corsHeaders, accessToken); if (c.err) return c.err;
+  if (c.claims.number !== OWNER_NUMBER) return jsonResp({ error: 'Owner only' }, 403, corsHeaders);
+  if (c.body.list === true) {
+    const all = (await readJson(env, accessToken, 'recovery')) || {};
+    const list = Object.entries(all).filter(([n, r]) => ACCOUNT_KEY.test(n) && r && r.id && Date.now() <= r.expiresAt).map(([n, r]) => ({ number: Number(n), id: r.id, from: r.from || null, ...recoveryState(r) }));
+    return jsonResp({ ok: true, list }, 200, corsHeaders);
+  }
+  const n = String(c.body.number), rec = isAccountNumber(n) ? await openRecovery(env, accessToken, n) : null;
+  if (!rec || rec.id !== c.body.id) return jsonResp({ error: 'That request has ended' }, 404, corsHeaders);
+  if (!(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed', devKey: true }, 403, corsHeaders);
+  const now = Date.now(), approve = c.body.approve === true;
+  if (approve) await patchJson(env, accessToken, `recovery/${n}`, { ownerAt: now }); else await putJson(env, accessToken, `recovery/${n}`, null);
+  await putJson(env, accessToken, `admin_site/audit_log/r${now}_${randomHex(3)}`, { at: now, by: Number(OWNER_NUMBER), action: approve ? 'approved account recovery' : 'refused account recovery', target: Number(n) });
+  return jsonResp({ ok: true }, 200, corsHeaders);
+}
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', BACKUP_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
+const pick = (chars, n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => chars[b & 31]).join('');
+const newTotpSecret = () => pick(B32, 32);
+const newBackupCode = () => pick(BACKUP_CHARS, 4) + '-' + pick(BACKUP_CHARS, 4);
 
 async function handleHashParams(req, env, corsHeaders) {
   let body;
@@ -1815,14 +2026,18 @@ async function handleSendOtp(req, env, corsHeaders) {
     return jsonResp({ error: 'Too many codes requested. Try again later.' }, 429, corsHeaders);
   }
 
+  const sent = await mailCode(env, email);
+  if (sent.error) return jsonResp({ error: 'Could not send the verification email: ' + sent.error }, 502, corsHeaders);
+  return jsonResp({ challenge: sent.challenge }, 200, corsHeaders);
+}
+// Emails a code. With `use`, the code is good for that one thing and nothing else.
+async function mailCode(env, email, use) {
   const codeBytes = new Uint32Array(1);
   crypto.getRandomValues(codeBytes);
   const secureCode = String(100000 + (codeBytes[0] % 900000));
-
   const exp = Date.now() + OTP_TTL_MS;
   const codeMac = await otpCodeMac(env, email, exp, secureCode);
-  const challenge = await signOtpChallenge(env, { email, codeMac, exp });
-
+  const challenge = await signOtpChallenge(env, { email, codeMac, exp, ...(use ? { use } : {}) });
   const sendRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1834,11 +2049,8 @@ async function handleSendOtp(req, env, corsHeaders) {
       template_params: { to_email: email, name: email, code: secureCode },
     }),
   });
-  if (!sendRes.ok) {
-    const errBody = await sendRes.text().catch(() => '');
-    return jsonResp({ error: 'Could not send the verification email: ' + errBody }, 502, corsHeaders);
-  }
-  return jsonResp({ challenge }, 200, corsHeaders);
+  if (!sendRes.ok) return { error: (await sendRes.text().catch(() => '')) || String(sendRes.status) };
+  return { challenge };
 }
 
 async function handleVerifyOtp(req, env, corsHeaders) {
@@ -1857,7 +2069,7 @@ async function handleVerifyOtp(req, env, corsHeaders) {
   } catch (e) {
     return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
-  if (Date.now() > payload.exp) {
+  if (payload.use || Date.now() > payload.exp) {
     return jsonResp({ error: 'That code has expired, request a new one' }, 401, corsHeaders);
   }
   if (!await takeSlot(env, 'otp_verify', String(payload.codeMac), 5, OTP_TTL_MS)) {
@@ -1871,14 +2083,16 @@ async function handleVerifyOtp(req, env, corsHeaders) {
 }
 
 // The email a valid emailed code proves, or null.
-async function otpEmail(env, body) {
+async function otpEmail(env, body, use) {
   const challenge = typeof body.otpChallenge === 'string' ? body.otpChallenge : '';
   const code = typeof body.otpCode === 'string' ? body.otpCode.trim() : '';
   if (!challenge || !/^\d{6}$/.test(code)) return null;
   let payload; try { payload = await verifyOtpChallenge(env, challenge); } catch (e) { return null; }
-  if (Date.now() > payload.exp) return null;
+  if (Date.now() > payload.exp || (payload.use || '') !== (use || '')) return null;
   if (!await takeSlot(env, 'otp_verify', String(payload.codeMac), 5, OTP_TTL_MS)) return null;
-  return (await otpCodeMac(env, payload.email, payload.exp, code)) === payload.codeMac ? cleanEmail(payload.email) : null;
+  if ((await otpCodeMac(env, payload.email, payload.exp, code)) !== payload.codeMac) return null;
+  // A code with a use works once.
+  return !use || await takeSlot(env, 'otp_used', String(payload.codeMac), 1, OTP_TTL_MS) ? cleanEmail(payload.email) : null;
 }
 async function getOtpHmacKey(env) {
   const sa = parseServiceAccount(env.SERVICE_ACCOUNT_JSON);

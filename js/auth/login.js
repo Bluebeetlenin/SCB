@@ -212,6 +212,7 @@ async function launch(){
   step('startFriends', ()=>{ if(typeof startFriends==='function') startFriends(); });
   step('checkBirthdaysToday', checkBirthdaysToday);
   step('checkSecuritySetupNudge', checkSecuritySetupNudge);
+  step('checkRecoveryRequests', ()=>{ if(typeof checkRecoveryRequests==='function') checkRecoveryRequests(); });
   step('checkFaceRemovalNotice', checkFaceRemovalNotice);
   step('flushOutbox', flushOutbox);
   step('requestNotifPerm', requestNotifPerm);
@@ -783,7 +784,7 @@ async function saveBackupCodes(codes){
 }
 function backupCodesText(codes){
   return 'SoCloudyBro backup codes\n'
-    +'Account: #'+(me&&me.number||'')+'\n'
+    +'Account: #'+(_backupCodesFor||(me&&me.number)||'')+'\n'
     +'Made: '+new Date().toISOString().slice(0,10)+'\n\n'
     +'Use one of these at login if you lose your authenticator app.\n'
     +'Each code works once. Keep this file private and somewhere safe.\n\n'
@@ -806,7 +807,9 @@ function downloadBackupCodes(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SoCloudyBro-backup-codes.txt';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
-function closeBackupCodes(){ _shownBackupCodes=[]; closeModal('backup-codes-modal'); const l=document.getElementById('backup-codes-list'); if(l) l.textContent=''; refreshBackupCodesCount(); }
+// What "I saved them" leads to: turning two-factor on.
+let _afterBackupCodes=null, _backupCodesFor=null;
+function closeBackupCodes(){ const next=_afterBackupCodes; _afterBackupCodes=null; _backupCodesFor=null; if(next) setTimeout(next,0); _shownBackupCodes=[]; closeModal('backup-codes-modal'); const l=document.getElementById('backup-codes-list'); if(l) l.textContent=''; refreshBackupCodesCount(); }
 async function makeBackupCodes(){
   if(!me||!me.totpEnabled) return;
   const codes=generateBackupCodes();
@@ -832,6 +835,8 @@ async function refreshBackupCodesCount(){
 }
 async function openTotpSetup(){
   if(!await scbFreshSignIn()) return;
+  _afterBackupCodes=null;
+  if(typeof recoveryReady==='function'&&!await recoveryReady(openTotpSetup)) return;
   _pendingTotpSecret=generateTotpSecret();
   document.getElementById('totp-secret-display').value=_pendingTotpSecret;
   document.getElementById('totp-confirm-code').value='';
@@ -850,6 +855,15 @@ async function confirmTotpSetup(){
   if(!/^\d{6}$/.test(code)){ err.textContent=scbErr('SCB-SEC-07','Enter the 6-digit code.'); return; }
   const ok=await verifyTotpCode(_pendingTotpSecret,code);
   if(!ok){ err.textContent=scbErr('SCB-SEC-08','Incorrect code. Check the app and try again.'); return; }
+  // The codes come first. Two-factor goes on when the person says they have them, so nobody is left without.
+  const codes=generateBackupCodes();
+  try{ await saveBackupCodes(codes); }
+  catch(e){ err.textContent=scbErr('SCB-SEC-23','Backup codes couldn\'t be saved. The server rejected the update.',(e&&e.message)||''); return; }
+  _afterBackupCodes=_turnOnTotp;
+  closeModal('totp-setup-modal');
+  showBackupCodes(codes);
+}
+async function _turnOnTotp(){
   try{
     const users=await getUsers();
     const u=users.find(x=>x.number===me.number);
@@ -864,10 +878,8 @@ async function confirmTotpSetup(){
     await saveUsers(users);
     me.totpEnabled=true; saveStorage();
     updateTotpStatusUI();
-    closeModal('totp-setup-modal');
     showToast('2FA enabled','You will be asked for a code on future logins.');
-    makeBackupCodes();
-  }catch(e){ err.textContent=scbErr('SCB-SEC-09','Two-factor authentication couldn\'t be enabled. The server rejected the update.',e.message); }
+  }catch(e){ showToast('2FA is not on',scbErr('SCB-SEC-09','Two-factor authentication couldn\'t be enabled. The server rejected the update.',e.message)); }
 }
 async function disableTotp(){
   if(!await scbFreshSignIn()) return;

@@ -838,3 +838,25 @@
 837|Soma onyo la kila zana kabla ya kuibonyeza.
 838|Unaweza kufuta ujumbe wako mwenyewe tu.
 839|Michezo, ujumbe wa kutazama mara moja na ujumbe ambao kifaa hiki hakiwezi kusoma haviwezi kusambazwa.
+840|Huwezi kutumia chochote kati ya hivyo?
+841|Omba kurudi kwenye akaunti
+842|Rudi kwenye kuingia
+843|Ona ombi langu
+844|Akaunti hii haiwezi kurejeshwa
+845|Inachukua siku {0}.
+846|Inachukua siku {0}, na mmiliki wa SoCloudyBro lazima akubali.
+847|Kila kifaa kilichoingia kwenye akaunti yako huarifiwa, na kinaweza kulisimamisha.
+848|Mwishoni unachagua nenosiri jipya na kuweka kithibitishaji kipya. Vifaa vyako vingine hutolewa na funguo zako za siri huondolewa.
+849|Nitumie msimbo kwa barua pepe
+850|Anza ombi
+851|Ombi lako liko wazi
+852|Tayari tarehe {0}.
+853|Mmiliki bado lazima akubali.
+854|Ghairi ombi langu
+855|Mtu ameomba kuingia kwenye akaunti yako
+856|Kama si wewe, lisimamishe sasa na ubadilishe nenosiri lako.
+857|Si mimi
+858|Ni mimi
+859|Ukipoteza simu yako, bado huwezi kurudi
+860|Thibitisha barua pepe yako
+861|Nenosiri na kithibitishaji kipya

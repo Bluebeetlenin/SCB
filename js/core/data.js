@@ -2100,7 +2100,7 @@ function promptForcedPasswordChange(){
     document.getElementById('recover-step-newpass').style.display='block';
     document.getElementById('recover-newpass-input').value='';
     document.getElementById('recover-newpass-error').textContent='';
-    document.getElementById('recover-account-sub').textContent='An administrator asked you to choose a new password.';
+    document.getElementById('recover-account-sub').textContent='Choose a new password to keep your account safe.';
     document.getElementById('recover-step-btn').textContent='Set new password';
     openModal('recover-account-modal');
   }catch(e){ console.error('forced password change prompt failed:',e); }

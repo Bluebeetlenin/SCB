@@ -354,3 +354,24 @@ Test `keep-changes.test.js`.
 - With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too. Only when the list is empty: otherwise the wording would show which numbers have an account.
 - Test: `signin-outage.test.js`.
 - Account checks (Jan 1 2027): the Worker now saves emails and Google links itself (`/account/email`, `/account/google`), keeps what was proved in `account_proofs` and `google_links` (server only), limits security answers to 5 a day, answers 502 instead of 401 or 429 when it could not read the database, checks the approving parent's age, and counts emailed codes per account. `TURNSTILE_SECRET` switches on the sign-up check once it is added. Deploy the Worker before the app.
+
+## Jan 1 2027: getting back in without a two-factor code
+`js/auth/recovery.js`, and ACCOUNT RECOVERY in `worker/worker.js`. Two-factor was a dead end for someone who lost the authenticator and the backup codes.
+
+| They have | What it takes |
+|---|---|
+| Confirmed email, known device | Password, emailed code, 7 days, second emailed code |
+| Confirmed email, unknown device | The same, 14 days, and the owner agrees |
+| No email, known device | Password, 14 days, and the owner agrees |
+| Neither | Refused. The owner can't override it |
+
+- The Worker decides everything. `recovery/`, `recovery_freeze/` and `device_marks/` are in no database rule.
+- A known device holds a secret the Worker gave it after a sign-in with a code. Signing out everywhere clears them. Devices signed in before this have none until their next sign-in with a code.
+- An email counts 30 days after the Worker saw it confirmed (`account_proofs.emailAt`).
+- A signed-in device is told. If it is in use and doesn't approve, only the owner can let the request go on. "This wasn't me" stops it; after a fresh sign-in it also blocks requests for 30 days.
+- A sign-in with a real code, or a passkey, ends the request. So does a changed email.
+- The old second step stands until the last moment: new password, new authenticator and new backup codes are written together. Passkeys and remembered devices are removed.
+- `_recFinished()` opens the message key backup with the old password before signing in with the new one. The other way round makes a new key, and old chats can't be read.
+- Not for the owner or admins. An admin reset no longer turns two-factor off.
+Deploy the Worker before the app. Emails have only been tried against a fake mail service.
+Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.

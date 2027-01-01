@@ -70,7 +70,7 @@
 <link rel="stylesheet" href="/css/utilities.css?v=ca7533c5bb">
 <link rel="stylesheet" href="/css/base.css?v=9f8f9105ee">
 <link rel="stylesheet" href="/css/chat.css?v=bb11ad6a0c" media="print" class="scb-late">
-<link rel="stylesheet" href="/css/controls.css?v=c380d2b6a7" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/controls.css?v=e9087befb3" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/devices.css?v=32f3803db2" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/theme.css?v=0667503f70" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/dashboard.css?v=daa1556114" media="print" class="scb-late">
@@ -2114,6 +2114,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <label class="scb-u-173"><input class="scb-u-174" type="checkbox" id="login-2fa-trust-device"/> Trust this device for 30 days, skip this step next time</label>
       <div class="error-text" id="login-2fa-error"></div>
       <button class="btn btn-full" id="login-2fa-btn" onclick="submit2faCode()">Verify ↗</button>
+      <div class="scb-u-170"><a class="scb-u-169" href="#" id="login-2fa-other" data-act="cantUseCode">Can't use either?</a></div>
     </div>
   </div>
 </div>
@@ -2751,11 +2752,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/config.js?v=3aefa2816b"></script>
 <script src="/js/core/errors.js?v=3774dadf63"></script>
 <script src="/js/core/diagnostics.js?v=35bd49a07b"></script>
-<script src="/js/core/encryption.js?v=cf12e85422"></script>
-<script src="/js/core/data.js?v=6f75d6ebd5"></script>
+<script src="/js/core/encryption.js?v=b2b5fb8499"></script>
+<script src="/js/core/data.js?v=f7974d2811"></script>
 <script src="/js/core/messages.js?v=41e5dffebf"></script>
 <script src="/js/core/group-details.js?v=7a3508fdc2"></script>
-<script src="/js/auth/login.js?v=21a8789922"></script>
+<script src="/js/auth/login.js?v=f8495b2976"></script>
 <link rel="prefetch" as="script" href="/js/auth/avatar-art.js?v=21ae338783" id="scb-avatar-art">
 <script src="/js/auth/account.js?v=6b369579f4"></script>
 <script src="/js/chat/conversations.js?v=4143f01716"></script>
@@ -2767,15 +2768,16 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/social/profiles-groups.js?v=be27eb8a3f"></script>
 <script src="/js/chat/extras.js?v=87dcd7b607"></script>
 <script src="/js/games.js?v=f1b15cbaf6"></script>
-<script src="/js/admin/panel.js?v=8ca586608c"></script>
+<script src="/js/admin/panel.js?v=a9c42e04f1"></script>
 <script src="/js/admin/tools.js?v=2d0b8532a1"></script>
 <script src="/js/admin/testing.js?v=97833a3108"></script>
 <script src="/js/assistant.js?v=116d94bcc0"></script>
 <script src="/js/safety/moderation.js?v=b892bcbffc"></script>
 <script src="/js/safety/family-meetings.js?v=c00f3815c8"></script>
-<script src="/js/ui/enhancements.js?v=0444925535"></script>
+<script src="/js/ui/enhancements.js?v=9d14106ac3"></script>
 <script src="/js/auth/sign-in.js?v=b82974d402"></script>
-<script src="/js/ui/widgets.js?v=524090dfcf"></script>
+<script src="/js/auth/recovery.js?v=d10fba52ca"></script>
+<script src="/js/ui/widgets.js?v=055c380e4f"></script>
 
 
 <!-- ADMIN PANEL (only for admin #2015) -->
@@ -2955,10 +2957,6 @@ window.addEventListener('error',function _splashErrorGuard(e){
       <label class="scb-u-256">
         <input class="scb-u-255" type="checkbox" id="admin-reset-pwd"/>
         <span><b>Also require a new password.</b> Their current password keeps working, and they're asked to choose a new one the next time they open the app. Their password is never removed, an account with no password could be taken over by anyone who knows its number.</span>
-      </label>
-      <label class="scb-u-254">
-        <input class="scb-u-255" type="checkbox" id="admin-reset-mfa"/>
-        <span><b>Also clear two-factor sign-in.</b> Only do this if they're actually locked out. No passkey and no security questions set up. Turns off authenticator-app codes so they can sign in with just their password; their security questions (if any) are left as they are so they still work once they're back in.</span>
       </label>
       <div class="error-text" id="admin-reset-error"></div>
     </div>

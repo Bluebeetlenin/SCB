@@ -207,4 +207,8 @@ button.game-chip-name{border:0;background:none;padding:0;font:inherit;color:inhe
   #lock-screen { flex-direction: column; }
   #lock-left { border-right: none; border-bottom: 1px solid var(--border); height: auto; padding: 40px 20px; width: 100%; }
 }
-
+#recover-2fa-modal .recover-line{margin:0 0 10px;font-size:14px;line-height:1.5}
+#recover-2fa-modal .modal-footer{flex-wrap:wrap}
+.admin-recovery-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border)}
+.admin-recovery-row>div{flex:1 1 240px}
+@media (max-width:560px){#recover-2fa-modal .modal-footer{flex-direction:column}#recover-2fa-modal .modal-footer .btn{width:100%;flex:none}}

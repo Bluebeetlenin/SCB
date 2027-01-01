@@ -838,3 +838,25 @@
 837|Lis l’avertissement de chaque outil avant d’appuyer dessus.
 838|Vous ne pouvez supprimer que vos propres messages.
 839|Les jeux, les messages à vue unique et les messages que cet appareil ne peut pas lire ne peuvent pas être transférés.
+840|Vous ne pouvez utiliser ni l'un ni l'autre ?
+841|Demander à revenir
+842|Retour à la connexion
+843|Voir ma demande
+844|Ce compte ne peut pas être récupéré
+845|Cela prend {0} jours.
+846|Cela prend {0} jours, et le propriétaire de SoCloudyBro doit accepter.
+847|Chaque appareil connecté à votre compte est prévenu et peut l'arrêter.
+848|À la fin, vous choisissez un nouveau mot de passe et configurez une nouvelle application d'authentification. Vos autres appareils sont déconnectés et vos clés d'accès supprimées.
+849|M'envoyer un code par e-mail
+850|Lancer la demande
+851|Votre demande est ouverte
+852|Prête le {0}.
+853|Le propriétaire doit encore accepter.
+854|Annuler ma demande
+855|Quelqu'un a demandé à entrer dans votre compte
+856|Si ce n'était pas vous, arrêtez-la maintenant et changez votre mot de passe.
+857|Ce n'était pas moi
+858|C'était moi
+859|Si vous perdez votre téléphone, vous ne pourrez pas encore revenir
+860|Confirmez votre e-mail
+861|Nouveau mot de passe et authentification

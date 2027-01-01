@@ -838,3 +838,25 @@
 837|Leia o aviso de cada ferramenta antes de tocar nela.
 838|Você só pode apagar suas próprias mensagens.
 839|Jogos, mensagens de visualização única e mensagens que este dispositivo não consegue ler não podem ser encaminhados.
+840|Não consegue usar nenhum?
+841|Pedir para voltar a entrar
+842|Voltar ao login
+843|Ver meu pedido
+844|Esta conta não pode ser recuperada
+845|Leva {0} dias.
+846|Leva {0} dias, e o dono do SoCloudyBro precisa concordar.
+847|Todo dispositivo conectado à sua conta é avisado e pode interromper.
+848|No final você escolhe uma nova senha e configura um novo autenticador. Seus outros dispositivos são desconectados e suas chaves de acesso são removidas.
+849|Enviar código por e-mail
+850|Iniciar o pedido
+851|Seu pedido está aberto
+852|Pronto em {0}.
+853|O dono ainda precisa concordar.
+854|Cancelar meu pedido
+855|Alguém pediu para entrar na sua conta
+856|Se não foi você, interrompa agora e mude sua senha.
+857|Não fui eu
+858|Fui eu
+859|Se você perder o celular, ainda não consegue voltar a entrar
+860|Confirme seu e-mail
+861|Nova senha e autenticador
