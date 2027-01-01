@@ -372,8 +372,12 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.16';
+const CHANGELOG_VERSION='2027.01.17';
 const CHANGELOG=[
+  {version:'2027.01.17',items:[
+    {icon:'chat',error:'The chat list cut the last message short, even with room to spare',fix:'It now shows as much as fits'},
+    {icon:'phone',error:'If your sign-in dropped for a moment, calls stopped ringing until you reloaded',fix:'The app now reconnects by itself'}
+  ]},
   {version:'2027.01.16',items:[
     {icon:'key',error:'If someone stole your phone while it was signed in, they could keep stopping your request to get back in',fix:'The owner can now sign out every device once they know it is you'}
   ]},

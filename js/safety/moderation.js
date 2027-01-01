@@ -635,7 +635,7 @@ renderSidebar = function(){
     unreadItems.forEach(({c,unread,key,conv})=>{
       const isActive=activeConvo&&activeConvo.key===key;
       const lastMsg=conv.messages.length?conv.messages[conv.messages.length-1]:null;
-      const preview=lockedChats[key]?'🔒 Locked chat':lastMsg?(lastMsg.gif?'🖼 GIF':lastMsg.type==='ping'?'🔔 Ping':(msgText(lastMsg)||'')).substring(0,32):'';
+      const preview=lockedChats[key]?'🔒 Locked chat':lastMsg?(lastMsg.gif?'🖼 GIF':lastMsg.type==='ping'?'🔔 Ping':(msgText(lastMsg)||'')).substring(0,200):'';
       const timeStr=lastMsg?fmtTime(lastMsg.time):'';
       const online=c.type!=='group'?isOnline((lookupUser(c.number)||{}).lastSeen):false;
       const div=document.createElement('div'); div.className='sb-item unread'+(isActive?' active':'');
@@ -680,7 +680,7 @@ renderSidebar = function(){
     const isActive=activeConvo&&activeConvo.key===key;
     const conv=convosCache?convosCache.find(x=>x&&x.key===key):null;
     const lastMsg=conv&&conv.messages&&conv.messages.length?conv.messages[conv.messages.length-1]:null;
-    const preview=lockedChats[key]?'🔒 Locked chat':lastMsg?(lastMsg.gif?'🖼 GIF':lastMsg.type==='ping'?'🔔 Ping':lastMsg.type==='call'?'📞 '+scbT(lastMsg.missed?'missed_call':'voice_call'):(msgText(lastMsg)||'')).substring(0,32):'';
+    const preview=lockedChats[key]?'🔒 Locked chat':lastMsg?(lastMsg.gif?'🖼 GIF':lastMsg.type==='ping'?'🔔 Ping':lastMsg.type==='call'?'📞 '+scbT(lastMsg.missed?'missed_call':'voice_call'):(msgText(lastMsg)||'')).substring(0,200):'';
     const timeStr=lastMsg?fmtTime(lastMsg.time):'';
     const online=c.type!=='group'?isOnline((lookupUser(c.number)||{}).lastSeen):false;
     const inCall=c.type!=='group'&&_numbersInActiveCall.has(Number(c.number));

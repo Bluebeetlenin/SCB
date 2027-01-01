@@ -564,7 +564,7 @@ function renderPinnedWidget(body){
   });
   items.sort((a,b)=>b.time-a.time);
   if(!items.length){ body.innerHTML=_DART.pinned; return; }
-  body.innerHTML=items.slice(0,5).map(it=>'<div class="dash-list-item" data-key="'+esc(it.contact.key)+'" data-ch-id="'+esc(it.chId)+'" data-act="dashOpenChat"><span translate="no" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.contact.name)+' — '+esc(it.text.substring(0,40))+'</span></div>').join('');
+  body.innerHTML=items.slice(0,5).map(it=>'<div class="dash-list-item" data-key="'+esc(it.contact.key)+'" data-ch-id="'+esc(it.chId)+'" data-act="dashOpenChat"><span translate="no" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.contact.name)+' — '+esc(it.text.substring(0,200))+'</span></div>').join('');
 }
 function renderOnlineWidget(body){
   const dms=knownContacts().filter(c=>c.type!=='group'&&!c.isSelf);
@@ -615,7 +615,7 @@ function renderRecentWidget(body){
   body.innerHTML=items.slice(0,6).map(it=>{
     const _name=dec(it.c.name)||('#'+it.c.number);const _init=_name.charAt(0).toUpperCase();
     const av=it.c.avatar&&it.c.avatar!=='__cloudy__'?'<div class="dash-avatar"><img src="'+esc(it.c.avatar)+'" loading="lazy" data-init-fallback="'+esc(_init)+'"/></div>':'<div class="dash-avatar">'+esc(_init)+'</div>';
-    return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<div style="flex:1;overflow:hidden"><div translate="no" dir="auto" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.c.name)+'</div><div translate="no" dir="auto" style="font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.text.substring(0,40))+'</div></div></div>';
+    return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)">'+av+'<div style="flex:1;overflow:hidden"><div translate="no" dir="auto" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.c.name)+'</div><div translate="no" dir="auto" style="font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.text.substring(0,200))+'</div></div></div>';
   }).join('');
 }
 function renderGroupsWidget(body){
@@ -641,7 +641,7 @@ function renderUnreadWidget(body){
   body.innerHTML=items.slice(0,8).map(it=>{
     const conv=convosCache&&convosCache.find(x=>x&&x.key===it.c.key);
     const last=conv&&conv.messages&&conv.messages.length?conv.messages[conv.messages.length-1]:null;
-    const preview=last?msgPreview(last).substring(0,28):'';
+    const preview=last?msgPreview(last).substring(0,200):'';
     return '<div class="dash-list-item" data-key="'+esc(it.c.key)+'" onclick="dashOpenChat(this.dataset.key)" style="flex-direction:column;align-items:flex-start;gap:2px"><div style="display:flex;width:100%;align-items:center;gap:6px"><span translate="no" dir="auto" style="font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(it.c.name)+'</span><span class="dash-unread-badge">'+it.unread+'</span></div>'+(preview?'<span translate="no" dir="auto" style="font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;padding-left:0">'+esc(preview)+'</span>':'')+'</div>';
   }).join('');
 }
