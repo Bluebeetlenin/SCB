@@ -22,7 +22,7 @@ async function openAdminPanel(reportedNum){
   const body=document.getElementById('admin-panel-body');body.innerHTML='<div style="padding:10px;color:var(--muted)">Loading...</div>';
   openModal('admin-panel-modal');
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===reportedNum);
     const isBanned=!!(u&&u.banned);
     body.innerHTML=`
@@ -54,7 +54,7 @@ async function adminBan(num){
   if(!requirePermission('users_ban')) return;
   if(!confirm('Ban user #'+num+'? They will be signed out and blocked from using the app.')) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(!u){showToast('User not found',scbErr('SCB-ADMIN-03','No user with that account number was found.'));return;}
     u.banned=true;
@@ -71,7 +71,7 @@ async function adminBan(num){
 async function adminUnban(num){
   if(!requirePermission('users_ban')) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(u) u.banned=false;
     await saveUsers(users);
@@ -95,7 +95,7 @@ async function adminShadowMute(num){
   if(!requirePermission('users_ban')) return;
   if(!confirm('Shadow-mute user #'+num+'?\n\nTheir messages will appear to send normally to them, but will never actually be delivered to anyone else. They are given no notice of this.')) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(!u){showToast('User not found',scbErr('SCB-ADMIN-27','No user with that account number was found.'));return;}
     u.shadowMuted=true;
@@ -113,7 +113,7 @@ async function adminShadowMuteForHours(num,hours){
   if(!requirePermission('users_ban')) return;
   if(!confirm('Shadow-mute user #'+num+' for '+hours+' hour(s)? It lifts automatically. No need to come back and undo it.')) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(!u){showToast('User not found',scbErr('SCB-ADMIN-31','No user with that account number was found.'));return;}
     u.shadowMuted=true;
@@ -131,7 +131,7 @@ async function adminShadowMuteForHours(num,hours){
 async function adminUnshadowMute(num){
   if(!requirePermission('users_ban')) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(u){ u.shadowMuted=false; u.shadowMuteExpiresAt=null; }
     await saveUsers(users);
@@ -150,7 +150,7 @@ async function adminUnshadowMute(num){
 async function adminVerify(num){
   if(!requireAdmin()) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(!u){showToast('User not found',scbErr('SCB-ADMIN-06','No user with that account number was found.'));return;}
     u.verified=true;
@@ -166,7 +166,7 @@ async function adminVerify(num){
 async function adminUnverify(num){
   if(!requireAdmin()) return;
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x.number===num);
     if(u) u.verified=false;
     await saveUsers(users);
@@ -237,7 +237,7 @@ async function submitAdminResetAccount(){
   const btn=document.getElementById('admin-reset-submit');
   if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span>'; }
   try{
-    const users=await getUsers();
+    const users=await getAllUsers();
     const u=users.find(x=>x&&x.number===num);
     if(!u){ if(err) err.textContent=scbErr('SCB-ADMIN-10','User #'+num+' not found.'); return; }
     // --- profile fields: cleared ---------------------------------------------
@@ -505,7 +505,7 @@ function adminMessage(num){
   const existing=contacts.find(c=>c.type!=='group'&&c.number===num);
   if(existing){openChat(existing);}
   else{
-    getUsers().then(users=>{
+    getAllUsers().then(users=>{
       const u=users.find(x=>x.number===num);
       if(!u){showToast('User not found',scbErr('SCB-ADMIN-12','No user with that account number was found.'));return;}
       const c={type:'dm',number:num,name:dec(u.name)||'#'+num,avatar:u.avatar||'',key:'dm_'+[me.number,num].sort((a,b)=>a-b).join('_')};
@@ -626,7 +626,7 @@ async function adminNuclearReset(){
     // Collect numbers that must be reserved (admin + any user who had adminAccess)
     let reservedNums=[ADMIN_NUMBER];
     try{
-      const allUsers=await getUsers();
+      const allUsers=await getAllUsers();
       allUsers.forEach(u=>{
         if(u&&u.adminAccess&&Array.isArray(u.adminAccess.permissions)&&u.adminAccess.permissions.length>0){
           reservedNums.push(u.number);
@@ -1307,7 +1307,7 @@ async function sendAdminWeeklyDigest(btn){
   if(!requirePermission('digest_send')) return;
   if(btn){ btn.disabled=true; btn.textContent='Sending…'; }
   try{
-    const [users,convos,reports]=await Promise.all([getUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
+    const [users,convos,reports]=await Promise.all([getAllUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
     const now=Date.now(), weekMs=7*86400000;
     const activeWeek=users.filter(u=>u.lastSeen&&(now-u.lastSeen)<weekMs).length;
     const newWeek=users.filter(u=>u.createdAt&&(now-u.createdAt)<weekMs).length;
@@ -1368,7 +1368,7 @@ async function maybeAutoSendWeeklyDigest(){
 }
 async function sendAdminWeeklyDigestSilent(){
   if(!requireAdmin(true)) return;
-  const [users,convos,reports]=await Promise.all([getUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
+  const [users,convos,reports]=await Promise.all([getAllUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
   const now=Date.now(), weekMs=7*86400000;
   const activeWeek=users.filter(u=>u.lastSeen&&(now-u.lastSeen)<weekMs).length;
   const newWeek=users.filter(u=>u.createdAt&&(now-u.createdAt)<weekMs).length;
@@ -1467,7 +1467,7 @@ async function renderAdminOverviewTab(){
   const body=document.getElementById('admin-dashboard-body');
   body.innerHTML='<div style="padding:10px;color:var(--muted)">Loading stats…</div>';
   try{
-    const [users,convos,reports]=await Promise.all([getUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
+    const [users,convos,reports]=await Promise.all([getAllUsers(),mtAdminChats().catch(()=>[]),getReports().catch(()=>[])]);
     const now=Date.now();
     const dayMs=86400000;
 

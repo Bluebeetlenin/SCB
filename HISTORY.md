@@ -331,6 +331,16 @@ Flag `seal_groups`, independent of the other two. Code in `js/core/group-details
 - With the flag off again, encrypted groups stay encrypted. Older versions of the app show no name for them, so wait until devices have updated.
 Test: `sealed-groups.test.js`.
 
+## Jan 1 2027: load only the accounts a device needs (built, off)
+Flag `people_by_need`. The app downloaded all accounts several times during sign-in, which is slow on a phone. It now loads you, your contacts, friends and requests, the people you blocked, and members of your chats: one record each, 20 at a time. Records of contacts are read again after 20 seconds, those of other group members after 5 minutes.
+- `lookupUser(n)` answers "unknown" for someone new, fetches them in the background and redraws. A number that doesn't exist is asked for once per 5 minutes.
+- `saveUsers()` no longer deletes an account that is missing from the list it is given. Deleting has its own calls.
+- `scbAccountMissing()` checks the one record and the connection, because "nobody else in the list" says nothing now.
+- Google sign-in with no answer from the server says so. It used to look through the list instead, and could have offered a new account.
+- A parent's list of children comes from the Worker route `/parent/children`. Deploy the Worker before turning the flag on.
+- If the list doesn't load but single records do, the app switches over by itself.
+The meetings test for a double click now waits for the camera before counting sessions; on a busy computer it counted too early.
+Test: `people-by-need.test.js`.
 ## Jan 1 2027: member changes are no longer undone by a refresh
 Adding, removing or approving a member waits for encryption keys before it is saved. If a message or the regular refresh came in during that wait, the chats in memory were replaced and the change went with them, while the screen said it had worked. `holdConvos(work)` in `js/core/data.js` now keeps server updates back until the change and its `saveConvos()` are done. A refresh that was already loading reads the list again. Found by the group key test, which failed about 1 time in 30.
 A live update also left the copy that saves are compared with (`_convosCacheSnapshot`) as it was, so removing someone who had joined since the last refresh changed nothing. Live updates now renew that copy.

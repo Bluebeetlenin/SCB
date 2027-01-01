@@ -346,7 +346,7 @@ async function submitAdd(){
   if(existing&&isRequest(existing)){ acceptRequest(existing.key); closeModal('add-modal'); openChat(existing); return; }
   if(existing){err.textContent=scbErr('SCB-CONT-04','Already in contacts.');return;}
   try{
-    const users=await getUsers();
+    const users=await getUsers(num);
     const user=users.find(u=>u.number===num);
     if(!user){err.textContent=scbErr('SCB-CONT-05',`#${num} is not registered.`);return;}
     if(user.banned){err.textContent=scbErr('SCB-CONT-07',`#${num} is a banned account.`);return;}
@@ -407,7 +407,7 @@ async function addMemberByNumber(num,err){
   const sel=document.getElementById('selected-members');
   if(sel.querySelector(`[data-num="${num}"]`)) return {ok:false,reason:'duplicate'};
   try{
-    const users=await getUsers();
+    const users=await getUsers(num);
     const user=users.find(u=>u.number===num);
     if(!user) return {ok:false,reason:'unregistered'};
     const name=dec(user.name)||('#'+num);

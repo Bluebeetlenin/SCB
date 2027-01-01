@@ -404,8 +404,14 @@ async function renderManagedAccounts(){
   if(!list||!me) return;
   list.innerHTML='<div class="section-empty">Loading…</div>';
   try{
-    const users=await getUsers();
     const linkedView=_managedMode==='linked';
+    let theirs=[];
+    if(peopleByNeed()){
+      const r=await _parentWorker('parent/children',{});
+      if(!r.ok) throw new Error(r.error||'the server did not answer');
+      theirs=r.data.children||[];
+    }
+    const users=await getUsers(...theirs);
     const managed=users.filter(u=>u && (linkedView ? u.linkedParent===me.number : u.childOf===me.number));
     if(!managed.length){ list.innerHTML='<div class="section-empty">'+(linkedView?'No one has linked you as their parent yet.':'No child profiles yet.')+'</div>'; return; }
     list.innerHTML='';
@@ -435,7 +441,7 @@ async function renderManagedAccounts(){
 async function setRestrictionFlag(number, flag, value){
   if(!me) return false;
   try{
-    const users=await getUsers();
+    const users=await getUsers(number);
     const u=users.find(x=>x&&x.number===number);
     if(!u){ showToast('Not found',scbErr('SCB-FAM-07','That account no longer exists.')); return false; }
     if(u.childOf!==me.number && u.linkedParent!==me.number){ showToast('Not allowed',scbErr('SCB-FAM-08','You don\'t manage that account.')); return false; }
@@ -460,7 +466,7 @@ async function createChildProfile(){
   const btn=document.getElementById('scb-child-create-btn');
   if(btn) btn.disabled=true;
   try{
-    const users=await getUsers();
+    const users=await getUsers(num);
     // A number this form made a moment ago, whose password did not save, can be finished by trying again.
     const half=_scbChildNoPwd===num && users.some(u=>u&&u.number===num&&u.childOf===me.number);
     if(!half && users.find(u=>u&&u.number===num)){ err.textContent=scbErr('SCB-FAM-15','#'+num+' is already taken.'); return; }
@@ -525,7 +531,7 @@ async function submitLinkParent(){
   if(!ppwd){ err.textContent=scbErr('SCB-FAM-19','Enter the parent\'s account password.'); return; }
   if(!/^\d{4,8}$/.test(pin)){ err.textContent=scbErr('SCB-FAM-20','Choose a parental PIN of 4–8 digits.'); return; }
   try{
-    const users=await getUsers();
+    const users=await getUsers(pnum);
     const parent=users.find(u=>u&&u.number===pnum);
     if(!parent){ err.textContent=scbErr('SCB-FAM-21','No account found with that number.'); return; }
     const age=calcAge(parent.birthdate);

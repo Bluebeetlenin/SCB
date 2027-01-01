@@ -396,8 +396,7 @@ function initEmailVerifyGoogleButton(){
 }
 async function checkEmailVerifyStatus(){
   try{
-    const users=await getUsers();
-    const u=users.find(x=>x.number===me.number);
+    const u=await getMyRecord();
     if(u&&u.emailVerified){
       me.emailVerified=true; saveStorage();
       location.reload();
@@ -422,8 +421,7 @@ function showParentalPendingScreen(){
 }
 async function checkParentalConsentStatus(){
   try{
-    const users=await getUsers();
-    const u=users.find(x=>x.number===me.number);
+    const u=await getMyRecord();
     if(u&&u.parentalConsentStatus==='approved'){
       me.parentalConsentStatus='approved';
       saveStorage();
@@ -671,6 +669,7 @@ async function checkNumberAvailability(val){
       }
       let free=await _freeNumbers([num,...near]);
       if(!free){
+        if(peopleByNeed()) throw new Error('the server did not answer');
         const users=await getUsers();
         let reserved=[];
         try{
@@ -764,7 +763,7 @@ async function submitSetup(){
     // so the account list is only downloaded while it doesn't answer.
     const serverFree=await _freeNumbers([num]);
     if(serverFree && !serverFree.has(num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is taken. Try another.`);return;}
-    const users=serverFree?[]:await getUsers();
+    const users=serverFree?[]:await getUsers(num);
     if(users.find(u=>u.number===num)){err.textContent=scbErr('SCB-SIGNUP-12',`#${num} is taken. Try another.`);return;}
     // Block reserved/privileged numbers — ADMIN_NUMBER is always reserved,
     // plus any numbers stored in admin_site/reserved_numbers after a nuclear reset

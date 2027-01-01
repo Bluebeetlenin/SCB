@@ -466,7 +466,7 @@ async function createTestAccount(opt){
   if(!me||me.number!==ADMIN_NUMBER) throw new Error('Only the owner can create test accounts.');
   if(!isExperimentalMode()) throw new Error('Turn on Experimental mode first.');
   const kind=SCB_TEST_KINDS[opt.kind]; if(!kind) throw new Error('Pick an account type.');
-  const users=await getUsers();
+  const users=await getAllUsers();
   const taken=new Set(users.map(u=>Number(u.number)));
   let rsv=[]; try{ const r=await fbdb.ref('admin_site/reserved_numbers').get(); rsv=(r.val()||[]).map(Number); }catch(e){}
   let num=parseInt(opt.number,10);
@@ -518,7 +518,7 @@ async function createTestAccount(opt){
   return card;
 }
 async function listTestAccounts(){
-  const users=await getUsers();
+  const users=await getAllUsers();
   return users.filter(u=>u&&u.testAccount===true&&_isTestNumber(u.number));
 }
 // Deletes only a record that is flagged testAccount and inside the test range.

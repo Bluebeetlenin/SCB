@@ -798,7 +798,7 @@ function quickMessageUser(number) {
   closeModal('user-profile-modal');
   const existing = contacts.find(c => c.type !== 'group' && c.number === number);
   if (existing) { openChat(existing); return; }
-  getUsers().then(users => {
+  getUsers(number).then(users => {
     const u = users.find(x => x.number === number);
     if (!u) { showToast('User not found', ''); return; }
     const c = { type: 'dm', number, name: dec(u.name) || '#' + number, avatar: u.avatar || '', key: 'dm_' + [me.number, number].sort((a, b) => a - b).join('_') };

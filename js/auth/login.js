@@ -114,8 +114,7 @@ async function launch(){
   // stale local `me.emailVerified` to catch up first.
   if(needsEmailVerification(me)){
     try{
-      const users=await getUsers();
-      const u=users.find(x=>x.number===me.number);
+      const u=await getMyRecord();
       if(u&&u.emailVerified) me.emailVerified=true;
     }catch(e){ console.error('Email verification status check failed:',e); }
     if(needsEmailVerification(me)){
@@ -131,8 +130,7 @@ async function launch(){
   // from another device/session.
   if(me.parentalConsentStatus){
     try{
-      const users=await getUsers();
-      const u=users.find(x=>x.number===me.number);
+      const u=await getMyRecord();
       if(u&&u.parentalConsentStatus) me.parentalConsentStatus=u.parentalConsentStatus;
     }catch(e){ console.error('Parental consent status check failed:',e); }
     if(me.parentalConsentStatus==='pending'||me.parentalConsentStatus==='denied'){
@@ -146,8 +144,7 @@ async function launch(){
   // open, or been cancelled from another device) before deciding whether to
   // actually perform the deletion.
   try{
-    const users=await getUsers();
-    const u=users.find(x=>x.number===me.number);
+    const u=await getMyRecord();
     if(u){ me.pendingDeletion=!!u.pendingDeletion; me.deletionScheduledAt=u.deletionScheduledAt||null; }
   }catch(e){ console.error('Deletion status check failed:',e); }
   if(me.pendingDeletion&&me.deletionScheduledAt&&Date.now()>=me.deletionScheduledAt){
@@ -354,7 +351,7 @@ async function trustThisDevice(user){
   try{
     const token=_getOrCreateTrustedDeviceToken(user.number);
     const hash=await _sha256Hex(token);
-    const users=await getUsers();
+    const users=await getUsers(user.number);
     const u=users.find(x=>x.number===user.number);
     if(!u) return;
     if(!Array.isArray(u.trustedDevices)) u.trustedDevices=[];
@@ -557,7 +554,7 @@ async function recoverSubmitStep(){
     try{
       const asked=await _recoveryQuestions(num);
       const u=asked ? (asked.exists ? {secQuestions:asked.questions&&asked.questions.map(q=>({q}))} : undefined)
-        : (await getUsers()).find(x=>x.number===num);
+        : (await getUsers(num)).find(x=>x.number===num);
       if(!u){ err.textContent=scbErr('SCB-RECOV-05','No account found with that number.'); return; }
       if(!Array.isArray(u.secQuestions)||u.secQuestions.length!==2){ err.textContent=scbErr('SCB-RECOV-06','This account has no security questions set up, recovery isn\'t available.'); return; }
       _recoverState={number:num,server:!!asked,secQuestions:u.secQuestions,totpEnabled:u.totpEnabled,totpSecret:u.totpSecret,trustedDevices:u.trustedDevices};
@@ -675,7 +672,7 @@ async function recoverSubmitStep(){
     const newPwd=document.getElementById('recover-newpass-input').value;
     if(!newPwd||newPwd.length<8){ err.textContent=scbErr('SCB-RECOV-10','Password must be at least 8 characters.'); return; }
     try{
-      const users=await getUsers();
+      const users=await getUsers(_recoverState.number);
       const u=users.find(x=>x.number===_recoverState.number);
       let newHash='';
       if(u){
@@ -984,7 +981,7 @@ async function submitLogin() {
     let user;
     if(first!=='wrong'){
       let users = [];
-      try{ users = await getUsers(); }
+      try{ users = await getUsers(...(number?[number]:[])); }
       catch(e){
         if(!_isDenied(e)) throw e;
         // The list is closed to visitors, so only the server can check this log-in.
@@ -1134,7 +1131,7 @@ function _askLogin2fa(number){
   showAuthView('login-2fa-view');
 }
 async function _loadPending2faRecord(){
-  const user=(await getUsers()).find(u=>u.number===pending2fa.user.number);
+  const user=(await getUsers(pending2fa.user.number)).find(u=>u.number===pending2fa.user.number);
   if(!user) throw new Error('Account not found');
   if(typeof scbHydrateUserPrivate==='function') await scbHydrateUserPrivate(user);
   let pwdToStore=user.pwd||'';
@@ -1162,7 +1159,7 @@ async function scbLookupAccountByEmail(email){
 async function scbFindUserByEmail(users,email){
   const em=String(email||'').trim().toLowerCase(); if(!em) return undefined;
   let u=users.find(x=>(x.email||'').toLowerCase()===em);
-  if(!u && em){ const n=await scbLookupAccountByEmail(em); if(n!=null) u=users.find(x=>x.number===n); }
+  if(!u && em){ const n=await scbLookupAccountByEmail(em); if(n!=null) u=users.find(x=>x.number===n)||(peopleByNeed()?(await getUsers(n)).find(x=>x.number===n):undefined); }
   return u;
 }
 let _pendingEmailSetup=null;
@@ -1172,7 +1169,7 @@ async function submitLoginSetEmail(){
   const email=document.getElementById('login-set-email-input').value.trim().toLowerCase();
   if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = scbErr('SCB-AUTH-17','Enter a valid email address.'); return; }
   try{
-    const users=await getUsers();
+    const users=await getUsers(_pendingEmailSetup.user.number);
     const _dup=await scbFindUserByEmail(users,email);
     if(_dup && _dup.number!==_pendingEmailSetup.user.number){
       err.textContent=scbErr('SCB-AUTH-18','That email is already used by another account.'); return;
@@ -1531,7 +1528,7 @@ async function _attemptPasskeyLogin(user,pwdToStore,errElId){
       }
       _scbCodeSpentFor=String(user.number);
       if(user.needRecord){
-        const found=(await getUsers()).find(u=>u.number===user.number);
+        const found=(await getUsers(user.number)).find(u=>u.number===user.number);
         if(!found) throw new Error('Account not found');
         user=found; pwdToStore=found.pwd||'';
       }
@@ -1549,7 +1546,7 @@ async function loginWithPasskey(){
   try{
     const number=loginByNumber ? parseInt(identity) : await scbLookupAccountByEmail(identity);
     let users=[];
-    try{ users=await getUsers(); }catch(e){ if(!number) throw e; }
+    try{ users=await getUsers(...(number?[number]:[])); }catch(e){ if(!number) throw e; }
     user=loginByNumber ? users.find(u=>u.number===number) : await scbFindUserByEmail(users,identity);
     // Not readable before sign-in: the server checks the passkey, then the record is read.
     if(!user&&!users.length&&number) user={number,needRecord:true};

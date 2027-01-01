@@ -779,6 +779,7 @@ function _userPubKeyStr(number){
 }
 
 async function getDmAesKey(otherNumber){
+  if(!_userPubKeyStr(otherNumber)) await needUser(otherNumber).catch(e=>console.warn('account not loaded',e&&e.message));
   const jwkStr=_userPubKeyStr(otherNumber);
   // Security feature 12/32: don't just silently re-derive and move on if
   // this contact's key changed since we last saw it — flag it loudly.
