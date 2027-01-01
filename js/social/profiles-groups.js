@@ -11,7 +11,7 @@ function toggleTheme() {
   // target color wrong half the time: if the schedule currently had the
   // theme dark (e.g. nighttime), this still computed isDark=false and set
   // 'dark' again instead of toggling to 'light'.
-  const isDark = cur === 'dark' || (cur === 'auto' && window.matchMedia('(prefers-color-scheme:dark)').matches) || (cur === 'schedule' && isWithinDarkSchedule());
+  const isDark = cur === 'dark' || cur === 'midnight' || (cur === 'auto' && window.matchMedia('(prefers-color-scheme:dark)').matches) || (cur === 'schedule' && isWithinDarkSchedule());
   setTheme(isDark ? 'light' : 'dark');
 }
 

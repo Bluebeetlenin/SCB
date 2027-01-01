@@ -27,7 +27,8 @@
     if((me&&me.number)||s.getItem('cc_switch_to')||s.getItem('cc_after_login_switch')) return;
     if((s.getItem('cc_language')||'en')!=='en'||theme==='schedule') return;
     if(theme==='dark'||theme==='light') d.setAttribute('data-theme',theme);
-    var light=theme==='light'||(theme!=='dark'&&matchMedia('(prefers-color-scheme:light)').matches);
+    if(theme==='midnight') d.setAttribute('data-theme','dark');
+    var light=theme==='light'||(theme!=='dark'&&theme!=='midnight'&&matchMedia('(prefers-color-scheme:light)').matches);
     var l=document.createElement('link');
     l.rel='preload'; l.as='image'; l.fetchPriority='high';
     l.href='/images/landing/hero'+(matchMedia('(max-width:600px)').matches?'-m':'')+(light?'-light':'')+'.webp';
@@ -552,6 +553,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
             <div class="settings-row-actions">
               <button class="btn btn-ghost btn-sm" onclick="setTheme('light')" id="theme-light-btn">Light</button>
               <button class="btn btn-ghost btn-sm" onclick="setTheme('dark')" id="theme-dark-btn">Dark</button>
+              <button class="btn btn-ghost btn-sm" onclick="setTheme('midnight')" id="theme-midnight-btn">Midnight</button>
               <button class="btn btn-ghost btn-sm" onclick="setTheme('auto')" id="theme-auto-btn">Auto</button>
               <button class="btn btn-ghost btn-sm" onclick="setTheme('schedule')" id="theme-schedule-btn">Schedule</button>
             </div>
@@ -958,6 +960,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <link rel="stylesheet" href="/css/polish.css?v=77049b1463" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/icons.css?v=4f54258a4f" media="print" class="scb-late">
 <link rel="stylesheet" href="/css/screens.css?v=d7c9c77048" media="print" class="scb-late">
+<link rel="stylesheet" href="/css/midnight.css?v=ab3e8fe01f" media="print" class="scb-late">
 
   <!-- NAV -->
   <nav class="lp-nav" id="lp-nav">
@@ -2767,8 +2770,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/dashboard/dashboard.js?v=d5ed56cc3a"></script>
 <script src="/js/dashboard/game-news.js?v=28d9d84c24"></script>
 <script src="/js/notifications.js?v=6d15654203"></script>
-<script src="/js/social/profiles-groups.js?v=7b645ba867"></script>
-<script src="/js/chat/extras.js?v=04b1cc973d"></script>
+<script src="/js/social/profiles-groups.js?v=af8e22aa52"></script>
+<script src="/js/chat/extras.js?v=ebfdbf3c42"></script>
 <script src="/js/games.js?v=f1b15cbaf6"></script>
 <script src="/js/admin/panel.js?v=174bfbf91d"></script>
 <script src="/js/admin/tools.js?v=2d0b8532a1"></script>
@@ -2776,7 +2779,7 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/assistant.js?v=e81d1ff0a2"></script>
 <script src="/js/safety/moderation.js?v=b892bcbffc"></script>
 <script src="/js/safety/family-meetings.js?v=ecc6bf0b23"></script>
-<script src="/js/ui/enhancements.js?v=3f77183c9e"></script>
+<script src="/js/ui/enhancements.js?v=938c6d5397"></script>
 <script src="/js/auth/sign-in.js?v=b82974d402"></script>
 <script src="/js/auth/recovery.js?v=d10fba52ca"></script>
 <script src="/js/ui/widgets.js?v=055c380e4f"></script>

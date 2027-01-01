@@ -1040,10 +1040,10 @@ function _themeIcon(dark){
 function setTheme(mode){
   saveLocal('cc_theme', mode);
   applyTheme(mode);
-  const labels={light:'Light mode',dark:'Dark mode',auto:'Follows system',schedule:'On a schedule'};
+  const labels={light:'Light mode',dark:'Dark mode',midnight:'Midnight',auto:'Follows system',schedule:'On a schedule'};
   const el=document.getElementById('theme-sub-text');
   if(el) el.textContent=labels[mode]||'Follows system';
-  ['light','dark','auto','schedule'].forEach(m=>{
+  ['light','dark','midnight','auto','schedule'].forEach(m=>{
     const b=document.getElementById('theme-'+m+'-btn');
     if(b) b.style.background=m===mode?'var(--accent)':''
     if(b) b.style.color=m===mode?'#fff':''
@@ -1082,6 +1082,8 @@ function isWithinDarkSchedule(){
 }
 let _themeScheduleTimer=null;
 function applyTheme(mode){
+  // Midnight is the dark theme with its own look on top (css/midnight.css).
+  document.documentElement.classList.toggle('look-midnight',mode==='midnight');
   if(mode==='schedule'){
     const dark=isWithinDarkSchedule();
     document.documentElement.setAttribute('data-theme',dark?'dark':'light');
@@ -1094,20 +1096,20 @@ function applyTheme(mode){
     return;
   }
   if(_themeScheduleTimer){ clearInterval(_themeScheduleTimer); _themeScheduleTimer=null; }
-  if(mode==='dark') document.documentElement.setAttribute('data-theme','dark');
+  if(mode==='dark'||mode==='midnight') document.documentElement.setAttribute('data-theme','dark');
   else if(mode==='light') document.documentElement.setAttribute('data-theme','light');
   else document.documentElement.removeAttribute('data-theme');
-  const isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme:dark)').matches);
+  const isDark = mode === 'dark' || mode === 'midnight' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme:dark)').matches);
   const fbtn = document.getElementById('theme-toggle-btn');
   if (fbtn) fbtn.innerHTML = _themeIcon(isDark);
 }
 function initTheme(){
   const saved=localStorage.getItem('cc_theme')||'auto';
   applyTheme(saved);
-  const labels={light:'Light mode',dark:'Dark mode',auto:'Follows system',schedule:'On a schedule'};
+  const labels={light:'Light mode',dark:'Dark mode',midnight:'Midnight',auto:'Follows system',schedule:'On a schedule'};
   const el=document.getElementById('theme-sub-text');
   if(el) el.textContent=labels[saved];
-  ['light','dark','auto','schedule'].forEach(m=>{
+  ['light','dark','midnight','auto','schedule'].forEach(m=>{
     const b=document.getElementById('theme-'+m+'-btn');
     if(b&&m===saved){b.style.background='var(--accent)';b.style.color='#fff';}
   });

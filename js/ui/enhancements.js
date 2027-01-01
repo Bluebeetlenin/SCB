@@ -372,8 +372,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.14';
+const CHANGELOG_VERSION='2027.01.15';
 const CHANGELOG=[
+  {version:'2027.01.15',items:[
+    {icon:'chat',error:'Only light and dark to choose from',fix:'There\'s now a Midnight theme, in Settings under Appearance'}
+  ]},
   {version:'2027.01.14',items:[
     {icon:'lock',error:'Changing your email or Google account was checked only by the app',fix:'The server now checks it too, and may ask you to sign in again first'},
     {icon:'key',error:'If you lost your authenticator and your backup codes, there was no way back in',fix:'The code screen now has "Can\'t use either?". It takes days, and your signed-in devices can stop it'},
