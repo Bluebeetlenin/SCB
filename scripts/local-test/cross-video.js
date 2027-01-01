@@ -9,6 +9,9 @@ const t = (n, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : 
   for (const eng of [chromium, webkit, firefox].filter(e => want.includes(e.name()))) {
     const name = eng.name(); let b;
     try { b = await eng.launch(); } catch (e) { console.log('NOT VERIFIED ' + name + ': ' + e.message.split('\n')[0]); missing++; continue; }
+    // WebKit on Windows can't make a video stream from a canvas, so there is nothing to show in the tiles.
+    const probe = await b.newPage(), can = await probe.evaluate(() => 'captureStream' in HTMLCanvasElement.prototype); await probe.close();
+    if (!can) { console.log('NOT VERIFIED ' + name + ': this build has no canvas.captureStream'); missing++; await b.close(); continue; }
     for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
       const label = name + ' ' + vp.width;
       try {
