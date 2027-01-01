@@ -386,3 +386,14 @@ Test: `screens-modes.test.js`. It uses a current browser; Chromium 75 was tried 
 - Not for the owner or admins. An admin reset no longer turns two-factor off.
 The Worker went live first. Emails have only been tried against a fake mail service.
 Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
+
+## Jan 1 2027: a stolen phone can't block a recovery for good
+"This wasn't me" works from any signed-in device, so a thief with an unlocked phone could stop every request.
+- A stopped request is kept at `recovery_stopped/<number>` (server only) for 30 days, unless the device had just signed in with a code. The owner sees it in Owner tools and can press "Sign out all devices" (`/admin/recovery` with `signOut`).
+- That ends every session, clears remembered devices, and keeps only the asking device as a known one. It lets nobody in: a new request takes the same proof and wait as before.
+- For 30 days after it, a new request also needs the owner's yes, because no signed-in device is left to object.
+- Passkeys stay. Someone who can unlock a passkey can still sign in, and that ends the request.
+Tests: `worker/test/account-recovery.test.mjs`, `recovery.test.js`.
+
+## Jan 1 2027: copying messages again before the switch
+`migrate messages copy` only added messages it hadn't taken yet. While `msg_tree` is off the app still changes the old lists, so a message deleted or edited after the first copy would have come back as it was. With the flag off, a repeat copy now follows the old list. In a chat of 100 or more, messages older than the first one on the list are kept, because the app may have trimmed them to save room. With the flag on, it only adds new ones, as before. Run `copy` right before turning the flag on. Test: `worker/test/migrate-messages.test.mjs`.

@@ -866,3 +866,7 @@
 865|Si vous perdez votre téléphone, vous ne pourrez pas encore revenir
 866|Confirmez votre e-mail
 867|Nouveau mot de passe et authentification
+868|Votre demande a été arrêtée
+869|Un appareil connecté à votre compte l'a arrêtée.
+870|Si cet appareil a été volé, contactez le propriétaire de SoCloudyBro. Une fois sûr que c'est vous, il peut déconnecter tous les appareils. Refaites ensuite une demande.
+871|Le propriétaire a déconnecté tous les appareils de votre compte. Vous pouvez refaire une demande, et le propriétaire doit aussi l'accepter.

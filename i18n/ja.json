@@ -866,5 +866,9 @@
  "It was me": "自分です",
  "If you lose your phone, you can't get back in yet": "スマホをなくすと、今のままでは戻れません",
  "Confirm your email": "メールアドレスを確認",
- "New password and authenticator": "新しいパスワードと認証アプリ"
+ "New password and authenticator": "新しいパスワードと認証アプリ",
+ "Your request was stopped": "申請が止められました",
+ "A device that is signed in to your account stopped it.": "あなたのアカウントにログインしている端末が止めました。",
+ "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "その端末が盗まれた場合は、SoCloudyBro のオーナーに連絡してください。本人だと確認できれば、オーナーがすべての端末をログアウトできます。その後、もう一度申請してください。",
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "オーナーがあなたのアカウントのすべての端末をログアウトしました。もう一度申請できます。オーナーの同意も必要です。"
 }

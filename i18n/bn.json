@@ -866,5 +866,9 @@
  "It was me": "এটা আমি",
  "If you lose your phone, you can't get back in yet": "ফোন হারালে আপনি এখনও ফিরে ঢুকতে পারবেন না",
  "Confirm your email": "আপনার ইমেল নিশ্চিত করুন",
- "New password and authenticator": "নতুন পাসওয়ার্ড ও অথেনটিকেটর"
+ "New password and authenticator": "নতুন পাসওয়ার্ড ও অথেনটিকেটর",
+ "Your request was stopped": "আপনার অনুরোধ থামানো হয়েছে",
+ "A device that is signed in to your account stopped it.": "আপনার অ্যাকাউন্টে সাইন ইন করা একটি ডিভাইস এটি থামিয়েছে।",
+ "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "ডিভাইসটি চুরি হয়ে থাকলে SoCloudyBro-এর মালিকের সঙ্গে যোগাযোগ করুন। আপনিই যে অনুরোধ করছেন তা নিশ্চিত হলে তিনি সব ডিভাইস সাইন আউট করতে পারেন। তারপর আবার অনুরোধ করুন।",
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "মালিক আপনার অ্যাকাউন্টের সব ডিভাইস সাইন আউট করেছেন। এখন আবার অনুরোধ করতে পারেন, আর মালিকেরও সম্মতি লাগবে।"
 }

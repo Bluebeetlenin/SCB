@@ -58,7 +58,18 @@ const store1 = db.chat_messages[DM]; const sorted = v => v && typeof v === 'obje
 for (const m of rich.filter(m => m && m.id)) { const mine = store1[Object.keys(store1).find(k => store1[k].id === m.id)]; ok(JSON.stringify(sorted(prune(clone(mine)))) === JSON.stringify(sorted(prune(clone(app.enc(m))))), 'the app would store ' + m.id + ' the same way', [mine, app.enc(m)]); }
 const back = Object.fromEntries(clone(app.list(store1)).map(m => [m.id, m]));
 ok(back.a1.reactions['#️⃣'][0] === 2222 && back.a1.seen.length === 2 && back.p1.cpoll.options[0].votes[0] === 1111 && back['dot.id'].text === 'old' && !('pending' in back.a1), 'and the app reads them back whole', back);
-r = await all('copy'); ok(r.b.changed === 0, 'copying again changes nothing', r.b);
+// The app still uses the old list (flag off), so the next copy has to follow what happened there.
+const ids = () => Object.keys(db.chat_messages[DM]).sort().join(), L = () => db.conversations[DM].messages, was = clone(db), count = Object.keys(db.chat_messages[DM]).length;
+db.conversations[DM].messages = L().filter(m => m.id !== 'dot.id'); L().find(m => m.id === 'a1').edited = true; L().find(m => m.id === 'p1').cpoll.options[1].votes = [2222];
+r = await all('copy'); const nowDm = db.chat_messages[DM];
+ok(r.b.failed === 0 && Object.keys(nowDm).length === count - 1 && !Object.values(nowDm).some(m => m.id === 'dot.id'), 'before the switch, a message deleted since the last copy goes from the new store too', ids());
+ok(nowDm.a1.edited === true && nowDm.p1.votes.o1[2222] === true, 'and edits and votes come along');
+db.conversations.grp_02.messages.shift(); r = await all('copy'); ok(Object.keys(db.chat_messages.grp_02).length === 29, 'also the very first message of a chat');
+db.conversations.grp_00.messages = Array.from({ length: 130 }, (_, j) => ({ id: 'm' + j, from: 3333, time: T + j, text: 't' + j })); await all('copy');
+db.conversations.grp_00.messages = db.conversations.grp_00.messages.slice(20).filter(m => m.id !== 'm60'); r = await all('copy'); ok(Object.keys(db.chat_messages.grp_00).length === 129 && !db.chat_messages.grp_00.m60, 'old messages the app cut off to save room are kept');
+db.conversations.grp_01.messages = null; r = await all('copy'); ok(!db.chat_messages.grp_01, 'a chat where everything was deleted ends up empty', db.chat_messages.grp_01);
+db = was; db.admin_site = { feature_flags: { msg_tree: true } };
+r = await all('copy'); ok(r.b.changed === 0, 'after the switch, copying again changes nothing', r.b);
 delete db.chat_messages[DM].a1; db.conversations[DM].messages.push({ id: 'late', from: 2222, time: T + 9, text: 'from an old tab' });
 r = await all('copy'); ok(r.b.changed === 1 && db.chat_messages[DM].late && !db.chat_messages[DM].a1, 'a later copy adds new ones and does not bring a deleted one back', r.b);
 // Back to the old way.

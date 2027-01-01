@@ -34,7 +34,7 @@ const skip = (name, why) => rows.push({ name, status: 'SKIP', detail: why, secs:
 const which = c => spawnSync(WIN ? 'where' : 'which', [c]).status === 0;
 if (which('git')) spawnSync('git', ['fetch', '-q', 'origin', 'scb/main'], { cwd: ROOT });
 
-run('1 full-check (every automatic check)', 'node', ['scripts/full-check.js', ...(quick ? ['--quick'] : [])], { timeout: 1500 });
+run('1 full-check (every automatic check)', 'node', ['scripts/full-check.js', ...(quick ? ['--quick'] : [])], { timeout: 3000 });
 run('2 coverage gaps', 'node', ['scripts/feature-coverage.js', '--gaps'], { timeout: 120 });
 // The desktop sweep and the walkthrough are *.test.js files, so a full run of step 1 has already done them.
 if (quick) run('3 click sweep desktop', 'node', ['scripts/local-test/ui-crawl.test.js'], { timeout: 600 });

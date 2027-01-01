@@ -866,3 +866,7 @@
 865|Ukipoteza simu yako, bado huwezi kurudi
 866|Thibitisha barua pepe yako
 867|Nenosiri na kithibitishaji kipya
+868|Ombi lako limesimamishwa
+869|Kifaa kilichoingia kwenye akaunti yako kimelisimamisha.
+870|Ikiwa kifaa hicho kiliibwa, wasiliana na mmiliki wa SoCloudyBro. Akishajua ni wewe, anaweza kuondoa vifaa vyote kwenye akaunti. Kisha omba tena.
+871|Mmiliki ameondoa vifaa vyote kwenye akaunti yako. Unaweza kuomba tena sasa, na mmiliki pia lazima akubali.

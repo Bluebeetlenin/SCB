@@ -866,5 +866,9 @@
  "It was me": "यह मैं था",
  "If you lose your phone, you can't get back in yet": "फ़ोन खो गया तो आप अभी वापस नहीं आ पाएँगे",
  "Confirm your email": "अपना ईमेल पक्का करें",
- "New password and authenticator": "नया पासवर्ड और ऑथेंटिकेटर"
+ "New password and authenticator": "नया पासवर्ड और ऑथेंटिकेटर",
+ "Your request was stopped": "आपका अनुरोध रोक दिया गया",
+ "A device that is signed in to your account stopped it.": "आपके खाते में साइन इन किए हुए एक डिवाइस ने इसे रोका।",
+ "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "अगर वह डिवाइस चोरी हो गया है, तो SoCloudyBro के मालिक से संपर्क करें। जब उन्हें पक्का हो जाए कि यह आप ही हैं, तो वे सभी डिवाइस साइन आउट कर सकते हैं। फिर दोबारा अनुरोध करें।",
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "मालिक ने आपके खाते के सभी डिवाइस साइन आउट कर दिए हैं। अब आप दोबारा अनुरोध कर सकते हैं, और मालिक की सहमति भी ज़रूरी है।"
 }

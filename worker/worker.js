@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2027-01-02-account-recovery';
+const WORKER_VERSION = '2027-01-03-recovery-sign-out';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -334,7 +334,7 @@ async function handleMintToken(req, env, corsHeaders) {
   // Someone who has the code, or a passkey, needs no recovery. Whoever asked for one is not them.
   let deviceMark;
   if (twoFaState === 'verified' || (passkeyAssertion && typeof passkeyAssertion === 'object' && !googleCredential)) {
-    await putJson(env, accessToken, `recovery/${who}`, null);
+    await Promise.all(['recovery', 'recovery_stopped'].map(k => putJson(env, accessToken, `${k}/${who}`, null)));
     if (twoFaState === 'verified') try { deviceMark = await markDevice(env, accessToken, who, body.deviceMark); } catch (e) { console.warn('device mark', e.message); }
   }
   return jsonResp({ token: customToken, twoFa: twoFaState, deviceMark }, 200, corsHeaders);
@@ -1101,7 +1101,7 @@ async function handleAccountGoogle(req, env, corsHeaders) {
 // -- ACCOUNT RECOVERY ---------------------------------------------------------
 // For someone with two-factor on who has lost the app and the backup codes. It never skips a step: the
 // password is always needed, then an emailed code or a device the account has used with a code before,
-// then a wait, then a new authenticator. recovery/, recovery_freeze/ and device_marks/ are in no
+// then a wait, then a new authenticator. recovery/, recovery_freeze/, recovery_stopped/ and device_marks/ are in no
 // database rule, so only this Worker reads or writes them.
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REC_DAYS = 7, REC_LONG_DAYS = 14, REC_EMAIL_DAYS = 30, REC_FREEZE_DAYS = 30, REC_KEEP_DAYS = 30;
@@ -1145,7 +1145,10 @@ async function recoveryRoute(env, accessToken, n, user, mark) {
   const email = from && Date.now() >= from ? cleanEmail(proof.email) : null;
   const known = isSecret(mark) && !!(await readJson(env, accessToken, `device_marks/${n}/${await sha256Hex(mark)}`));
   if (!email && !known) return { refuse: 'none', ...(from ? { emailFrom: from } : {}) };
-  return { days: email && known ? REC_DAYS : REC_LONG_DAYS, owner: !(email && known), email, emailAt: email ? proof.emailAt : null, known };
+  // After the owner signed every device out, nobody is left to object, so the owner has to agree too.
+  const cleared = await readJson(env, accessToken, `recovery_stopped/${n}/signedOutAt`);
+  const owner = !(email && known) || (!!cleared && Date.now() < cleared + REC_KEEP_DAYS * DAY_MS);
+  return { days: email && known ? REC_DAYS : REC_LONG_DAYS, owner, email, emailAt: email ? proof.emailAt : null, known };
 }
 async function mailRecoveryCode(env, n, email, use, corsHeaders) {
   if (!await takeSlot(env, 'recovery_mail', n, 5, DAY_MS) || !await takeSlot(env, 'otp_day', 'accounts', Number(env.OTP_PER_DAY) || 100, DAY_MS)) return jsonResp({ error: 'Too many codes requested. Try again tomorrow.' }, 429, corsHeaders);
@@ -1186,7 +1189,7 @@ async function handleRecovery(req, env, corsHeaders, action) {
     if (!await takeSlot(env, 'recovery_open', n, 3, 7 * DAY_MS)) return no(429, 'Too many requests this week. Try again later.');
     const key = randomHex(32), now = Date.now(), readyAt = now + route.days * DAY_MS;
     const from = req.headers.get('CF-IPCountry') || '';
-    const rec = { id: randomHex(8), keyHash: await sha256Hex(key), at: now, readyAt, expiresAt: readyAt + REC_KEEP_DAYS * DAY_MS, owner: route.owner, known: route.known, ...(route.email ? { email: route.email, emailAt: route.emailAt } : {}), ...(/^[A-Z]{2}$/.test(from) ? { from } : {}) };
+    const rec = { id: randomHex(8), keyHash: await sha256Hex(key), at: now, readyAt, expiresAt: readyAt + REC_KEEP_DAYS * DAY_MS, owner: route.owner, known: route.known, ...(route.known ? { mark: await sha256Hex(body.deviceMark) } : {}), ...(route.email ? { email: route.email, emailAt: route.emailAt } : {}), ...(/^[A-Z]{2}$/.test(from) ? { from } : {}) };
     await putJson(env, accessToken, path, rec); // replaces an older request, and its waiting time
     return yes({ key, state: recoveryState(rec) });
   }
@@ -1196,7 +1199,11 @@ async function handleRecovery(req, env, corsHeaders, action) {
   const read = await fetch(`${dbBaseUrl(env)}/${path}.json?access_token=${accessToken}`, { headers: { 'X-Firebase-ETag': 'true' } });
   if (!read.ok) throw busy('read failed: recovery');
   const etag = read.headers.get('ETag'), rec = await read.json();
-  if (!rec || !rec.id || !isSecret(body.key) || !(await safeEqual(await sha256Hex(body.key), rec.keyHash || '')) || Date.now() > rec.expiresAt) return no(404, 'This request has ended', { reason: 'gone' });
+  if (!rec || !rec.id || !isSecret(body.key) || !(await safeEqual(await sha256Hex(body.key), rec.keyHash || '')) || Date.now() > rec.expiresAt) {
+    const s = isSecret(body.key) ? await readJson(env, accessToken, `recovery_stopped/${n}`) : null;
+    const mine = !!s && Date.now() < (s.signedOutAt || s.stoppedAt) + REC_KEEP_DAYS * DAY_MS && await safeEqual(await sha256Hex(body.key), s.keyHash || '');
+    return no(404, 'This request has ended', { reason: 'gone', ...(mine ? { stopped: true, signedOut: !s.id } : {}) });
+  }
   const state = recoveryState(rec);
   if (action === 'state') return yes({ state });
   if (action === 'withdraw') { await putJson(env, accessToken, path, null); return yes(); }
@@ -1239,7 +1246,7 @@ async function handleRecovery(req, env, corsHeaders, action) {
   await patchRoot(env, accessToken, {
     [P + 'pwd']: newPwd, [P + 'totpSecret']: rec.secret, [P + 'totpLastStep']: step, [P + 'backupCodes']: hashes, [P + 'passkeys']: null, [P + 'trustedDevices']: null,
     ...(p.user.pwd && user.pwd ? { [U + 'pwd']: newPwd } : {}), [U + 'totpEnabled']: true, [U + 'totpSecret']: null, [U + 'passkeys']: null, [U + 'trustedDevices']: null, [U + 'mustChangePassword']: null,
-    [`device_marks/${n}`]: { [await sha256Hex(mark)]: { at: now } }, [`sessions_after/${n}`]: Math.floor(now / 1000), [`push_subs/${n}`]: null, [path]: null,
+    [`device_marks/${n}`]: { [await sha256Hex(mark)]: { at: now } }, [`sessions_after/${n}`]: Math.floor(now / 1000), [`push_subs/${n}`]: null, [path]: null, [`recovery_stopped/${n}`]: null,
     [`admin_site/audit_log/r${now}_${randomHex(3)}`]: { at: now, by: Number(n), action: 'account recovered', target: Number(n) },
   });
   const token = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + n, { number: n, email: (user.email || '').toLowerCase() });
@@ -1253,7 +1260,12 @@ async function recoveryFromDevice(req, env, corsHeaders, accessToken, action) {
     await putJson(env, accessToken, path, null);
     // Stopping is for any device. Blocking new requests takes a fresh sign-in, or a stolen phone could do it.
     const fresh = isFresh(c.claims), until = Date.now() + REC_FREEZE_DAYS * DAY_MS;
-    if (fresh) { await putJson(env, accessToken, `recovery_freeze/${n}`, { until }); await putJson(env, accessToken, `users/${n}/mustChangePassword`, true); }
+    // Kept so the owner can help if it was the thief who pressed it. Not after a fresh sign-in: that person had a code.
+    if (rec && !fresh) {
+      const signedOutAt = await readJson(env, accessToken, `recovery_stopped/${n}/signedOutAt`);
+      await putJson(env, accessToken, `recovery_stopped/${n}`, { id: rec.id, keyHash: rec.keyHash, at: rec.at, stoppedAt: Date.now(), byEmail: !!rec.email, known: !!rec.known, ...(rec.mark ? { mark: rec.mark } : {}), ...(rec.from ? { from: rec.from } : {}), ...(signedOutAt ? { signedOutAt } : {}) });
+    }
+    if (fresh) { await putJson(env, accessToken, `recovery_stopped/${n}`, null); await putJson(env, accessToken, `recovery_freeze/${n}`, { until }); await putJson(env, accessToken, `users/${n}/mustChangePassword`, true); }
     return jsonResp({ ok: true, frozen: fresh, until: fresh ? until : null }, 200, corsHeaders);
   }
   // So the app can remind someone who has two-factor on but no way back in.
@@ -1276,14 +1288,37 @@ async function handleAdminRecovery(req, env, corsHeaders) {
   if (c.body.list === true) {
     const all = (await readJson(env, accessToken, 'recovery')) || {};
     const list = Object.entries(all).filter(([n, r]) => ACCOUNT_KEY.test(n) && r && r.id && Date.now() <= r.expiresAt).map(([n, r]) => ({ number: Number(n), id: r.id, from: r.from || null, ...recoveryState(r) }));
-    return jsonResp({ ok: true, list }, 200, corsHeaders);
+    const ended = (await readJson(env, accessToken, 'recovery_stopped')) || {};
+    const stopped = Object.entries(ended).filter(([n, s]) => ACCOUNT_KEY.test(n) && s && s.id && Date.now() < s.stoppedAt + REC_KEEP_DAYS * DAY_MS).map(([n, s]) => ({ number: Number(n), id: s.id, at: s.at, stoppedAt: s.stoppedAt, from: s.from || null, byEmail: !!s.byEmail, known: !!s.known }));
+    return jsonResp({ ok: true, list, stopped }, 200, corsHeaders);
   }
+  if (c.body.signOut === true) return signOutForRecovery(env, corsHeaders, accessToken, c);
   const n = String(c.body.number), rec = isAccountNumber(n) ? await openRecovery(env, accessToken, n) : null;
   if (!rec || rec.id !== c.body.id) return jsonResp({ error: 'That request has ended' }, 404, corsHeaders);
   if (!(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed', devKey: true }, 403, corsHeaders);
   const now = Date.now(), approve = c.body.approve === true;
   if (approve) await patchJson(env, accessToken, `recovery/${n}`, { ownerAt: now }); else await putJson(env, accessToken, `recovery/${n}`, null);
   await putJson(env, accessToken, `admin_site/audit_log/r${now}_${randomHex(3)}`, { at: now, by: Number(OWNER_NUMBER), action: approve ? 'approved account recovery' : 'refused account recovery', target: Number(n) });
+  return jsonResp({ ok: true }, 200, corsHeaders);
+}
+// Someone holding a stolen, signed-in phone can stop every request. Once the owner has checked who is asking,
+// this signs every device out. It lets nobody in: a new request takes everything it took before, and the owner's yes.
+async function signOutForRecovery(env, corsHeaders, accessToken, c) {
+  const n = String(c.body.number), s = isAccountNumber(n) ? await readJson(env, accessToken, `recovery_stopped/${n}`) : null;
+  if (!s || !s.id || s.id !== c.body.id || Date.now() >= s.stoppedAt + REC_KEEP_DAYS * DAY_MS) return jsonResp({ error: 'That request is no longer waiting' }, 404, corsHeaders);
+  if (!(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed', devKey: true }, 403, corsHeaders);
+  if (isAdminRecord(n, await readJson(env, accessToken, `users/${n}`))) return jsonResp({ error: 'Not for admin accounts' }, 403, corsHeaders);
+  const now = Date.now(), at = Math.floor(now / 1000);
+  // The device that asked stays a known one. The others may be the stolen phone.
+  const mark = s.mark ? await readJson(env, accessToken, `device_marks/${n}/${s.mark}`) : null;
+  await endFirebaseSessions(env, accessToken, n, at);
+  await patchRoot(env, accessToken, {
+    [`sessions_after/${n}`]: at, [`push_subs/${n}`]: null, [`device_marks/${n}`]: mark ? { [s.mark]: mark } : null,
+    [`users_private/${n}/trustedDevices`]: null, [`users/${n}/trustedDevices`]: null,
+    [`recovery_stopped/${n}`]: { keyHash: s.keyHash, signedOutAt: now },
+    [`rate_limits/recovery_open/${await hmacHex(env, 'scb-rate-v1', n)}`]: null, // stopped requests used these up
+    [`admin_site/audit_log/r${now}_${randomHex(3)}`]: { at: now, by: Number(OWNER_NUMBER), action: 'signed out every device for account recovery', target: Number(n) },
+  });
   return jsonResp({ ok: true }, 200, corsHeaders);
 }
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', BACKUP_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
@@ -2982,7 +3017,8 @@ async function handleMigratePwd(req, env, corsHeaders) {
 // Moves chat messages from the list on each chat to one record per message (chat_messages/<chat>/<id>).
 // A few chats per call, so each call stays inside the free plan's limits: the caller passes `next` back
 // as `after` until `done`. migration/messages/<chat> remembers which messages were already taken, so
-// copying again only adds new ones and never brings back one deleted since.
+// copying again only adds new ones and never brings back one deleted since. Until the msg_tree flag is on, the
+// app still changes the old lists, so a copy then brings edits and deletions along too.
 const MSG_MOVE_CHATS = 5, MSG_MOVE_MESSAGES = 400;
 const safeKey = s => String(s).replace(/[%.#$\/\[\]\u0000-\u001f\u007f]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 const plainKey = s => String(s).replace(/%([0-9A-F]{2})/g, (all, h) => String.fromCharCode(parseInt(h, 16)));
@@ -3034,6 +3070,7 @@ async function handleMigrateMessages(req, env, corsHeaders) {
   if (!['dry', 'copy', 'strip', 'restore'].includes(mode)) return jsonResp({ error: 'Bad mode' }, 400, corsHeaders);
   try {
     if (mode !== 'dry' && !(await devUnlocked(env, accessToken, c.claims))) return jsonResp({ error: 'Developer key needed' }, 403, corsHeaders);
+    const inUse = mode === 'copy' && (await readJson(env, accessToken, 'admin_site/feature_flags/msg_tree')) !== true; // the old lists
     const keys = (await shallowKeys(env, accessToken, 'conversations')).filter(k => k !== 'conversations').sort();
     const todo = keys.filter(k => k > after);
     const sum = { chats: 0, old: 0, moved: 0, toCopy: 0, changed: 0, failed: 0, notSafe: 0, noMembers: 0 };
@@ -3051,11 +3088,14 @@ async function handleMigrateMessages(req, env, corsHeaders) {
       const up = {}, base = `chat_messages/${k}/`;
       try {
         if (mode === 'copy') {
-          // After a restore the old list was in use again, so what it says goes.
-          const take = mark.restored ? [...old.keys()] : fresh;
+          // While the old list is in use, or was again after a restore, what it says goes.
+          const follow = mark.restored || (inUse && chat.msgTree !== true && !!mark.at);
+          const take = follow ? [...old.keys()] : fresh;
           for (const id of take) { up[base + id] = storedMessage(old.get(id)); up[`migration/messages/${k}/ids/${id}`] = true; }
-          if (mark.restored) {
-            const oldest = Math.min(...[...old.values()].map(m => Number(m.time) || 1));
+          if (follow) {
+            // The app cuts a long list short, oldest first (from 500 messages; 100 in older versions). Anything
+            // missing from a shorter list was deleted. In a longer one, older than the first could be either.
+            const oldest = old.size < 100 ? 0 : Math.min(...[...old.values()].map(m => Number(m.time) || 1));
             const now = (await readJson(env, accessToken, `chat_messages/${chatPath(k)}`)) || {};
             for (const [id, m] of Object.entries(now)) if (taken[id] && !old.has(id) && m && m.time >= oldest) { up[base + id] = null; sum.changed++; }
             up[`migration/messages/${k}/restored`] = null;

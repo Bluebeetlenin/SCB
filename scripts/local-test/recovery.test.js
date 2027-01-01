@@ -93,6 +93,15 @@ ok(await p.evaluate(()=>!document.getElementById('admin-reset-mfa')),'resetting 
 await answer({'admin/recovery':[200,{ok:true,list:[{number:5001,id:'i',...state({known:false,needOwner:true,deviceUsed:true})},{number:5002,id:'j',...state()}]}]});
 const rows=await p.evaluate(async()=>{ const d=document.createElement('div'); d.id='admin-recovery-list'; document.body.appendChild(d); await renderAdminRecovery(); return [...d.children].map(r=>r.innerText); });
 ok(rows.length===2&&/#5001/.test(rows[0])&&/has not approved/.test(rows[0])&&/Agree/.test(rows[0])&&!/Agree/.test(rows[1]),'the owner sees each request, and can only agree where it counts',rows);
+await answer({'admin/recovery':[200,{ok:true,list:[],stopped:[{number:5003,id:'s',at:now,stoppedAt:now,from:'GB',byEmail:true,known:true}]}]});
+await p.evaluate(()=>{ window.confirm=()=>true; devKeyAllow=async()=>true; });
+const st=await p.evaluate(async()=>{ await renderAdminRecovery(); const d=document.getElementById('admin-recovery-list'); const t=d.innerText; d.querySelector('button').click(); await new Promise(r=>setTimeout(r,300)); return t; });
+ok(/#5003/.test(st)&&/stopped/.test(st)&&/Sign out all devices/.test(st)&&!/Agree/.test(st),'a stopped request is shown with one choice',st);
+ok(await p.evaluate(()=>window.__sent.some(x=>x[0]==='admin/recovery'&&x[1].number===5003&&x[1].id==='s'&&x[1].signOut===true&&x[1].approve===undefined)),'the button asks the server to sign the devices out');
+await answer({'recovery/state':[404,{reason:'gone',stopped:true}]});
+await p.evaluate(()=>{ localStorage.setItem('scb_recovery_1111','k'.repeat(64)); _rec={number:1111}; return _recLook(); }); t=await text(); ok(/was stopped/.test(t)&&/stolen/.test(t)&&/Ask to get back in/.test(t),'the person who asked is told what to do',t);
+ok(await p.evaluate(()=>!!localStorage.getItem('scb_recovery_1111')),'and can look again later');
+await answer({'recovery/state':[404,{reason:'gone',stopped:true,signedOut:true}]}); await p.evaluate(()=>_recLook()); t=await text(); ok(/signed out every device/.test(t),'and is told when the devices are signed out',t);
 ok(errs.length===0,'no script errors',errs);
 await b.close(); console.log(failed?`\n${failed} FAILED`:'\nall passed'); process.exit(failed?1:0);
 })().catch(e=>{ console.log('  FAIL stopped: '+e.message.split('\n')[0]); process.exit(1); });
