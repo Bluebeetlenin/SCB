@@ -351,5 +351,5 @@ Test `keep-changes.test.js`.
 ## Jan 1 2027: sign-in and sign-up failures (daily inquiry)
 - A failed `/login-lookup`, or a code the server never judged, read as "incorrect" and counted toward the local lockout. `_emailLookupFailed` and `_codeNotChecked` keep the two apart.
 - A refused sign-up left `cc_me` holding the number, so a reload opened the app under it. `submitSetup` now saves only after `/signup/bootstrap` succeeds.
-- With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too.
+- With `people_by_need` on, a visitor gets an empty account list instead of a refusal. That case now says "couldn't be checked" too. Only when the list is empty: otherwise the wording would show which numbers have an account.
 - Test: `signin-outage.test.js`.

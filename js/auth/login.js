@@ -989,14 +989,14 @@ async function submitLogin() {
       catch(e){
         if(!_isDenied(e)) throw e;
         // The list is closed to visitors, so only the server can check this log-in.
-        if(first==='unavailable' && (number||_emailLookupFailed)){ err.textContent = scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'); return; }
       }
+      // With nobody readable, known and unknown accounts look the same here. Never say this when the list
+      // did load: the different wording would show which numbers have an account.
+      if(!users.length && first==='unavailable' && (number||_emailLookupFailed)){ err.textContent = scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'); return; }
       user = first==='in' ? users.find(u => u.number === number)
         : loginByNumber ? users.find(u => u.number === number)
         : users.length ? await scbFindUserByEmail(users, identity) : undefined;
     }
-    // Accounts loaded one at a time: the list is empty for a visitor instead of refused.
-    if(!user && first==='unavailable' && (number||_emailLookupFailed)){ err.textContent = scbErr('SCB-AUTH-25','Your password couldn\'t be checked because the server didn\'t answer. Try again in a moment.'); return; }
     if(!user) {
       // Same wording and same attempt counter as a wrong password, so this screen
       // cannot be used to find out which numbers or emails have an account.
