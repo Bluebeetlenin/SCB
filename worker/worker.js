@@ -334,7 +334,7 @@ async function handleMintToken(req, env, corsHeaders) {
   // Someone who has the code, or a passkey, needs no recovery. Whoever asked for one is not them.
   let deviceMark;
   if (twoFaState === 'verified' || (passkeyAssertion && typeof passkeyAssertion === 'object' && !googleCredential)) {
-    await patchRoot(env, accessToken, { [`recovery/${who}`]: null, [`recovery_stopped/${who}`]: null });
+    await Promise.all(['recovery', 'recovery_stopped'].map(k => putJson(env, accessToken, `${k}/${who}`, null)));
     if (twoFaState === 'verified') try { deviceMark = await markDevice(env, accessToken, who, body.deviceMark); } catch (e) { console.warn('device mark', e.message); }
   }
   return jsonResp({ token: customToken, twoFa: twoFaState, deviceMark }, 200, corsHeaders);
