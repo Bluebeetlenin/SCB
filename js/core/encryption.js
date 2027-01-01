@@ -1044,11 +1044,15 @@ async function _needGroupKey(c){
   if(!asked){
     c.keyWanted={...c.keyWanted,[me.number]:Date.now()};
     _convosDirty=true; saveConvos().catch(e=>console.warn('asking for the group key failed',e));
-  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)&&await rotateGroupKey(c,nums)){
+  }else if(Date.now()-asked>GROUP_KEY_WAIT&&(c.admins||[]).map(Number).includes(me.number)){
     // Nobody could help for a day: an admin starts a new key. Older messages keep their old one.
-    delete c.keyWanted;
-    _convosDirty=true; await saveConvos();
-    const key=await getGroupAesKey(c);
+    const key=await holdConvos(async()=>{
+      c=currentChat(c);
+      if(!await rotateGroupKey(c,nums)) return null;
+      delete c.keyWanted;
+      _convosDirty=true; await saveConvos();
+      return getGroupAesKey(c);
+    });
     if(key) return key;
   }
   throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
@@ -1065,6 +1069,8 @@ async function _startGroupKey(c,nums){
   }catch(e){ console.warn('group key not saved',e.message); }
   if(!saved) throw noKeyError('The encryption key for this chat couldn\'t be saved. Check your connection and try again.');
   c.wrappedKeys=saved; currentChat(c).wrappedKeys=saved;
+  const base=(_convosCacheSnapshot||[]).find(x=>x&&x.key===c.key);
+  if(base) base.wrappedKeys=JSON.parse(JSON.stringify(saved)); // already on the server
   delete _groupAesCache[c.key];
   const key=await getGroupAesKey(c);
   if(!key) throw noKeyError('This device doesn\'t have this group\'s key yet. It arrives when another member opens the group.');
