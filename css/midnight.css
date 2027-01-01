@@ -1,0 +1,19 @@
+/* Midnight: a look on top of the dark theme. A grainy fade from silver-violet to black,
+   with SCB's blue and purple on your own messages and buttons. */
+:root.look-midnight{
+  --bg:#0d0c12;--bg2:#131219;--bg3:#1b1a23;--bg4:#262431;
+  --surface:#17161f;--surface2:#201f2a;--surface3:#2a2836;
+  --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.17);
+  --muted:#b9b7c6;--muted2:#8f8d9e;
+  --midnight-scb:linear-gradient(135deg,#4a66d8,#5A52D5 55%,#8a45bc);
+}
+.look-midnight #shell{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 25% -5%,#8d89a8 0,#5b576f 18%,#2c2a3b 40%,#141319 66%,#08080b 100%);
+}
+.look-midnight #sidebar,.look-midnight #main,.look-midnight #chat-panel,.look-midnight #chat-header,
+.look-midnight #chat-footer,.look-midnight #sb-bottom,.look-midnight #scb-tab-bar{background:transparent}
+.look-midnight #msg-input,.look-midnight #sb-search-input{background:rgba(255,255,255,0.07)}
+.look-midnight .msg-row.them .bubble{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.14)}
+.look-midnight .msg-row.me .bubble{background:var(--midnight-scb);color:#fff;box-shadow:0 4px 18px rgba(90,82,213,0.4)}
+.look-midnight #shell .avatar{box-shadow:0 0 0 1.5px rgba(143,137,232,0.8),0 0 10px 1px rgba(90,82,213,0.35)}
