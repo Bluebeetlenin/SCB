@@ -838,5 +838,11 @@
  "Dangerous tools kept for the owner.": "Опасные инструменты только для владельца.",
  "Read the warning on each tool before you press it.": "Прочитайте предупреждение у каждого инструмента, прежде чем нажимать.",
  "You can only delete your own messages.": "Вы можете удалять только свои сообщения.",
- "Games, view-once messages and messages this device can't read can't be forwarded.": "Игры, одноразовые сообщения и сообщения, которые это устройство не может прочитать, нельзя переслать."
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "Игры, одноразовые сообщения и сообщения, которые это устройство не может прочитать, нельзя переслать.",
+ "Screen type": "Тип экрана",
+ "For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.": "Для электронных книг, телевизоров и приставок: легче читать, работает со стрелками или геймпадом.",
+ "Automatic": "Автоматически",
+ "Phone or computer": "Телефон или компьютер",
+ "TV or console": "Телевизор или приставка",
+ "E-reader": "Электронная книга"
 }

@@ -838,3 +838,9 @@
 837|Soma onyo la kila zana kabla ya kuibonyeza.
 838|Unaweza kufuta ujumbe wako mwenyewe tu.
 839|Michezo, ujumbe wa kutazama mara moja na ujumbe ambao kifaa hiki hakiwezi kusoma haviwezi kusambazwa.
+840|Aina ya skrini
+841|Kwa visomaji vya kielektroniki, TV na vifaa vya michezo: ni rahisi kusoma, na hufanya kazi kwa vitufe vya mishale au kidhibiti.
+842|Kiotomatiki
+843|Simu au kompyuta
+844|TV au kifaa cha michezo
+845|Kisomaji cha kielektroniki

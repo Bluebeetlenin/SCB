@@ -838,5 +838,11 @@
  "Dangerous tools kept for the owner.": "所有者専用の危険なツール。",
  "Read the warning on each tool before you press it.": "各ツールは警告を読んでから押してください。",
  "You can only delete your own messages.": "削除できるのは自分のメッセージだけです。",
- "Games, view-once messages and messages this device can't read can't be forwarded.": "ゲーム、1回だけ表示のメッセージ、この端末で読めないメッセージは転送できません。"
+ "Games, view-once messages and messages this device can't read can't be forwarded.": "ゲーム、1回だけ表示のメッセージ、この端末で読めないメッセージは転送できません。",
+ "Screen type": "画面の種類",
+ "For e-readers, TVs and consoles: easier to read, and works with arrow keys or a controller.": "電子書籍リーダー、テレビ、ゲーム機向け。読みやすく、矢印キーやコントローラーで操作できます。",
+ "Automatic": "自動",
+ "Phone or computer": "スマホまたはパソコン",
+ "TV or console": "テレビまたはゲーム機",
+ "E-reader": "電子書籍リーダー"
 }

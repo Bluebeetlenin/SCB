@@ -829,7 +829,7 @@ function positionGifPicker(){
   const paneMaxH=Math.max(80,pickerMaxH-112)+'px';
   ['gif-grid','emoji-grid'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.maxHeight=paneMaxH; });
 }
-window.addEventListener('resize',()=>{ if(document.getElementById('gif-picker')?.classList.contains('visible')) positionGifPicker(); });
+window.addEventListener('resize',()=>{ const g=document.getElementById('gif-picker'); if(g&&g.classList.contains('visible')) positionGifPicker(); });
 function toggleGif(){
   const p=document.getElementById('gif-picker');
   p.classList.toggle('visible');
@@ -856,7 +856,7 @@ function switchGifPickerTab(tab){
   positionGifPicker();
 }
 function onGifPickerSearchInput(q){
-  const tab=document.getElementById('gif-picker')?._activeTab||'gifs';
+  const tab=(document.getElementById('gif-picker')||{})._activeTab||'gifs';
   if(tab==='emoji') renderEmojiGrid(q);
   else searchGifs(q);
 }
@@ -897,7 +897,7 @@ function renderEmojiGrid(filter){
 function pickerInsertText(text){
   const el=document.getElementById('msg-input');
   if(!el) return;
-  const start=el.selectionStart??el.value.length, end=el.selectionEnd??el.value.length;
+  const start=el.selectionStart==null?el.value.length:el.selectionStart, end=el.selectionEnd==null?el.value.length:el.selectionEnd;
   el.value=el.value.slice(0,start)+text+el.value.slice(end);
   const pos=start+text.length;
   el.setSelectionRange(pos,pos);
@@ -931,7 +931,7 @@ function showGifProvider(provider){
   const klipy=provider==='klipy';
   const note=document.getElementById('gif-attribution'); if(note) note.textContent='Powered by '+(klipy?'KLIPY':'GIPHY');
   const box=document.getElementById('gif-search');
-  if(box&&(document.getElementById('gif-picker')?._activeTab||'gifs')==='gifs') box.placeholder=klipy?'Search KLIPY':'Search GIFs…';
+  if(box&&((document.getElementById('gif-picker')||{})._activeTab||'gifs')==='gifs') box.placeholder=klipy?'Search KLIPY':'Search GIFs…';
 }
 async function _fetchGifs(query){
   const hit=_gifCache.get(query);

@@ -769,7 +769,7 @@ function initAnimBg(type){
     // Video background
     const v=document.createElement('video');
     v.src='rain-bg.mp4'; v.autoplay=true; v.muted=true; v.loop=true; v.playsInline=true;
-    v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.9;';
+    v.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.9;';
     ov.appendChild(v);
     v.play().catch(()=>{
       // Fallback to CSS rain if video can't play
@@ -780,7 +780,7 @@ function initAnimBg(type){
   if(type==='stars'){
     // Canvas-based stars: single DOM node instead of 160+ divs, no layout thrashing
     const cvs=document.createElement('canvas');
-    cvs.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+    cvs.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;';
     ov.appendChild(cvs);
     const starBaseColors=[[255,255,255],[200,220,255],[255,250,200],[220,200,255],[180,220,255]];
     // Build star data once
