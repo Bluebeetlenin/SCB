@@ -870,3 +870,5 @@
 869|Um dispositivo conectado à sua conta o interrompeu.
 870|Se esse dispositivo foi roubado, fale com o dono do SoCloudyBro. Quando souber que é você, ele pode desconectar todos os dispositivos. Depois, peça de novo.
 871|O dono desconectou todos os dispositivos da sua conta. Você já pode pedir de novo, e o dono também precisa concordar.
+872|As mensagens não foram carregadas
+873|Elas continuam salvas. Tentando de novo…

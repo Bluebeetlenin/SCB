@@ -242,6 +242,7 @@ function _mtRead(key,q){ return _fbReadWithFallback(CHAT_MSGS_BIN+'/'+key,'Loadi
 const _mtTimes=raw=>Object.values(raw||{}).map(m=>Number(m&&m.time)||0);
 async function _mtLoadRange(key,rid,r){
   if(r.live) return; // the listener keeps it current
+  r.refused=false;
   if(r.start===undefined){
     const raw=await _mtRead(key,{..._mtBounds(rid),last:MT_PAGE})||{};
     const times=_mtTimes(raw);
@@ -254,7 +255,9 @@ async function _mtLoadChat(c){
     let r=s.ranges.get(rid);
     if(!r){ r={start:undefined,raw:null}; s.ranges.set(rid,r); }
     try{ await _mtLoadRange(c.key,rid,r); }
-    catch(e){ if(!_isDenied(e)) throw e; r.raw={}; r.start=0; } // not in this chat any more
+    // Refused: not in this chat any more, or not signed in for a moment. What was loaded
+    // stays, the chat counts as not loaded, and the next refresh asks again.
+    catch(e){ if(!_isDenied(e)) throw e; r.refused=true; }
   }));
   for(const [rid,r] of [...s.ranges]) if(!want.includes(rid)){ _mtUnlisten(r); s.ranges.delete(rid); }
   // Whether you ever wrote in a direct chat decides if it is a message request.
@@ -264,6 +267,28 @@ async function _mtLoadChat(c){
       s.wrote=Object.values(own||{}).some(m=>m&&m.type!=='call'&&m.type!=='system');
     }catch(e){ console.warn('could not check own messages',e&&e.message); }
   }
+}
+// True while a chat's messages couldn't be loaded, so an empty list doesn't mean there are none.
+function mtMissing(c){
+  if(!mtUses(c)||!mtMine(c)) return false;
+  const s=_mtChats.get(c.key);
+  return !!s&&!!s.failed;
+}
+// One chat's messages. A failure stays with that chat: it must never take the whole chat list down.
+async function _mtLoadOwn(c){
+  const s=_mtState(c.key), had=s.failed;
+  try{
+    await _mtLoadChat(c);
+    s.failed=[...s.ranges.values()].some(r=>r.refused);
+  }catch(e){ s.failed=true; console.warn('messages failed to load',c.key,e&&e.message); }
+  if(had!==s.failed&&(had||s.failed)) _mtShowState(c.key);
+}
+// Shows the chat again when it goes from not loaded to loaded, or back.
+function _mtShowState(key){
+  setTimeout(()=>{
+    const c=activeConvo&&activeConvo.key===key&&(convosCache||[]).find(x=>x&&x.key===key);
+    try{ renderSidebar(); if(c){ lastMsgHash=''; renderMessages(c.messages); } }catch(e){ console.warn('redraw failed',e); }
+  },120);
 }
 function mtWroteHere(key){ const s=_mtChats.get(key); return !!(s&&s.wrote); }
 // The list for one chat, and what the server holds for it, taken together.
@@ -286,7 +311,7 @@ function mtBuild(key,current){
 async function mtFill(chats){
   await mtDecide();
   const mine=chats.filter(c=>mtUses(c)&&mtMine(c));
-  await Promise.all(mine.map(_mtLoadChat));
+  await Promise.all(mine.map(_mtLoadOwn));
   if(_saveConvosPending) await _saveConvosPending.catch(()=>{});
   _mtAttach(chats);
   mine.forEach(c=>mtOpenMarks(c).catch(e=>console.warn('marks failed to open',e&&e.message)));
@@ -300,7 +325,7 @@ function _mtAttach(chats){
     c.messages=mtBuild(c.key,old.get(c.key));
     // A chat or channel that has just appeared: fetch it, then show it.
     if(!s.fetching&&_mtRangeIds(c).some(id=>!(s.ranges.get(id)||{}).raw)){
-      s.fetching=_mtLoadChat(c).then(()=>{ _mtChanged(c.key); },e=>console.warn('messages failed to load',e&&e.message)).finally(()=>{ s.fetching=null; if(_mtWatching&&convosCache) mtWatch(convosCache); });
+      s.fetching=_mtLoadOwn(c).then(()=>{ _mtChanged(c.key); }).finally(()=>{ s.fetching=null; if(_mtWatching&&convosCache) mtWatch(convosCache); });
     }
   });
   if(_mtWatching) mtWatch(chats);

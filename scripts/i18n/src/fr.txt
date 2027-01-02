@@ -870,3 +870,5 @@
 869|Un appareil connecté à votre compte l'a arrêtée.
 870|Si cet appareil a été volé, contactez le propriétaire de SoCloudyBro. Une fois sûr que c'est vous, il peut déconnecter tous les appareils. Refaites ensuite une demande.
 871|Le propriétaire a déconnecté tous les appareils de votre compte. Vous pouvez refaire une demande, et le propriétaire doit aussi l'accepter.
+872|Les messages n'ont pas été chargés
+873|Ils sont toujours enregistrés. Nouvelle tentative…

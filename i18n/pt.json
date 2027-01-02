@@ -870,5 +870,7 @@
  "Your request was stopped": "Seu pedido foi interrompido",
  "A device that is signed in to your account stopped it.": "Um dispositivo conectado à sua conta o interrompeu.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Se esse dispositivo foi roubado, fale com o dono do SoCloudyBro. Quando souber que é você, ele pode desconectar todos os dispositivos. Depois, peça de novo.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "O dono desconectou todos os dispositivos da sua conta. Você já pode pedir de novo, e o dono também precisa concordar."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "O dono desconectou todos os dispositivos da sua conta. Você já pode pedir de novo, e o dono também precisa concordar.",
+ "Messages haven't loaded": "As mensagens não foram carregadas",
+ "They are still saved. Trying again…": "Elas continuam salvas. Tentando de novo…"
 }

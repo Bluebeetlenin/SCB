@@ -870,5 +870,7 @@
  "Your request was stopped": "మీ అభ్యర్థన ఆపబడింది",
  "A device that is signed in to your account stopped it.": "మీ ఖాతాలో సైన్ ఇన్ అయి ఉన్న ఒక పరికరం దాన్ని ఆపింది.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "ఆ పరికరం దొంగిలించబడితే, SoCloudyBro యజమానిని సంప్రదించండి. అది మీరేనని తెలిసిన తర్వాత, వారు అన్ని పరికరాలను సైన్ అవుట్ చేయగలరు. ఆ తర్వాత మళ్లీ అడగండి.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "యజమాని మీ ఖాతాలోని అన్ని పరికరాలను సైన్ అవుట్ చేశారు. ఇప్పుడు మళ్లీ అడగవచ్చు, యజమాని కూడా అంగీకరించాలి."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "యజమాని మీ ఖాతాలోని అన్ని పరికరాలను సైన్ అవుట్ చేశారు. ఇప్పుడు మళ్లీ అడగవచ్చు, యజమాని కూడా అంగీకరించాలి.",
+ "Messages haven't loaded": "సందేశాలు లోడ్ కాలేదు",
+ "They are still saved. Trying again…": "అవి ఇంకా భద్రంగా ఉన్నాయి. మళ్లీ ప్రయత్నిస్తోంది…"
 }

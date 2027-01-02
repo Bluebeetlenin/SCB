@@ -870,5 +870,7 @@
  "Your request was stopped": "An dakatar da buƙatarka",
  "A device that is signed in to your account stopped it.": "Wata na'ura da ke cikin asusunka ce ta dakatar da ita.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Idan an sace na'urar, tuntuɓi mai SoCloudyBro. Da zarar ya tabbata kai ne, zai iya fitar da dukkan na'urori daga asusun. Sannan ka sake nema.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Mai SoCloudyBro ya fitar da dukkan na'urori daga asusunka. Za ka iya sake nema yanzu, kuma dole shi ma ya amince."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Mai SoCloudyBro ya fitar da dukkan na'urori daga asusunka. Za ka iya sake nema yanzu, kuma dole shi ma ya amince.",
+ "Messages haven't loaded": "Saƙonni ba su loda ba",
+ "They are still saved. Trying again…": "Har yanzu suna nan a ajiye. Ana sake gwadawa…"
 }

@@ -870,5 +870,7 @@
  "Your request was stopped": "Yêu cầu của bạn đã bị dừng",
  "A device that is signed in to your account stopped it.": "Một thiết bị đang đăng nhập vào tài khoản của bạn đã dừng yêu cầu.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Nếu thiết bị đó bị trộm, hãy liên hệ chủ sở hữu SoCloudyBro. Khi biết chắc đó là bạn, họ có thể đăng xuất mọi thiết bị. Sau đó hãy yêu cầu lại.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Chủ sở hữu đã đăng xuất mọi thiết bị khỏi tài khoản của bạn. Bây giờ bạn có thể yêu cầu lại, và chủ sở hữu cũng phải đồng ý."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Chủ sở hữu đã đăng xuất mọi thiết bị khỏi tài khoản của bạn. Bây giờ bạn có thể yêu cầu lại, và chủ sở hữu cũng phải đồng ý.",
+ "Messages haven't loaded": "Tin nhắn chưa tải được",
+ "They are still saved. Trying again…": "Tin nhắn vẫn được lưu. Đang thử lại…"
 }
