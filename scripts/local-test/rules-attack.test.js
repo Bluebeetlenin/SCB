@@ -14,7 +14,7 @@ const can=async(m,p,b,a)=>{const r=await req(m,p,b,a);return r.status>=200&&r.st
 (async()=>{
 const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
 try{
-for(let i=0;i<40;i++){try{await req('GET','/.json',undefined,'owner');break}catch(e){await new Promise(r=>setTimeout(r,500))}}
+await require('./emulator-up')(emu, PORT);
 await req('PUT','/.settings/rules.json',rules,'owner');
 const ATK=jwt(6666), ANON=jwt(0,'anonymous'), ADM=jwt(2015), U=jwt(1111), V=jwt(2222);
 const seed=async()=>{await req('DELETE','/.json',undefined,'owner');

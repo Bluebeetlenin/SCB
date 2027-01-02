@@ -13,7 +13,7 @@ const can=async(m,p,b,a)=>{const r=await req(m,p,b,a);return r.status>=200&&r.st
 (async()=>{
 const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
 try{
-for(let i=0;i<40;i++){try{await req('GET','/.json',undefined,'owner');break}catch(e){await new Promise(r=>setTimeout(r,500))}}
+await require('./emulator-up')(emu, PORT);
 const admin=(...p)=>({v:2,permissions:p,can:Object.fromEntries(p.map(x=>[x,true]))});
 const TESTER=jwt(1111), MOD=jwt(2222), CODER=jwt(3333), OLD=jwt(4444), PLAIN=jwt(5555), DEL=jwt(6666), OWN=jwt(2015);
 const reset=()=>req('PUT','/.json',{users:{

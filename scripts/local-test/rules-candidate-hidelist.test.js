@@ -12,7 +12,7 @@ const can=async(p,a)=>{const r=await req('GET',p,undefined,a);return r.status>=2
 (async()=>{
 const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
 try{
-for(let i=0;i<40;i++){try{await req('GET','/.json',undefined,'owner');break}catch(e){await new Promise(r=>setTimeout(r,500))}}
+await require('./emulator-up')(emu, PORT);
 const ME=jwt({number:'1111'},'custom'), ANON=jwt({},'anonymous');
 for(const n of ['HIDELIST','CONVOINDEX','CONVO']){
   console.log('--- '+n);
