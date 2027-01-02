@@ -170,11 +170,11 @@ function _recNewDetails(key){
     [..._recPwdField(),{id:'secret',label:'Secret key (manual entry)',value:_rec.secret},
      {id:'totp',label:'6-digit code',code:true},{id:'new',label:'New password',type:'password',auto:'new-password'},{id:'again',label:'Repeat the new password',type:'password',auto:'new-password'}],
     [{label:'Finish',async run(i){
-      const old=_recPwd(i), pwd=i.new.value;
+      const old=_recPwd(i), pwd=i.new.value.trim(); // log-in trims, so this must too
       if(!old) return 'Enter your password.';
       if(pwd.length<8) return 'Password must be at least 8 characters.';
       if(pwd===old) return 'Choose a password you haven\'t used here before.';
-      if(pwd!==i.again.value) return 'Passwords do not match.';
+      if(pwd!==i.again.value.trim()) return 'Passwords do not match.';
       if(!(await _warnIfBreachedPassword(pwd))) return '';
       const newPwdHash=await hashPasswordV3(pwd);
       const r=await _recCall('finish',{key,newPwdHash,totpCode:i.totp.value.trim()},old);

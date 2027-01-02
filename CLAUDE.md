@@ -159,6 +159,7 @@ Phone styles live in `css/devices.css` under `body.device-phone` (set by JS) and
 - A chat change that waits for anything (a key, a lookup) before `saveConvos()` goes inside `holdConvos(async()=>{ ...; await saveConvos(); })`, or a refresh can undo it. Never call `getConvos()` in there. Test `keep-changes.test.js`.
 - Uploads are encrypted (`scbSealFile`), in pieces above 10 MB, and sent with no file extension: the Cloudinary preset refuses unknown ones. The key travels in the message.
 - Start-up: a script in `<head>` shows the landing page at once to visitors who aren't signed in; everyone else gets the loading screen. Only `utilities`, `base`, `overrides` and `landing` CSS hold up the first screen. Other sheets are `media="print" class="scb-late"`, switched on by `js/landing.js`. Load big or rarely used scripts with `loadScriptOnce`. Test: `fast-start.test.js`.
+- Log-in trims the password, so anything that sets one must trim it too.
 - Modals use `openModal`/`closeModal`. JS-built UI uses `data-act`. Every `.on()` has an error callback.
 - A new file in the repo root goes in `.vercelignore` unless the website serves it.
 - New UI strings go in `scripts/i18n/core.txt` and every `src/<code>.txt`, then `node scripts/i18n/build.js`.

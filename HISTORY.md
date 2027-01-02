@@ -413,3 +413,11 @@ With `msg_tree` on, `mtFill()` loaded every chat's messages together, so one fai
 ## Jan 2 2027: sign-in tries are counted per known device
 Wrong passwords were counted per account, so someone else's guesses could stop the owner signing in for an hour. A finished sign-in now leaves a mark on the device (`signInMark`, stored as a hash in `signin_marks`). A device with a valid mark has its own count, 20 wrong tries an hour. Signing out everywhere clears the marks. Google and passkey sign-ins are counted per connection only.
 When two-factor is on but the server has lost its secret, it emails a code to the account's confirmed address, and the app asks the person to set two-factor up again. `/gamenews` also says when each source was last read (`checked`). Tests: `sign-in-limits.test.mjs`, `two-factor.test.mjs`, `two-factor-client.test.js`.
+
+## Jan 2 2027: sign-up form (daily inquiry)
+- `submitSetup` disabled its button only after two waits on the network, so a second tap ran the sign-up again. The loser was told the number was taken and set `me=null` under the winner. It now takes one call at a time.
+- `calcAge` read a date picker's value as midnight in London, so west of there a birthday counted a day early.
+- Log-in trims the password, but change, recovery and child sign-up did not, so a password with a space at either end could not log in. All of them trim now.
+- The Privacy Policy and Terms line was only under Log In. It is on the sign-up form too.
+- Nine What's New lines named icons that did not exist.
+Test: `signup-form.test.js`.

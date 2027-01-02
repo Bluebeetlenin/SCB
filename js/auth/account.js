@@ -525,7 +525,10 @@ async function denyChildAccount(childNumber){
   await _decideChild(childNumber,'denied');
 }
 function calcAge(birthdateStr){
-  const b = new Date(birthdateStr);
+  // A date picker's "2014-01-02" means that day here. Read as it is, it means midnight in London,
+  // which west of there is still the day before.
+  const m0 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdateStr);
+  const b = m0 ? new Date(+m0[1], m0[2]-1, +m0[3]) : new Date(birthdateStr);
   if(isNaN(b)) return null;
   const now = new Date();
   if(b > now) return null; // a birthdate in the future is invalid, not a negative age
@@ -695,7 +698,17 @@ async function checkNumberAvailability(val){
     }catch(e){ hint.textContent='1000–99999 · must be unique · this is your permanent handle'; hint.style.color='var(--muted)'; }
   },400); // debounced so we're not hammering Firebase on every keystroke
 }
+// A second tap while the first is still checking would run the whole sign-up twice: the slower
+// one is told the number is taken and clears the account the first one just made.
+let _setupBusy=false;
 async function submitSetup(){
+  if(_setupBusy) return;
+  _setupBusy=true;
+  const btn=document.querySelector('#setup-modal .btn-full');btn.disabled=true;
+  try{ await _submitSetupOnce(); }
+  finally{ _setupBusy=false; btn.disabled=false; }
+}
+async function _submitSetupOnce(){
   const name=document.getElementById('setup-name').value.trim();
   const email=document.getElementById('setup-email').value.trim().toLowerCase();
   const num=parseInt(document.getElementById('setup-number').value);
