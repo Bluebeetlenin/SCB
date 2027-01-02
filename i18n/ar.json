@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "إذا سُرق ذلك الجهاز، فتواصل مع مالك SoCloudyBro. بعد أن يتأكد أنك أنت، يمكنه تسجيل الخروج من كل الأجهزة. ثم قدّم الطلب مرة أخرى.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "سجّل المالك الخروج من كل الأجهزة على حسابك. يمكنك تقديم الطلب مرة أخرى الآن، ويجب أن يوافق المالك أيضًا.",
  "Messages haven't loaded": "لم يتم تحميل الرسائل",
- "They are still saved. Trying again…": "ما زالت محفوظة. تجري المحاولة مرة أخرى…"
+ "They are still saved. Trying again…": "ما زالت محفوظة. تجري المحاولة مرة أخرى…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "لا يمكن التحقق من تطبيق المصادقة، لذلك أرسلنا إليك رمزًا بالبريد الإلكتروني. أدخله هنا. للحصول على رمز جديد، ارجع وسجّل الدخول مرة أخرى.",
+ "Set up two-factor again": "أعد إعداد المصادقة الثنائية",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "الارتباط بتطبيق المصادقة مفقود. من الإعدادات، أوقف المصادقة الثنائية ثم شغّلها من جديد."
 }

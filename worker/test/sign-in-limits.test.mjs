@@ -75,6 +75,19 @@ reset();
 for (let i = 0; i < 30; i++) await call('/mint-token', { number: '1111', password: RIGHT }, '192.0.2.9');
 r = await call('/mint-token', { number: '1111', password: RIGHT }, '192.0.2.9'); ok(r.status === 200, 'good sign-ins are handed back and never run out');
 
+console.log('a device used before is not locked out by a stranger');
+reset(); r = await call('/mint-token', { number: '1111', password: RIGHT }, '192.0.2.50'); const mark = r.body.signInMark;
+ok(/^[0-9a-f]{64}$/.test(mark) && !JSON.stringify(db.signin_marks).includes(mark), 'a sign-in leaves a mark, and the server keeps only its hash');
+for (let i = 0; i < 45; i++) await call('/mint-token', { number: '1111', password: 'bad' + i }, '198.51.100.' + i);
+r = await call('/mint-token', { number: '1111', password: RIGHT }, '192.0.2.51'); ok(r.status === 429, 'after 45 guesses an unknown device has to wait');
+r = await call('/mint-token', { number: '1111', password: RIGHT, signInMark: mark }, '192.0.2.50'); ok(r.status === 200 && r.body.signInMark === mark, 'the known one gets in and keeps its mark');
+r = await call('/mint-token', { number: '1111', password: RIGHT, signInMark: 'f'.repeat(64) }, '192.0.2.52'); ok(r.status === 429, 'a made-up mark does not help');
+got = []; for (let i = 0; i < 22; i++) got.push((await call('/mint-token', { number: '1111', password: 'no' + i, signInMark: mark }, '192.0.2.50')).status);
+ok(got.filter(s => s === 401).length === 20 && got[21] === 429, 'a known device gets 20 wrong tries an hour, no more: ' + got.filter(s => s === 401).length);
+db.users[2222] = { number: 2222, pwd: stored }; db.rate_limits.mint_try_acct = {}; got = [];
+for (let i = 0; i < 7; i++) got.push((await call('/mint-token', { number: '2222', password: 'no' + i, signInMark: mark }, '192.0.2.53')).status);
+ok(got.filter(s => s === 401).length === 5, 'and its mark is worth nothing on another account: ' + got.join(','));
+
 console.log('a planted record');
 reset({ users: { users: { 1111: { number: 1111 } }, 1111: { number: 1111, pwd: stored } } });
 r = await call('/mint-token', { number: '1111', password: RIGHT }); ok(r.status === 200, 'the real account is unaffected');

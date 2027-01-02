@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Nếu thiết bị đó bị trộm, hãy liên hệ chủ sở hữu SoCloudyBro. Khi biết chắc đó là bạn, họ có thể đăng xuất mọi thiết bị. Sau đó hãy yêu cầu lại.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Chủ sở hữu đã đăng xuất mọi thiết bị khỏi tài khoản của bạn. Bây giờ bạn có thể yêu cầu lại, và chủ sở hữu cũng phải đồng ý.",
  "Messages haven't loaded": "Tin nhắn chưa tải được",
- "They are still saved. Trying again…": "Tin nhắn vẫn được lưu. Đang thử lại…"
+ "They are still saved. Trying again…": "Tin nhắn vẫn được lưu. Đang thử lại…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Không thể kiểm tra ứng dụng xác thực của bạn, nên chúng tôi đã gửi mã qua email. Hãy nhập mã ở đây. Để nhận mã mới, hãy quay lại và đăng nhập lần nữa.",
+ "Set up two-factor again": "Thiết lập lại xác thực hai bước",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Liên kết với ứng dụng xác thực của bạn đã mất. Trong Cài đặt, hãy tắt xác thực hai bước rồi bật lại."
 }

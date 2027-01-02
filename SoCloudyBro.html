@@ -2114,7 +2114,8 @@ window.addEventListener('error',function _splashErrorGuard(e){
     </div>
 
     <div class="modal-body scb-u-172" id="login-2fa-view">
-      <p class="scb-u-154">Enter the 6-digit code from your authenticator app. Lost the app? Enter one of your backup codes instead.</p>
+      <div class="scb-u-154" id="login-2fa-mailed" hidden><p>Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.</p><b id="login-2fa-address"></b></div>
+      <p class="scb-u-154" id="login-2fa-note">Enter the 6-digit code from your authenticator app. Lost the app? Enter one of your backup codes instead.</p>
       <div class="field"><label>Verification code or backup code</label><input type="text" id="login-2fa-code" maxlength="12" autocomplete="one-time-code" autocapitalize="characters" placeholder="123456 or ABCD-2345" onkeydown="if(event.key==='Enter')submit2faCode()"/></div>
       <label class="scb-u-173"><input class="scb-u-174" type="checkbox" id="login-2fa-trust-device"/> Trust this device for 30 days, skip this step next time</label>
       <div class="error-text" id="login-2fa-error"></div>
@@ -2757,11 +2758,11 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/core/config.js?v=3aefa2816b"></script>
 <script src="/js/core/errors.js?v=c0d5cc3333"></script>
 <script src="/js/core/diagnostics.js?v=35bd49a07b"></script>
-<script src="/js/core/encryption.js?v=b2b5fb8499"></script>
+<script src="/js/core/encryption.js?v=fe7df0e6b1"></script>
 <script src="/js/core/data.js?v=f7974d2811"></script>
 <script src="/js/core/messages.js?v=64ead4c47b"></script>
 <script src="/js/core/group-details.js?v=7a3508fdc2"></script>
-<script src="/js/auth/login.js?v=f8495b2976"></script>
+<script src="/js/auth/login.js?v=b5ce3c23ba"></script>
 <link rel="prefetch" as="script" href="/js/auth/avatar-art.js?v=21ae338783" id="scb-avatar-art">
 <script src="/js/auth/account.js?v=6b369579f4"></script>
 <script src="/js/chat/conversations.js?v=a5ed50eb9a"></script>
@@ -2779,9 +2780,9 @@ window.addEventListener('error',function _splashErrorGuard(e){
 <script src="/js/assistant.js?v=e81d1ff0a2"></script>
 <script src="/js/safety/moderation.js?v=73f76a1c5f"></script>
 <script src="/js/safety/family-meetings.js?v=ecc6bf0b23"></script>
-<script src="/js/ui/enhancements.js?v=d848a76ffc"></script>
+<script src="/js/ui/enhancements.js?v=e4c36215da"></script>
 <script src="/js/auth/sign-in.js?v=b82974d402"></script>
-<script src="/js/auth/recovery.js?v=1b27414553"></script>
+<script src="/js/auth/recovery.js?v=73541e6672"></script>
 <script src="/js/ui/widgets.js?v=055c380e4f"></script>
 
 

@@ -872,3 +872,6 @@
 871|Mmiliki ameondoa vifaa vyote kwenye akaunti yako. Unaweza kuomba tena sasa, na mmiliki pia lazima akubali.
 872|Ujumbe haujapakiwa
 873|Bado umehifadhiwa. Tunajaribu tena…
+874|Programu yako ya uthibitishaji haiwezi kukaguliwa, kwa hiyo tumekutumia msimbo kwa barua pepe. Uweke hapa. Kwa msimbo mpya, rudi nyuma na uingie tena.
+875|Weka upya uthibitishaji wa hatua mbili
+876|Kiungo cha programu yako ya uthibitishaji kimepotea. Kwenye Mipangilio, zima uthibitishaji wa hatua mbili kisha uuwashe tena.

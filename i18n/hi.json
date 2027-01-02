@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "अगर वह डिवाइस चोरी हो गया है, तो SoCloudyBro के मालिक से संपर्क करें। जब उन्हें पक्का हो जाए कि यह आप ही हैं, तो वे सभी डिवाइस साइन आउट कर सकते हैं। फिर दोबारा अनुरोध करें।",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "मालिक ने आपके खाते के सभी डिवाइस साइन आउट कर दिए हैं। अब आप दोबारा अनुरोध कर सकते हैं, और मालिक की सहमति भी ज़रूरी है।",
  "Messages haven't loaded": "संदेश लोड नहीं हुए",
- "They are still saved. Trying again…": "वे अब भी सुरक्षित हैं। फिर से कोशिश हो रही है…"
+ "They are still saved. Trying again…": "वे अब भी सुरक्षित हैं। फिर से कोशिश हो रही है…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "आपके ऑथेंटिकेटर की जाँच नहीं हो पा रही, इसलिए हमने आपको ईमेल से कोड भेजा है। उसे यहाँ डालें। नए कोड के लिए वापस जाकर फिर से साइन इन करें।",
+ "Set up two-factor again": "टू-फ़ैक्टर फिर से सेट करें",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "आपके ऑथेंटिकेटर से जुड़ाव खो गया है। सेटिंग्स में टू-फ़ैक्टर बंद करके फिर चालू करें।"
 }

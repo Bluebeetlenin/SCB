@@ -872,3 +872,6 @@
 871|The owner don sign out every device for your account. You fit ask again now, and the owner too must agree.
 872|Messages never load
 873|Dem still dey saved. We dey try again…
+874|We no fit check your authenticator, so we don email you code. Put am here. If you want new code, go back and sign in again.
+875|Set up two-factor again
+876|Di link to your authenticator don loss. For Settings, off two-factor, then on am again.

@@ -872,3 +872,6 @@
 871|Pemilik sudah mengeluarkan semua perangkat dari akun Anda. Anda bisa mengajukan lagi sekarang, dan pemilik juga harus menyetujuinya.
 872|Pesan belum dimuat
 873|Pesan masih tersimpan. Mencoba lagi…
+874|Autentikatormu tidak bisa diperiksa, jadi kami mengirim kode lewat email. Masukkan di sini. Untuk kode baru, kembali dan masuk lagi.
+875|Atur ulang verifikasi dua langkah
+876|Tautan ke autentikatormu hilang. Di Pengaturan, matikan verifikasi dua langkah lalu nyalakan lagi.

@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Idan an sace na'urar, tuntuɓi mai SoCloudyBro. Da zarar ya tabbata kai ne, zai iya fitar da dukkan na'urori daga asusun. Sannan ka sake nema.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Mai SoCloudyBro ya fitar da dukkan na'urori daga asusunka. Za ka iya sake nema yanzu, kuma dole shi ma ya amince.",
  "Messages haven't loaded": "Saƙonni ba su loda ba",
- "They are still saved. Trying again…": "Har yanzu suna nan a ajiye. Ana sake gwadawa…"
+ "They are still saved. Trying again…": "Har yanzu suna nan a ajiye. Ana sake gwadawa…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Ba za a iya duba manhajar tantancewa taka ba, don haka mun aika maka lamba ta imel. Shigar da ita a nan. Don sabuwar lamba, koma baya ka sake shiga.",
+ "Set up two-factor again": "Sake saita tantancewa mataki biyu",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Haɗin manhajar tantancewa taka ya ɓace. A Saituna, kashe tantancewa mataki biyu sannan ka sake kunnawa."
 }
