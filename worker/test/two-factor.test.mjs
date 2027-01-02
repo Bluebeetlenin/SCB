@@ -28,12 +28,13 @@ function googleCredential(sub) {
   const input = enc({ alg: 'RS256', kid: 'g1' }) + '.' + enc({ iss: 'accounts.google.com', aud: '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com', sub, iat: t - 5, exp: t + 600 });
   return input + '.' + createSign('RSA-SHA256').update(input).sign(gKey.privateKey).toString('base64url');
 }
-let db, etags;
+let db, etags, mails = [], mailDown = false;
 function reset(user){ db = { users: { 1111: user }, users_private: {}, rate_limits: {} }; etags = new Map(); }
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url);
   const json = (b, status = 200, headers = {}) => new Response(JSON.stringify(b), { status, headers });
   if (u.hostname === 'oauth2.googleapis.com') return json({ access_token: 'tok' });
+  if (u.hostname === 'api.emailjs.com') { mails.push(JSON.parse(init.body).template_params); return mailDown ? json('no', 500) : json('OK'); }
   if (u.href === 'https://www.googleapis.com/oauth2/v3/certs') return json({ keys: [{ ...gKey.publicKey.export({ format: 'jwk' }), kid: 'g1' }] });
   if (u.hostname.endsWith('firebasedatabase.app')) {
     const parts = decodeURIComponent(u.pathname).replace(/\.json$/, '').split('/').filter(Boolean);
@@ -204,4 +205,22 @@ twoFa({ googleSub: 'g-1' }); r = await mint({ googleCredential: googleCredential
 ok(r.status === 403 && r.body.need2fa && !r.body.token, 'Google sign-in asks for a code');
 twoFa({ googleSub: 'g-1' }); r = await mint({ googleCredential: googleCredential('g-1'), passkeyAssertion: {} });
 ok(r.status === 403 && r.body.need2fa && !r.body.token, 'an unchecked passkey field does not skip the code');
+console.log('two-factor is on but its secret is gone');
+const gone = (proof, extra = {}) => { reset(baseUser({ totpEnabled: true, ...extra })); if (proof) db.account_proofs = { 1111: { email: 'me@x.com', emailAt: 1 } }; mails = []; };
+gone(true); r = await mint({ password: PWD });
+ok(r.status === 403 && r.body.need2fa && !r.body.token, 'the password alone does not get in');
+ok(mails.length === 1 && mails[0].to_email === 'me@x.com' && r.body.mailed === 'm***@x.com', 'a code goes to the confirmed email, and only part of the address is shown');
+ok(!JSON.stringify(r.body).includes(mails[0].code), 'the code is not in the reply');
+await mint({ password: PWD }); ok(mails.length === 1, 'asking again at once sends no second email');
+r = await mint({ password: PWD, totpCode: mails[0].code === '123456' ? '654321' : '123456' }); ok(r.status === 401 && !r.body.token, 'a wrong code is refused');
+r = await mint({ password: 'b'.repeat(64), totpCode: mails[0].code }); ok(r.status === 401 && !r.body.token, 'the code without the password is refused');
+r = await mint({ password: PWD, totpCode: mails[0].code }); ok(r.status === 200 && r.body.twoFa === 'verified' && r.body.redo2fa === true, 'the emailed code signs in, and the app is told to set two-factor up again');
+ok(!r.body.deviceMark && !db.device_marks, 'but does not make the device a known one for recovery');
+r = await mint({ password: PWD, totpCode: mails[0].code }); ok(r.status === 403 && !r.body.token && mails.length === 2, 'the same code does not work twice: a new one is sent instead');
+gone(true); r = await mint({ password: PWD, totpCode: '123456' }); ok(r.status === 403 && r.body.mailed && mails.length === 1, 'a code typed before one was sent is answered by sending one');
+gone(true); mailDown = true; r = await mint({ password: PWD }); mailDown = false; ok(r.status === 502 && !r.body.token, 'if the email cannot be sent, nobody gets in without a code');
+gone(true, { trustedDevices: [{ hash: sha('dev-token'), expiresAt: Date.now() + 1e6 }] }); r = await mint({ password: PWD, trustedDeviceToken: 'dev-token' });
+ok(r.status === 200 && r.body.twoFa === 'trusted' && !mails.length, 'a remembered device still needs no code');
+gone(true); db.users_private[1111] = { backupCodes: { [bc('ABCD2345')]: true } }; r = await mint({ password: PWD, backupCode: 'ABCD2345' }); ok(r.status === 200, 'a backup code still works');
+gone(false); r = await mint({ password: PWD }); ok(r.status === 200 && r.body.redo2fa === true && !mails.length, 'with no confirmed email the person is not shut out, and is told');
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

@@ -870,3 +870,8 @@
 869|Một thiết bị đang đăng nhập vào tài khoản của bạn đã dừng yêu cầu.
 870|Nếu thiết bị đó bị trộm, hãy liên hệ chủ sở hữu SoCloudyBro. Khi biết chắc đó là bạn, họ có thể đăng xuất mọi thiết bị. Sau đó hãy yêu cầu lại.
 871|Chủ sở hữu đã đăng xuất mọi thiết bị khỏi tài khoản của bạn. Bây giờ bạn có thể yêu cầu lại, và chủ sở hữu cũng phải đồng ý.
+872|Tin nhắn chưa tải được
+873|Tin nhắn vẫn được lưu. Đang thử lại…
+874|Không thể kiểm tra ứng dụng xác thực của bạn, nên chúng tôi đã gửi mã qua email. Hãy nhập mã ở đây. Để nhận mã mới, hãy quay lại và đăng nhập lần nữa.
+875|Thiết lập lại xác thực hai bước
+876|Liên kết với ứng dụng xác thực của bạn đã mất. Trong Cài đặt, hãy tắt xác thực hai bước rồi bật lại.

@@ -127,7 +127,8 @@ await p.evaluate(async secret=>{
 await attemptSafe(await code()); // a sign-in with a code makes this a known device
 async function attemptSafe(c){ await p.evaluate(async c=>{ document.getElementById('login-2fa-code').value=c; window._loginRawPwd='hunter2pass'; pending2fa={user:{number:1111,totpEnabled:true},pwdToStore:'v3$x'}; await submit2faCode(); await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); },c); }
 ok(await p.evaluate(()=>/^[0-9a-f]{64}$/.test(localStorage.getItem('scb_device_mark_1111')||'')),'a sign-in with a code marks the device');
-const step=(l,fill={})=>p.evaluate(async([l,fill])=>{ const m=document.getElementById('recover-2fa-modal'); for(const [k,v] of Object.entries(fill)) document.getElementById('recover-2fa-'+k).value=v; [...m.querySelectorAll('button')].find(b2=>b2.textContent===l).onclick(); await new Promise(r=>setTimeout(r,2500)); return document.getElementById('recover-2fa-modal').innerText||document.getElementById('recover-2fa-modal').textContent; },[l,fill]);
+// onclick finishes when the button's work does, however slow the computer is.
+const step=(l,fill={})=>p.evaluate(async([l,fill])=>{ const m=document.getElementById('recover-2fa-modal'); for(const [k,v] of Object.entries(fill)) document.getElementById('recover-2fa-'+k).value=v; await [...m.querySelectorAll('button')].find(b2=>b2.textContent===l).onclick(); return document.getElementById('recover-2fa-modal').innerText||document.getElementById('recover-2fa-modal').textContent; },[l,fill]);
 const mailed=()=>p.evaluate(()=>window.__mailed);
 await p.evaluate(()=>{ __fin=null; window._loginRawPwd='hunter2pass'; pending2fa={user:{number:1111}}; openCantUseCode(); });
 let t=await step('Ask to get back in'); ok(/It takes 7 days\./.test(t),'a confirmed email and a known device: 7 days');
@@ -136,7 +137,7 @@ await p.evaluate(()=>{ __fake.seed({'recovery/1111/readyAt':Date.now()-1}); open
 t=await step('See my request'); ok(/get back in now/.test(t),'when the wait is over it says so');
 await step('Continue'); t=await step('Continue',{code:await mailed()}); const fresh=await p.evaluate(()=>document.getElementById('recover-2fa-secret').value); ok(/^[A-Z2-7]{32}$/.test(fresh),'the second emailed code gives a new setup key');
 const now2=x=>p.evaluate(async x=>totpCodeAt(x,Math.floor(Date.now()/1000/30)),x);
-await step('Finish',{totp:await now2(fresh),new:'brand-new-pass',again:'brand-new-pass'}); await p.waitForTimeout(1500);
+await step('Finish',{totp:await now2(fresh),new:'brand-new-pass',again:'brand-new-pass'}); await p.waitForFunction(()=>window.__fin,null,{timeout:20000}).catch(()=>{});
 ok(await p.evaluate(()=>__fin&&__fin.n===1111&&__fin.raw==='brand-new-pass'&&firebase.auth().currentUser.number==='1111'&&!__fake.get('recovery/1111')),'the new password and authenticator are set and the person is signed in');
 ok(await p.evaluate(async()=>{ const same=()=>JSON.parse(localStorage.getItem('cc_e2e_priv_1111')||'{}').d===__d; if(!same()) return false; localStorage.removeItem('cc_e2e_priv_1111'); if(await _restoreE2EKeyFromCloud('hunter2pass',1111)) return false; return await _restoreE2EKeyFromCloud('brand-new-pass',1111)&&same(); }),'the old message key survives: it now opens with the new password, and no longer with the old one');
 const enter=(pwd,c)=>p.evaluate(async([pwd,c])=>{ await firebase.auth().signOut(); await firebase.auth().signInAnonymously(); _scbMintTotp=c; try{ return [await _tryUpgradeToCustomAuth(1111,{password:pwd,check2fa:true}),_lastMintStatus]; }finally{ _scbMintTotp=null; } },[pwd,c]);

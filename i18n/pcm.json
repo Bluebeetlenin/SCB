@@ -870,5 +870,10 @@
  "Your request was stopped": "Dem don stop your request",
  "A device that is signed in to your account stopped it.": "One device wey dey signed in to your account na im stop am.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "If dem thief that device, contact the owner of SoCloudyBro. Once dem sure say na you, dem fit sign out every device. Then ask again.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "The owner don sign out every device for your account. You fit ask again now, and the owner too must agree."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "The owner don sign out every device for your account. You fit ask again now, and the owner too must agree.",
+ "Messages haven't loaded": "Messages never load",
+ "They are still saved. Trying again…": "Dem still dey saved. We dey try again…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "We no fit check your authenticator, so we don email you code. Put am here. If you want new code, go back and sign in again.",
+ "Set up two-factor again": "Set up two-factor again",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Di link to your authenticator don loss. For Settings, off two-factor, then on am again."
 }

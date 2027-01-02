@@ -136,7 +136,10 @@ function renderMessages(msgs) {
   wrap.dataset.drawn = activeConvo ? activeConvo.key + '|' + (activeChannelId || '') : '';
   wrap.innerHTML = '';
   if (!msgs || !msgs.length) {
-    wrap.innerHTML = '<div id="chat-empty"><div class="icon">\uD83D\uDCAC</div><div class="empty-title">No messages yet</div><div class="empty-sub">Send the first message and say hello!</div></div>';
+    const _here = activeConvo && (convosCache||[]).find(x=>x&&x.key === activeConvo.key);
+    wrap.innerHTML = _here && mtMissing(_here)
+      ? '<div id="chat-empty" role="status"><div class="empty-title">Messages haven\'t loaded</div><div class="empty-sub">They are still saved. Trying again…</div></div>'
+      : '<div id="chat-empty"><div class="icon">\uD83D\uDCAC</div><div class="empty-title">No messages yet</div><div class="empty-sub">Send the first message and say hello!</div></div>';
     mtAfterRender(wrap);
     return;
   }
@@ -539,6 +542,7 @@ async function sendMsg(gifUrl) {
   }
   const _originalText = rawText; // for undo-send toast
   const sendingTo = activeConvo.key;
+  let kept = false; // true once the message is in the chat
   input.value = ''; autoResize(input);
   if(typeof _saveDraft==='function') _saveDraft(); // clear saved draft immediately on send
   const picker = document.getElementById('gif-picker'); if (picker) picker.classList.remove('visible');
@@ -599,7 +603,7 @@ async function sendMsg(gifUrl) {
       if (mentions.length) msg.mentions = mentions;
     }
     c = currentChat(c);
-    c.messages.push(msg); _convosDirty=true;
+    c.messages.push(msg); _convosDirty=true; kept = true;
     // Server-scoped message count, for the "message_count" badge criteria
     // (see _checkAutoBadges) — only tracked for servers, since badges are
     // server-only. A running per-member counter rather than counting
@@ -645,11 +649,9 @@ async function sendMsg(gifUrl) {
       }
     }
   } catch (e) {
-    if (toldNoKey(e)) {
-      // Held, not lost: the text goes back in the box unless something newer is there.
-      if (!input.value && activeConvo && activeConvo.key === sendingTo) { input.value = _originalText; autoResize(input); if (typeof _saveDraft === 'function') _saveDraft(); }
-      return;
-    }
+    // Held, not lost: the text goes back in the box unless something newer is there.
+    if (!kept && !input.value && activeConvo && activeConvo.key === sendingTo) { input.value = _originalText; autoResize(input); if (typeof _saveDraft === 'function') _saveDraft(); }
+    if (toldNoKey(e)) return;
     const { healed, note } = await selfHeal('SCB-MSG-18', e, { context: 'sendMsg' });
     if (!healed) showToast('Send failed', scbErr('SCB-MSG-18', note));
   }

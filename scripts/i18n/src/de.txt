@@ -870,3 +870,8 @@
 869|Ein Gerät, das in deinem Konto angemeldet ist, hat sie gestoppt.
 870|Wenn dieses Gerät gestohlen wurde, wende dich an den Inhaber von SoCloudyBro. Sobald klar ist, dass du es bist, kann er alle Geräte abmelden. Stell die Anfrage dann neu.
 871|Der Inhaber hat alle Geräte in deinem Konto abgemeldet. Du kannst jetzt neu anfragen, und der Inhaber muss ebenfalls zustimmen.
+872|Nachrichten wurden nicht geladen
+873|Sie sind noch gespeichert. Neuer Versuch…
+874|Deine Authenticator-App kann nicht geprüft werden, deshalb haben wir dir einen Code per E-Mail geschickt. Gib ihn hier ein. Für einen neuen Code geh zurück und melde dich noch einmal an.
+875|Zwei-Faktor neu einrichten
+876|Die Verbindung zu deiner Authenticator-App fehlt. Schalte Zwei-Faktor in den Einstellungen aus und wieder ein.

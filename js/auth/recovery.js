@@ -9,7 +9,7 @@ let _rec=null; // {number, challenge, state, secret} while the dialog is open
 
 async function _recCall(action,body,password){
   try{
-    const signal=AbortSignal.timeout(30000), send={number:_rec.number,...body};
+    const signal=AbortSignal.timeout(30000), send={number:_rec.number,signInMark:_scbSignInMark(_rec.number),...body};
     if(password){
       const prepared=await _prepareProof(_rec.number,{password},signal);
       if(!prepared.proof) return {ok:false,status:prepared.status||0,data:{}};

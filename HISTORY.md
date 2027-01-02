@@ -407,6 +407,13 @@ The list cut the last message after 32 letters (28 and 40 on the dashboard) what
 ## Jan 1 2027: calls come back after a refusal
 The database drops a listener for good when it refuses it, which happens when the sign-in changes or ends, also from another tab. The app then showed SCB-CALL-08, blamed the rules and never rang again until a reload. `watchIncomingCalls()` now tries again after 2, 10 and 30 seconds, then every 5 minutes, and only says something after the third retry fails. The friends list comes back with it. Test: `calls-recover.test.js`.
 
+## Jan 2 2027: one chat that fails to load no longer hides the rest
+With `msg_tree` on, `mtFill()` loaded every chat's messages together, so one failed read made `getConvos()` fail. People saw no chats, and sending gave SCB-MSG-18 and dropped their text. Each chat now loads by itself (`_mtLoadOwn`). One that fails keeps what it had, says "Messages haven't loaded" (`mtMissing`) and is tried again on the next refresh. A refused read used to look like an empty chat; it now counts as not loaded too. What made the reads fail on people's devices isn't known. Test: `chats-load-alone.test.js`.
+
+## Jan 2 2027: sign-in tries are counted per known device
+Wrong passwords were counted per account, so someone else's guesses could stop the owner signing in for an hour. A finished sign-in now leaves a mark on the device (`signInMark`, stored as a hash in `signin_marks`). A device with a valid mark has its own count, 20 wrong tries an hour. Signing out everywhere clears the marks. Google and passkey sign-ins are counted per connection only.
+When two-factor is on but the server has lost its secret, it emails a code to the account's confirmed address, and the app asks the person to set two-factor up again. `/gamenews` also says when each source was last read (`checked`). Tests: `sign-in-limits.test.mjs`, `two-factor.test.mjs`, `two-factor-client.test.js`.
+
 ## Jan 2 2027: sign-up form (daily inquiry)
 - `submitSetup` disabled its button only after two waits on the network, so a second tap ran the sign-up again. The loser was told the number was taken and set `me=null` under the winner. It now takes one call at a time.
 - `calcAge` read a date picker's value as midnight in London, so west of there a birthday counted a day early.

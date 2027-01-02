@@ -870,3 +870,8 @@
 869|Perangkat yang masuk ke akun Anda menghentikannya.
 870|Jika perangkat itu dicuri, hubungi pemilik SoCloudyBro. Setelah yakin itu memang Anda, pemilik bisa mengeluarkan semua perangkat. Lalu ajukan lagi.
 871|Pemilik sudah mengeluarkan semua perangkat dari akun Anda. Anda bisa mengajukan lagi sekarang, dan pemilik juga harus menyetujuinya.
+872|Pesan belum dimuat
+873|Pesan masih tersimpan. Mencoba lagi…
+874|Autentikatormu tidak bisa diperiksa, jadi kami mengirim kode lewat email. Masukkan di sini. Untuk kode baru, kembali dan masuk lagi.
+875|Atur ulang verifikasi dua langkah
+876|Tautan ke autentikatormu hilang. Di Pengaturan, matikan verifikasi dua langkah lalu nyalakan lagi.

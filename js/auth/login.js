@@ -256,6 +256,7 @@ function showAuthView(viewId){
     const el=document.getElementById(id);
     if(el) el.style.display=(id===viewId)?'block':'none';
   });
+  if(viewId==='login-2fa-view') _sayCodeSource();
 }
 function switchAuthTab(tab) {
   document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
@@ -595,6 +596,8 @@ async function recoverSubmitStep(){
         ok=signedIn&&(_lastMintTwoFa==='verified'||_lastMintTwoFa==='trusted');
       }finally{ _scbMintTotp=null; _scbMintBackup=null; }
       if(!ok){
+        _sayCodeSource();
+        if(_codeJustMailed()){ document.getElementById('recover-2fa-code-input').value=''; return; }
         const why=_codeNotChecked(signedIn);
         if(why){ err.textContent=why; return; }
         _recordLoginFailure(recoverKey); err.textContent=scbErr('SCB-RECOV-15','Incorrect code.'); return; }
@@ -646,7 +649,7 @@ async function recoverSubmitStep(){
         document.getElementById('recover-step-2fa').style.display='block';
         document.getElementById('recover-2fa-code-input').value='';
         document.getElementById('recover-2fa-error').textContent='';
-        document.getElementById('recover-account-sub').textContent='Enter your two-factor code to continue.';
+        _sayCodeSource();
         document.getElementById('recover-step-btn').textContent='Verify Code';
         return;
       }
@@ -658,7 +661,7 @@ async function recoverSubmitStep(){
         document.getElementById('recover-step-2fa').style.display='block';
         document.getElementById('recover-2fa-code-input').value='';
         document.getElementById('recover-2fa-error').textContent='';
-        document.getElementById('recover-account-sub').textContent='Enter your two-factor code to continue.';
+        _sayCodeSource();
         document.getElementById('recover-step-btn').textContent='Verify Code';
         return;
       }
@@ -1209,6 +1212,18 @@ async function submitLoginSetEmail(){
   }catch(e){ err.textContent=e.taken?scbErr('SCB-AUTH-18','That email is already used by another account.'):scbErr('SCB-AUTH-19','Your email address couldn\'t be saved. The server rejected the update.',e.message); }
 }
 // What to say when the server never judged a code, so it isn't called wrong or counted. null when it did.
+// The code comes from the authenticator, or by email when that can't be checked.
+function _sayCodeSource(){
+  const to=_lastMintMailed;
+  document.getElementById('login-2fa-note').hidden=!!to;
+  document.getElementById('login-2fa-mailed').hidden=!to;
+  document.getElementById('login-2fa-address').textContent=to||'';
+  if(_recoverState) document.getElementById('recover-account-sub').textContent=to
+    ?'Your authenticator can\'t be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.'
+    :'Enter your two-factor code to continue.';
+}
+// True when the server answered a typed code by emailing one: nothing was wrong with what was typed.
+function _codeJustMailed(){ return _lastMintStatus===403&&!!_lastMintMailed; }
 function _codeNotChecked(signedIn){
   if(signedIn||_lastMintTwoFa) return null;
   if(_lastMintStatus===429) return scbErr('SCB-AUTH-26','Too many failed attempts. Try again in 5 minutes.');
@@ -1269,6 +1284,8 @@ async function submit2faCode(){
       }finally{ _scbMintTotp=null; }
     }
     if(!ok){
+      _sayCodeSource();
+      if(_codeJustMailed()){ document.getElementById('login-2fa-code').value=''; return; }
       // An account whose secret is on this device was still checked here, so that one counts.
       const why=isBackup||!pending2fa.user.totpSecret?_codeNotChecked(signedIn):null;
       if(why){ err.textContent=why; return; }

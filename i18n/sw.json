@@ -870,5 +870,10 @@
  "Your request was stopped": "Ombi lako limesimamishwa",
  "A device that is signed in to your account stopped it.": "Kifaa kilichoingia kwenye akaunti yako kimelisimamisha.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Ikiwa kifaa hicho kiliibwa, wasiliana na mmiliki wa SoCloudyBro. Akishajua ni wewe, anaweza kuondoa vifaa vyote kwenye akaunti. Kisha omba tena.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Mmiliki ameondoa vifaa vyote kwenye akaunti yako. Unaweza kuomba tena sasa, na mmiliki pia lazima akubali."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Mmiliki ameondoa vifaa vyote kwenye akaunti yako. Unaweza kuomba tena sasa, na mmiliki pia lazima akubali.",
+ "Messages haven't loaded": "Ujumbe haujapakiwa",
+ "They are still saved. Trying again…": "Bado umehifadhiwa. Tunajaribu tena…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Programu yako ya uthibitishaji haiwezi kukaguliwa, kwa hiyo tumekutumia msimbo kwa barua pepe. Uweke hapa. Kwa msimbo mpya, rudi nyuma na uingie tena.",
+ "Set up two-factor again": "Weka upya uthibitishaji wa hatua mbili",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Kiungo cha programu yako ya uthibitishaji kimepotea. Kwenye Mipangilio, zima uthibitishaji wa hatua mbili kisha uuwashe tena."
 }

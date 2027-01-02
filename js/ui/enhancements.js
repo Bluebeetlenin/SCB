@@ -372,12 +372,19 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.18';
+const CHANGELOG_VERSION='2027.01.20';
 const CHANGELOG=[
-  {version:'2027.01.18',items:[
+  {version:'2027.01.20',items:[
     {icon:'key',error:'Tapping Get Started twice could end in an error, even though the account had been made',fix:'One tap is counted, and the button waits'},
     {icon:'key',error:'A new password with a space at the start or end could not be used to log in',fix:'Those spaces are now left out everywhere'},
     {icon:'clipboard',error:'West of London, a birthday counted one day early',fix:'Ages now change on the day itself'}
+  ]},
+  {version:'2027.01.19',items:[
+    {icon:'lock',error:'Wrong guesses by someone else could stop you signing in for an hour',fix:'A device you have used before now has its own count'}
+  ]},
+  {version:'2027.01.18',items:[
+    {icon:'chat',error:'If one chat could not load, all your chats went missing and sending failed',fix:'Your chats stay, and the one that failed is tried again'},
+    {icon:'chat',error:'A message that could not be sent was lost',fix:'Your text goes back in the box'}
   ]},
   {version:'2027.01.17',items:[
     {icon:'chat',error:'The chat list cut the last message short, even with room to spare',fix:'It now shows as much as fits'},

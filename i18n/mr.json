@@ -870,5 +870,10 @@
  "Your request was stopped": "तुमची विनंती थांबवली गेली",
  "A device that is signed in to your account stopped it.": "तुमच्या खात्यात साइन इन असलेल्या एका डिव्हाइसने ती थांबवली.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "ते डिव्हाइस चोरीला गेले असेल, तर SoCloudyBro च्या मालकाशी संपर्क साधा. तुम्हीच आहात याची खात्री झाल्यावर ते सर्व डिव्हाइस साइन आउट करू शकतात. मग पुन्हा विनंती करा.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "मालकाने तुमच्या खात्यातील सर्व डिव्हाइस साइन आउट केली आहेत. आता तुम्ही पुन्हा विनंती करू शकता, आणि मालकाची संमतीही लागेल."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "मालकाने तुमच्या खात्यातील सर्व डिव्हाइस साइन आउट केली आहेत. आता तुम्ही पुन्हा विनंती करू शकता, आणि मालकाची संमतीही लागेल.",
+ "Messages haven't loaded": "संदेश लोड झाले नाहीत",
+ "They are still saved. Trying again…": "ते अजूनही जतन केलेले आहेत. पुन्हा प्रयत्न सुरू आहे…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "तुमचे ऑथेंटिकेटर तपासता येत नाही, म्हणून आम्ही ईमेलने कोड पाठवला आहे. तो येथे टाका. नवीन कोडसाठी मागे जाऊन पुन्हा साइन इन करा.",
+ "Set up two-factor again": "टू-फॅक्टर पुन्हा सेट करा",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "तुमच्या ऑथेंटिकेटरशी जोडणी हरवली आहे. सेटिंग्जमध्ये टू-फॅक्टर बंद करून पुन्हा सुरू करा."
 }

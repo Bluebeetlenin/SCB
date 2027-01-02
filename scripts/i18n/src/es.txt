@@ -870,3 +870,8 @@
 869|La detuvo un dispositivo que tiene abierta tu cuenta.
 870|Si te robaron ese dispositivo, contacta con el propietario de SoCloudyBro. Cuando sepa que eres tú, puede cerrar la sesión en todos los dispositivos. Después, vuelve a pedirlo.
 871|El propietario ha cerrado la sesión en todos los dispositivos de tu cuenta. Ya puedes volver a pedirlo, y el propietario también tiene que aceptar.
+872|Los mensajes no se han cargado
+873|Siguen guardados. Intentándolo de nuevo…
+874|No se puede comprobar tu autenticador, así que te hemos enviado un código por correo. Escríbelo aquí. Para recibir otro, vuelve atrás e inicia sesión de nuevo.
+875|Configura de nuevo la verificación en dos pasos
+876|Falta el enlace con tu autenticador. En Ajustes, desactiva la verificación en dos pasos y vuelve a activarla.
