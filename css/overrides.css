@@ -92,6 +92,9 @@ body:has(#setup-modal.visible) #shell{ visibility:hidden; }
 }
 #setup-modal .modal::before{ display:none; }
 #setup-modal .modal-header{ padding-top:20px; }
+/* The Terms line: links tall enough to tap. */
+#setup-modal .scb-u-171{ line-height:28px; }
+#setup-modal .scb-u-171 a{ display:inline-block; }
 @media (max-width:639px){
   #setup-modal{ padding:12px; }
   #setup-modal .modal{ max-height:calc(100dvh - 24px); }

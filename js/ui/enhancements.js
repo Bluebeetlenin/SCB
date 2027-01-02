@@ -372,8 +372,11 @@ function initChatDragDrop(){
 // so the modal auto-opens once for everyone, the first time they launch
 // after an update — same pattern as the tutorial-seen / cc_* one-time flags
 // already used elsewhere in this file.
-const CHANGELOG_VERSION='2027.01.20';
+const CHANGELOG_VERSION='2027.01.21';
 const CHANGELOG=[
+  {version:'2027.01.21',items:[
+    {icon:'file',error:'The Privacy Policy and Terms links on the sign-up form were too small to tap easily',fix:'They are taller now'}
+  ]},
   {version:'2027.01.20',items:[
     {icon:'key',error:'Tapping Get Started twice could end in an error, even though the account had been made',fix:'One tap is counted, and the button waits'},
     {icon:'key',error:'A new password with a space at the start or end could not be used to log in',fix:'Those spaces are now left out everywhere'},
