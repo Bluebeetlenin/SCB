@@ -870,3 +870,5 @@
 869|One device wey dey signed in to your account na im stop am.
 870|If dem thief that device, contact the owner of SoCloudyBro. Once dem sure say na you, dem fit sign out every device. Then ask again.
 871|The owner don sign out every device for your account. You fit ask again now, and the owner too must agree.
+872|Messages never load
+873|Dem still dey saved. We dey try again…

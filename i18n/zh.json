@@ -870,5 +870,7 @@
  "Your request was stopped": "你的申请已被停止",
  "A device that is signed in to your account stopped it.": "一台已登录你账号的设备停止了申请。",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "如果那台设备被盗，请联系 SoCloudyBro 的所有者。确认是你本人后，所有者可以让所有设备退出登录。然后再重新申请。",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "所有者已让你账号上的所有设备退出登录。你现在可以重新申请，并且还需要所有者同意。"
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "所有者已让你账号上的所有设备退出登录。你现在可以重新申请，并且还需要所有者同意。",
+ "Messages haven't loaded": "消息未能加载",
+ "They are still saved. Trying again…": "消息仍已保存。正在重试…"
 }

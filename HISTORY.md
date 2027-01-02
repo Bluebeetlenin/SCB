@@ -406,3 +406,6 @@ The list cut the last message after 32 letters (28 and 40 on the dashboard) what
 
 ## Jan 1 2027: calls come back after a refusal
 The database drops a listener for good when it refuses it, which happens when the sign-in changes or ends, also from another tab. The app then showed SCB-CALL-08, blamed the rules and never rang again until a reload. `watchIncomingCalls()` now tries again after 2, 10 and 30 seconds, then every 5 minutes, and only says something after the third retry fails. The friends list comes back with it. Test: `calls-recover.test.js`.
+
+## Jan 2 2027: one chat that fails to load no longer hides the rest
+With `msg_tree` on, `mtFill()` loaded every chat's messages together, so one failed read made `getConvos()` fail. People saw no chats, and sending gave SCB-MSG-18 and dropped their text. Each chat now loads by itself (`_mtLoadOwn`). One that fails keeps what it had, says "Messages haven't loaded" (`mtMissing`) and is tried again on the next refresh. A refused read used to look like an empty chat; it now counts as not loaded too. What made the reads fail on people's devices isn't known. Test: `chats-load-alone.test.js`.

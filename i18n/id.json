@@ -870,5 +870,7 @@
  "Your request was stopped": "Permintaan Anda dihentikan",
  "A device that is signed in to your account stopped it.": "Perangkat yang masuk ke akun Anda menghentikannya.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Jika perangkat itu dicuri, hubungi pemilik SoCloudyBro. Setelah yakin itu memang Anda, pemilik bisa mengeluarkan semua perangkat. Lalu ajukan lagi.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Pemilik sudah mengeluarkan semua perangkat dari akun Anda. Anda bisa mengajukan lagi sekarang, dan pemilik juga harus menyetujuinya."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Pemilik sudah mengeluarkan semua perangkat dari akun Anda. Anda bisa mengajukan lagi sekarang, dan pemilik juga harus menyetujuinya.",
+ "Messages haven't loaded": "Pesan belum dimuat",
+ "They are still saved. Trying again…": "Pesan masih tersimpan. Mencoba lagi…"
 }

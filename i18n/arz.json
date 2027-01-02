@@ -870,5 +870,7 @@
  "Your request was stopped": "طلبك اتوقف",
  "A device that is signed in to your account stopped it.": "جهاز مسجّل دخول على حسابك هو اللي وقّفه.",
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "لو الجهاز ده اتسرق، كلّم صاحب SoCloudyBro. لما يتأكد إنه إنت، يقدر يسجّل خروج كل الأجهزة. وبعدها اطلب تاني.",
- "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "صاحب SoCloudyBro سجّل خروج كل الأجهزة من حسابك. تقدر تطلب تاني دلوقتي، ولازم هو كمان يوافق."
+ "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "صاحب SoCloudyBro سجّل خروج كل الأجهزة من حسابك. تقدر تطلب تاني دلوقتي، ولازم هو كمان يوافق.",
+ "Messages haven't loaded": "الرسايل ماحمّلتش",
+ "They are still saved. Trying again…": "لسه محفوظة. بنحاول تاني…"
 }

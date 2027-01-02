@@ -870,3 +870,5 @@
 869|Kifaa kilichoingia kwenye akaunti yako kimelisimamisha.
 870|Ikiwa kifaa hicho kiliibwa, wasiliana na mmiliki wa SoCloudyBro. Akishajua ni wewe, anaweza kuondoa vifaa vyote kwenye akaunti. Kisha omba tena.
 871|Mmiliki ameondoa vifaa vyote kwenye akaunti yako. Unaweza kuomba tena sasa, na mmiliki pia lazima akubali.
+872|Ujumbe haujapakiwa
+873|Bado umehifadhiwa. Tunajaribu tena…

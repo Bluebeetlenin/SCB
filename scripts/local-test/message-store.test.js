@@ -140,6 +140,9 @@ const tests = {
 };
 (async () => {
   const b = await engine.launch();
-  await Promise.all(Object.entries(tests).map(async ([n, t]) => { try { await t(b); } catch (e) { ok(false, n + ' stopped: ' + e.message.split('\n')[0]); } }));
+  // Two at a time: six pages opening at once time out on a slow computer.
+  const todo = Object.entries(tests);
+  const next = async () => { for (let x; (x = todo.shift());) { try { await x[1](b); } catch (e) { ok(false, x[0] + ' stopped: ' + e.message.split('\n')[0]); } } };
+  await Promise.all([next(), next()]);
   await b.close(); process.exit(failed ? 1 : 0);
 })();

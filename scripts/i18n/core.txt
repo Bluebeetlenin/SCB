@@ -870,3 +870,5 @@ Your request was stopped
 A device that is signed in to your account stopped it.
 If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.
 The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.
+Messages haven't loaded
+They are still saved. Trying again…
