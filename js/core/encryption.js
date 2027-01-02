@@ -183,6 +183,11 @@ function _scbTrustedDeviceToken(number){
 function _scbDeviceMark(number){
   try{ return localStorage.getItem('scb_device_mark_'+number)||undefined; }catch(e){ return undefined; }
 }
+// Any finished sign-in leaves one of these. It gives this device its own count of tries, so a stranger's
+// guesses can't lock its owner out.
+function _scbSignInMark(number){
+  try{ return localStorage.getItem('scb_signin_mark_'+number)||undefined; }catch(e){ return undefined; }
+}
 // Called once, by signUp(), before the custom-token upgrade. Returns
 // {ok:true, createdAt} on success, {ok:false, missing:true} when the live
 // Worker doesn't have the route yet, or {ok:false, taken:true} when the
@@ -209,6 +214,8 @@ async function _signupBootstrap(number, pwdHash, extra){
 }
 // True when the server refused the last sign-in for want of a (right) two-factor code.
 let _lastMintNeed2fa=false;
+// The address (partly hidden) a code was emailed to, when the server can't check the authenticator.
+let _lastMintMailed=null;
 // The server's answer when it refused (0 when it gave none).
 let _lastMintStatus=0;
 async function _tryUpgradeToCustomAuth(number, proof){
@@ -225,16 +232,18 @@ async function _tryUpgradeToCustomAuth(number, proof){
         // The 2FA code (only set for the moment right after the user typed it)
         // and this device's trusted-device token. The Worker checks both when
         // it enforces 2FA; undefined values are dropped by JSON.stringify.
-        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number), deviceMark:_scbDeviceMark(number), check2fa:proof.check2fa||undefined}),
+        body: JSON.stringify({number, ...prepared.proof, totpCode:_scbMintTotp||undefined, backupCode:_scbMintBackup||undefined, trustedDeviceToken:_scbTrustedDeviceToken(number), deviceMark:_scbDeviceMark(number), signInMark:_scbSignInMark(number), check2fa:proof.check2fa||undefined}),
         ...(ctl?{signal:ctl.signal}:{}),
       });
     } finally { if(timer) clearTimeout(timer); }
-    _lastMintNeed2fa=false; _lastMintStatus=res.ok?0:res.status;
-    if(!res.ok){ const why=await res.json().catch(()=>null); _lastMintNeed2fa=!!(why&&why.need2fa); return false; }
+    _lastMintNeed2fa=false; _lastMintMailed=null; _lastMintStatus=res.ok?0:res.status;
+    if(!res.ok){ const why=await res.json().catch(()=>null); _lastMintNeed2fa=!!(why&&why.need2fa); _lastMintMailed=(why&&typeof why.mailed==='string'&&why.mailed)||null; return false; }
     const data = await res.json().catch(()=>null);
     _lastMintTwoFa=(data&&data.twoFa)||null;
     if(!data || !data.token) return false;
     if(data.deviceMark) try{ localStorage.setItem('scb_device_mark_'+number,data.deviceMark); }catch(e){}
+    if(data.signInMark) try{ localStorage.setItem('scb_signin_mark_'+number,data.signInMark); }catch(e){}
+    if(data.redo2fa) _askRedo2fa();
     await firebase.auth().signInWithCustomToken(data.token);
     return true;
   }catch(e){
@@ -243,6 +252,13 @@ async function _tryUpgradeToCustomAuth(number, proof){
   }
 }
 
+// Two-factor is on, but the server has lost its half of it. Said once per visit, after the app has opened.
+let _redo2faSaid=false;
+function _askRedo2fa(){
+  if(_redo2faSaid) return;
+  _redo2faSaid=true;
+  setTimeout(()=>{ if(me&&me.totpEnabled) showToast('Set up two-factor again','Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.'); else _redo2faSaid=false; },8000);
+}
 // Newer accounts keep no password hash on the record this device can read, so
 // the server checks it. This only asks: it never signs this device in as that
 // account. Returns 'ok', 'wrong', 'locked' or 'unavailable'.
@@ -255,7 +271,7 @@ async function checkPasswordWithServer(number, password){
     if(!prepared.proof) return prepared.status===429 ? 'locked' : 'unavailable';
     const res = await fetch(MINT_TOKEN_ENDPOINT, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({number, ...prepared.proof, checkOnly:true}), signal: ctl.signal,
+      body: JSON.stringify({number, ...prepared.proof, signInMark:_scbSignInMark(number), checkOnly:true}), signal: ctl.signal,
     });
     if(res.ok) return 'ok';
     if(res.status===401) return 'wrong';

@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "ডিভাইসটি চুরি হয়ে থাকলে SoCloudyBro-এর মালিকের সঙ্গে যোগাযোগ করুন। আপনিই যে অনুরোধ করছেন তা নিশ্চিত হলে তিনি সব ডিভাইস সাইন আউট করতে পারেন। তারপর আবার অনুরোধ করুন।",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "মালিক আপনার অ্যাকাউন্টের সব ডিভাইস সাইন আউট করেছেন। এখন আবার অনুরোধ করতে পারেন, আর মালিকেরও সম্মতি লাগবে।",
  "Messages haven't loaded": "বার্তাগুলো লোড হয়নি",
- "They are still saved. Trying again…": "সেগুলো এখনও সংরক্ষিত আছে। আবার চেষ্টা করা হচ্ছে…"
+ "They are still saved. Trying again…": "সেগুলো এখনও সংরক্ষিত আছে। আবার চেষ্টা করা হচ্ছে…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "আপনার অথেনটিকেটর যাচাই করা যাচ্ছে না, তাই আমরা ইমেলে একটি কোড পাঠিয়েছি। এখানে লিখুন। নতুন কোডের জন্য ফিরে গিয়ে আবার সাইন ইন করুন।",
+ "Set up two-factor again": "টু-ফ্যাক্টর আবার সেট আপ করুন",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "আপনার অথেনটিকেটরের সঙ্গে সংযোগ হারিয়ে গেছে। সেটিংসে টু-ফ্যাক্টর বন্ধ করে আবার চালু করুন।"
 }

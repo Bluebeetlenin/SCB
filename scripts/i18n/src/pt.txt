@@ -872,3 +872,6 @@
 871|O dono desconectou todos os dispositivos da sua conta. Você já pode pedir de novo, e o dono também precisa concordar.
 872|As mensagens não foram carregadas
 873|Elas continuam salvas. Tentando de novo…
+874|Não foi possível verificar seu autenticador, então enviamos um código por e-mail. Digite-o aqui. Para receber outro, volte e entre de novo.
+875|Configure a verificação em duas etapas de novo
+876|A ligação com seu autenticador se perdeu. Em Configurações, desative a verificação em duas etapas e ative de novo.

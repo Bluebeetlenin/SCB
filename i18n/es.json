@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Si te robaron ese dispositivo, contacta con el propietario de SoCloudyBro. Cuando sepa que eres tú, puede cerrar la sesión en todos los dispositivos. Después, vuelve a pedirlo.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "El propietario ha cerrado la sesión en todos los dispositivos de tu cuenta. Ya puedes volver a pedirlo, y el propietario también tiene que aceptar.",
  "Messages haven't loaded": "Los mensajes no se han cargado",
- "They are still saved. Trying again…": "Siguen guardados. Intentándolo de nuevo…"
+ "They are still saved. Trying again…": "Siguen guardados. Intentándolo de nuevo…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "No se puede comprobar tu autenticador, así que te hemos enviado un código por correo. Escríbelo aquí. Para recibir otro, vuelve atrás e inicia sesión de nuevo.",
+ "Set up two-factor again": "Configura de nuevo la verificación en dos pasos",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Falta el enlace con tu autenticador. En Ajustes, desactiva la verificación en dos pasos y vuelve a activarla."
 }

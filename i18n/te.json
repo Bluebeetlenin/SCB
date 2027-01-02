@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "ఆ పరికరం దొంగిలించబడితే, SoCloudyBro యజమానిని సంప్రదించండి. అది మీరేనని తెలిసిన తర్వాత, వారు అన్ని పరికరాలను సైన్ అవుట్ చేయగలరు. ఆ తర్వాత మళ్లీ అడగండి.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "యజమాని మీ ఖాతాలోని అన్ని పరికరాలను సైన్ అవుట్ చేశారు. ఇప్పుడు మళ్లీ అడగవచ్చు, యజమాని కూడా అంగీకరించాలి.",
  "Messages haven't loaded": "సందేశాలు లోడ్ కాలేదు",
- "They are still saved. Trying again…": "అవి ఇంకా భద్రంగా ఉన్నాయి. మళ్లీ ప్రయత్నిస్తోంది…"
+ "They are still saved. Trying again…": "అవి ఇంకా భద్రంగా ఉన్నాయి. మళ్లీ ప్రయత్నిస్తోంది…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "మీ ఆథెంటికేటర్‌ను తనిఖీ చేయలేకపోతున్నాం, అందుకే మీకు ఈమెయిల్‌లో కోడ్ పంపాం. దాన్ని ఇక్కడ నమోదు చేయండి. కొత్త కోడ్ కోసం వెనక్కి వెళ్లి మళ్లీ సైన్ ఇన్ చేయండి.",
+ "Set up two-factor again": "టూ-ఫ్యాక్టర్‌ను మళ్లీ సెటప్ చేయండి",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "మీ ఆథెంటికేటర్‌తో లింక్ పోయింది. సెట్టింగ్స్‌లో టూ-ఫ్యాక్టర్‌ను ఆఫ్ చేసి, మళ్లీ ఆన్ చేయండి."
 }

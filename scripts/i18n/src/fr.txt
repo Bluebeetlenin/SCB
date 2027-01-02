@@ -872,3 +872,6 @@
 871|Le propriétaire a déconnecté tous les appareils de votre compte. Vous pouvez refaire une demande, et le propriétaire doit aussi l'accepter.
 872|Les messages n'ont pas été chargés
 873|Ils sont toujours enregistrés. Nouvelle tentative…
+874|Votre application d'authentification ne peut pas être vérifiée. Nous vous avons donc envoyé un code par e-mail. Saisissez-le ici. Pour un nouveau code, revenez en arrière et reconnectez-vous.
+875|Configurez à nouveau la double authentification
+876|Le lien avec votre application d'authentification est perdu. Dans les paramètres, désactivez la double authentification puis réactivez-la.

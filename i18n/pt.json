@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Se esse dispositivo foi roubado, fale com o dono do SoCloudyBro. Quando souber que é você, ele pode desconectar todos os dispositivos. Depois, peça de novo.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "O dono desconectou todos os dispositivos da sua conta. Você já pode pedir de novo, e o dono também precisa concordar.",
  "Messages haven't loaded": "As mensagens não foram carregadas",
- "They are still saved. Trying again…": "Elas continuam salvas. Tentando de novo…"
+ "They are still saved. Trying again…": "Elas continuam salvas. Tentando de novo…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Não foi possível verificar seu autenticador, então enviamos um código por e-mail. Digite-o aqui. Para receber outro, volte e entre de novo.",
+ "Set up two-factor again": "Configure a verificação em duas etapas de novo",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "A ligação com seu autenticador se perdeu. Em Configurações, desative a verificação em duas etapas e ative de novo."
 }

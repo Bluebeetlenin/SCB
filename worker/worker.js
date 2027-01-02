@@ -12,7 +12,7 @@ const ALLOWED_ORIGIN = 'https://socloudybro.vercel.app';
 const GOOGLE_CLIENT_ID = '838238846995-462tmfqv9p4mthurorumg30d2uq4qin1.apps.googleusercontent.com';
 const PRIVATE_PASSWORDS_SINCE = Date.UTC(2026, 9, 12);
 
-const WORKER_VERSION = '2027-01-03-recovery-sign-out';
+const WORKER_VERSION = '2027-01-04-known-devices';
 
 let _jwksCache = null;
 let _jwksCacheAt = 0;
@@ -230,8 +230,14 @@ export default {
 // Every try is counted before it is checked, so parallel guesses cannot slip past.
 // The per-connection count stops one place locking someone else out; the account
 // count is the ceiling for guesses spread over many addresses. Null means refused.
-async function takeSignInTry(env, accessToken, ip, who) {
-  const slots = [['mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS], ['mint_try_pair', who + '|' + ip, MINT_TRIES_PER_PAIR, 5 * 60 * 1000], ['mint_try_acct', who, MINT_TRIES_PER_ACCOUNT, HOUR_MS]];
+// A device that has signed in to this account before has a count of its own, so a stranger's guesses
+// cannot keep its owner out. A Google sign-in or a passkey cannot be guessed, so only the connection is counted.
+async function takeSignInTry(env, accessToken, ip, who, { mark, unguessable } = {}) {
+  const hash = isSecret(mark) ? await sha256Hex(mark) : null;
+  const known = hash && !!(await readJson(env, accessToken, `signin_marks/${who}/${hash}`));
+  const byIp = ['mint_fail_ip', ip, MINT_FAILS_PER_IP, HOUR_MS];
+  const slots = known ? [['mint_try_mark', who + '|' + hash, MINT_TRIES_PER_MARK, HOUR_MS]] : unguessable ? [byIp]
+    : [byIp, ['mint_try_pair', who + '|' + ip, MINT_TRIES_PER_PAIR, 5 * 60 * 1000], ['mint_try_acct', who, MINT_TRIES_PER_ACCOUNT, HOUR_MS]];
   for (const [bucket, id, max, ms] of slots) {
     if (!await takeSlot(env, bucket, id, max, ms)) {
       if (bucket !== 'mint_fail_ip') await noteLockout(env, accessToken, who);
@@ -265,7 +271,8 @@ async function handleMintToken(req, env, corsHeaders) {
     return jsonResp({ error: 'SoCloudyBro is offline for safety. Please try again later.', lockdown: true }, 503, corsHeaders);
   }
 
-  const who = String(number), tries = await takeSignInTry(env, accessToken, clientIp(req), who);
+  const who = String(number), byKey = !!(typeof googleCredential === 'string' && googleCredential) || !!(passkeyAssertion && typeof passkeyAssertion === 'object');
+  const tries = await takeSignInTry(env, accessToken, clientIp(req), who, { mark: body.signInMark, unguessable: byKey });
   if (!tries) return jsonResp({ error: 'Too many attempts. Try again later.' }, 429, corsHeaders);
   const { handBack } = tries;
 
@@ -286,7 +293,7 @@ async function handleMintToken(req, env, corsHeaders) {
   }
 
   // Security answers are easier to guess than a password, so they get far fewer tries.
-  const byAnswers = !(typeof googleCredential === 'string' && googleCredential) && !(passkeyAssertion && typeof passkeyAssertion === 'object') && isValidSecAnswers(secAnswers);
+  const byAnswers = !byKey && isValidSecAnswers(secAnswers);
   if (byAnswers && !await takeSlot(env, 'answers_acct', who, ANSWER_TRIES_PER_DAY, 24 * HOUR_MS)) {
     await noteLockout(env, accessToken, who);
     return jsonResp({ error: 'Too many attempts. Try again tomorrow.' }, 429, corsHeaders);
@@ -308,7 +315,7 @@ async function handleMintToken(req, env, corsHeaders) {
     return jsonResp({ ok: true, checkOnly: true }, 200, corsHeaders);
   }
 
-  let twoFaState = 'off';
+  let twoFaState = 'off', redo2fa, byEmail = false;
   if (env.ENFORCE_2FA === '1' || body.check2fa === true || (typeof body.backupCode === 'string' && body.backupCode)) {
     // A second-step code gets its own, tighter count.
     const guessing = !!(body.totpCode || body.backupCode);
@@ -320,10 +327,11 @@ async function handleMintToken(req, env, corsHeaders) {
     try { twoFa = await checkTwoFactor(user, number, body, env, accessToken); }
     catch (e) { return jsonResp({ error: 'Could not check the second step. Try again.' }, 502, corsHeaders); }
     twoFaState = !twoFa.required ? 'not-required' : (twoFa.via === 'trusted' ? 'trusted' : 'verified');
+    redo2fa = twoFa.redo; byEmail = twoFa.via === 'email';
     if (twoFa.required && !twoFa.ok) {
-      if (twoFa.wrongCode) return jsonResp({ error: 'Incorrect code', need2fa: true }, 401, corsHeaders);
+      if (twoFa.wrongCode) return jsonResp({ error: 'Incorrect code', need2fa: true, mailed: twoFa.mailed }, 401, corsHeaders);
       await handBack();
-      return jsonResp({ error: 'Two-factor code required', need2fa: true }, 403, corsHeaders);
+      return jsonResp({ error: 'Two-factor code required', need2fa: true, mailed: twoFa.mailed }, 403, corsHeaders);
     }
     if (guessing) await giveSlotBack(env, 'mfa_try_acct', who);
   }
@@ -332,18 +340,19 @@ async function handleMintToken(req, env, corsHeaders) {
 
   const customToken = await mintFirebaseCustomToken(env.SERVICE_ACCOUNT_JSON, 'u' + number, { number: String(number), email: (user.email || '').toLowerCase() });
   // Someone who has the code, or a passkey, needs no recovery. Whoever asked for one is not them.
-  let deviceMark;
-  if (twoFaState === 'verified' || (passkeyAssertion && typeof passkeyAssertion === 'object' && !googleCredential)) {
+  let deviceMark, signInMark;
+  try { signInMark = await markDevice(env, accessToken, who, body.signInMark, 'signin_marks'); } catch (e) { console.warn('sign-in mark', e.message); }
+  if ((twoFaState === 'verified' && !byEmail) || (passkeyAssertion && typeof passkeyAssertion === 'object' && !googleCredential)) {
     await Promise.all(['recovery', 'recovery_stopped'].map(k => putJson(env, accessToken, `${k}/${who}`, null)));
-    if (twoFaState === 'verified') try { deviceMark = await markDevice(env, accessToken, who, body.deviceMark); } catch (e) { console.warn('device mark', e.message); }
+    if (twoFaState === 'verified' && !byEmail) try { deviceMark = await markDevice(env, accessToken, who, body.deviceMark); } catch (e) { console.warn('device mark', e.message); }
   }
-  return jsonResp({ token: customToken, twoFa: twoFaState, deviceMark }, 200, corsHeaders);
+  return jsonResp({ token: customToken, twoFa: twoFaState, deviceMark, signInMark, redo2fa }, 200, corsHeaders);
 }
 
 const BLACKLIST_ADD_PER_HOUR = 5;
 const BLACKLIST_CHECKS_PER_HOUR = 120;
 const MINT_FAILS_PER_IP = 30;
-const MINT_TRIES_PER_PAIR = 5, MINT_TRIES_PER_ACCOUNT = 40, MFA_TRIES_PER_HOUR = 10, ANSWER_TRIES_PER_DAY = 5;
+const MINT_TRIES_PER_PAIR = 5, MINT_TRIES_PER_ACCOUNT = 40, MINT_TRIES_PER_MARK = 20, MFA_TRIES_PER_HOUR = 10, ANSWER_TRIES_PER_DAY = 5;
 function callerIp(req) { return req.headers.get('CF-Connecting-IP') || null; }
 function validDeviceId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{6,80}$/.test(id); }
 async function readBlacklist(env, accessToken) {
@@ -513,6 +522,7 @@ async function handleSessionsRevoke(req, env, corsHeaders) {
     await putJson(env, accessToken, `sessions_after/${number}`, now);
     // A lost device must not count as a known one in a recovery.
     await putJson(env, accessToken, `device_marks/${number}`, null);
+    await putJson(env, accessToken, `signin_marks/${number}`, null);
     // Devices that were signed out stop getting alerts too.
     await putJson(env, accessToken, `push_subs/${number}`, null).catch(e => console.warn('push clear', e.message));
     return jsonResp({ ok: true }, 200, corsHeaders);
@@ -889,12 +899,12 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
     if (!r.ok) throw new Error('could not read the second step');
     secret = await r.json();
   }
-  if (!secret || typeof secret !== 'string') return { required: false, ok: true };
-  const token = body.trustedDeviceToken;
+  const token = body.trustedDeviceToken, missing = !secret || typeof secret !== 'string';
   if (!(body.check2fa === true && body.totpCode) && typeof token === 'string' && token && Array.isArray(user.trustedDevices)) {
     const hash = await sha256Hex(token);
-    if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true, via: 'trusted' };
+    if (user.trustedDevices.some(d => d && d.hash === hash && d.expiresAt > Date.now())) return { required: true, ok: true, via: 'trusted', ...(missing ? { redo: true } : {}) };
   }
+  if (missing) return emailInstead(env, accessToken, number, body);
   if (typeof body.totpCode !== 'string' || !body.totpCode) return { required: true, ok: false, wrongCode: false };
   const step = await totpMatchStep(secret, body.totpCode);
   const stepUrl = `${dbBaseUrl(env)}/users_private/${encodeURIComponent(number)}/totpLastStep.json?access_token=${accessToken}`;
@@ -910,6 +920,28 @@ async function checkTwoFactor(user, number, body, env, accessToken) {
     ok = w.ok;
   }
   return { required: true, ok, wrongCode: !ok, via: 'code' };
+}
+
+// Two-factor is on, but its secret is gone, so no authenticator code can be right. A code emailed to the
+// address this server saw confirmed takes its place. Without such an address nothing is left to ask for, and
+// refusing would shut the owner out for good. Either way the app says to set two-factor up again.
+async function emailInstead(env, accessToken, number, body) {
+  const email = cleanEmail(((await readJson(env, accessToken, `account_proofs/${number}`)) || {}).email);
+  if (!email) return { required: false, ok: true, redo: true };
+  const use = 'twofa:' + number, path = `twofa_mail/${number}`, sent = await readJson(env, accessToken, path), mailed = maskEmail(email);
+  // A code typed before any was sent came from the authenticator: send one instead of calling it wrong.
+  if (sent && typeof body.totpCode === 'string' && body.totpCode) {
+    const ok = (await otpEmail(env, { otpChallenge: sent.challenge, otpCode: body.totpCode }, use)) === email;
+    if (ok) await putJson(env, accessToken, path, null);
+    return { required: true, ok, wrongCode: !ok, via: 'email', mailed, redo: true };
+  }
+  if (!sent || Date.now() - sent.at > 2 * 60 * 1000) {
+    if (!await takeSlot(env, 'twofa_mail', String(number), 5, DAY_MS) || !await takeSlot(env, 'otp_day', 'accounts', Number(env.OTP_PER_DAY) || 100, DAY_MS)) throw new Error('too many codes');
+    const m = await mailCode(env, email, use);
+    if (m.error) throw new Error('the code was not sent');
+    await putJson(env, accessToken, path, { challenge: m.challenge, at: Date.now() });
+  }
+  return { required: true, ok: false, wrongCode: false, mailed };
 }
 
 // A failed read throws: "could not check" must never read as "wrong password".
@@ -1109,12 +1141,14 @@ const randomHex = bytes => _hex(crypto.getRandomValues(new Uint8Array(bytes)));
 const isSecret = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
 // A device that passed the code step gets a secret of its own. The device list on the account cannot do
 // this job: the app writes it, and other members can read it.
-async function markDevice(env, accessToken, n, old) {
-  const now = Date.now(), all = (await readJson(env, accessToken, `device_marks/${n}`)) || {};
+// signin_marks/ holds a second, weaker kind: any finished sign-in gets one, and it only buys a separate try count.
+async function markDevice(env, accessToken, n, old, node = 'device_marks') {
+  const now = Date.now(), all = (await readJson(env, accessToken, `${node}/${n}`)) || {};
   const hash = isSecret(old) ? await sha256Hex(old) : null, known = !!(hash && all[hash]);
   const mark = known ? old : randomHex(32);
+  if (known && node === 'signin_marks' && now - all[hash].at < 7 * DAY_MS) return mark; // no need to save it every time
   all[known ? hash : await sha256Hex(mark)] = { at: now };
-  await putJson(env, accessToken, `device_marks/${n}`, Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 10)));
+  await putJson(env, accessToken, `${node}/${n}`, Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 10)));
   return mark;
 }
 async function openRecovery(env, accessToken, n) {
@@ -1167,7 +1201,7 @@ async function handleRecovery(req, env, corsHeaders, action) {
 
   // The password is checked with the same limits as signing in. Security answers and Google do not replace it.
   const passwordOk = async () => {
-    const tries = await takeSignInTry(env, accessToken, clientIp(req), n);
+    const tries = await takeSignInTry(env, accessToken, clientIp(req), n, { mark: body.signInMark });
     if (!tries) return { err: no(429, 'Too many attempts. Try again later.') };
     let user;
     try { user = await readJson(env, accessToken, `users/${n}`); await addPrivatePassword(user, n, env, accessToken); }
@@ -1313,7 +1347,7 @@ async function signOutForRecovery(env, corsHeaders, accessToken, c) {
   const mark = s.mark ? await readJson(env, accessToken, `device_marks/${n}/${s.mark}`) : null;
   await endFirebaseSessions(env, accessToken, n, at);
   await patchRoot(env, accessToken, {
-    [`sessions_after/${n}`]: at, [`push_subs/${n}`]: null, [`device_marks/${n}`]: mark ? { [s.mark]: mark } : null,
+    [`sessions_after/${n}`]: at, [`push_subs/${n}`]: null, [`signin_marks/${n}`]: null, [`device_marks/${n}`]: mark ? { [s.mark]: mark } : null,
     [`users_private/${n}/trustedDevices`]: null, [`users/${n}/trustedDevices`]: null,
     [`recovery_stopped/${n}`]: { keyHash: s.keyHash, signedOutAt: now },
     [`rate_limits/recovery_open/${await hmacHex(env, 'scb-rate-v1', n)}`]: null, // stopped requests used these up
@@ -1863,11 +1897,13 @@ async function handleGameNews(req, env, corsHeaders) {
   if (!await takeSlot(env, 'games_ip', clientIp(req), 240, HOUR_MS)) return jsonResp({ error: 'Too many requests. Try again later.' }, 429, corsHeaders);
   const apps = [...new Set((new URL(req.url).searchParams.get('apps') || '').split(',').filter(a => /^([1-9]\d{0,9}|rbx-[1-9]\d{0,15})$/.test(a) || GAME_SOURCES.some(g => g.id === a)))].slice(0, 10);
   let token = null;
+  const checked = {}; // when each source last answered
   const lists = await Promise.all(apps.map(async app => {
     try {
       if (!/^\d+$/.test(app)) {
         const saved = await readJson(env, await (token = token || getAccessToken(env.SERVICE_ACCOUNT_JSON)), 'game_news/' + app);
         const info = (await savedInfo(env, token))[app];
+        if (saved && saved.at) checked[app] = saved.at;
         return Object.values((saved && saved.items) || {}).concat(info || []).map(n => ({ ...n, app }));
       }
       // Only the developer's own announcements, not press articles.
@@ -1884,7 +1920,7 @@ async function handleGameNews(req, env, corsHeaders) {
     } catch (e) { return null; }
   }));
   if (apps.length && lists.every(l => l === null)) return jsonResp({ error: 'Could not reach Steam' }, 502, corsHeaders);
-  return jsonResp({ items: lists.filter(Boolean).flat().sort((a, b) => b.time - a.time) }, 200, corsHeaders);
+  return jsonResp({ checked, items: lists.filter(Boolean).flat().sort((a, b) => b.time - a.time) }, 200, corsHeaders);
 }
 
 // Klipy's Tenor-style API, answered in the shape the app already reads.

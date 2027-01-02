@@ -872,3 +872,6 @@ If that device was stolen, contact the owner of SoCloudyBro. Once they know it i
 The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.
 Messages haven't loaded
 They are still saved. Trying again…
+Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.
+Set up two-factor again
+Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.

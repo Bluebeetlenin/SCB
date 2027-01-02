@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Jika perangkat itu dicuri, hubungi pemilik SoCloudyBro. Setelah yakin itu memang Anda, pemilik bisa mengeluarkan semua perangkat. Lalu ajukan lagi.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Pemilik sudah mengeluarkan semua perangkat dari akun Anda. Anda bisa mengajukan lagi sekarang, dan pemilik juga harus menyetujuinya.",
  "Messages haven't loaded": "Pesan belum dimuat",
- "They are still saved. Trying again…": "Pesan masih tersimpan. Mencoba lagi…"
+ "They are still saved. Trying again…": "Pesan masih tersimpan. Mencoba lagi…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Autentikatormu tidak bisa diperiksa, jadi kami mengirim kode lewat email. Masukkan di sini. Untuk kode baru, kembali dan masuk lagi.",
+ "Set up two-factor again": "Atur ulang verifikasi dua langkah",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Tautan ke autentikatormu hilang. Di Pengaturan, matikan verifikasi dua langkah lalu nyalakan lagi."
 }

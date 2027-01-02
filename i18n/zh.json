@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "如果那台设备被盗，请联系 SoCloudyBro 的所有者。确认是你本人后，所有者可以让所有设备退出登录。然后再重新申请。",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "所有者已让你账号上的所有设备退出登录。你现在可以重新申请，并且还需要所有者同意。",
  "Messages haven't loaded": "消息未能加载",
- "They are still saved. Trying again…": "消息仍已保存。正在重试…"
+ "They are still saved. Trying again…": "消息仍已保存。正在重试…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "无法验证你的身份验证器，所以我们通过邮件发送了验证码。请在这里输入。如需新验证码，请返回并重新登录。",
+ "Set up two-factor again": "重新设置双重验证",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "与你的身份验证器的关联已丢失。请在设置中关闭双重验证，然后重新开启。"
 }

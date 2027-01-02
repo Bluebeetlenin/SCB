@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Si cet appareil a été volé, contactez le propriétaire de SoCloudyBro. Une fois sûr que c'est vous, il peut déconnecter tous les appareils. Refaites ensuite une demande.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Le propriétaire a déconnecté tous les appareils de votre compte. Vous pouvez refaire une demande, et le propriétaire doit aussi l'accepter.",
  "Messages haven't loaded": "Les messages n'ont pas été chargés",
- "They are still saved. Trying again…": "Ils sont toujours enregistrés. Nouvelle tentative…"
+ "They are still saved. Trying again…": "Ils sont toujours enregistrés. Nouvelle tentative…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Votre application d'authentification ne peut pas être vérifiée. Nous vous avons donc envoyé un code par e-mail. Saisissez-le ici. Pour un nouveau code, revenez en arrière et reconnectez-vous.",
+ "Set up two-factor again": "Configurez à nouveau la double authentification",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Le lien avec votre application d'authentification est perdu. Dans les paramètres, désactivez la double authentification puis réactivez-la."
 }

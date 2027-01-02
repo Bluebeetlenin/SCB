@@ -872,5 +872,8 @@
  "If that device was stolen, contact the owner of SoCloudyBro. Once they know it is you, they can sign out every device. Then ask again.": "Если это устройство украли, свяжитесь с владельцем SoCloudyBro. Убедившись, что это вы, он может выйти из аккаунта на всех устройствах. Затем отправьте запрос снова.",
  "The owner has signed out every device on your account. You can ask again now, and the owner also has to agree.": "Владелец вышел из вашего аккаунта на всех устройствах. Теперь можно отправить запрос снова, и владелец тоже должен его одобрить.",
  "Messages haven't loaded": "Сообщения не загрузились",
- "They are still saved. Trying again…": "Они сохранены. Пробуем ещё раз…"
+ "They are still saved. Trying again…": "Они сохранены. Пробуем ещё раз…",
+ "Your authenticator can't be checked, so we emailed you a code. Enter it here. For a new code, go back and sign in again.": "Приложение-аутентификатор проверить не удаётся, поэтому мы отправили код на почту. Введите его здесь. Чтобы получить новый код, вернитесь назад и войдите ещё раз.",
+ "Set up two-factor again": "Настройте двухфакторную защиту заново",
+ "Its link to your authenticator is missing. In Settings, turn two-factor off and then on again.": "Связь с приложением-аутентификатором потеряна. В настройках выключите двухфакторную защиту и включите её снова."
 }
