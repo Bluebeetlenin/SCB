@@ -38,6 +38,16 @@ ok(r.log==='bootstrap,register 4321,launch'&&!r.err,'a double tap makes one acco
 const links=await p.locator('#signup-view a').allInnerTexts();
 ok(['Privacy Policy','Terms of Service'].every(t=>links.includes(t)),'the sign-up form links to the privacy policy and terms');
 
+// Same limit as live-check.js, on a phone, for both tabs.
+const phone=await open({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+for(const tab of ['signup','login']){
+  const a=await phone.evaluate(t=>{ document.getElementById('landing-page').style.display='none'; openModal('setup-modal'); switchAuthTab(t);
+    const m=document.querySelector('#setup-modal .modal'), ls=[...document.querySelectorAll('#'+t+'-view > .scb-u-171 a')].map(e=>e.getBoundingClientRect());
+    return {n:ls.length,small:ls.filter(q=>q.height<28||q.width<28).map(q=>Math.round(q.width)+'x'+Math.round(q.height)),wide:m.scrollWidth>m.clientWidth+1}; },tab);
+  ok(a.n===3&&!a.small.length&&!a.wide,tab+': the Terms links are big enough to tap '+JSON.stringify(a));
+  if(process.env.SHOT) await phone.locator('#'+tab+'-view > .scb-u-171').screenshot({path:process.env.SHOT+'-'+tab+'.png'});
+}
+
 for(const tz of ['America/Los_Angeles','Europe/London','Pacific/Auckland']){
   const q=await open({timezoneId:tz});
   const a=await q.evaluate(()=>{ const on=days=>{ const d=new Date(); d.setDate(d.getDate()+days); const two=n=>String(n).padStart(2,'0'); return calcAge((d.getFullYear()-13)+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())); }; return [on(0),on(1)]; });
