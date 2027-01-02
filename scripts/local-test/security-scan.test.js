@@ -77,7 +77,7 @@ else{
   const req=(m,u,body,auth)=>new Promise((res,rej)=>{const r=http.request({host:'127.0.0.1',port:PORT,path:u+'?ns='+NS+(auth&&auth!=='owner'?'&auth='+auth:''),method:m,headers:auth==='owner'?{Authorization:'Bearer owner'}:{}},x=>{x.resume();x.on('end',()=>res(x.statusCode<300));});r.on('error',rej);if(body!==undefined)r.write(JSON.stringify(body));r.end();});
   const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
   try{
-    for(let i=0;i<40;i++){try{await req('GET','/.json',undefined,'owner');break}catch(e){await new Promise(r=>setTimeout(r,500))}}
+    await require('./emulator-up')(emu, PORT);
     ok(await req('PUT','/.settings/rules.json',JSON.parse(read(LIVE)),'owner'),'the rules load');
     await req('PUT','/users.json',{1111:{number:1111,name:'A'},2222:{number:2222,name:'B'}},'owner');
     await req('PUT','/users_private/2222.json',{pwd:'x',email:'b@x.com'},'owner');

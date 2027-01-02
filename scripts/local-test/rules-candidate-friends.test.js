@@ -12,7 +12,7 @@ const can=async(m,p,b,a)=>{const r=await req(m,p,b,a);return r.status>=200&&r.st
 (async()=>{
 const emu=spawn('java',['-jar',JAR,'--host','127.0.0.1','--port',String(PORT)],{stdio:'ignore'});
 try{
-for(let i=0;i<40;i++){try{await req('GET','/.json',undefined,'owner');break}catch(e){await new Promise(r=>setTimeout(r,500))}}
+await require('./emulator-up')(emu, PORT);
 const A=jwt(1111), B=jwt(2222), C=jwt(3333), ANON=jwt(1111,'anonymous');
 const reset=(extra)=>req('PUT','/.json',Object.assign({users:{1111:{number:1111},2222:{number:2222},3333:{number:3333}},syntax_meetings:{'ABCD-1':{name:'x'}}},extra),'owner');
 const accept={'friends/2222/1111':5,'friends/1111/2222':5,'friend_requests/2222/1111':null,'friend_requests/1111/2222':null};
